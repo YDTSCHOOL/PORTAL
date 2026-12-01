@@ -1,4 +1,36 @@
-COMPOUND 3.4 - LAUNCH CHECKLIST
+COMPOUND 4.1 - LAUNCH CHECKLIST
+
+WHAT CHANGED IN 4.1 (harder, and starts him at the advanced level)
+  - Automatic start at Week 26: the next time he signs in, he is moved straight to Compound
+    Advanced. Nothing to set in the Teacher view. (To turn this off, set START_WEEK = 1 in core.js.)
+  - A lesson day now needs 90% to count (was 70%). Missing one question outright fails the day,
+    and he redoes it with new questions.
+  - Weekly quizzes need 90% to open the next week (was 80%).
+  - After a wrong answer, the Check button locks for 25 seconds while he rereads the Case File
+    or the lesson. His second try is worth half credit.
+  - To install: upload the whole compound folder to GitHub, replacing the old files.
+    No database changes.
+
+
+WHAT CHANGED IN 4.0 (Compound Advanced: 50 new lessons)
+  - Ten new weeks (26-35), five lessons each plus a weekly quiz, written at a 10th-12th grade
+    level: the Fed and the money supply, measuring the economy, government finance, global
+    money and trade, bubbles and crises, valuing a company, markets and trading, portfolio
+    theory and behavioral finance, corporate finance, and building and protecting wealth.
+  - Each new lesson: 5 long lesson steps, 2 decision questions, a Case File and a Deep Dive.
+    Still no typed math. 24 of the 50 lessons open with a matching Khan Academy video
+    (Sal Khan, plus one Bitcoin video by Zulfikar Ramzan; men only).
+  - Reading timers now scale with length: a page stays locked until there has been time to
+    read it (about 240 words a minute). This applies to the old lessons too.
+  - All women removed from the older Case Files (aunts, sisters, mothers became uncles,
+    brothers, fathers). The new material has none either.
+  - New ranks above Mogul: Managing Director, Partner, Chairman of the Board, Titan of Finance.
+  - The Week 25 final now opens Compound Advanced instead of ending the course.
+  - TO MOVE A STUDENT STRAIGHT TO THE ADVANCED WEEKS: Teacher view > Week dropdown next to his
+    name > Week 26. No database changes needed for anything in this update.
+  - To install: upload the whole compound folder to GitHub, replacing the old files
+    (new files: adv-core.js and adv-26.js through adv-35.js).
+
 
 WHAT CHANGED IN 3.4 (no typed math)
   - No calculation problems anywhere. The math is shown, not asked: in the lesson's worked

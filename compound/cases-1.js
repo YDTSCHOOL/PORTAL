@@ -52,7 +52,7 @@ C("2-1","Grandpa's soda",[
 
 C("2-2","The 'safe' raise",[
  ["The good news","Daniel's uncle got a raise at work: 2% more pay than last year. He was pleased and planned to celebrate. That same evening, the news reported that prices across the country had risen about 4% over the past year."],
- ["The math in plain words","Daniel's mother pointed out that the raise wasn't really a raise. His uncle had more dollars, but each dollar bought less. After inflation, his pay could buy about 2% less than the year before. Economists call the number on the paycheck the nominal amount and its buying power the real amount."],
+ ["The math in plain words","Daniel's father pointed out that the raise wasn't really a raise. His uncle had more dollars, but each dollar bought less. After inflation, his pay could buy about 2% less than the year before. Economists call the number on the paycheck the nominal amount and its buying power the real amount."],
  ["Savings, too","His uncle also kept $10,000 in a savings account paying 1%. He thought of it as perfectly safe, and in one sense it was: the bank was never going to lose it. But with prices rising 4%, his savings were falling about 3% a year in real terms. 'Safe' and 'growing' are not the same thing."]
 ],[
  ["Why wasn't the uncle's 2% raise really a raise?","Prices rose faster than his pay","His boss took it back","Taxes took all of it","It was paid in a foreign currency","Prices rose about 4%, more than his 2% raise, so his buying power fell.","Compare the raise to the inflation rate."],
@@ -125,11 +125,11 @@ C("4-1","The overtime question",[
 C("4-2","Where did my paycheck go?",[
  ["The first check","Ethan got his first paycheck from a summer job at a grocery store. He had worked 60 hours at $15 an hour, so he expected $900. The check was for about $780. He thought there must be a mistake."],
  ["The pay stub","His manager showed him the pay stub. Social Security took 6.2% and Medicare took 1.45%, together called FICA. A smaller amount went to federal income tax, and some to state income tax. The $900 was his gross pay. The $780 was his net pay, the amount he actually took home."],
- ["The better question","Ethan's mother told him not to plan his life around gross pay. Rent, food and savings all come out of net pay. When he later compared job offers, he always estimated the take-home amount first. A job that looks like it pays more can take home less if it has higher deductions."]
+ ["The better question","Ethan's father told him not to plan his life around gross pay. Rent, food and savings all come out of net pay. When he later compared job offers, he always estimated the take-home amount first. A job that looks like it pays more can take home less if it has higher deductions."]
 ],[
  ["Why was Ethan's check less than $900?","Taxes were withheld from his gross pay","His manager subtracted the cost of his uniform","He was charged for groceries he took home","He was paid for fewer hours than he worked","FICA and income taxes come out before you're paid.","Reread 'The pay stub.'"],
  ["What does FICA pay for?","Social Security and Medicare","State roads and schools","Your employer's profits","Unemployment insurance only","FICA is 6.2% Social Security plus 1.45% Medicare.","Look at the two percents on the stub."],
- ["What advice did Ethan's mother give?","Plan your budget around take-home pay","Always ask for cash instead of checks","Never take a job with taxes","Ignore the pay stub","Spending and saving come out of net pay, so plan with it.","Reread 'The better question.'"],
+ ["What advice did Ethan's father give?","Plan your budget around take-home pay","Always ask for cash instead of checks","Never take a job with taxes","Ignore the pay stub","Spending and saving come out of net pay, so plan with it.","Reread 'The better question.'"],
  ["Net pay is:","The amount you take home after deductions","Your pay before any taxes come out","Your total yearly salary on paper","Only the overtime part of your paycheck","Net is what's left after withholding.","Gross is before; net is after."],
  ["Why might a job with a higher wage still take home less money?","It may have higher deductions","Higher wages are never taxed","Net pay is always the same","Employers pay all your taxes","Deductions such as benefits can lower take-home pay.","Look at what comes out of gross pay."]
 ]);
@@ -148,10 +148,10 @@ C("4-3","Two forms and a side hustle",[
 
 C("5-1","The mystery of the empty account",[
  ["Always broke","Ben earned about $1,600 a month after taxes from his first full-time job. He didn't think he spent much, yet every month his checking account was nearly empty before payday. He couldn't figure out where the money went."],
- ["Tracking it","His sister challenged him to write down every dollar for one month. The fixed costs were easy to remember: rent, his phone and his bus pass. The surprises were in the variable costs: food delivery, games and small purchases he'd forgotten. Food delivery alone came to over $300."],
+ ["Tracking it","His brother challenged him to write down every dollar for one month. The fixed costs were easy to remember: rent, his phone and his bus pass. The surprises were in the variable costs: food delivery, games and small purchases he'd forgotten. Food delivery alone came to over $300."],
  ["The budget","With real numbers in front of him, Ben made his first budget. He listed his income, then his fixed expenses, then planned his variable ones. He cut delivery in half and set up an automatic $150 transfer to savings on payday. For the first time, he had a surplus at the end of the month instead of a deficit."]
 ],[
- ["What helped Ben find where his money was going?","Writing down every dollar for a month","Getting a raise from his boss at work","Switching to a bank with lower fees","Cancelling his phone plan to save money","Tracking spending showed the real numbers.","What was his sister's challenge?"],
+ ["What helped Ben find where his money was going?","Writing down every dollar for a month","Getting a raise from his boss at work","Switching to a bank with lower fees","Cancelling his phone plan to save money","Tracking spending showed the real numbers.","What was his brother's challenge?"],
  ["Where were Ben's biggest surprises?","In variable costs like food delivery","In his rent, which went up","In his monthly bus pass","In the taxes on his paycheck","The variable costs added up without him noticing.","Reread 'Tracking it.'"],
  ["What does it mean that Ben finally had a surplus?","He had money left over after expenses","He spent more than he earned that month","He borrowed money to cover his bills","His landlord lowered his rent that month","A surplus means income is greater than expenses.","Surplus is the opposite of deficit."],
  ["Fixed expenses are costs that:","Stay about the same each month, like rent","Change a lot from month to month, like gas","Are always optional and easy to cut","Only happen once a year, like a gift","Rent and phone bills are typical fixed expenses.","Think of a bill that's the same every month."],
@@ -159,13 +159,13 @@ C("5-1","The mystery of the empty account",[
 ]);
 
 C("5-2","Fifty, thirty, twenty",[
- ["A simple plan","Daniel's aunt gave him advice when he got his first apartment: split your take-home pay into three parts. About 50% for needs, 30% for wants and 20% for savings and paying down debt. It's called the 50/30/20 rule."],
+ ["A simple plan","Daniel's uncle gave him advice when he got his first apartment: split your take-home pay into three parts. About 50% for needs, 30% for wants and 20% for savings and paying down debt. It's called the 50/30/20 rule."],
  ["Needs or wants?","The hard part was sorting things. Rent, groceries, insurance and the minimum payment on his loan were needs. Streaming services and eating out were wants. His phone was tricky: having a phone was a need, but the newest model with the most expensive plan was partly a want."],
- ["When it doesn't fit","In his city, rent alone was almost 45% of his pay, so his needs came to 60%. His aunt said the rule is a guide, not a law. He could take some from the 30% for wants, but she told him to protect the 20% for savings as much as he possibly could."]
+ ["When it doesn't fit","In his city, rent alone was almost 45% of his pay, so his needs came to 60%. His uncle said the rule is a guide, not a law. He could take some from the 30% for wants, but he told him to protect the 20% for savings as much as he possibly could."]
 ],[
  ["What goes in the 20% part of the 50/30/20 rule?","Savings and paying down debt","Rent, groceries and insurance","Eating out and entertainment","Taxes withheld from your pay","The 20% is for building savings and reducing debt.","Reread 'A simple plan.'"],
- ["Why was Daniel's phone 'tricky' to sort?","A basic phone is a need, but an expensive plan is partly a want","Phones don't count in a budget, so it fit in neither group","His phone was free, so it didn't belong in the budget at all","Phones are always a want, but his aunt said it was a need","The need is a phone; the extras are wants.","Look at 'Needs or wants?'"],
- ["When his needs came to 60%, what did his aunt suggest?","Take from wants, but protect savings","Stop saving completely until rent comes down","Move to a cheaper city as soon as possible","Ignore the rule, since it didn't fit his life","She said cut from the 30% for wants, not from savings.","Reread 'When it doesn't fit.'"],
+ ["Why was Daniel's phone 'tricky' to sort?","A basic phone is a need, but an expensive plan is partly a want","Phones don't count in a budget, so it fit in neither group","His phone was free, so it didn't belong in the budget at all","Phones are always a want, but his uncle said it was a need","The need is a phone; the extras are wants.","Look at 'Needs or wants?'"],
+ ["When his needs came to 60%, what did his uncle suggest?","Take from wants, but protect savings","Stop saving completely until rent comes down","Move to a cheaper city as soon as possible","Ignore the rule, since it didn't fit his life","He said cut from the 30% for wants, not from savings.","Reread 'When it doesn't fit.'"],
  ["Under the 50/30/20 rule, about what share of take-home pay goes to needs?","50%","30%","20%","80%","Needs are about half of take-home pay.","The first number in the name."],
  ["Which is a 'want' rather than a 'need'?","A streaming subscription","Rent","Groceries","A required loan payment","Entertainment is a want; housing, food and required payments are needs.","Could you live without it?"]
 ]);

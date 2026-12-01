@@ -1,12 +1,12 @@
 /* Case Files, weeks 21-25. Format: [question, correct, wrong, wrong, wrong, why, hint]. */
 
 C("21-1","Not all of it is taxed",[
- ["The worry","Ethan's cousin earned $45,000 in her first full year of work. She assumed she would pay income tax on every one of those dollars, and she worried it would be a huge bill."],
- ["Getting to taxable income","Her father walked her through it. First, money she put into her 401(k) retirement plan before taxes wasn't counted as income for federal tax. Then she could subtract the standard deduction, an amount the government lets everyone subtract before figuring tax. What was left was her taxable income, much less than $45,000."],
- ["Standard or itemized","Her father explained she could choose either the standard deduction or itemize, listing specific deductions like mortgage interest, state taxes and charitable gifts. Most people take the standard deduction because it's larger than what they could itemize. Each year, you choose whichever is bigger."]
+ ["The worry","Ethan's cousin earned $45,000 in his first full year of work. He assumed he would pay income tax on every one of those dollars, and he worried it would be a huge bill."],
+ ["Getting to taxable income","His father walked him through it. First, money he put into his 401(k) retirement plan before taxes wasn't counted as income for federal tax. Then he could subtract the standard deduction, an amount the government lets everyone subtract before figuring tax. What was left was his taxable income, much less than $45,000."],
+ ["Standard or itemized","His father explained he could choose either the standard deduction or itemize, listing specific deductions like mortgage interest, state taxes and charitable gifts. Most people take the standard deduction because it's larger than what they could itemize. Each year, you choose whichever is bigger."]
 ],[
- ["What did the cousin assume about her taxes?","That all $45,000 would be taxed","That she owed nothing","That her employer paid her taxes","That only half would be taxed","She didn't know about deductions.","Reread 'The worry.'"],
- ["Which two things lowered her taxable income?","Pre-tax 401(k) contributions and the standard deduction","Her rent payments and her grocery bills","Her car payment and her phone bill","Gifts of cash she got from her family","Both reduce the income that gets taxed.","Reread 'Getting to taxable income.'"],
+ ["What did the cousin assume about his taxes?","That all $45,000 would be taxed","That he owed nothing","That his employer paid his taxes","That only half would be taxed","He didn't know about deductions.","Reread 'The worry.'"],
+ ["Which two things lowered his taxable income?","Pre-tax 401(k) contributions and the standard deduction","His rent payments and his grocery bills","His car payment and his phone bill","Gifts of cash he got from his family","Both reduce the income that gets taxed.","Reread 'Getting to taxable income.'"],
  ["Why do most people take the standard deduction?","It's larger than what they could itemize","It's required by law for anyone under 30","Itemizing is not allowed for new workers","It raises their refund by charging less tax","You choose whichever deduction is bigger.","Reread 'Standard or itemized.'"],
  ["Taxable income is:","Income left after subtracting deductions and certain pre-tax savings","Your total salary before anything is taken out of it","Your take-home pay after every deduction is subtracted","The amount of tax you owe, after credits are applied","It's the amount the tax rates are actually applied to.","Not every dollar you earn is taxed."],
  ["When deciding between the standard deduction and itemizing, you should choose:","Whichever is larger","Always itemizing","Always the standard deduction","Neither","A larger deduction means less taxable income.","Which saves more?"]
@@ -49,19 +49,19 @@ C("22-1","The phone that fell",[
 ]);
 
 C("22-2","Choosing a health plan",[
- ["Two plans","Owen's sister got her first job with health insurance and had two choices. Plan A had a low premium of $100 a month and a $3,000 deductible. Plan B had a higher premium of $250 a month and a $500 deductible."],
- ["How they work","With either plan, she would pay for care herself until she reached the deductible. After that, she would share costs through coinsurance, such as paying 20% while the plan paid 80%, until she reached the out-of-pocket maximum. After that, the plan would pay 100% for the rest of the year."],
- ["Her decision","She was young and healthy and rarely saw a doctor. Plan A would save her $1,800 a year in premiums. If she had a bad year, the out-of-pocket maximum would protect her. She chose Plan A and put part of the savings aside in case she needed to pay the deductible."]
+ ["Two plans","Owen's brother got his first job with health insurance and had two choices. Plan A had a low premium of $100 a month and a $3,000 deductible. Plan B had a higher premium of $250 a month and a $500 deductible."],
+ ["How they work","With either plan, he would pay for care himself until he reached the deductible. After that, he would share costs through coinsurance, such as paying 20% while the plan paid 80%, until he reached the out-of-pocket maximum. After that, the plan would pay 100% for the rest of the year."],
+ ["His decision","He was young and healthy and rarely saw a doctor. Plan A would save him $1,800 a year in premiums. If he had a bad year, the out-of-pocket maximum would protect him. He chose Plan A and put part of the savings aside in case he needed to pay the deductible."]
 ],[
  ["What was the trade-off between the two plans?","Lower premium but higher deductible, or the reverse","Plan B was cheaper in every single way","Plan A had no deductible and no premium","Both plans were identical except the name","Plans trade monthly cost for what you pay when you need care.","Compare the premiums and deductibles."],
  ["What happens after reaching the out-of-pocket maximum?","The plan pays 100% for the rest of the year","You must pay for all care yourself from then on","Your premium doubles for the rest of the year","Your coverage ends until the next year begins","The maximum caps what you pay in a year.","Reread 'How they work.'"],
- ["Why did Plan A make sense for Owen's sister?","She was healthy and rarely needed care","She expected many doctor visits that year","It had the lowest deductible of the two","Her employer required it for new workers","Low use makes a high-deductible plan cheaper overall.","Reread 'Her decision.'"],
+ ["Why did Plan A make sense for Owen's brother?","He was healthy and rarely needed care","He expected many doctor visits that year","It had the lowest deductible of the two","His employer required it for new workers","Low use makes a high-deductible plan cheaper overall.","Reread 'His decision.'"],
  ["Coinsurance means:","You and the insurer share costs by percentage after the deductible","You pay the full premium twice in the same month","The insurance company pays nothing for any care","You pay a fixed fee each visit and nothing more","For example, you pay 20% and the plan pays 80%.","A shared percentage."],
  ["An out-of-pocket maximum is:","The most you'll pay for covered care in a year","The amount of your monthly premium","The lowest fee a doctor can charge","A penalty for using too much care","It's a yearly cap that protects you.","Think of a ceiling."]
 ]);
 
 C("22-3","Protecting the family",[
- ["The question","Avi's uncle had a wife and three young children. He earned most of the family's income. One evening he asked himself: what would happen to them if he couldn't work anymore?"],
+ ["The question","Avi's uncle had three young children. He earned most of the family's income. One evening he asked himself: what would happen to them if he couldn't work anymore?"],
  ["Life and disability","He bought term life insurance, which would pay his family a large sum if he died during the term, at a low cost because he was young and healthy. He also checked his disability insurance, which would replace part of his paycheck if an injury or illness kept him from working. He learned that a long disability is more likely during working years than an early death."],
  ["Home and liability","He made sure his home was insured against fire and storms, and that his policy included liability coverage, in case someone was injured on his property and sued. Each policy protected against a different kind of disaster that could wipe out years of savings."]
 ],[
@@ -97,7 +97,7 @@ C("23-2","The cheap car that wasn't",[
 ]);
 
 C("23-3","Rent or buy?",[
- ["The pressure","Ethan's cousin and his wife kept hearing that renting was 'throwing money away.' They felt pressured to buy a house as soon as possible, even though they might move for work in two years."],
+ ["The pressure","Ethan's two older cousins kept hearing that renting was 'throwing money away.' They felt pressured to buy a house as soon as possible, even though they might move for work in two years."],
  ["The hidden costs","Their financial planner explained that buying has costs renters don't pay: property taxes, homeowner's insurance, maintenance and repairs, and closing costs when you buy and sell. Early mortgage payments are mostly interest. If they sold after just two years, these costs could wipe out any gain."],
  ["The decision","They decided to keep renting, save for a larger down payment and buy once they knew where they'd live for at least five to seven years. Their planner said buying a home can be a great decision, but only when the timing and numbers make sense."]
 ],[

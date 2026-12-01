@@ -7,7 +7,7 @@ let S, TOKEN=null, NAME="", DEMO=/[?&]demo/.test(location.search);
 function normState(st){st=st||{};return {wk:st.wk||1, done:st.done||{}, quiz:st.quiz||{}, xp:st.xp||0, cur:st.cur||null, boss:st.boss||{}, ach:st.ach||[], bestCombo:st.bestCombo||0, dive:st.dive||{}, act:st.act||{}, hist:st.hist||[], vid:st.vid||{}, walk:st.walk||{}, help:st.help||{}, oriented:!!st.oriented}}
 S = normState({});
 const key=(w,d)=>w+"-"+d;
-const UNITS=[["Money and time",1,3],["Earning, spending and borrowing",4,9],["Investing",10,15],["Business",16,20],["A plan for life",21,25]];
+const UNITS=[["Money and time",1,3],["Earning, spending and borrowing",4,9],["Investing",10,15],["Business",16,20],["A plan for life",21,25],["Advanced: the economy and global money",26,30],["Advanced: markets, valuation and wealth",31,35]];
 const unitOf=w=>UNITS.find(u=>w>=u[1]&&w<=u[2]);
 
 /* ================= Dates and pacing ================= */
@@ -23,7 +23,7 @@ setInterval(()=>{ if(!(TOKEN||DEMO)) return; if(Date.now()-lastAct<60000 && docu
 setInterval(()=>{ if(dirty&&TOKEN){dirty=false; save()} },120000);
 
 /* ================= Game layer ================= */
-const RANKS=[[0,"Intern"],[150,"Bank Teller"],[400,"Analyst"],[800,"Associate"],[1300,"Trader"],[2000,"Portfolio Manager"],[3000,"Fund Manager"],[4500,"Chief Investment Officer"],[6500,"Mogul"]];
+const RANKS=[[0,"Intern"],[150,"Bank Teller"],[400,"Analyst"],[800,"Associate"],[1300,"Trader"],[2000,"Portfolio Manager"],[3000,"Fund Manager"],[4500,"Chief Investment Officer"],[6500,"Mogul"],[9000,"Managing Director"],[12000,"Partner"],[16000,"Chairman of the Board"],[21000,"Titan of Finance"]];
 function rankOf(xp){let r=RANKS[0];for(const x of RANKS)if(xp>=x[0])r=x;return r[1]}
 const nextRank=xp=>RANKS.find(x=>x[0]>xp);
 function rankProgress(xp){const n=nextRank(xp); if(!n) return 100; let c=RANKS[0]; for(const x of RANKS) if(xp>=x[0]) c=x; return Math.round((xp-c[0])/(n[0]-c[0])*100)}
@@ -119,6 +119,12 @@ setInterval(checkClock,10000);
 setInterval(fetchLock,60000);
 
 /* ---------- Sign in / out ---------- */
+function startAdvanced(){
+  const W=WEEKS[START_WEEK-1];
+  if(!W||!W.days||S.wk>=START_WEEK) return;
+  S.wk=START_WEEK; if(S.cur&&S.cur.w<START_WEEK) S.cur=null;
+  save("jump",`Moved to Week ${START_WEEK} (Compound Advanced) automatically`); setTimeout(()=>toast(`You've been moved up to Compound Advanced, Week ${START_WEEK}.`),800);
+}
 async function signIn(){
   if(isClosed()){setClosedView();return}
   const n=$("inName").value.trim(), p=$("inPin").value.trim(); $("inErr").textContent="";
@@ -126,7 +132,7 @@ async function signIn(){
   $("inGo").disabled=true; $("inGo").textContent="Signing in…";
   try{
     const res=await rpc("finance_login",{p_name:n,p_pin:p});
-    if(res.ok){TOKEN=res.token;NAME=res.name;S=normState(res.state);$("inPin").value="";lastAct=Date.now(); await fetchMsgs(); if(needsOrientation()) openOrientation(); else if(MSG.unread) renderMessages(true); else renderDash()}
+    if(res.ok){TOKEN=res.token;NAME=res.name;S=normState(res.state);startAdvanced();$("inPin").value="";lastAct=Date.now(); await fetchMsgs(); if(needsOrientation()) openOrientation(); else if(MSG.unread) renderMessages(true); else renderDash()}
     else if(res.error==="closed"){await fetchLock(); LOCK.on=true; setClosedView()}
     else $("inErr").textContent={name:"That name isn't on the school list. Check the spelling.",pin:"That PIN doesn't match. Try again.",locked:"Too many wrong PINs. Wait 5 minutes, then try again."}[res.error]||"Sign‑in didn't work. Ask your teacher.";
   }catch(e){$("inErr").textContent="Can't reach the school server. Check the Wi‑Fi and try again."}
@@ -150,10 +156,10 @@ function upNext(){
   if(S.cur) return {w:S.cur.w,d:S.cur.d,resume:true};
   const w=Math.min(S.wk,WEEKS.length), W=WEEKS[w-1];
   if(!W.days) return {w,none:true};
-  const d=[1,2,3,4].find(x=>dayOpen(w,x)&&!S.done[key(w,x)]);
-  return d?{w,d}:{w,d:4};
+  const n=W.days.length, d=W.days.map((_,i)=>i+1).find(x=>dayOpen(w,x)&&!S.done[key(w,x)]);
+  return d?{w,d}:{w,d:n};
 }
-const totalDays=()=>WEEKS.length*4;
+const totalDays=()=>WEEKS.reduce((a,W)=>a+(W.days?W.days.length:4),0);
 const contentWeeks=()=>WEEKS.filter(W=>W.days).length;
 function miniBars(vals,labels,fmt){
   const W=520,H=150,L=34,B=22,T=8; const max=Math.max(...vals,1)*1.1; const n=vals.length, bw=(W-L-6)/n; const y=v=>T+(H-T-B)*(1-v/max);
@@ -206,7 +212,7 @@ function renderCourse(w){
   const W=WEEKS[selWeek-1];
   let detail;
   if(!W.days) detail=`<span class="eyebrow">Week ${selWeek}</span><h2>${esc(W.title)}</h2><p class="muted">This week is being written.</p>`;
-  else{ const firstOpen=[1,2,3,4].find(d=>dayOpen(selWeek,d)&&!S.done[key(selWeek,d)]);
+  else{ const firstOpen=W.days.map((_,i)=>i+1).find(d=>dayOpen(selWeek,d)&&!S.done[key(selWeek,d)]);
     detail=`<div class="week-head"><span class="eyebrow">Week ${selWeek}, unit ${UNITS.indexOf(unitOf(selWeek))+1}: ${unitOf(selWeek)[0]}</span><h2>${esc(W.title)}</h2><p class="muted" style="margin:0 0 14px">${esc(W.sub)}</p></div>
      <ul class="days">${W.days.map((D,i)=>{const d=i+1,k=key(selWeek,d),dn=S.done[k],open=dayOpen(selWeek,d),isCur=S.cur&&S.cur.w===selWeek&&S.cur.d===d;
        let info=esc(D.desc);
@@ -272,7 +278,7 @@ function buildQs(day,seed,w,d){
   const rng=mulberry(seed); RNG=rng;
   const gen=g=>{const q=G[g](rng); if(q.correctText) q.correct=q.choices.indexOf(q.correctText); return q};
   if(day.quiz){
-    const cs=[1,2,3].map(n=>CASES[key(w,n)]).filter(Boolean), dv=[1,2,3].map(n=>DIVES[key(w,n)]).filter(Boolean);
+    const lessonDays=WEEKS[w-1].days.map((D,i)=>D.quiz?0:i+1).filter(Boolean), cs=lessonDays.map(n=>CASES[key(w,n)]).filter(Boolean), dv=lessonDays.map(n=>DIVES[key(w,n)]).filter(Boolean);
     if(!cs.length) return shuffle(rng,day.quizFrom).slice(0,10).map(gen);
     const calc=shuffle(rng,[...new Set(day.quizFrom)]).slice(0,QUIZ_CALC).map(gen);
     const caseQs=shuffle(rng,cs.flatMap(c=>c.qs.slice(3))).slice(0,Math.ceil((10-QUIZ_CALC)/2)), diveQs=shuffle(rng,dv.flatMap(x=>x.qs.map(q=>({q:q.q,choices:q.choices,why:q.why})))).slice(0,10-QUIZ_CALC-caseQs.length);
@@ -326,7 +332,7 @@ function renderLesson(){
     $("lNav").innerHTML=`<button class="btn ghost" id="nBack" ${L.step===0?"disabled":""}>Back</button><span class="spacer"></span><button class="btn" id="nNext">${label}</button>`;
     $("nBack").onclick=()=>{L.step--;renderLesson()};
     $("nNext").onclick=()=>{L.seen=Math.max(L.seen,L.step+1); if(last){L.phase="practice";L.qi=0}else L.step++; persistCur(); renderLesson()};
-    if(L.step>=L.seen && !DEMO_FAST){ let left=STEP_SECONDS; const b=$("nNext"); b.disabled=true; b.textContent=`${label} (${left})`;
+    if(L.step>=L.seen && !DEMO_FAST){ let left=readSecs($("lLeft").textContent+" "+$("lRight").textContent,STEP_SECONDS); const b=$("nNext"); b.disabled=true; b.textContent=`${label} (${left})`;
       stepTimer=setInterval(()=>{left--; if(left<=0){clearInterval(stepTimer); b.disabled=false; b.textContent=label} else b.textContent=`${label} (${left})`},1000) }
   } else if(L.phase==="dive") renderDive();
   else renderQuestion();
@@ -375,8 +381,9 @@ function navForQuestion(){
     if($("nStuck")) $("nStuck").onclick=showStuckForm;
   }
   if(L.answered) $("nNext").onclick=next; else $("nCheck").onclick=check;
+  if(!test&&!L.answered&&L.rereadUntil>Date.now()) rereadLock();
   if(q.kase&&q.first&&!L.answered&&!DEMO_FAST&&L.caseT0){ const b=$("nCheck");
-    const tick=()=>{const left=Math.ceil((CASE_SECONDS*1000-(Date.now()-L.caseT0))/1000); if(left>0){b.disabled=true;b.textContent=`Read first (${left})`} else {b.disabled=false;b.textContent="Check answer";clearInterval(stepTimer)}};
+    const caseSecs=readSecs(CASES[q.kase].sections.map(s=>s.join(" ")).join(" "),CASE_SECONDS); const tick=()=>{const left=Math.ceil((caseSecs*1000-(Date.now()-L.caseT0))/1000); if(left>0){b.disabled=true;b.textContent=`Read first (${left})`} else {b.disabled=false;b.textContent="Check answer";clearInterval(stepTimer)}};
     tick(); stepTimer=setInterval(tick,1000) }
 }
 function reviewLesson(){
@@ -397,8 +404,15 @@ function check(){
   if(!test) qHelp().tries.push(q.choices?q.choices[+document.querySelector(".choice.picked").dataset.i]:$("ans").value.trim());
   const sol=`<ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
   if(ok) finishQ(test?1:(L.tries===0?1:.5), `<div class="fb good"><b>Correct.</b>${sol}</div>`);
-  else if(!test && L.tries===0){ L.tries=1; $("fb").innerHTML=`<div class="fb bad"><b>Not quite.</b> ${diagnose(q,L.lastV)} Check your work and try once more.<br>${q.hint}</div>`; if(!q.choices)$("ans").select() }
+  else if(!test && L.tries===0){ L.tries=1; $("fb").innerHTML=`<div class="fb bad"><b>Not quite.</b> ${q.kase?"Go back through the Case File on the left and find the part that answers this.":"Open <b>Review lesson</b> and reread the part this question is about."} A second try is worth half credit, and a day needs ${MASTERY}% to count.<br>${q.hint}</div>`; if(!q.choices)$("ans").select(); rereadLock() }
   else finishQ(0, `<div class="fb bad"><b>The answer is ${q.choices?esc(q.choices[q.correct]):fmtAns(q)}.</b> Here's how:${sol}</div>`);
+}
+function rereadLock(){
+  if(DEMO_FAST) return; if(!L.rereadUntil||L.rereadUntil<Date.now()&&!L.rereadSet) L.rereadUntil=Date.now()+REREAD_SECONDS*1000; L.rereadSet=true;
+  const b=$("nCheck"); if(!b) return; clearInterval(stepTimer);
+  const tick=()=>{const left=Math.ceil((L.rereadUntil-Date.now())/1000); const bb=$("nCheck"); if(!bb||L.answered){clearInterval(stepTimer);return}
+    if(left>0){bb.disabled=true;bb.textContent=`Reread first (${left})`} else {bb.disabled=false;bb.textContent="Check answer";clearInterval(stepTimer)}};
+  tick(); stepTimer=setInterval(tick,1000);
 }
 function finishQ(pts,html){
   const q=L.qs[L.qi];
@@ -412,7 +426,7 @@ function finishQ(pts,html){
   renderTrack(); navForQuestion(); persistCur();
 }
 function next(){
-  L.answered=false; L.tries=0;
+  L.answered=false; L.tries=0; L.rereadUntil=0; L.rereadSet=false;
   const sb=$("stuckBox"); if(sb) sb.remove();
   if(L.qi<L.qs.length-1){L.qi++;persistCur();renderQuestion();renderTrack();return}
   if(!L.boss && !L.day.quiz && DIVES[key(L.w,L.d)] && L.pts/L.qs.length*100>=MASTERY){L.phase="dive"; L.diveT0=Date.now(); persistCur(); renderLesson(); return}
@@ -478,7 +492,7 @@ function renderDive(){
   $("lRight").innerHTML=`<div class="board">${L.diveQs.map((q,qi)=>`<div class="dq"><p>${qi+1}. ${esc(q.q)}</p><div class="choices">${q.choices.map((c,i)=>`<button class="choice" data-q="${qi}" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="why" id="why${qi}"></div></div>`).join("")}</div>`;
   $("lRight").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{if(L.diveDone)return; const qi=+b.dataset.q; $("lRight").querySelectorAll(`.choice[data-q="${qi}"]`).forEach(x=>x.classList.remove("picked")); b.classList.add("picked"); L.dPick[qi]=+b.dataset.i});
   $("lNav").innerHTML=`<span class="muted" style="font-size:13px">Each correct answer is worth 10 points.</span><span class="spacer"></span><button class="btn" id="dCheck">Check answers</button>`;
-  const b=$("dCheck"); const tick=()=>{const left=Math.ceil((DIVE_SECONDS*1000-(Date.now()-L.diveT0))/1000); if(left>0&&!DEMO_FAST){b.disabled=true;b.textContent=`Check answers (${left})`} else {b.disabled=false;b.textContent="Check answers";clearInterval(stepTimer)}};
+  const diveSecs=readSecs(D.sections.map(s=>s.join(" ")).join(" "),DIVE_SECONDS); const b=$("dCheck"); const tick=()=>{const left=Math.ceil((diveSecs*1000-(Date.now()-L.diveT0))/1000); if(left>0&&!DEMO_FAST){b.disabled=true;b.textContent=`Check answers (${left})`} else {b.disabled=false;b.textContent="Check answers";clearInterval(stepTimer)}};
   tick(); stepTimer=setInterval(tick,1000);
   b.onclick=()=>{
     if(Object.keys(L.dPick).length<L.diveQs.length){toast("Answer all three questions first.");return}
@@ -611,10 +625,10 @@ const HELP_PHASES={
  video:["Watching the video","<p>Press play and watch at least "+Math.round(WATCH_REQUIRED*100)+"% of the video. The progress bar on the right fills as you watch. Skipping ahead doesn't count.</p><p>Read the <b>Listen for</b> questions first so you know what to pay attention to. If the video won't play, a message appears and you can go straight to the lesson.</p>"],
  learn:["Reading the lesson","<p>Read the left side first, then study the worked example on the right. Each new step stays on screen for a few seconds before Next unlocks.</p><p>The gold boxes are formulas. You'll find all of them in the Library later. Use Back to reread an earlier step in this lesson.</p>"],
  practice:["Decision questions","<p>These questions ask you to make a call: which deal is better, what a term means, what someone should do. Pick an answer. After you answer, you'll see the numbers worked out for you.</p><p><b>Hint</b> gives you a nudge without giving away the answer. <b>Review lesson</b> shows the lesson steps again.</p><p>You get two tries. Right the first time earns 1 point, right the second time earns ½, and after that you'll see the worked solution. You need "+MASTERY+"% for the day to count.</p>"],
- kase:["Case File","<p>A Case File is a short real‑life story about a money decision. Read the whole file first: the first question unlocks after "+CASE_SECONDS+" seconds.</p><p>The questions ask you to think, not calculate: what went wrong, what's the smarter choice, and why. You get two tries, and <b>Hint</b> points you to the right part of the story.</p>"],
+ kase:["Case File","<p>A Case File is a short real‑life story about a money decision. Read the whole file first: the first question unlocks once you\u2019ve had time to read it (longer files stay locked longer).</p><p>The questions ask you to think, not calculate: what went wrong, what's the smarter choice, and why. You get two tries, and <b>Hint</b> points you to the right part of the story.</p>"],
  quiz:["The weekly quiz","<p>10 questions, one try each, no hints"+(QUIZ_CALC?": "+QUIZ_CALC+" problems and "+(10-QUIZ_CALC)+" reading questions":", all pick‑an‑answer")+" from this week's Case Files and Deep Dives. You need "+PASS_MARK+"% to open next week. If you don't make it, you retake the quiz with a new mix. The calculator is still available.</p>"],
  boss:["Boss round","<p>5 questions, 2 minutes, no hints. Get "+BOSS_WIN+" right before time runs out to win. It's optional, and every try has new numbers.</p>"],
- dive:["Deep Dive","<p>Read all three sections before answering. The questions are about details in the reading, so scan back to find each answer. Answers unlock after "+DIVE_SECONDS+" seconds. Each one is worth 10 points.</p>"]
+ dive:["Deep Dive","<p>Read all three sections before answering. The questions are about details in the reading, so scan back to find each answer. Answers unlock once you\u2019ve had time to read it all. Each one is worth 10 points.</p>"]
 };
 function helpContext(){
   if(CUR_SCREEN==="lesson"&&OR&&$("lTitle").textContent==="Course orientation") return ["Orientation","<p>This tour explains what the course is about and what is expected of you. Read each step, then answer the three quick‑check questions to start week 1. You can open it again later from Help.</p>"];

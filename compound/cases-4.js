@@ -25,11 +25,11 @@ C("16-2","The T-shirt business",[
 ]);
 
 C("16-3","Markup or margin?",[
- ["Two numbers","Isaac bought used bikes for $100, fixed them up and sold them for $150. His friend said his markup was 50%. His sister said his margin was about 33%. They argued about who was right."],
+ ["Two numbers","Isaac bought used bikes for $100, fixed them up and sold them for $150. His friend said his markup was 50%. His brother said his margin was about 33%. They argued about who was right."],
  ["Both were right","Markup compares the profit to the cost: $50 profit on a $100 cost is 50%. Margin compares the profit to the selling price: $50 on a $150 price is about 33%. They describe the same sale from two different starting points."],
  ["Why it matters","Isaac learned that businesses must be careful which one they mean. If a manager says 'we need a 40% margin' and an employee prices items with a 40% markup instead, the business will earn less than planned. Markup is always the bigger number for the same sale."]
 ],[
- ["Why did Isaac's friend and sister give different numbers?","Markup and margin start from different numbers","One of them did the math on the bikes wrong","They were talking about two different bikes","Margin is always zero for used products","Markup uses cost; margin uses price.","Reread 'Both were right.'"],
+ ["Why did Isaac's friend and brother give different numbers?","Markup and margin start from different numbers","One of them did the math on the bikes wrong","They were talking about two different bikes","Margin is always zero for used products","Markup uses cost; margin uses price.","Reread 'Both were right.'"],
  ["What does markup compare profit to?","The cost","The selling price","Total sales for the year","The tax","Markup is profit divided by cost.","Reread 'Both were right.'"],
  ["Why can confusing the two be costly for a business?","Pricing with markup instead of margin earns less than planned","Using margin instead of markup raises the business's taxes","Customers refuse to buy from stores that use markup","Mixing the two up is against the law in most states","Markup is bigger, so using it for a margin target falls short.","Reread 'Why it matters.'"],
  ["Profit margin is profit divided by:","The selling price","The cost","The number of items","The owner's salary","Margin is measured against the price.","Margin uses the price."],
@@ -37,12 +37,12 @@ C("16-3","Markup or margin?",[
 ]);
 
 C("17-1","The top of the statement",[
- ["The bakery","Ben's aunt ran a small bakery. Her accountant gave her a yearly income statement. The first line was revenue: $250,000 from selling bread, cakes and coffee. She was proud of that number."],
- ["Cost of goods sold","The next line was cost of goods sold: $100,000 for flour, butter, sugar, coffee beans and packaging. These were the costs directly tied to making what she sold. Subtracting them from revenue gave her gross profit: $150,000."],
- ["What gross profit means","Ben's aunt learned that gross profit shows how much money her products themselves make before paying rent, wages for the front counter and other running costs. If her gross profit was too thin, no amount of cost-cutting elsewhere could save the business."]
+ ["The bakery","Ben's uncle ran a small bakery. His accountant gave him a yearly income statement. The first line was revenue: $250,000 from selling bread, cakes and coffee. He was proud of that number."],
+ ["Cost of goods sold","The next line was cost of goods sold: $100,000 for flour, butter, sugar, coffee beans and packaging. These were the costs directly tied to making what he sold. Subtracting them from revenue gave him gross profit: $150,000."],
+ ["What gross profit means","Ben's uncle learned that gross profit shows how much money his products themselves make before paying rent, wages for the front counter and other running costs. If his gross profit was too thin, no amount of cost-cutting elsewhere could save the business."]
 ],[
  ["What was the first line of the income statement?","Revenue","Net income","Taxes","Rent","Revenue is the top line.","Reread 'The bakery.'"],
- ["Which costs count as cost of goods sold?","Costs directly tied to making what she sold","Rent, insurance and electricity for the shop","The owner's salary and her vacation costs","Advertising and the bakery's website","COGS covers ingredients and packaging used in products.","Reread 'Cost of goods sold.'"],
+ ["Which costs count as cost of goods sold?","Costs directly tied to making what he sold","Rent, insurance and electricity for the shop","The owner's salary and his vacation costs","Advertising and the bakery's website","COGS covers ingredients and packaging used in products.","Reread 'Cost of goods sold.'"],
  ["Why does gross profit matter so much?","It shows how much the products themselves earn","It's the same number as net income","It already includes all the taxes owed","It only matters for very large companies","Thin gross profit can't support the rest of the business.","Reread 'What gross profit means.'"],
  ["Gross profit is:","Revenue minus cost of goods sold","Revenue minus all expenses and taxes","Net income plus the taxes that were paid","Total sales multiplied by two","It's what's left after the direct cost of products.","The first subtraction on the statement."],
  ["An income statement shows a business's:","Revenue, costs and profit over a period of time","Assets and debts on one single day","Bank account numbers and balances","Employees' names and job titles","It covers a period, like a year.","Income over time."]
@@ -50,7 +50,7 @@ C("17-1","The top of the statement",[
 
 C("17-2","Wearing out the oven",[
  ["Running costs","After gross profit, the bakery's income statement listed operating expenses: rent, wages for staff, electricity, insurance and advertising. These were the costs of running the business that weren't tied to a single loaf of bread."],
- ["Depreciation","One line confused Ben: depreciation, $5,000. His aunt hadn't written a $5,000 check for it. The accountant explained that she had bought a $50,000 oven expected to last 10 years. Instead of counting the whole cost in one year, the business spreads it out, $5,000 a year, because the oven gets used up a little each year."],
+ ["Depreciation","One line confused Ben: depreciation, $5,000. His uncle hadn't written a $5,000 check for it. The accountant explained that he had bought a $50,000 oven expected to last 10 years. Instead of counting the whole cost in one year, the business spreads it out, $5,000 a year, because the oven gets used up a little each year."],
  ["Operating income","Subtracting operating expenses, including depreciation, from gross profit gave operating income. This number shows how well the business does at its main job, before interest on loans and taxes. Investors watch it closely because it shows whether the core business is healthy."]
 ],[
  ["Why was there a depreciation line if no check was written?","The oven's cost is spread over its useful life","The accountant made a mistake in the statement","The oven was stolen and had to be replaced","It's a tax refund the bakery received that year","Depreciation spreads a big purchase over the years it's used.","Reread 'Depreciation.'"],
@@ -62,12 +62,12 @@ C("17-2","Wearing out the oven",[
 
 C("17-3","Profit on paper",[
  ["The bottom line","At the bottom of the bakery's income statement were two more lines: interest on a business loan and income taxes. After subtracting both, the final number was net income, often called 'the bottom line.' That year it was $18,000."],
- ["Profit but no cash","Ben was confused when his aunt said she was short on cash, even though the statement showed a profit. The accountant explained that a large catering client hadn't paid its $15,000 bill yet. The sale counted as revenue, but the cash hadn't arrived. A business can be profitable on paper and still struggle to pay its bills."],
- ["Reading the whole thing","Ben's aunt learned to read the statement from top to bottom like a story: what came in, what it cost to make, what it cost to run, what she owed in interest and taxes, and what was left. Each line answered a different question about the business."]
+ ["Profit but no cash","Ben was confused when his uncle said he was short on cash, even though the statement showed a profit. The accountant explained that a large catering client hadn't paid its $15,000 bill yet. The sale counted as revenue, but the cash hadn't arrived. A business can be profitable on paper and still struggle to pay its bills."],
+ ["Reading the whole thing","Ben's uncle learned to read the statement from top to bottom like a story: what came in, what it cost to make, what it cost to run, what he owed in interest and taxes, and what was left. Each line answered a different question about the business."]
 ],[
  ["What is 'the bottom line'?","Net income, after all expenses, interest and taxes","Total revenue, before any expenses come out","Gross profit, after the cost of goods sold","The amount still owed on the business loan","It's the last line: what's left at the end.","Reread 'The bottom line.'"],
- ["Why was the aunt short on cash despite a profit?","A client hadn't paid a large bill yet","She spent the profit on a family vacation","Her taxes were doubled that year by mistake","Her bank closed her account without warning","Revenue was counted but the cash hadn't arrived.","Reread 'Profit but no cash.'"],
- ["What did Ben's aunt learn about reading the statement?","Each line answers a different question, top to bottom","Only the first line, revenue, really matters","Only the last line, net income, really matters","The statement is impossible for owners to understand","It tells a story from sales to what's left.","Reread 'Reading the whole thing.'"],
+ ["Why was the uncle short on cash despite a profit?","A client hadn't paid a large bill yet","He spent the profit on a family vacation","His taxes were doubled that year by mistake","His bank closed his account without warning","Revenue was counted but the cash hadn't arrived.","Reread 'Profit but no cash.'"],
+ ["What did Ben's uncle learn about reading the statement?","Each line answers a different question, top to bottom","Only the first line, revenue, really matters","Only the last line, net income, really matters","The statement is impossible for owners to understand","It tells a story from sales to what's left.","Reread 'Reading the whole thing.'"],
  ["Net income is:","What's left after all expenses, interest and taxes","Revenue before any costs are taken out","The same as gross profit on the statement","The cash a business has in the bank","It's the final profit number.","The bottom line."],
  ["A business can show a profit but still run short of cash because:","Customers may not have paid yet","Profits are always fake","Cash and profit are the same thing","Banks hold profits for a year","Profit counts sales when made, not when paid.","When does cash actually arrive?"]
 ]);
@@ -147,11 +147,11 @@ C("19-3","The big discount",[
 C("20-1","Opening day",[
  ["The dream","Noah wanted to start a small business making custom phone stands with a 3D printer. Before selling a single stand, he listed his startup costs: a 3D printer ($600), design software ($100), a starting supply of filament ($80) and a small website ($120)."],
  ["Unit cost","For each stand, Noah figured his unit cost: filament ($1.50), packaging ($0.50) and shipping supplies ($1.00), for $3 total. He planned to sell each stand for $15, leaving $12 to cover his startup costs and then to become profit."],
- ["Forgotten costs","Noah's mother asked about printing failures, website fees each month and payment processing fees. He added them in. A realistic business plan, she said, includes the costs you don't want to think about, because they always show up."]
+ ["Forgotten costs","Noah's father asked about printing failures, website fees each month and payment processing fees. He added them in. A realistic business plan, he said, includes the costs you don't want to think about, because they always show up."]
 ],[
  ["What was Noah's total startup cost?","$900","$600","$3","$15","$600 + $100 + $80 + $120.","Add the four startup costs."],
  ["How much did each stand earn toward covering costs?","$12","$15","$3","$900","$15 price minus $3 unit cost.","Price minus unit cost."],
- ["What did Noah's mother warn him about?","Including the costs you don't want to think about","Charging customers too little for each stand","Buying a printer that was bigger than he needed","Hiring employees before he made his first sale","Failures, fees and processing costs add up.","Reread 'Forgotten costs.'"],
+ ["What did Noah's father warn him about?","Including the costs you don't want to think about","Charging customers too little for each stand","Buying a printer that was bigger than he needed","Hiring employees before he made his first sale","Failures, fees and processing costs add up.","Reread 'Forgotten costs.'"],
  ["Startup costs are:","One-time costs needed before a business can open","Costs paid each time a single unit is sold","The monthly rent on a store or an office","Taxes owed on profits at the end of the year","They come before the first sale.","Before opening day."],
  ["Unit cost is:","The cost to produce one item","The total cost of starting a business","The selling price","The owner's salary","It's the cost per unit.","Per one item."]
 ]);

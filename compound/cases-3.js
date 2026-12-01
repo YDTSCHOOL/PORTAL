@@ -49,13 +49,13 @@ C("12-1","Lending to the city",[
 ]);
 
 C("12-2","The bond nobody wanted",[
- ["Last year's bond","Isaac's aunt bought a 10-year bond last year that paid 3% interest. This year, interest rates rose, and new bonds just like hers were paying 5%. She needed cash and tried to sell her bond to another investor."],
- ["The problem","No one wanted to pay full price for a bond paying 3% when they could buy a new one paying 5%. To sell it, she had to lower her price until the deal was as good as a new bond. Her bond's price fell because interest rates rose."],
- ["The rule","Isaac learned the seesaw rule of bonds: when interest rates go up, existing bond prices go down; when rates go down, existing bond prices go up. If his aunt had held the bond to maturity, she would still get her full face value back. The price only mattered because she had to sell early."]
+ ["Last year's bond","Isaac's uncle bought a 10-year bond last year that paid 3% interest. This year, interest rates rose, and new bonds just like his were paying 5%. He needed cash and tried to sell his bond to another investor."],
+ ["The problem","No one wanted to pay full price for a bond paying 3% when they could buy a new one paying 5%. To sell it, he had to lower his price until the deal was as good as a new bond. His bond's price fell because interest rates rose."],
+ ["The rule","Isaac learned the seesaw rule of bonds: when interest rates go up, existing bond prices go down; when rates go down, existing bond prices go up. If his uncle had held the bond to maturity, he would still get his full face value back. The price only mattered because he had to sell early."]
 ],[
- ["Why did the aunt's bond lose value?","New bonds paid a higher rate","The town that issued it went bankrupt","Her bond turned out to be counterfeit","Bonds always lose value after one year","Buyers prefer the new 5% bonds, so hers had to sell cheaper.","Reread 'The problem.'"],
+ ["Why did the uncle's bond lose value?","New bonds paid a higher rate","The town that issued it went bankrupt","His bond turned out to be counterfeit","Bonds always lose value after one year","Buyers prefer the new 5% bonds, so his had to sell cheaper.","Reread 'The problem.'"],
  ["When interest rates rise, existing bond prices:","Fall","Rise","Stay the same","Double","It's the seesaw rule.","Reread 'The rule.'"],
- ["How could the aunt have avoided the loss?","By holding the bond to maturity","By selling sooner","By buying more 3% bonds","By asking for a higher rate","At maturity she'd get the full face value back.","Reread the end."],
+ ["How could the uncle have avoided the loss?","By holding the bond to maturity","By selling sooner","By buying more 3% bonds","By asking for a higher rate","At maturity he'd get the full face value back.","Reread the end."],
  ["Bond prices and interest rates usually move:","In opposite directions","In the same direction","Randomly with no pattern","Only when stocks fall","Higher rates mean lower prices for older bonds.","Picture a seesaw."],
  ["If interest rates fall, an older bond with a higher rate becomes:","More valuable","Worthless","Less valuable","Illegal to sell","Its higher payments are now more attractive.","Would buyers want a higher-paying older bond?"]
 ]);
@@ -86,11 +86,11 @@ C("13-1","Pooling money",[
 
 C("13-2","Beat the market or be the market?",[
  ["The stock picker","Ethan's uncle paid a fund manager to pick stocks that would beat the market. Some years the fund did better than the S&P 500. Most years it did a little worse, especially after its fees were taken out."],
- ["The index fund","Ethan's aunt took a different approach. She bought an index fund that simply owned all the stocks in the S&P 500. It never tried to beat the market. It just matched it, minus a very small fee. Over 20 years, her fund grew more than his."],
+ ["The index fund","Ethan's older brother took a different approach. He bought an index fund that simply owned all the stocks in the S&P 500. It never tried to beat the market. It just matched it, minus a very small fee. Over 20 years, his fund grew more than the uncle's."],
  ["What studies show","Ethan read that over long periods, most actively managed funds fail to beat their index after fees. That's why many experts suggest low-cost index funds for most people. An ETF, or exchange-traded fund, is similar to an index fund but trades on an exchange all day like a stock."]
 ],[
  ["Why did the uncle's fund usually trail the market?","It often did a little worse, especially after fees","It was against the rules for the fund to own any stocks","The market was closed for part of each year","His manager wasn't allowed to buy or sell","Fees and missed picks dragged it below the index.","Reread 'The stock picker.'"],
- ["What was the aunt's strategy?","Match the market with a low-cost index fund","Pick a few hot stocks she read about","Keep all her money in a savings account","Trade stocks every day to beat the market","She aimed to match the market, not beat it.","Reread 'The index fund.'"],
+ ["What was the older brother's strategy?","Match the market with a low-cost index fund","Pick a few hot stocks he read about","Keep all his money in a savings account","Trade stocks every day to beat the market","He aimed to match the market, not beat it.","Reread 'The index fund.'"],
  ["How is an ETF different from a regular index mutual fund?","It trades on an exchange all day like a stock","It holds no investments, only cash in a bank","It only owns bonds, never any stocks at all","It never charges any fees to its investors","ETFs trade throughout the day.","Reread 'What studies show.'"],
  ["An index fund tries to:","Match the performance of a market index","Beat the market every year by picking stocks","Avoid owning any stocks during a downturn","Own only the best companies in the index","It copies an index instead of picking stocks.","Match or beat?"],
  ["Over long periods, most actively managed funds:","Fail to beat their index after fees","Beat their index by a wide margin","Double in value every few years","Charge no fees to their investors","Research shows most active funds trail their benchmark.","What did the studies show?"]
@@ -101,7 +101,7 @@ C("13-3","The 1% that cost a fortune",[
  ["Forty years later","Both funds earned the same 7% a year before fees. After 40 years, the low-cost fund had grown to roughly $147,000. The high-cost fund had grown to about $103,000. The 1% fee had taken more than $40,000, even though it sounded tiny each year."],
  ["Why it matters","Owen realized that fees compound too. Every dollar paid in fees is a dollar that stops growing forever. He decided that when choosing any fund, the expense ratio would be one of the first numbers he checked."]
 ],[
- ["Why did one neighbor end up with much less?","Her fund charged much higher yearly fees","She invested much less money than he did","Her fund owned riskier and worse stocks","She sold her fund early in a panic","Same stocks, same return; only the fees differed.","Reread 'Two funds.'"],
+ ["Why did one neighbor end up with much less?","His fund charged much higher yearly fees","He invested much less money than his neighbor","His fund owned riskier and worse stocks","He sold his fund early in a panic","Same stocks, same return; only the fees differed.","Reread 'Two funds.'"],
  ["About how much did the 1% fee cost over 40 years?","More than $40,000","About $100","Exactly $10,000","Nothing","The gap between the two funds was over $40,000.","Compare the two ending amounts."],
  ["Why do fees hurt so much over time?","Fee money stops growing, and that loss compounds","Fees are charged only once, when you first buy in","Fees rise every year by law until the fund is closed","Fees are paid by the government, not by investors","Lost dollars lose all their future growth too.","Reread 'Why it matters.'"],
  ["A fund's expense ratio is:","The percent of your investment charged each year to run the fund","The percent your fund earned last year, after all of its costs","The price of one share of the fund on the day you buy it","A tax charged on dividends that the fund pays to investors","It's the yearly cost of owning the fund.","It's a cost, not a return."],
@@ -133,13 +133,13 @@ C("14-2","All eggs in one basket",[
 ]);
 
 C("14-3","Stay the course",[
- ["The plan","Leo's aunt invested $300 every month into an index fund, no matter what the market did. When prices were high, her $300 bought fewer shares. When prices fell, it bought more. That strategy is called dollar-cost averaging."],
- ["Drifting","Her plan was 70% stocks and 30% bonds. After a few strong years for stocks, her mix had drifted to 85% stocks. That meant more risk than she wanted. Once a year, she sold some stocks and bought bonds to get back to 70/30. That's called rebalancing."],
- ["The hard part","Leo noticed that rebalancing meant selling what had gone up and buying what had lagged. It felt backwards, but it forced her to buy low and sell high. 'The plan works,' she told him, 'as long as I don't let my feelings make the decisions.'"]
+ ["The plan","Leo's uncle invested $300 every month into an index fund, no matter what the market did. When prices were high, his $300 bought fewer shares. When prices fell, it bought more. That strategy is called dollar-cost averaging."],
+ ["Drifting","His plan was 70% stocks and 30% bonds. After a few strong years for stocks, his mix had drifted to 85% stocks. That meant more risk than he wanted. Once a year, he sold some stocks and bought bonds to get back to 70/30. That's called rebalancing."],
+ ["The hard part","Leo noticed that rebalancing meant selling what had gone up and buying what had lagged. It felt backwards, but it forced him to buy low and sell high. 'The plan works,' he told him, 'as long as I don't let my feelings make the decisions.'"]
 ],[
- ["What happens when the aunt invests $300 while prices are low?","She buys more shares","She buys fewer shares","She buys none","Her fund closes","Lower prices mean the same dollars buy more shares.","Reread 'The plan.'"],
- ["Why did the aunt rebalance?","Her mix drifted to more stocks and more risk than she wanted","She wanted to stop investing and move everything to cash","Her fund company required her to rebalance every month","Bonds were about to be banned for retirement accounts","Rebalancing restores the planned mix.","Reread 'Drifting.'"],
- ["Why did rebalancing feel 'backwards' to Leo?","It meant selling what had done well and buying what had lagged","It meant buying only stocks and selling all of her bonds","It doubled the fees she paid on every investment she had","It required her to make trades every single day of the year","But that's exactly buying low and selling high.","Reread 'The hard part.'"],
+ ["What happens when the uncle invests $300 while prices are low?","He buys more shares","He buys fewer shares","He buys none","His fund closes","Lower prices mean the same dollars buy more shares.","Reread 'The plan.'"],
+ ["Why did the uncle rebalance?","His mix drifted to more stocks and more risk than he wanted","He wanted to stop investing and move everything to cash","His fund company required him to rebalance every month","Bonds were about to be banned for retirement accounts","Rebalancing restores the planned mix.","Reread 'Drifting.'"],
+ ["Why did rebalancing feel 'backwards' to Leo?","It meant selling what had done well and buying what had lagged","It meant buying only stocks and selling all of his bonds","It doubled the fees he paid on every investment he had","It required him to make trades every single day of the year","But that's exactly buying low and selling high.","Reread 'The hard part.'"],
  ["Dollar-cost averaging means:","Investing the same amount at regular times no matter the price","Buying only when prices are low and waiting when they're high","Putting all of your money in at once and never adding more","Selling everything once a year and starting over from cash","Regular, fixed investments smooth out timing.","The amount stays the same."],
  ["Rebalancing a portfolio means:","Adjusting it back to your planned mix of investments","Closing the account and moving to a new one","Buying only the best performer from last year","Leaving it alone for 20 years without checking","It brings drifted investments back to target.","Think of balance."]
 ]);
@@ -171,7 +171,7 @@ C("15-2","A year of news",[
 C("15-3","The forty-year plan",[
  ["Two futures","Avi's teacher showed two versions of the same person. Both invested $400 a month for 40 years. Version one used a low-cost index fund and never sold in a panic. Version two picked expensive funds and sold during two big market drops, buying back later at higher prices."],
  ["The gap","Version one ended with far more money. The difference came from two habits: keeping costs low and staying invested. Neither required being a genius. Both required patience and discipline."],
- ["Keeping the plan alive","The teacher said a 40-year plan needs checkups. Once a year, check that you're still saving, that your mix matches your goals and that your fees are low. Then leave it alone. The most powerful force in your plan, she said, is time, and the biggest threat is your own reactions."]
+ ["Keeping the plan alive","The teacher said a 40-year plan needs checkups. Once a year, check that you're still saving, that your mix matches your goals and that your fees are low. Then leave it alone. The most powerful force in your plan, he said, is time, and the biggest threat is your own reactions."]
 ],[
  ["Which two habits made version one so much richer?","Low costs and staying invested","Picking hot stocks and trading often","Selling during drops","Using expensive funds","Patience and low fees beat cleverness.","Reread 'The gap.'"],
  ["How often did the teacher suggest checking the plan?","Once a year","Every hour","Never","Every day","A yearly checkup, then leave it alone.","Reread 'Keeping the plan alive.'"],

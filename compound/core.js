@@ -4,9 +4,11 @@
 const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL project
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
-const PASS_MARK = 80;      // quiz percent needed to open the next week
-const VERSION = "3.4 (Nov 2026)";
-const MASTERY = 70;       // practice percent needed for a day to count
+const PASS_MARK = 90;      // quiz percent needed to open the next week
+const VERSION = "4.1 (Dec 2026)";
+const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
+const MASTERY = 90;       // practice percent needed for a day to count
+const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads
 const STEP_SECONDS = 8;   // a new lesson step must stay on screen this long
 const DIVE_SECONDS = 40;  // reading time before Deep Dive answers can be checked
 const WEEKLY_GOAL = 4;    // lesson days per week
@@ -21,6 +23,7 @@ const PRACTICE_CONCEPT = 2; // decision and concept questions per lesson day (pi
 const CASE_SECONDS = 45;    // reading time before the first Case File question can be checked
 const QUIZ_CALC = 0;        // weekly quiz: typed calculation problems; the rest are reading and decision questions
 const QV = 3;               // question-set version, so a lesson saved under the old setup restarts cleanly
+const READ_WPS = 4;          // reading speed for the timers: 4 words a second (240 a minute). Longer pages stay locked longer.
 const WATCH_REQUIRED = 0.85; // share of a video that must be played before the lesson unlocks
 
 /* ================= Helpers ================= */
@@ -86,3 +89,5 @@ const CASES = {};    // Case Files, keyed "week-day" (cases-*.js)
    Questions 4 and 5 stand on their own (no names from the story) so the weekly quiz can use them. */
 function C(k, title, sections, qs){ CASES[k] = {title, sections, qs:qs.map(a=>({q:a[0],choices:a.slice(1,5),why:a[5],hint:a[6]}))}; }
 function addWeek(n, W){ WEEKS[n-1] = W; }
+/* Seconds a page must stay open: long enough to actually read it, never less than the floor */
+const readSecs = (text, floor) => Math.max(floor, Math.round(String(text).split(/\s+/).filter(Boolean).length / READ_WPS));

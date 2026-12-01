@@ -275,8 +275,8 @@ const W25 = {title:"Capstone: a lifetime financial plan", sub:"Everything in one
   {h:"Your plan, your choices", t:`<p>You now know more about money than most adults. The math was the easy part. The hard part is the habits: spend less than you earn, avoid expensive debt, invest early and patiently, protect what you build, and review the plan every year.</p>`,
    b:()=>work("The whole course in five rules",["Spend less than you earn","Avoid expensive debt","Start investing early, keep costs low","Protect what you build","Review the plan every year"])}
  ], practice:["cap_life","rt_nest","pj2_future","cap_mc","cap_life","gl_future_cost","er_long","cap_life","cap_mc","rt_nest"]},
- {quiz:true, title:"Final exam", desc:`10 questions from the whole course, ${PASS_MARK}% completes it`, steps:[
-  {h:"Before the final", t:`<p>Ten questions from across the whole course. No hints, one try each. You need ${PASS_MARK}% to complete Compound.</p>`,
+ {quiz:true, title:"Final exam", desc:`10 questions from the whole course, ${PASS_MARK}% opens Compound Advanced`, steps:[
+  {h:"Before the final", t:`<p>Ten questions from across the whole course. No hints, one try each. You need ${PASS_MARK}% to finish the core course and open Compound Advanced: ten more weeks at a high school and college level.</p>`,
    b:()=>`<div class="board"><h4>The course in one table</h4><table><tr><td>Money and time</td><td>compound interest, present value</td></tr><tr><td>Earning and borrowing</td><td>paychecks, budgets, loans, credit</td></tr><tr><td>Investing</td><td>stocks, bonds, funds, diversification</td></tr><tr><td>Business</td><td>profit, statements, break‑even</td></tr><tr><td>A plan for life</td><td>taxes, insurance, big purchases, goals</td></tr></table></div>`}
  ], quizFrom:["ci_amount","net_pay","ln_pmt","cs_util_total","port_ret","er_long","be_units","tx_bracket","home_pmt","cap_life","cap_mc","rt_nest"]}
 ]};

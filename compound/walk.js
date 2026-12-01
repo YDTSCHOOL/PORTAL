@@ -3,7 +3,7 @@
    and problem generators, so every day has one and the numbers are new each time.
    Optional read-aloud uses the Chromebook's built-in voice, and only a male voice. */
 
-const walkable = (w,d) => { const W=WEEKS[w-1]; return !!(USE_WALKTHROUGHS && W && W.days && W.days[d-1] && !W.days[d-1].quiz); };
+const walkable = (w,d) => { const W=WEEKS[w-1]; return !!(USE_WALKTHROUGHS && W && W.days && W.days[d-1] && !W.days[d-1].quiz && !W.days[d-1].noWalk); };
 const hasWalk  = (w,d) => walkable(w,d) && !hasVid(w,d);
 
 /* ---------- Building the scenes ---------- */

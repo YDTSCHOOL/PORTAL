@@ -1,4 +1,5 @@
-/* Khan Academy videos, all narrated by Sal Khan (Finance & Capital Markets).
+/* Khan Academy videos, all narrated by Sal Khan (Finance & Capital Markets),
+   except the Bitcoin video (26-5), narrated by Zulfikar Ramzan. Male presenters only.
    Keyed "week-day". Days without an entry have no video.
    To add one later: copy a line, change the key, the YouTube id, the title and the two prompts. */
 const VIDEOS = {
@@ -46,5 +47,30 @@ const VIDEOS = {
  "23-3":{id:"QA2TBiIsdT0", title:"What happens when housing depreciates", listen:["What happens to the owner's equity when home prices fall?","Why does a small down payment make a price drop riskier?"]},
  "24-3":{id:"UV8kgqk_DAY", title:"Traditional IRAs", listen:["How does a traditional IRA lower your taxes now?","What happens if you take the money out early?"]},
  "4-2":{id:"iIBQm3me8cs", title:"Calculating state taxes and take‑home pay", listen:["Follow each step from salary to take‑home pay.","Which taxes come out along the way?"], note:"Tax rates in older videos can differ from today's. The method is what matters."},
- "4-3":{id:"OGVJfcSckUs", title:"Basics of US income tax rate schedule", listen:["Why doesn't the top tax rate apply to all of a person's income?","How is tax figured one bracket at a time?"], note:"Tax rates in older videos can differ from today's. The method is what matters."}
+ "4-3":{id:"OGVJfcSckUs", title:"Basics of US income tax rate schedule", listen:["Why doesn't the top tax rate apply to all of a person's income?","How is tax figured one bracket at a time?"], note:"Tax rates in older videos can differ from today's. The method is what matters."},
+ /* Compound Advanced, weeks 26-35 */
+ "26-2":{id:"3mUi9IZb4T4", title:"Overview of fractional reserve banking", listen:["How does one deposit turn into several deposits across the banking system?", "What keeps the process from growing forever?"]},
+ "26-3":{id:"wDuCOxDxMzY", title:"Fed open market operations", listen:["What does the Fed buy or sell to change the amount of reserves?", "How does that move the federal funds rate?"]},
+ "26-4":{id:"kc_HjPT4NKo", title:"Quantitative easing", listen:["How is QE different from normal open market operations?", "What happens to the Fed's balance sheet when it buys bonds?"]},
+ "26-5":{id:"EA0LkCkvUeU", title:"Bitcoin: what is it?", listen:["What problem does Bitcoin's public ledger solve?", "Who keeps the ledger, and why can't one person change it?"]},
+ "27-1":{id:"Hfz1bwK5C4o", title:"Circular flow of income and expenditures", listen:["Follow the money around Sal's one-person island economy.", "Why do spending, income and output all add up to the same total?"]},
+ "27-2":{id:"lBDT2w5Wl84", title:"Real GDP and nominal GDP", listen:["How can GDP rise even if no more is produced?", "How does using base-year prices fix that?"]},
+ "27-5":{id:"bTz_tx460EY", title:"Stagflation", listen:["How can a supply shock raise prices and unemployment at the same time?", "Why was 1973 the classic example?"]},
+ "28-2":{id:"-05OfTp6ZEE", title:"Deficit and debt ceiling", listen:["What's the difference between the deficit and the debt?", "What does the debt ceiling actually limit?"], note:"Figures in this 2011 video are older than today's. The ideas are what matter."},
+ "28-3":{id:"b_cAxh44aNQ", title:"Introduction to the yield curve", listen:["How does Sal build the yield curve from bonds of different lengths?", "What does it mean when the curve slopes up?"]},
+ "29-1":{id:"itoNb1lb5hY", title:"Currency exchange introduction", listen:["What makes the price of one currency rise against another?", "Why does trade between two countries affect their exchange rate?"]},
+ "29-4":{id:"P2IWGlR1SHs", title:"Speculative attack on a currency", listen:["How does a central bank use reserves to hold up its currency?", "What happens when the reserves run out?"]},
+ "29-5":{id:"lA3sjWwu5-s", title:"Financial crisis in Thailand caused by speculative attack", listen:["How did a currency crisis turn into a banking crisis?", "Why did borrowing in dollars make it worse?"]},
+ "30-2":{id:"ZUEjRYe7MRk", title:"Bailout 1: Liquidity vs. solvency", listen:["What is the difference between being illiquid and being insolvent?", "Which problem can a short-term loan fix?"]},
+ "30-3":{id:"8IR5LefXVPY", title:"The housing price conundrum", listen:["Why did Sal think housing prices had outrun incomes and rents?", "What role did easy lending play?"]},
+ "30-4":{id:"TEfyIsDRGCk", title:"Collateralized debt obligation overview", listen:["How do tranches give different investors different risks from the same loans?", "Who gets paid first, and who absorbs losses first?"]},
+ "30-5":{id:"ccaCl1GKdJ0", title:"Credit default swaps (CDS) intro", listen:["How is a credit default swap like insurance?", "Why could selling too many of them sink a company like AIG?"]},
+ "31-4":{id:"pa92UdJCaos", title:"Enterprise value", listen:["Why add debt and subtract cash to value a whole company?", "How can two companies with the same market cap have different enterprise values?"]},
+ "32-2":{id:"jAOtWm_WZiE", title:"Basic shorting", listen:["Walk through each step of a short sale.", "Why is a short seller's possible loss unlimited?"]},
+ "32-3":{id:"zAkMhEqWFF0", title:"Is short selling bad?", listen:["What arguments does Sal give for and against short sellers?", "Who has an incentive to say good things about a stock, and who to scrutinize it?"]},
+ "32-4":{id:"nnl3x1wo25g", title:"American call options", listen:["What right does a call option give its owner?", "How does the stock price at expiration decide the call's value?"]},
+ "32-5":{id:"3g6P0lRXotI", title:"Futures introduction", listen:["How is a futures contract a standardized forward contract?", "Why would a farmer want one?"]},
+ "34-2":{id:"ywOr4OYqXOs", title:"An IPO", listen:["What do the underwriters do in Sal's sock-company IPO?", "Where does the money raised in the IPO go?"]},
+ "34-4":{id:"LVMLs2z1JYg", title:"Basic leveraged buyout (LBO)", listen:["How much of the purchase is paid with borrowed money?", "How does paying down debt grow the buyers' equity?"]},
+ "34-5":{id:"mxVWyzzMOXM", title:"Chapter 11: Bankruptcy restructuring", listen:["How does the company keep operating during Chapter 11?", "Who ends up owning the company after the restructuring?"]}
 };
