@@ -71,6 +71,49 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#1d2440 0,transparent
 .track{position:relative;border-radius:14px;overflow:hidden;background:#0b0e18;margin-bottom:12px;aspect-ratio:16/8.4;border:1px solid var(--line)}
 .track canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .lbl{display:block;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 6px}
+.modes{margin-top:4px}
+.rcard{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px;margin:4px 0 8px}
+.rcard.big{grid-template-columns:150px 1fr}
+.rcard svg{border-radius:8px;display:block}
+.rcard b{display:block;font-size:18px;line-height:1.2}
+.rcard small{display:block;font-size:13px}
+.rcard .best{color:var(--amber);margin-top:3px}
+.rgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:330px;overflow-y:auto;padding-right:4px}
+.rgrid button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:4px 4px 6px;text-align:center;line-height:1.15;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.rgrid button svg{border-radius:7px;display:block}
+.rgrid button b{font-size:12.5px}
+.rgrid button small{font-size:11px;color:var(--muted)}
+.rgrid button[aria-pressed="true"]{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.rgrid button:disabled{opacity:.45;cursor:not-allowed}
+.rgrid button:disabled svg{filter:grayscale(1) brightness(.6)}
+.sdots{display:flex;gap:5px;align-items:center;margin:2px 0 8px;flex-wrap:wrap}
+.sdots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+.sdots i.ok{background:var(--good);border-color:var(--good)}
+.sdots i.on{border-color:var(--amber);background:var(--amber-soft)}
+.sdots small{margin-left:6px}
+.stand{width:100%;border-collapse:collapse;font-size:14.5px;margin-bottom:6px}
+.stand td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.stand td:first-child{width:22px;color:var(--muted)}
+.stand td:last-child{text-align:right;font-weight:700}
+.stand tr.me td{color:var(--amber);font-weight:700}
+.stand .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px;border:1px solid rgba(255,255,255,.3)}
+.seasons{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.newseason summary{cursor:pointer;color:var(--muted);font-size:14px;margin:4px 0}
+.seasonend{background:var(--panel2);border:1px solid var(--amber);border-radius:12px;padding:12px;margin:6px 0 10px}
+.league{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 10px}
+.league .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.league small{display:block;margin-top:6px;font-size:13px;line-height:1.4}
+.kradio{margin:8px 0 0;padding:8px 12px;border-left:3px solid var(--amber);background:var(--panel2);border-radius:0 8px 8px 0;font-size:15px}
+.cratebtn{width:100%;margin-top:8px;background:linear-gradient(90deg,#e0b21c,#f08a1c);color:#16171c}
+.crate{display:inline-block;margin:6px 0}
+.crate.shake svg{animation:cshake 1.2s ease-in-out infinite}
+.crate.open svg{animation:cpop .5s ease-out}
+@keyframes cshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(2deg)}}
+@keyframes cpop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.notebox{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;font-size:16.5px;line-height:1.55}
+.notebox ol{margin:6px 0 0;padding-left:22px}
+@media (max-width:900px){.rgrid{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion: reduce){.crate svg{animation:none!important}}
 .tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tracks button{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:4px 4px 6px;text-align:center;line-height:1.15;display:flex;flex-direction:column;gap:3px;overflow:hidden}
 .tracks button svg{border-radius:7px;display:block}
@@ -194,7 +237,7 @@ h3.sec{font-family:"Big Shoulders Display","Barlow",sans-serif;font-weight:800;f
 .chal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .scene{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 .av{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--panel2);border:2px solid var(--line)}
-.av.dovid{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.av.ezra{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
 .bubble{background:var(--panel);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:12px 14px;font-size:18px}
 .bubble b.who{display:block;font-size:13.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
 .vis{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;place-items:center;min-height:160px}
@@ -301,15 +344,6 @@ h3.sec{font-family:"Big Shoulders Display","Barlow",sans-serif;font-weight:800;f
 .flash{animation:flash .6s ease}
 @keyframes flash{0%{box-shadow:0 0 0 0 var(--good)}50%{box-shadow:0 0 0 6px var(--good)}100%{box-shadow:0 0 0 0 transparent}}
 
-/* scratch pad */
-.pad{position:fixed;right:16px;bottom:16px;width:min(440px,calc(100vw - 32px));height:min(520px,70vh);background:var(--panel);border:2px solid var(--line);border-radius:16px;z-index:30;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.pad[hidden]{display:none}
-.pad .ph{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
-.pad .ph b{margin-right:auto}
-.pad .ph button{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:5px 10px;font-size:14px}
-.pad .ph button[aria-pressed="true"]{border-color:var(--amber);background:var(--amber-soft)}
-.pad .pq{padding:6px 12px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
-.pad canvas{flex:1;width:100%;touch-action:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px;border-radius:0 0 14px 14px;cursor:crosshair}
 
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(8,10,18,.62);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
@@ -544,12 +578,6 @@ body[data-mode="teacher"] .tview{display:block}
 </section>
 <section class="tview" id="tview"></section>
 
-<div class="pad" id="pad" hidden>
-  <div class="ph"><b>Scratch pad</b>
-    <button id="pPen" aria-pressed="true">Pen</button><button id="pErase" aria-pressed="false">Eraser</button><button id="pClear">Clear</button><button id="pClose" aria-label="Close scratch pad">Close</button></div>
-  <div class="pq" id="padQ"></div>
-  <canvas id="padC"></canvas>
-</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -605,17 +633,20 @@ async function rpc(fn, args, keep){
   return r.json();
 }
 let TOKEN = null, NAME = '', DEMO = /[?&]demo\b/.test(location.search), dirty = false, pendingEv = [], saveT = null, saveChain = Promise.resolve(), lastAct = Date.now();
-const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'solo2' ? 'on his own, second try' : 'with Dovid’s help';
+const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'solo2' ? 'on his own, second try' : 'with Ezra’s help';
 function report(kind, d){
   const ev = {
     solve: () => ['solve', `${SK(d.skill).name}, level ${d.tier}: ${TIER_WORD(d.how)}`],
-    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Dovid, best combo ${d.best}, earned $${Math.round(d.earned)}`],
+    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Ezra, best combo ${d.best}, earned $${Math.round(d.earned)}`],
     coinrun: () => ['coinrun', `Coin run: ${d.coins} coins (+$${d.cash})`],
     lap: () => ['lap', `Drove lap ${d.lap} of ${d.laps}${d.time ? ` in ${fmtTime(d.time)}` : ''}${d.place ? `, running P${d.place}` : ''}`],
-    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Dovid'}[h])).join(', ')})`],
+    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
     khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${SK(d.skill).name}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
-    lesson: () => ['lesson', `Watched Dovid’s lesson: ${SK(d.skill).name}`],
+    notes: () => ['notes', `Opened pit notes: ${SK(d.skill).name}`],
+    crate: () => ['crate', `Opened a ${d.tier} mystery crate: ${d.got}`],
+    season: () => ['season', `${d.name} finished: place ${d.pos}, +$${d.prize}`],
+    lesson: () => ['lesson', `Watched Ezra’s lesson: ${SK(d.skill).name}`],
     unlock: () => ['unlock', `Showed he understands ${SK(d.after).name}. Unlocked ${SK(d.skill).name}`],
     fix: () => ['fix', `Note: ${d.msg}`],
     start: () => ['company', d.again ? `Started over with a new team, "${d.name}"` : `Named his racing team "${d.name}"`]
@@ -672,7 +703,7 @@ function checkClock(){
 setInterval(checkClock, 10000); setInterval(fetchLock, 60000);
 
 /* ----- sign in / out ----- */
-function showGate(){ document.body.dataset.mode = 'out'; $('#tview').innerHTML = ''; $('#gStage').innerHTML = garageSVG({look:{col:'#d23b2f', num:7, exhaust:true, wing:true, slicks:true}, team:'Apex Karts'}); closeModal(); closePad(); setClosedView(); if (!isClosed()) setTimeout(() => $('#inName').focus(), 50); }
+function showGate(){ document.body.dataset.mode = 'out'; $('#tview').innerHTML = ''; $('#gStage').innerHTML = garageSVG({look:{col:'#d23b2f', num:7, exhaust:true, wing:true, slicks:true}, team:'Apex Karts'}); closeModal(); setClosedView(); if (!isClosed()) setTimeout(() => $('#inName').focus(), 50); }
 async function signIn(){
   if (isClosed()) return setClosedView();
   const n = $('#inName').value.trim(), p = $('#inPin').value.trim(); $('#inErr').textContent = '';
@@ -1125,7 +1156,7 @@ const GEN = {
     if (t === 1){ const n = pick([4,5]), m = rnd(60,140); let vals; do { vals = Array.from({length:n-1}, () => m + rnd(-30,30)); vals.push(m*n - vals.reduce((a,b) => a+b, 0)); } while (vals[n-1] < 20 || vals[n-1] > 220);
       const sum = m*n;
       return {scene:`Fans at each race of the ${pick(['spring','summer','fall'])} series: ${vals.join(', ')}.`, ask:'What’s the average (mean) per race?', ans:m, post:'fans', vis:visNights(vals),
-        guide:[D(`Add them all up: ${vals.join(' + ')}`, sum, {hint:'Add two at a time, and use the scratch pad.'}), D(`Divide by the number of races: ${sum} ÷ ${n}`, m, {post:'fans'})]}; }
+        guide:[D(`Add them all up: ${vals.join(' + ')}`, sum, {hint:'Add two at a time, then add on the next one.'}), D(`Divide by the number of races: ${sum} ÷ ${n}`, m, {post:'fans'})]}; }
     if (t === 2){ const [w,total] = pick([[5,40],[4,24],[6,30],[3,24],[8,40],[6,48],[4,20],[9,36]]), g = gcd(w,total);
       return {scene:`There are ${total} raffle tickets in the bucket at ${evName(ev)}. ${w} of them win a ride in the pace car.`, ask:'What’s the chance a ticket wins? Write it as a fraction in simplest form.', ans:w/total, frac:true, vis:visRaffle(w,total),
         guide:[D(`Chance = winners ÷ all tickets = ${raw(w,total)}. Simplify: divide the top by ${g}. ${w} ÷ ${g}`, w/g), D(`Divide the bottom by ${g} too: ${total} ÷ ${g}`, total/g), D(`So the chance is`, w/total, {frac:true, hint:`${w/g}/${total/g}`})]}; }
@@ -1308,7 +1339,86 @@ const TRACKS = [
   {id:'gp',     name:'Apex Grand Prix',  lvl:12, pay:1.8,  note:'The big one. Packed grandstands at sunset.',
    sky:['#33246a','#f08c5a'], hillC:['#2d2357','#231a45'], grass:['#3f8f3a','#3a8535'], rumble:['#ffffff','#d23b2f'], road:['#44464e','#404249'], lane:'#ffffff', props:['stand','stand','bill','flag','tires'], twist:1.4, hills:1}
 ];
-const TR = id => TRACKS.find(t => t.id === id) || TRACKS[0];
+
+/* ===== the 40 races: 18 places, times of day, weather, and 7 kinds of race ===== */
+const ENVS = {
+  meadow: {sky:['#3f86d8','#a9d3f2'], hillC:['#3f7f46','#2f6a39'], grass:['#4f9a3a','#478f33'], rumble:['#f2f2f2','#d23b2f'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','tree','tires','bill','tree','cone'], twist:.9, hills:1},
+  dunes:  {sky:['#e98a3c','#fbd9a3'], hillC:['#d9a15c','#c48a48'], grass:['#e3c27c','#dab56c'], rumble:['#fff3d6','#d9541e'], road:['#6b625a','#665d55'], lane:'#fff3d6', props:['cactus','rock','tires','bill','cactus'], twist:1.1, hills:1.4, bg:'mesa', smokeC:'#e3c27c'},
+  harbor: {sky:['#3f86d8','#b9dcf2'], hillC:['#41566e','#33475c'], grass:['#58705a','#516852'], rumble:['#f0b44c','#2b2f3b'], road:['#44474f','#40434b'], lane:'#f0b44c', props:['lamp','lamp','bill','tires','lamp'], twist:1.2, hills:.6, bg:'sea', city:true, water:'#2a6aa8'},
+  snow:   {sky:['#86b2dd','#eaf3fb'], hillC:['#dfe9f3','#c4d4e4'], grass:['#f4f8fc','#e5edf5'], rumble:['#d23b2f','#ffffff'], road:['#5d6470','#59606b'], lane:'#ffffff', props:['pine','pine','rock','bill','pine'], twist:1.3, hills:1.8, bg:'peaks', rockC:'#8d98a6', smokeC:'#ffffff'},
+  canyon: {sky:['#dd6a3c','#f8c08f'], hillC:['#a2492a','#8a3c22'], grass:['#b5552e','#a94d29'], rumble:['#ffe2c4','#7a2e14'], road:['#5e4e48','#5a4a44'], lane:'#ffe2c4', props:['rock','rock','cactus','bill','tires'], twist:1.6, hills:1.5, bg:'mesa', rockC:'#7a2e14'},
+  stadium:{sky:['#3f86d8','#b4d8f2'], hillC:['#2d4a6e','#233c5a'], grass:['#3f8f3a','#3a8535'], rumble:['#ffffff','#d23b2f'], road:['#44464e','#404249'], lane:'#ffffff', props:['stand','stand','bill','flag','tires'], twist:1.4, hills:1},
+  coast:  {sky:['#2f8fe0','#bfe6ff'], hillC:['#d8c48e','#cdb57a'], grass:['#e8d6a0','#e0cc92'], rumble:['#ffffff','#1f7fd6'], road:['#62666e','#5d6169'], lane:'#ffffff', props:['palm','palm','bill','tires','palm'], twist:1.1, hills:.8, bg:'sea', water:'#1e78c8', smokeC:'#e8d6a0'},
+  forest: {sky:['#5e9fd6','#cfe5f2'], hillC:['#24502c','#1b4024'], grass:['#356d2c','#306427'], rumble:['#f2f2f2','#2f6fd6'], road:['#55585f','#51545b'], lane:'#f4f4f4', props:['pine','pine','pine','tree','bill'], twist:1.3, hills:1.3, bg:'peaks', rockC:'#6d6a64'},
+  neon:   {sky:['#0a0820','#3a1858'], hillC:['#120c2a','#0d0920'], grass:['#1a1530','#16122a'], rumble:['#ff3fa4','#2ad4ff'], road:['#2a2a36','#262632'], lane:'#2ad4ff', props:['tower','lamp','tower','bill'], twist:1.2, hills:.5, city:true, winC:'rgba(255,90,210,.85)', night:true, fixed:true},
+  farm:   {sky:['#4d93dc','#d6ecf8'], hillC:['#8fae4a','#7d9c3e'], grass:['#d8b85a','#cfae50'], rumble:['#ffffff','#b5452e'], road:['#5f6168','#5a5c63'], lane:'#ffffff', props:['fence','tree','fence','bill','tree'], twist:.8, hills:1.2, smokeC:'#d8b85a'},
+  volcano:{sky:['#7a2a1e','#f0a060'], hillC:['#3a2a28','#2c201f'], grass:['#4a3a34','#43342f'], rumble:['#ffd27a','#c2321c'], road:['#3e3a3c','#3a3638'], lane:'#ffd27a', props:['rock','palm','rock','tires'], twist:1.4, hills:1.6, bg:'volcano', rockC:'#2a2224', smokeC:'#6b5a54'},
+  arctic: {sky:['#040b1c','#123050'], hillC:['#9fb7cc','#7f99b2'], grass:['#c9d9e6','#bccfde'], rumble:['#2ad4ff','#ffffff'], road:['#4c5664','#48525f'], lane:'#bff3ff', props:['ice','ice','rock','bill'], twist:1.2, hills:1.1, bg:'aurora', night:true, fixed:true, rockC:'#6f8295', smokeC:'#ffffff'},
+  moon:   {sky:['#000000','#14161e'], hillC:['#6e717a','#5a5d66'], grass:['#8a8d96','#81848d'], rumble:['#ffffff','#f08a1c'], road:['#3c3f47','#383b43'], lane:'#ffffff', props:['rock','rock','lamp','bill'], twist:1.3, hills:1.4, bg:'earth', night:true, fixed:true, rockC:'#5f626b', smokeC:'#b5b8c0'},
+  jungle: {sky:['#5aa0c8','#d0ecd8'], hillC:['#1e5a34','#164a2a'], grass:['#2e7a35','#287030'], rumble:['#ffe066','#1f9a5a'], road:['#575a5f','#53565b'], lane:'#ffe066', props:['palm','tree','palm','rock'], twist:1.5, hills:1.2, rockC:'#5e5a4c'},
+  lake:   {sky:['#3f8fe0','#c4e4f7'], hillC:['#3a6f4a','#2f5f3e'], grass:['#5aa04a','#529644'], rumble:['#ffffff','#2f6fd6'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','pine','bill','tree'], twist:1, hills:.9, bg:'sea', water:'#2d7fb8'},
+  salt:   {sky:['#3d8ae0','#e4f2fb'], hillC:['#c9c3b8','#bdb6aa'], grass:['#f2efe8','#ebe7de'], rumble:['#16171c','#ffffff'], road:['#5b5e66','#575a62'], lane:'#16171c', props:['cone','tires','cone','bill'], twist:.7, hills:.4, bg:'mesa', smokeC:'#ffffff'},
+  autumn: {sky:['#5c97d4','#e6eef4'], hillC:['#a2552a','#8d4a24'], grass:['#7b8a3a','#728135'], rumble:['#ffffff','#d23b2f'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','tree','fence','bill','tree'], twist:1.2, hills:1.3, leaf:[['#a8441c',900,700],['#d0702a',720,1050],['#e8a23a',520,1350]]},
+  skyline:{sky:['#4c8fdb','#cfe4f5'], hillC:['#6a7a8a','#5a6a7a'], grass:['#5f8f4a','#578644'], rumble:['#ffffff','#2f6fd6'], road:['#4f525a','#4b4e56'], lane:'#ffffff', props:['tower','lamp','bill','tower'], twist:1.1, hills:.6, city:true}
+};
+const FMT = {
+  gp:{n:'Grand Prix', d:'Beat 5 karts to the line.'},
+  ko:{n:'Knockout', d:'The last kart at the end of each lap is out.'},
+  trial:{n:'Time trial', d:'Beat the target time for gold.'},
+  duel:{n:'Duel', d:'One on one against Kessler, the league’s fastest driver.'},
+  comeback:{n:'Comeback', d:'You start last. Every kart you pass pays extra.'},
+  boost:{n:'Boost pads', d:'Blue pads on the road give you a burst of speed.'},
+  nitro:{n:'Nitro frenzy', d:'You start with 3 nitro, and everyone boosts more.'}
+};
+const TODN = {day:'Day', sunset:'Sunset', dawn:'Sunrise', night:'Night'};
+const WXN = {clear:'', rain:'Rain: slippery turns', snow:'Snow: slippery turns', fog:'Thick fog', dust:'Dust storm'};
+const SEASONS = ['Rookie Cup','Pro Series','Masters','Apex Championship'];
+const RACES = [
+  ['r01','Riverside Opener','meadow','day','clear','gp'], ['r02','Dune Dash','dunes','day','clear','boost'], ['r03','Pine Valley Duel','forest','day','clear','duel'],
+  ['r04','Golden Fields','farm','sunset','clear','gp'], ['r05','Lakeside Time Trial','lake','dawn','clear','trial'], ['r06','Coastline Knockout','coast','day','clear','ko'],
+  ['r07','Salt Flats Frenzy','salt','day','dust','nitro'], ['r08','Harbor Lights','harbor','night','clear','gp'], ['r09','Maple Run Comeback','autumn','day','clear','comeback'],
+  ['r10','Rookie Cup Final','stadium','sunset','clear','gp'],
+  ['r11','Snow Ridge Rally','snow','day','snow','gp'], ['r12','Canyon Knockout','canyon','day','clear','ko'], ['r13','Neon Nights','neon','night','clear','boost'],
+  ['r14','Rainy Riverside','meadow','day','rain','gp'], ['r15','Jungle Duel','jungle','day','fog','duel'], ['r16','City Circuit','skyline','day','clear','trial'],
+  ['r17','Desert Dusk','dunes','sunset','dust','comeback'], ['r18','Ember Island','volcano','sunset','clear','nitro'], ['r19','Misty Forest','forest','dawn','fog','ko'],
+  ['r20','Pro Series Final','stadium','night','clear','gp'],
+  ['r21','Northern Lights','arctic','night','clear','gp'], ['r22','Moon Base Sprint','moon','night','clear','boost'], ['r23','Storm Coast','coast','day','rain','duel'],
+  ['r24','Harvest Moon','farm','night','clear','trial'], ['r25','Red Rock Rain','canyon','day','rain','gp'], ['r26','Blizzard Pass','snow','day','snow','ko'],
+  ['r27','Neon Rain','neon','night','rain','nitro'], ['r28','Lagoon Sunrise','lake','dawn','fog','comeback'], ['r29','Autumn Storm','autumn','sunset','rain','duel'],
+  ['r30','Masters Final','volcano','night','clear','gp'],
+  ['r31','Glacier Duel','arctic','night','snow','duel'], ['r32','Far Side Knockout','moon','night','clear','ko'], ['r33','Jungle Storm','jungle','day','rain','gp'],
+  ['r34','Skyline at Night','skyline','night','clear','boost'], ['r35','Sandstorm Trial','dunes','day','dust','trial'], ['r36','Volcano Rush','volcano','day','dust','comeback'],
+  ['r37','Midnight Harbor','harbor','night','rain','duel'], ['r38','Summit Sprint','snow','sunset','clear','nitro'], ['r39','Salt Flats Showdown','salt','sunset','clear','ko'],
+  ['r40','Apex Grand Final','stadium','night','clear','gp']
+].map(([id, name, env, tod, wx, fmt], i) => ({id, name, env, tod, wx, fmt, season:Math.floor(i/10) + 1, no:i % 10 + 1, idx:i}));
+const RACE = id => RACES.find(r => r.id === id);
+const WEEK_TWISTS = [{n:'Night edition', tod:'night'}, {n:'Rain race', wx:'rain'}, {n:'Nitro frenzy', fmt:'nitro'}, {n:'Fog edition', wx:'fog'}, {n:'Boost pad special', fmt:'boost'}, {n:'Sunset special', tod:'sunset'}];
+function weekNo(d = new Date()){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Math.floor(x.getTime()/6048e5); }
+function weeklyRace(w = weekNo()){
+  const base = RACES[(w*17) % RACES.length], tw = WEEK_TWISTS[w % WEEK_TWISTS.length];
+  const r = {...base, id:'wk' + w, base:base.id, weekly:true, twist:tw.n, tod:ENVS[base.env].fixed ? base.tod : (tw.tod || base.tod), wx:tw.wx || base.wx, fmt:tw.fmt || base.fmt, name:base.name + ': ' + tw.n};
+  return r;
+}
+function shx(hex, f){ const n = parseInt(hex.slice(1), 16), k = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v*(1+f) : v + (255-v)*f))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => k(v).toString(16).padStart(2,'0')).join(''); }
+function sceneFor(r){
+  const e = ENVS[r.env], T = {...e, id:r.id, name:r.name, lvl:1, pay:r.weekly ? 1.3 : 1 + (r.season - 1)*.2 + r.no*.02, note:FMT[r.fmt].d, wx:r.wx};
+  T.sky = [...e.sky]; T.hillC = [...e.hillC]; T.grass = [...e.grass]; T.road = [...e.road];
+  const dim = (k, f) => T[k] = T[k].map(c => shx(c, f));
+  if (!e.fixed){
+    if (r.tod === 'sunset'){ T.sky = ['#3a2a6e','#f39a5b']; dim('hillC', -.28); dim('grass', -.15); }
+    else if (r.tod === 'dawn'){ T.sky = ['#6a7cc4','#f7c0a4']; dim('hillC', -.15); dim('grass', -.06); }
+    else if (r.tod === 'night'){ T.sky = ['#070b1d','#24305e']; T.night = true; dim('hillC', -.62); dim('grass', -.55); dim('road', -.35); if (T.water) T.water = shx(T.water, -.6); }
+  }
+  if (r.wx === 'rain'){ T.overcast = true; T.slip = 1.3; T.sky = T.night ? ['#0a0d16','#262c3a'] : ['#5d6673','#a3abb5']; dim('road', -.18); T.fogK = .95; }
+  if (r.wx === 'snow'){ T.overcast = true; T.slip = 1.25; T.sky = T.night ? ['#0b1020','#2a3550'] : ['#9aa6b4','#e2e8ee']; }
+  if (r.wx === 'fog'){ T.sky = [T.sky[0], T.night ? '#3a4050' : '#d9dde2']; T.fogK = 1; T.fogP = .85; }
+  if (r.wx === 'dust'){ T.slip = 1.1; T.sky = ['#c9874a','#ecc28e']; T.fogK = 1; T.fogP = 1.1; }
+  return T;
+}
+const RACE_T = {};
+RACES.forEach(r => RACE_T[r.id] = sceneFor(r));
+function TR(id){ if (RACE_T[id]) return RACE_T[id]; const m = /^wk(\d+)$/.exec(id || ''); if (m) return RACE_T[id] = sceneFor(weeklyRace(+m[1])); return TRACKS.find(t => t.id === id) || RACE_T.r01; }
+
 const trackOpen = t => S && S.level >= t.lvl;
 
 /* ===== karts and drivers ===== */
@@ -1320,6 +1430,88 @@ const PAINTS = [
   {c:'#7b4bd1', n:'Turbo purple', lvl:5}, {c:'#16a3b8', n:'Ice teal', lvl:5},
   {c:'#b8c0cc', n:'Chrome silver', lvl:8}, {c:'#c9a03a', n:'Champion gold', lvl:12}
 ];
+
+/* ===== the league: rivals that keep pace with him, seasons, Kessler, mystery crates ===== */
+const KESSLER = {name:'Kessler', col:'#e9ebf0', num:88, k:true};
+const PTS = [25, 18, 15, 12, 10, 8];
+const smax = () => Math.min(4, Math.max(S.smax || 1, 1 + Math.floor((S.level - 1)/6)));
+const leagueName = rr => rr < 20 ? 'Club' : rr < 40 ? 'Regional' : rr < 60 ? 'National' : rr < 80 ? 'Pro' : 'Elite';
+// how fast the best rival drives, compared with his own kart (1 = exactly as fast as him)
+function leaguePace(r, diff){ return Math.max(.9, Math.min(1.1, .94 + (S.rr ?? 35)*.0011 + ({rookie:-.03, pro:0, champion:.025}[diff] || 0) + ((r.season || 1) - 1)*.006 + (r.weekly ? .008 : 0))); }
+function seasonRoster(){
+  const names = RIVAL_NAMES.slice().sort(() => Math.random() - .5).slice(0,4), cols = RIVAL_COLS.slice().sort(() => Math.random() - .5);
+  return [...names.map((n, i) => ({name:n, col:cols[i], num:rnd(2,99)})), {...KESSLER}];   // slowest first, Kessler last (fastest)
+}
+const seasonRaces = n => RACES.filter(r => r.season === n);
+function newSeason(n){ S.season = {n, i:0, roster:seasonRoster(), me:0, pts:[0,0,0,0,0], done:null}; }
+function ensureSeason(){ if (!S.season || !Array.isArray(S.season.roster) || !Array.isArray(S.season.pts)) newSeason(1); }
+function pickedRace(){
+  if (S.mode === 'weekly') return weeklyRace();
+  if (S.mode === 'free'){ const r = RACE(S.free); return r && r.season <= smax() ? r : RACES[0]; }
+  ensureSeason(); return seasonRaces(S.season.n)[Math.min(9, S.season.i)];
+}
+function standings(){
+  const ss = S.season;
+  return [{name:'You', pts:ss.me, me:true, col:kartLook().col}, ...ss.roster.map((r, i) => ({name:r.name, pts:ss.pts[i] || 0, col:r.col, k:r.k}))].sort((a, b) => b.pts - a.pts || (a.me ? -1 : 1));
+}
+// season points: work out the full finishing order (him + the 5 season rivals)
+function seasonPoints(sh, res){
+  const ss = S.season; let order;
+  if (sh.fmt === 'duel'){ const others = [0,1,2,3].sort(() => Math.random() - .5); order = res.place === 1 ? ['me', 4, ...others] : [4, 'me', ...others]; }
+  else if (sh.type === 'trial'){ const rest = [0,1,2,3,4].map(i => ({i, v:i + Math.random()*2.5})).sort((a, b) => b.v - a.v).map(o => o.i); order = rest; order.splice([0,1,2,4][Math.min(4, res.place) - 1], 0, 'me'); }
+  else { order = (res.order || []).slice(); order.splice(res.place - 1, 0, 'me'); }
+  order.forEach((o, i) => { const p = PTS[i] || 0; if (o === 'me') ss.me += p; else if (ss.pts[o] != null) ss.pts[o] += p; });
+  return PTS[order.indexOf('me')] || 0;
+}
+const SPECIAL_PAINTS = [
+  {c:'#ff4d1a', n:'Flame'}, {c:'#5b2bd9', n:'Galaxy purple'}, {c:'#00a3a3', n:'Lagoon'}, {c:'#9bd11e', n:'Lime rush'}, {c:'#4a515c', n:'Gunmetal'}, {c:'#7fd3ff', n:'Sky'},
+  {c:'#b5652b', n:'Copper'}, {c:'#0f7a4a', n:'Emerald'}, {c:'#f2efe6', n:'Pearl'}, {c:'#16235c', n:'Deep navy'}, {c:'#ff9a3c', n:'Sunset'}, {c:'#a1122e', n:'Crimson'}];
+const CHAMP_PAINTS = [{c:'#cfd6df', n:'Rookie Cup chrome'}, {c:'#3fd0ff', n:'Pro Series ice'}, {c:'#e8c25a', n:'Masters gold'}, {c:'#0b0b0f', n:'Apex black'}];
+function givePaint(list){
+  const left = list.filter(p => !S.cos.includes(p.c)); if (!left.length) return null;
+  const p = pick(left); S.cos.push(p.c); if (S.cos.filter(c => SPECIAL_PAINTS.some(x => x.c === c)).length >= 6) award('collect'); return p;
+}
+function rollCrate(place, weeklyWin){
+  if (weeklyWin) return 'epic';
+  const ch = place === 1 ? .6 : place <= 3 ? .35 : .15; if (Math.random() > ch) return null;
+  const x = Math.random(); return x < (place === 1 ? .15 : .08) ? 'epic' : x < .42 ? 'rare' : 'common';
+}
+function crateContents(tier){
+  const out = [], cash = n => { addCash(n); out.push(`<b>${money(n)}</b> prize money`); };
+  if (tier === 'common'){
+    if (Math.random() < .6) cash(Math.round(rnd(4, 12)*10*(1 + S.level*.08)));
+    else { S.tok.nitro += 1; out.push('<b>+1 nitro</b> at the start of your next race'); }
+  } else if (tier === 'rare'){
+    const x = Math.random();
+    if (x < .45){ const p = givePaint(SPECIAL_PAINTS); if (p) out.push(`New paint: <b>${p.n}</b>`); else cash(200); }
+    else if (x < .75){ S.tok.nitro += 3; out.push('<b>+1 nitro</b> at the start of your next 3 races'); }
+    else { S.tok.dbl += 1; out.push('<b>Double prize</b> on your next race'); }
+  } else {
+    const p = givePaint(SPECIAL_PAINTS); if (p) out.push(`New paint: <b>${p.n}</b>`);
+    cash(250 + (p ? 0 : 150)); S.tok.dbl += 1; out.push('<b>Double prize</b> on your next race');
+  }
+  return out;
+}
+const crateSVG = tier => { const col = {common:'#9aa3b5', rare:'#2f8fe0', epic:'#e0b21c'}[tier];
+  return `<svg viewBox="0 0 200 170" width="190" aria-hidden="true"><defs><radialGradient id="cg"><stop offset="0" stop-color="${col}" stop-opacity=".7"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="100" cy="90" r="80" fill="url(#cg)" class="glowp"/><rect x="45" y="62" width="110" height="78" rx="8" fill="#2a2f3e" stroke="${col}" stroke-width="5"/><rect x="38" y="48" width="124" height="26" rx="6" fill="#343a4c" stroke="${col}" stroke-width="5"/>
+  <rect x="92" y="48" width="16" height="92" fill="${col}"/><text x="100" y="118" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="800" font-size="34" fill="#fff">?</text></svg>`; };
+function openCrate(){
+  const tier = S.crate; if (!tier) return;
+  showModal(`<div style="text-align:center"><div class="crate shake">${crateSVG(tier)}</div><h2 class="disp">${cap(tier)} mystery crate</h2><p class="muted">What’s inside?</p>
+    <div class="acts" style="justify-content:center"><button class="btn big" id="bOpenC">Open it</button></div></div>`);
+  $('#bOpenC').onclick = () => {
+    S.crate = null; const got = crateContents(tier); S.stats.crates = (S.stats.crates || 0) + 1; award('crate'); report('crate', {tier, got:got.join(', ').replace(/<[^>]+>/g,'')}); save(); header();
+    showModal(`<div style="text-align:center"><div class="crate open">${crateSVG(tier)}</div><h2 class="disp">${cap(tier)} crate!</h2>${got.map(g => `<p style="font-size:19px;margin:6px 0">${g}</p>`).join('')}
+      <div class="acts" style="justify-content:center;margin-top:12px"><button class="btn big" id="bCX">Back to the garage</button></div></div>`);
+    FX.confetti(tier === 'epic' ? 200 : tier === 'rare' ? 130 : 80); if (tier === 'epic') FX.lights(2000);
+    $('#bCX').onclick = () => { closeModal(); renderHub(); };
+  };
+}
+const KRADIO = {
+  ahead:['I’m right behind you. Don’t blink.', 'Nice driving. It won’t last.', 'My crew is faster than yours. Prove me wrong.', 'Enjoy the view from the front while you can.'],
+  behind:['See you at the finish. If you can catch me.', 'Fast pit stops win races. Just saying.', 'You’ll need more than that to pass me.', 'I can see your kart in my mirror. Barely.']
+};
 function makeRivals(){
   const names = [...RIVAL_NAMES].sort(() => Math.random() - .5).slice(0,5), cols = [...RIVAL_COLS].sort(() => Math.random() - .5);
   return names.map((nm, i) => ({name:nm, col:cols[i], num:rnd(2,99)}));
@@ -1399,7 +1591,7 @@ function drawProp(c, type, x, y, k, T, t){
     case 'tree': {
       c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, P(600), P(110), 0, 0, Math.PI*2); c.fill();
       c.fillStyle = '#5b3b22'; c.fillRect(x - P(60), y - P(500), P(120), P(500));
-      [['#2b6f2e',900,700],['#378636',720,1050],['#47a043',520,1350]].forEach(([col, wd, ht]) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - P(wd/2), y - P(ht - 500)); c.lineTo(x + P(wd/2), y - P(ht - 500)); c.lineTo(x, y - P(ht + 250)); c.fill(); });
+      (T.leaf || [['#2b6f2e',900,700],['#378636',720,1050],['#47a043',520,1350]]).forEach(([col, wd, ht]) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - P(wd/2), y - P(ht - 500)); c.lineTo(x + P(wd/2), y - P(ht - 500)); c.lineTo(x, y - P(ht + 250)); c.fill(); });
       c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(x, y - P(1600)); c.lineTo(x - P(260), y - P(850)); c.lineTo(x, y - P(900)); c.fill();
       break; }
     case 'pine': {
@@ -1412,9 +1604,33 @@ function drawProp(c, type, x, y, k, T, t){
       rr(c, x + P(190), y - P(820), P(140), P(420), P(70)); c.fill(); c.fillRect(x + P(60), y - P(520), P(200), P(120));
       break; }
     case 'rock': {
-      c.fillStyle = T.id === 'snow' ? '#8d98a6' : T.id === 'canyon' ? '#7a2e14' : '#9b7b55';
+      c.fillStyle = T.rockC || '#9b7b55';
       c.beginPath(); c.moveTo(x - P(600), y); c.lineTo(x - P(450), y - P(500)); c.lineTo(x - P(80), y - P(760)); c.lineTo(x + P(380), y - P(520)); c.lineTo(x + P(620), y); c.fill();
       c.fillStyle = 'rgba(255,255,255,.14)'; c.beginPath(); c.moveTo(x - P(450), y - P(500)); c.lineTo(x - P(80), y - P(760)); c.lineTo(x - P(120), y - P(300)); c.fill();
+      break; }
+    case 'palm': {
+      c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.ellipse(x, y, P(500), P(90), 0, 0, Math.PI*2); c.fill();
+      c.strokeStyle = '#8a6440'; c.lineWidth = P(110); c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + P(260), y - P(800), x + P(120), y - P(1500)); c.stroke();
+      const tx = x + P(120), ty = y - P(1500), sway = Math.sin(t*2 + x*.01)*P(30);
+      [[-1,.2],[-1,-.3],[1,.2],[1,-.3],[0,-1]].forEach(([dx, dy], q) => { c.fillStyle = q % 2 ? '#2f8a3c' : '#3aa047'; c.beginPath(); c.moveTo(tx, ty);
+        c.quadraticCurveTo(tx + dx*P(500) + sway, ty + dy*P(500) - P(260), tx + dx*P(820) + sway, ty + P(300) + dy*P(200)); c.quadraticCurveTo(tx + dx*P(420), ty + dy*P(260), tx, ty + P(60)); c.fill(); });
+      c.fillStyle = '#6b4a2a'; c.beginPath(); c.arc(tx, ty + P(40), P(90), 0, Math.PI*2); c.fill();
+      break; }
+    case 'tower': {
+      const tw = P(900), th = P(2600 + (Math.abs(Math.floor(x)) % 5)*260);
+      c.fillStyle = T.night ? '#151a2e' : '#7d8796'; c.fillRect(x - tw/2, y - th, tw, th);
+      c.fillStyle = T.night ? '#0e1222' : '#6a7482'; c.fillRect(x + tw*.3, y - th, tw*.2, th);
+      c.fillStyle = T.night ? (T.winC || 'rgba(255,214,120,.9)') : 'rgba(210,235,255,.75)';
+      for (let r=0;r<12;r++) for (let q=0;q<4;q++) if (seeded(r*5 + q + Math.floor(x)) > .35) c.fillRect(x - tw*.4 + q*tw*.19, y - th + P(160) + r*th/13, tw*.11, th/30);
+      break; }
+    case 'fence': {
+      c.fillStyle = '#e9e2d0';
+      for (let q=-3;q<=3;q++) c.fillRect(x + q*P(260) - P(30), y - P(420), P(60), P(420));
+      c.fillRect(x - P(820), y - P(360), P(1640), P(50)); c.fillRect(x - P(820), y - P(200), P(1640), P(50));
+      break; }
+    case 'ice': {
+      [[0,1300,300],[-260,800,220],[240,950,200]].forEach(([ox, h, w]) => { c.fillStyle = 'rgba(170,230,255,.85)'; c.beginPath(); c.moveTo(x + P(ox - w), y); c.lineTo(x + P(ox), y - P(h)); c.lineTo(x + P(ox + w), y); c.fill();
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(x + P(ox - w*.3), y - P(h*.3)); c.lineTo(x + P(ox), y - P(h)); c.lineTo(x + P(ox + w*.1), y - P(h*.3)); c.fill(); });
       break; }
     case 'tires': {
       for (let r=0;r<3;r++) for (let q=0;q<3-r;q++){ const cx = x - P(260) + q*P(260) + r*P(130), cy = y - P(120) - r*P(220); c.fillStyle = '#16171c'; c.beginPath(); c.ellipse(cx, cy, P(130), P(110), 0, 0, Math.PI*2); c.fill(); c.fillStyle = (r+q)%2 ? '#d23b2f' : '#f2f2f2'; c.beginPath(); c.ellipse(cx, cy, P(70), P(55), 0, 0, Math.PI*2); c.fill(); c.fillStyle = '#16171c'; c.beginPath(); c.ellipse(cx, cy, P(40), P(30), 0, 0, Math.PI*2); c.fill(); }
@@ -1549,23 +1765,96 @@ const KART = (() => {
     c.fillStyle = g; c.fillRect(0, 0, W, H);
     const sx = ((W*.72 - sky*.08) % (W*1.6) + W*1.6) % (W*1.6) - W*.3;
     if (T.night){
-      for (let k=0;k<70;k++){ const xx = ((seeded(k+3)*W*2 - sky*.12) % W + W) % W; c.fillStyle = `rgba(255,255,255,${.3 + seeded(k)*.6})`; c.fillRect(xx, seeded(k+9)*H*.42, 1.7, 1.7); }
-      c.fillStyle = '#f4f1e0'; c.beginPath(); c.arc(sx, H*.14, H*.045, 0, Math.PI*2); c.fill();
+      for (let k=0;k<(T.bg === 'earth' ? 160 : 70);k++){ const xx = ((seeded(k+3)*W*2 - sky*.12) % W + W) % W; c.fillStyle = `rgba(255,255,255,${.3 + seeded(k)*.6})`; c.fillRect(xx, seeded(k+9)*H*.45, 1.7, 1.7); }
+      if (T.bg === 'earth'){
+        const ex = ((W*.3 - sky*.05) % (W*1.4) + W*1.4) % (W*1.4) - W*.2, ey = H*.17, er = H*.09;
+        const eg = c.createRadialGradient(ex - er*.3, ey - er*.3, er*.1, ex, ey, er); eg.addColorStop(0, '#5fb3ff'); eg.addColorStop(1, '#1a4fa0');
+        c.fillStyle = eg; c.beginPath(); c.arc(ex, ey, er, 0, Math.PI*2); c.fill();
+        c.fillStyle = 'rgba(80,170,90,.9)'; [[-.3,-.2,.35,.22],[.25,.15,.3,.2],[-.1,.4,.22,.12]].forEach(([a,b,w2,h2]) => { c.beginPath(); c.ellipse(ex + a*er, ey + b*er, w2*er, h2*er, .4, 0, Math.PI*2); c.fill(); });
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(ex + er*.1, ey - er*.45, er*.5, er*.1, -.2, 0, Math.PI*2); c.fill();
+        c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.arc(ex + er*.35, ey, er, -Math.PI/2, Math.PI/2); c.fill();
+      } else if (!T.overcast){ c.fillStyle = '#f4f1e0'; c.beginPath(); c.arc(sx, H*.14, H*.045, 0, Math.PI*2); c.fill(); }
+      if (T.bg === 'aurora'){
+        [['rgba(80,255,170,',0],['rgba(120,140,255,',1.7],['rgba(60,230,200,',3.1]].forEach(([col, ph], q) => {
+          for (let x=0;x<W;x+=4){ const u = x/W, yy = H*(.12 + q*.05 + .05*Math.sin(u*6 + t*.4 + ph)), hh = H*(.1 + .05*Math.sin(u*9 + ph + t*.3));
+            const a = .18 + .12*Math.sin(u*14 + t + ph); const gg = c.createLinearGradient(0, yy, 0, yy + hh); gg.addColorStop(0, col + '0)'); gg.addColorStop(.5, col + a + ')'); gg.addColorStop(1, col + '0)');
+            c.fillStyle = gg; c.fillRect(x, yy, 4, hh); } });
+      }
+    } else if (T.overcast){
+      c.fillStyle = 'rgba(120,128,140,.35)'; c.fillRect(0, 0, W, H*.5);
+      for (let k=0;k<9;k++){ const cx = ((seeded(k+20)*W*2 - sky*.15) % (W*1.4) + W*1.4) % (W*1.4) - W*.2, cy = H*(.05 + seeded(k+30)*.18), cw = W*(.1 + seeded(k+40)*.1);
+        c.fillStyle = 'rgba(90,98,112,.55)'; c.beginPath(); c.ellipse(cx, cy, cw, cw*.3, 0, 0, Math.PI*2); c.ellipse(cx + cw*.6, cy + cw*.06, cw*.7, cw*.26, 0, 0, Math.PI*2); c.fill(); }
     } else {
       const sg = c.createRadialGradient(sx, H*.16, 1, sx, H*.16, H*.42); sg.addColorStop(0, 'rgba(255,250,225,.95)'); sg.addColorStop(.12, 'rgba(255,240,200,.55)'); sg.addColorStop(1, 'rgba(255,240,200,0)');
       c.fillStyle = sg; c.fillRect(0, 0, W, H*.6);
       c.fillStyle = 'rgba(255,255,255,.8)';
-      for (let k=0;k<7;k++){ const cx = ((seeded(k+20)*W*2 - sky*.22) % (W*1.4) + W*1.4) % (W*1.4) - W*.2, cy = H*(.07 + seeded(k+30)*.2), cw = W*(.05 + seeded(k+40)*.07); c.beginPath(); c.ellipse(cx, cy, cw, cw*.26, 0, 0, Math.PI*2); c.ellipse(cx + cw*.5, cy + cw*.05, cw*.6, cw*.22, 0, 0, Math.PI*2); c.ellipse(cx - cw*.45, cy + cw*.06, cw*.5, cw*.18, 0, 0, Math.PI*2); c.fill(); }
+      for (let k=0;k<7;k++){ const cx = ((seeded(k+20)*W*2 - sky*.22) % (W*1.4) + W*1.4) % (W*1.4) - W*.2, cy = H*(.07 + seeded(k+30)*.2), cw = W*(.05 + seeded(k+40)*.07); c.beginPath(); c.ellipse(cx, cy, cw, cw*.26, 0, 0, Math.PI*2); c.ellipse(cx + cw*.5, cy + cw*.05, cw*.6, cw*.22, 0, 0, Math.PI*2); c.fill(); }
     }
-    const fog = T.sky[1];
-    [[.25, T.hillC[0], .34, 5, .55], [.5, T.hillC[0], .26, 9, .3], [.85, T.hillC[1], .17, 13, 0]].forEach(([par, col, amp, fq, haze]) => {
+    const fog = T.sky[1], bgk = T.bg || 'hills';
+    const ridge = (par, col, amp, fq, haze, base = .5) => {
       c.fillStyle = col; c.beginPath(); c.moveTo(0, H);
-      for (let x=0;x<=W;x+=6){ const u = (x + sky*par)/W; c.lineTo(x, H*.5 - H*amp*(.42 + .33*Math.sin(u*fq) + .18*Math.sin(u*fq*2.7 + 1) + .07*Math.sin(u*fq*7.1))); }
+      for (let x=0;x<=W;x+=6){ const u = (x + sky*par)/W; c.lineTo(x, H*base - H*amp*(.42 + .33*Math.sin(u*fq) + .18*Math.sin(u*fq*2.7 + 1) + .07*Math.sin(u*fq*7.1))); }
       c.lineTo(W, H); c.fill();
       if (haze){ c.fillStyle = fog; c.globalAlpha = haze; c.fill(); c.globalAlpha = 1; }
-    });
-    if (T.id === 'harbor'){ for (let k=0;k<34;k++){ const bx = ((k*W/22 - sky*.6) % (W*1.5) + W*1.5) % (W*1.5) - W*.2, bh = H*(.06 + seeded(k+50)*.16), bw = W*.034; c.fillStyle = '#0b1024'; c.fillRect(bx, H*.5 - bh, bw, bh); c.fillStyle = 'rgba(255,214,120,.85)'; for (let w=0;w<6;w++) if (seeded(k*7+w) > .45) c.fillRect(bx + bw*.18 + (w%2)*bw*.42, H*.5 - bh + bh*.12 + Math.floor(w/2)*bh*.26, bw*.18, bh*.08); } }
+    };
+    if (bgk === 'peaks' || bgk === 'volcano'){
+      const pk = (par, col, amp, n, haze) => {
+        c.fillStyle = col; c.beginPath(); c.moveTo(0, H*.5);
+        const off = ((sky*par) % (W/n*2) + W/n*2) % (W/n*2);
+        for (let q=-2;q<=n+2;q++){ const bx = q*W/n - off, hh = H*amp*(.6 + .4*seeded(q + Math.floor(sky*par/(W/n*2))*n + 11)); c.lineTo(bx, H*.5); c.lineTo(bx + W/n/2, H*.5 - hh); c.lineTo(bx + W/n, H*.5); }
+        c.lineTo(W, H); c.lineTo(0, H); c.fill();
+        if (haze){ c.fillStyle = fog; c.globalAlpha = haze; c.fill(); c.globalAlpha = 1; }
+      };
+      if (bgk === 'volcano'){
+        const vx = ((W*.6 - sky*.1) % (W*1.6) + W*1.6) % (W*1.6) - W*.3, vw = W*.34, vh = H*.3;
+        c.fillStyle = shade(T.hillC[0], -.15); c.beginPath(); c.moveTo(vx - vw, H*.5); c.lineTo(vx - vw*.12, H*.5 - vh); c.lineTo(vx + vw*.12, H*.5 - vh); c.lineTo(vx + vw, H*.5); c.fill();
+        const lg = c.createRadialGradient(vx, H*.5 - vh, 1, vx, H*.5 - vh, vw*.5); lg.addColorStop(0, 'rgba(255,140,40,.9)'); lg.addColorStop(1, 'rgba(255,90,20,0)'); c.fillStyle = lg; c.fillRect(vx - vw*.5, H*.5 - vh - vw*.5, vw, vw);
+        for (let k=0;k<8;k++){ const ph = (t*.15 + k/8) % 1; c.fillStyle = `rgba(70,60,60,${.5*(1 - ph)})`; c.beginPath(); c.arc(vx + Math.sin(k*2.3 + t*.3)*vw*.1 + ph*vw*.3, H*.5 - vh - ph*H*.35, vw*(.06 + ph*.16), 0, Math.PI*2); c.fill(); }
+        c.fillStyle = 'rgba(255,120,40,.85)'; c.beginPath(); c.moveTo(vx - vw*.05, H*.5 - vh); c.lineTo(vx - vw*.2, H*.5 - vh*.3); c.lineTo(vx - vw*.16, H*.5 - vh*.3); c.lineTo(vx + vw*.02, H*.5 - vh); c.fill();
+      } else pk(.18, T.hillC[0], .36, 5, .45);
+      ridge(.5, T.hillC[0], .16, 9, .25); ridge(.85, T.hillC[1], .1, 13, 0);
+    } else if (bgk === 'mesa'){
+      const off = ((sky*.2) % (W*.8) + W*.8) % (W*.8);
+      c.fillStyle = shade(T.hillC[1], -.1);
+      for (let q=-1;q<4;q++){ const bx = q*W*.4 - off, mw = W*(.14 + seeded(q + 70)*.12), mh = H*(.1 + seeded(q + 80)*.1);
+        c.beginPath(); c.moveTo(bx, H*.5); c.lineTo(bx + mw*.12, H*.5 - mh); c.lineTo(bx + mw*.88, H*.5 - mh); c.lineTo(bx + mw, H*.5); c.fill(); }
+      c.fillStyle = fog; c.globalAlpha = .35; c.fillRect(0, H*.3, W, H*.2); c.globalAlpha = 1;
+      ridge(.5, T.hillC[0], .1, 7, .2); ridge(.85, T.hillC[1], .07, 11, 0);
+    } else if (bgk === 'sea'){
+      const wy = H*.43, wg = c.createLinearGradient(0, wy, 0, H*.52); wg.addColorStop(0, T.water || '#1e78c8'); wg.addColorStop(1, shade(T.water || '#1e78c8', -.25));
+      c.fillStyle = wg; c.fillRect(0, wy, W, H*.6 - wy);
+      c.fillStyle = T.night ? 'rgba(255,240,200,.25)' : 'rgba(255,250,225,.45)';
+      for (let k=0;k<14;k++){ const ww = W*(.02 + seeded(k+90)*.05); c.fillRect(sx - ww/2 + Math.sin(t*1.5 + k)*W*.01, wy + H*.005 + k*H*.006, ww, H*.0025); }
+      c.fillStyle = 'rgba(255,255,255,.35)'; for (let k=0;k<26;k++){ const xx = ((seeded(k+120)*W*1.5 - sky*.4) % W + W) % W; c.fillRect(xx, wy + seeded(k+130)*H*.07, W*.012, 1.5); }
+      ridge(.85, T.hillC[1], .045, 9, 0);
+    } else {
+      ridge(.25, T.hillC[0], .34, 5, .55); ridge(.5, T.hillC[0], .26, 9, .3); ridge(.85, T.hillC[1], .17, 13, 0);
+    }
+    if (T.city){ for (let k=0;k<34;k++){ const bx = ((k*W/22 - sky*.6) % (W*1.5) + W*1.5) % (W*1.5) - W*.2, bh = H*(.06 + seeded(k+50)*.16), bw = W*.034; c.fillStyle = T.night ? '#0b1024' : '#5d6b7d'; c.fillRect(bx, H*.5 - bh, bw, bh); c.fillStyle = T.night ? (T.winC || 'rgba(255,214,120,.85)') : 'rgba(220,236,250,.6)'; for (let w=0;w<6;w++) if (seeded(k*7+w) > .45) c.fillRect(bx + bw*.18 + (w%2)*bw*.42, H*.5 - bh + bh*.12 + Math.floor(w/2)*bh*.26, bw*.18, bh*.08); } }
     const hz = c.createLinearGradient(0, H*.4, 0, H*.52); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(1, fog); c.globalAlpha = .35; c.fillStyle = hz; c.fillRect(0, H*.4, W, H*.12); c.globalAlpha = 1;
+  }
+  // rain, snow, fog and dust drawn over the whole scene
+  function weather(){
+    const wx = T.wx; if (!wx || wx === 'clear') return;
+    const sp = P ? P.speed/MAXS : 0, still = reduceMotion();
+    if (wx === 'rain'){
+      c.fillStyle = 'rgba(40,50,70,.18)'; c.fillRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(200,215,235,.45)'; c.lineWidth = Math.max(1, W/700); c.beginPath();
+      for (let k=0;k<140;k++){ const x0 = (seeded(k)*W*1.2 + (still ? 0 : t*W*.3)) % (W*1.2) - W*.1, y0 = (seeded(k+300)*H + (still ? 0 : t*H*2.2*(.8 + seeded(k+600)*.4))) % H, ln = H*(.03 + sp*.04);
+        c.moveTo(x0, y0); c.lineTo(x0 - ln*.25, y0 + ln); }
+      c.stroke();
+    } else if (wx === 'snow'){
+      c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, 0, W, H);
+      for (let k=0;k<110;k++){ const r = (1 + seeded(k+40)*2.6)*W/900, x0 = (seeded(k)*W + (still ? 0 : Math.sin(t + k)*W*.02 + t*W*.03)) % W, y0 = (seeded(k+200)*H + (still ? 0 : t*H*(.12 + seeded(k+70)*.12 + sp*.25))) % H;
+        c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.arc(x0, y0, r, 0, Math.PI*2); c.fill(); }
+    } else if (wx === 'fog'){
+      const fg = c.createLinearGradient(0, H*.25, 0, H); fg.addColorStop(0, 'rgba(225,230,236,.55)'); fg.addColorStop(.5, 'rgba(225,230,236,.25)'); fg.addColorStop(1, 'rgba(225,230,236,.05)');
+      c.fillStyle = fg; c.fillRect(0, 0, W, H);
+    } else if (wx === 'dust'){
+      c.fillStyle = 'rgba(214,150,80,.16)'; c.fillRect(0, 0, W, H);
+      for (let k=0;k<70;k++){ const x0 = (seeded(k)*W + (still ? 0 : t*W*(.25 + sp*.4))) % W, y0 = (seeded(k+50)*H*.9 + (still ? 0 : Math.sin(t*2 + k)*H*.01)) % H;
+        c.fillStyle = 'rgba(230,180,120,.5)'; c.fillRect(x0, y0, W*.006, W*.002); }
+    }
   }
   function spark(x, y, n, col, kind){
     for (let k=0;k<n;k++){ const a = Math.random()*Math.PI*2, v = (kind === 'smoke' ? 30 : 160) + Math.random()*120;
@@ -1597,10 +1886,10 @@ const KART = (() => {
     if (shake > 0 && !reduceMotion()){ c.translate((Math.random()-.5)*shake*W*.01, (Math.random()-.5)*shake*W*.01); shake = Math.max(0, shake - dt*3); }
     background();
     let maxy = H, x = 0, dx = -(base.curve*pct);
-    const camY = py + CAMH, fogK = T.night ? .7 : .9;
+    const camY = py + CAMH, fogK = T.fogK || (T.night ? .7 : .9), fogP = T.fogP || 1.5;
     for (let n=0;n<DRAW;n++){
       const s = segs[(base.i + n) % N], loop = s.i < base.i ? LEN : 0;
-      s.clip = maxy; s.f = Math.min(1, Math.pow(n/DRAW, 1.5)*fogK);
+      s.clip = maxy; s.f = Math.min(1, Math.pow(n/DRAW, fogP)*fogK);
       project(s.p1, P.x*RW - x, camY, camZ - loop);
       project(s.p2, P.x*RW - x - dx, camY, camZ - loop);
       x += dx; dx += s.curve;
@@ -1635,11 +1924,12 @@ const KART = (() => {
     drawKartBack(c, 0, 0, kw, {...look, boost:P.boost > 0, nitro:P.nitroOn, brake:P.braking, steer:P.lean, tread:(P.dist/400) % 1});
     c.restore();
     if (!paused && !reduceMotion()){
-      if (off && P.speed > MAXS*.1) spark(kx + (Math.random() - .5)*kw, ky - kw*.05, 1, T.id === 'snow' ? '#ffffff' : '#c9b48a', 'smoke');
+      if (off && P.speed > MAXS*.1) spark(kx + (Math.random() - .5)*kw, ky - kw*.05, 1, T.smokeC || '#c9b48a', 'smoke');
       if (P.boost > 0) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.09, ky - kw*.17, 1, P.nitroOn ? '#6cf0ff' : '#ffb03a', 'spark');
     }
     stepParts(paused ? 0 : dt);
     c.restore();
+    weather();
     if (mode === 'coins') hudCoins(); else hudRace();
   }
   function kartsOnTrack(camZ){
@@ -1673,7 +1963,7 @@ const KART = (() => {
     P.x += steer*dx;
     P.lean += (steer - P.lean)*Math.min(1, dt*7);
     const ps = segAt(wrap(P.dist));
-    P.x -= dx*sp*ps.curve*(assist ? .19 : .3)/grip;
+    P.x -= dx*sp*ps.curve*(assist ? .19 : .3)*(T.slip || 1)/grip;
     if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; }
     P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
     const off = Math.abs(P.x) > 1;
@@ -1698,25 +1988,31 @@ const KART = (() => {
       else if (!R.done) drive(dt, true);
       else { P.speed = Math.max(MAXS*.3, P.speed - top*.4*dt); P.dist += P.speed*dt; P.x *= .98; }
     }
-    // rival karts race the same road
-    const diff = {rookie:.88, pro:.965, champion:1.03}[R.diff] || .965;
+    // rival karts race the same road. Their pace is set from his own kart speed (R.ref) and the league rating, and they pit every lap too.
     R.rivals.forEach((r, i) => {
       if (r.out) return;
       if (R.count > 0){ r.speed = 0; return; }
+      if (r.pit > 0){
+        r.pit -= dt; r.speed = Math.max(0, r.speed - MAXS*2*dt); r.brake = true;
+        r.x += ((r.x >= 0 ? 1.12 : -1.12) - r.x)*Math.min(1, dt*3); r.dist += r.speed*dt; r.boost = 0; return;
+      }
       const s = segAt(wrap(r.dist)), ahead = segAt(wrap(r.dist + SEG*12));
-      let want = MAXS*r.skill*diff*(1 - Math.min(.16, Math.abs(ahead.curve)*.022));
+      let want = R.ref*r.skill*(1 - Math.min(.06, Math.abs(ahead.curve)*.009*(T.slip || 1)));
       const gap = r.dist - P.dist;
-      if (!R.done){ if (gap > 2600) want *= .95; else if (gap < -3200) want *= 1.06; }
-      if (r.boostT > 0){ want *= 1.25; r.boostT -= dt; } else if (Math.random() < dt*.03) r.boostT = 1.2;
+      if (!R.done && gap < -2600) want *= 1.04;
+      if (r.boostT > 0){ want *= 1.22; r.boostT -= dt; } else if (Math.random() < dt*(R.fest ? .06 : .025)) r.boostT = 1.2;
       r.brake = want < r.speed - 200;
       r.speed += Math.sign(want - r.speed)*Math.min(Math.abs(want - r.speed), MAXS*.5*dt);
-      // stay off each other: change lanes when someone is close ahead
+      // pass slower karts on the other side
       const block = R.rivals.find(o => o !== r && !o.out && o.dist > r.dist && o.dist - r.dist < 700 && Math.abs(o.x - r.x) < .35);
       if (block) r.lane = r.lane > 0 ? -.45 : .45;
       const want2 = r.lane - s.curve*.03;
       const pr = r.x; r.x += (want2 - r.x)*Math.min(1, dt*1.5); r.steer = Math.max(-1, Math.min(1, (r.x - pr)/dt*3));
       r.dist += r.speed*dt; r.boost = r.boostT;
-      // bumping the player
+      // his pit stop: a rival crossing the line (not the last lap) stops for his crew
+      const rl = Math.floor(r.dist/LEN);
+      if (rl > (r.lapN || 0)){ r.lapN = rl; if (rl < R.laps && R.type !== 'trial' && !R.done) r.pit = R.pitLo + Math.random()*(R.pitHi - R.pitLo); }
+      // bumping
       const dz = r.dist - P.dist;
       if (!R.done && P.pit <= 0 && Math.abs(dz) < 300 && Math.abs(r.x - P.x) < .34){
         if (dz > 0 && P.speed > r.speed){ P.speed = r.speed*.85; shake = .7; spark(W/2, H*.72, 10, '#ffd36a', 'spark'); P.x += P.x > r.x ? .12 : -.12; }
@@ -1724,13 +2020,20 @@ const KART = (() => {
       }
       if (!r.fin && r.dist >= R.laps*LEN){ r.fin = R.clock; }
     });
-    if (R.ghost && R.count <= 0) R.ghost.dist += R.ghost.speed*dt*(1 - Math.min(.16, Math.abs(segAt(wrap(R.ghost.dist + SEG*12)).curve)*.022));
+    // boost pads on the track (boost-pad races)
+    if (R.pads && !R.done && P.pit <= 0){
+      const pz = wrap(P.dist);
+      for (let k=-1;k<=1;k++){ const s2 = segs[(Math.floor(pz/SEG) + k + N) % N];
+        s2.items.forEach(it => { if (it.got || it.type !== 'pad' || Math.abs(it.x - P.x) > .28 || Math.abs((s2.i*SEG + SEG/2) - pz) > SEG*1.1) return; it.got = true; P.boost = Math.max(P.boost, 1.3); P.nitroOn = false; shake = .4; spark(W/2, H*.75, 8, '#6cf0ff', 'spark'); }); }
+    }
+    if (R.ghost && R.count <= 0) R.ghost.dist += R.ghost.speed*dt*(1 - Math.min(.06, Math.abs(segAt(wrap(R.ghost.dist + SEG*12)).curve)*.009));
     if (msg){ msg.life -= dt; if (msg.life <= 0) msg = null; }
     if (R.done) return;
     // laps
     const lapsDone = Math.floor(P.dist/LEN);
     if (lapsDone > R.lapsDone){
       R.lapsDone = lapsDone; R.lapTimes.push(R.clock - R.lapStart); R.lapStart = R.clock;
+      if (R.pads) segs.forEach(q => q.items.forEach(it => it.got = false));
       if (R.type === 'knockout') knock();
       if (R.done) return;
       if (R.lapsDone >= R.laps){ finish(false); return; }
@@ -1755,9 +2058,11 @@ const KART = (() => {
     R.done = true; P.boost = 0;
     const pl = out ? outPlace : R.type === 'trial' ? null : place();
     let medal = null;
-    if (R.type === 'trial'){ const tm = R.clock; medal = tm <= R.target ? 1 : tm <= R.target*1.08 ? 2 : tm <= R.target*1.18 ? 3 : 4; }
+    if (R.type === 'trial'){ const tm = R.clock; medal = tm <= R.target ? 1 : tm <= R.target*1.04 ? 2 : tm <= R.target*1.09 ? 3 : 4; }
     const ord = R.rivals.map((r, i) => ({i, d:r.out ? -1e9 + r.dist : r.dist})).sort((a, b) => b.d - a.d).map(o => o.i);
-    R.result = {place:pl == null ? medal : pl, medal, time:R.clock, best:R.lapTimes.length ? Math.min(...R.lapTimes) : null, out:!!out, laps:R.lapsDone, order:ord};
+    const live = R.rivals.filter(r => !r.out), lead = live.length ? Math.max(...live.map(r => r.dist)) : null;
+    const margin = lead == null ? null : r2((P.dist - lead)/(R.ref*.95));
+    R.result = {margin, place:pl == null ? medal : pl, medal, time:R.clock, best:R.lapTimes.length ? Math.min(...R.lapTimes) : null, out:!!out, laps:R.lapsDone, order:ord};
     msg = null;
     setTimeout(() => { R.cb.onFinish && R.cb.onFinish(R.result); }, 2600);
   }
@@ -1887,27 +2192,30 @@ const KART = (() => {
       build(TR(opts.track), opts.len || 'medium'); segs.forEach(q => q.items = []);
       P = newPlayer(); P.nitro = Math.min(3, opts.nitro || 0);
       R = {type:opts.type || 'race', diff:opts.diff || 'pro', laps:opts.laps, lapsDone:0, lapTimes:[], lapStart:0, clock:0, count:2.9, go:0, done:false, out:false, cb:{onLap:opts.onLap, onFinish:opts.onFinish}, start:opts.start, rivals:[], lapLock:false};
-      const skills = {rookie:[.95,.97,.99,1,1.02], pro:[.95,.97,.99,1.01,1.03], champion:[.96,.98,1,1.02,1.04]}[R.diff] || [.95,.97,.99,1.01,1.03];
+      const skills = [.95,.965,.98,.99,1];
+      R.ref = MAXS*(1 + ((look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0))*.5);
+      R.pitLo = opts.pitLo || 2; R.pitHi = opts.pitHi || 3; R.pads = !!opts.pads; R.fest = !!opts.fest;
+      if (R.pads){ const Rn = seededRand(7 + N); for (let i=40;i<N-10;i+=26 + Math.floor(Rn()*12)) segs[i].items.push({type:'pad', x:[-.55, 0, .55][Math.floor(Rn()*3)]}); }
       if (R.type === 'trial'){
         // the target kart drives a clean race at a steady pace; pit stops count against him too
-        const pace = MAXS*.93;
+        const pace = R.ref*(opts.ghost || .93);
         R.ghost = {dist:0, speed:pace};
-        let tt = 0; for (let i=0;i<N;i++) tt += SEG/(pace*(1 - Math.min(.16, Math.abs(segs[(i + 12) % N].curve)*.022)));
-        R.target = Math.round((tt*R.laps + 2.4*(R.laps - 1) + 1.5)*10)/10;
+        let tt = 0; for (let i=0;i<N;i++) tt += SEG/(pace*(1 - Math.min(.06, Math.abs(segs[(i + 12) % N].curve)*.009)));
+        R.target = Math.round((tt*R.laps + 2.1*(R.laps - 1) + 1.5)*10)/10;
       } else {
         const grid = Math.max(1, Math.min(6, opts.grid || 6));
         const slots = [0,1,2,3,4,5].map(g => -g*SEG*1.6 - SEG);
         const rivSlots = slots.filter((_, g) => g !== grid - 1);
         const laneOf = g => g % 2 ? .42 : -.42;
         P.dist = slots[grid - 1]; P.x = laneOf(grid - 1);
-        R.rivals = (opts.rivals || []).map((r, i) => ({...r, dist:rivSlots[i], x:laneOf(i < grid - 1 ? i : i + 1), speed:0, skill:skills[i % 5], boostT:0, out:false}));
+        R.rivals = (opts.rivals || []).map((r, i) => ({...r, dist:rivSlots[i], x:laneOf(i < grid - 1 ? i : i + 1), speed:0, skill:r.skill || skills[i % 5], boostT:0, out:false, pit:0, lapN:0}));
         R.rivals.forEach(r => r.lane = r.x);
       }
       if (opts.resume){
         const rs = opts.resume; R.lapsDone = rs.lapsDone; R.clock = rs.clock || 0; R.lapStart = R.clock; R.lapTimes = rs.lapTimes || [];
         P.dist = rs.lapsDone*LEN + SEG; P.x = 0; R.count = 0; R.go = 0;
         let ahead = 0;
-        R.rivals.forEach((r, i) => { r.out = !!(rs.out && rs.out.includes(i)); const front = ahead < (rs.place || 1) - 1 && !r.out; if (front) ahead++; r.dist = P.dist + (front ? (ahead)*420 : -(i + 1)*420); r.speed = MAXS*.8; });
+        R.rivals.forEach((r, i) => { r.out = !!(rs.out && rs.out.includes(i)); const front = ahead < (rs.place || 1) - 1 && !r.out; if (front) ahead++; r.dist = P.dist + (front ? (ahead)*420 : -(i + 1)*420); r.speed = MAXS*.8; r.pit = 0; r.lapN = Math.floor(r.dist/LEN); });
         if (R.ghost){ R.ghost.dist = P.dist + (rs.ghostGap || 0); }
         if (rs.paused){ paused = true; R.lapLock = true; }
       }
@@ -1918,6 +2226,8 @@ const KART = (() => {
     },
     snapshot(){ if (!R) return null; return {lapsDone:R.lapsDone, clock:R.clock, lapTimes:R.lapTimes, place:place(), out:R.rivals.map((r, i) => r.out ? i : -1).filter(i => i >= 0), ghostGap:R.ghost ? R.ghost.dist - P.dist : 0, nitro:P.nitro}; },
     nitro: () => P ? P.nitro : 0,
+    _step(dt){ if (mode === 'race' && !paused && R) stepRace(dt); },
+    _peek: () => ({P, R, LEN, ps:P ? segAt(wrap(P.dist)).curve : 0}),
     status: () => P ? {x:P.x, dist:P.dist, speed:P.speed, len:LEN, lapsDone:R ? R.lapsDone : 0, clock:R ? R.clock : 0, place:R ? place() : 0, paused, mode, curve:segAt(wrap(P.dist + SEG*6)).curve} : null,
     coinRun(trackId, secs, opts){
       mode = 'coins'; R = null; curSh = null; paused = false; keys = {}; parts = []; msg = null;
@@ -2089,6 +2399,9 @@ function partIcon(id){
 function trackThumb(t){
   return `<svg viewBox="0 0 120 64" width="100%" aria-hidden="true"><defs><linearGradient id="tt${t.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.sky[0]}"/><stop offset="1" stop-color="${t.sky[1]}"/></linearGradient></defs>
     <rect width="120" height="64" fill="url(#tt${t.id})"/><path d="M0 34c20-12 40-4 60-10s40-6 60 4v36H0z" fill="${t.hillC[0]}"/><rect y="36" width="120" height="28" fill="${t.grass[0]}"/>
+    ${t.night ? [8,30,55,80,104,18,66,95].map((x, i) => `<circle cx="${x}" cy="${4 + (i*7) % 22}" r=".9" fill="#fff"/>`).join('') : ''}
+    ${t.bg === 'sea' ? `<rect y="30" width="120" height="7" fill="${t.water || '#1e78c8'}"/>` : ''}${t.city ? [6,18,30,84,96,108].map((x, i) => `<rect x="${x}" y="${18 + (i*5) % 12}" width="9" height="${18 - (i*5) % 12}" fill="${t.night ? '#0b1024' : '#5d6b7d'}"/>`).join('') : ''}
+    ${t.bg === 'volcano' ? '<path d="M70 36l14-20h6l14 20z" fill="#2a1e1c"/><circle cx="87" cy="15" r="4" fill="#ff8a2a" opacity=".8"/>' : ''}${t.wx === 'snow' || t.wx === 'rain' ? `<rect width="120" height="64" fill="${t.wx === 'snow' ? '#fff' : '#334'}" opacity=".18"/>` : ''}
     <path d="M52 36h16l30 28H22z" fill="${t.road[0]}"/><path d="M52 36l-30 28h-5l32-28zM68 36l30 28h5L71 36z" fill="${t.rumble[1]}"/><path d="M59.5 38h1l1 8h-3zM59 50h2l1.5 10h-5z" fill="${t.lane}"/></svg>`;
 }
 
@@ -2111,7 +2424,7 @@ const BADGES = [
   {id:'c3', name:'On a roll', how:'Get a combo of 3'},
   {id:'c5', name:'On fire', how:'Get a combo of 5'},
   {id:'c10', name:'Unstoppable', how:'Get a combo of 10'},
-  {id:'team5', name:'Teamwork', how:'Solve 5 with Dovid'},
+  {id:'team5', name:'Teamwork', how:'Solve 5 with Ezra'},
   {id:'s25', name:'25 solved', how:'Solve 25 challenges'},
   {id:'s100', name:'Hundred club', how:'Solve 100 challenges'},
   {id:'shift1', name:'Green flag', how:'Finish your first race'},
@@ -2130,7 +2443,17 @@ const BADGES = [
   {id:'student', name:'Good student', how:'Watch 3 lesson videos'},
   {id:'master', name:'Skill master', how:'Get 4 stars in any skill'},
   {id:'divpro', name:'Division pro', how:'Show you understand division'},
-  {id:'found', name:'Strong foundation', how:'Finish division, fractions and decimals'}
+  {id:'found', name:'Strong foundation', how:'Finish division, fractions and decimals'},
+  {id:'sc1', name:'Rookie Cup champion', how:'Win the Rookie Cup season'},
+  {id:'sc2', name:'Pro Series champion', how:'Win the Pro Series season'},
+  {id:'sc3', name:'Masters champion', how:'Win the Masters season'},
+  {id:'sc4', name:'Apex champion', how:'Win the Apex Championship'},
+  {id:'k3', name:'Kessler’s problem', how:'Beat Kessler 3 races in a row'},
+  {id:'weekly', name:'Event winner', how:'Win the event of the week'},
+  {id:'crate', name:'Mystery solved', how:'Open your first mystery crate'},
+  {id:'collect', name:'Paint collector', how:'Collect 6 special paints'},
+  {id:'rr70', name:'Pro league', how:'Push the league speed to 70'},
+  {id:'all40', name:'World tour', how:'Race all 40 races'}
 ];
 const MISSION_POOL = [
   {id:'solve6', text:'Solve 6 challenges', goal:6, ev:'solve'},
@@ -2140,25 +2463,25 @@ const MISSION_POOL = [
   {id:'podium', text:'Finish on the podium', goal:1, ev:'podium'},
   {id:'coins',  text:'Grab 25 coins in a coin run', goal:25, ev:'coins'},
   {id:'lesson', text:'Watch a lesson video', goal:1, ev:'lesson'},
-  {id:'team2',  text:'Solve 2 with Dovid’s help', goal:2, ev:'team'},
-  {id:'pad',    text:'Use the scratch pad', goal:1, ev:'pad'}
+  {id:'team2',  text:'Solve 2 with Ezra’s help', goal:2, ev:'team'}
 ];
 const RTYPES = [{id:'race', name:'Grand Prix', note:'Beat 5 karts'}, {id:'knockout', name:'Knockout', note:'Last place is out each lap'}, {id:'trial', name:'Time trial', note:'Race the clock for a medal'}];
 const DIFFS = [{id:'rookie', name:'Rookie', note:'Easier, pays less', lvl:1}, {id:'pro', name:'Pro', note:'The real thing', lvl:1}, {id:'champion', name:'Champion', note:'Fastest karts, +25% pay', lvl:4}];
-const PACES = {quick:{name:'Sprint', note:'8 laps, fast', n:8}, steady:{name:'Grand Prix', note:'5 laps, your pace', n:5}, guided:{name:'With Dovid', note:'4 laps, step by step', n:4}};
+const PACES = {quick:{name:'Sprint', note:'8 laps, fast', n:8}, steady:{name:'Grand Prix', note:'5 laps, your pace', n:5}, guided:{name:'With Ezra', note:'4 laps, step by step', n:4}};
 
 /* ===== state ===== */
 function newState(company){
   const skills = {}; SKILLS.forEach(s => skills[s.id] = {m:0, ease:0});
   return {v:3, math7:true, found:true, kart:true, paint:{c:'#d23b2f', num:7}, track:'river', open:{div:true}, company, cash:50, xp:0, level:1, gear:{}, skills, pace:'steady', shift:null,
     stats:{solved:0, solo:0, team:0, shifts:0, best:0, lessons:0}, badges:{}, history:[], days:{last:null, streak:0},
-    missions:null, seen:{lessons:{}, tools:false}, started:Date.now()};
+    missions:null, seen:{lessons:{}, tools:false}, started:Date.now(),
+    rr:35, smax:1, season:null, mode:'season', free:'r01', rl:{}, h2h:{w:0, l:0, st:0}, tok:{nitro:0, dbl:0}, cos:[], wk:{n:0}, crate:null, lossRun:0};
 }
 const xpNeed = L => 50 + 25*(L-1);
 const tierOf = id => Math.min(4, Math.floor(S.skills[id].m/100) + 1);
 const ORDER = SKILLS.map(s => s.id);
 const soloOf = id => (S.skills[id].rec || []).slice(-8).filter(Boolean).length;
-// "understood" = reached the top level (3 stars) AND solved at least 6 of the last 8 on his own, without Dovid
+// "understood" = reached the top level (3 stars) AND solved at least 6 of the last 8 on his own, without Ezra
 const understood = id => S.skills[id].m >= 300 && (S.skills[id].rec || []).length >= 8 && soloOf(id) >= 6;
 const isOpen = id => ORDER.indexOf(id) === 0 || !!(S.open && S.open[id]);
 const unlocked = () => SKILLS.filter(s => isOpen(s.id));
@@ -2342,6 +2665,41 @@ function header(){
   $('#days').textContent = S.days.streak || 0;
 }
 
+
+/* ===== race picker in the garage ===== */
+const raceTag = r => `${FMT[r.fmt].n}${r.tod !== 'day' && !ENVS[r.env].fixed ? ' · ' + TODN[r.tod] : ''}${WXN[r.wx] ? ' · ' + WXN[r.wx].split(':')[0] : ''}`;
+function raceCard(r, big){
+  const T = TR(r.id), done = S.rl[r.weekly ? r.base : r.id];
+  return `<div class="rcard ${big ? 'big' : ''}">${trackThumb(T)}<div><small class="muted">${r.weekly ? 'Event of the week' : `${SEASONS[r.season-1]} · race ${r.no}`}</small><b>${esc(r.name)}</b><small>${raceTag(r)}</small>${big ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${FMT[r.fmt].d}${WXN[r.wx] && WXN[r.wx].includes(':') ? ' ' + WXN[r.wx].split(': ')[1].replace(/^./, c => c.toUpperCase()) + '.' : ''}</p>` : ''}${done ? `<small class="best">${done === 1 ? '🏆 Won here' : `Best: P${done}`}</small>` : ''}</div></div>`;
+}
+function racePicker(){
+  ensureSeason();
+  const m = S.mode, sm = smax();
+  let body = '';
+  if (m === 'season'){
+    const ss = S.season, rs = seasonRaces(ss.n), st = standings();
+    body = ss.done
+      ? `<div class="seasonend"><b>${SEASONS[ss.n-1]} finished: ${['','1st','2nd','3rd','4th','5th','6th'][ss.done.pos]} place!</b><p class="muted" style="margin:4px 0 8px">${ss.done.pos === 1 ? 'Season champion! ' : ''}Start a new season:</p>
+         <div class="seasons">${SEASONS.map((n, i) => `<button class="btn ${i + 1 === Math.min(4, ss.n + 1) ? '' : 'line'}" data-season="${i+1}" ${i + 1 > sm ? 'disabled' : ''}>${n}${i + 1 > sm ? ' 🔒' : ''}</button>`).join('')}</div></div>`
+      : `${raceCard(rs[ss.i], true)}
+         <div class="sdots">${rs.map((r, i) => `<i class="${i < ss.i ? 'ok' : i === ss.i ? 'on' : ''}" title="${esc(r.name)}"></i>`).join('')}<small class="muted">${SEASONS[ss.n-1]} · race ${ss.i + 1} of 10</small></div>
+         <table class="stand"><tbody>${st.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i+1}</td><td><span class="sw" style="background:${x.col}"></span>${esc(x.name)}${x.k ? ' <small class="muted">(rival)</small>' : ''}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>
+         ${sm > 1 ? `<details class="newseason"><summary>Start a different season</summary><div class="seasons">${SEASONS.map((n, i) => `<button class="btn line" data-season="${i+1}" ${i + 1 > sm ? 'disabled' : ''}>${n}${i + 1 > sm ? ' 🔒' : ''}</button>`).join('')}</div><small class="muted">Your points in this season start over.</small></details>` : ''}`;
+  } else if (m === 'free'){
+    body = `<div class="rgrid">${RACES.map(r => `<button data-race="${r.id}" aria-pressed="${S.free === r.id}" ${r.season > sm ? 'disabled' : ''}>${trackThumb(TR(r.id))}<b>${esc(r.name)}</b><small>${r.season > sm ? `🔒 ${SEASONS[r.season-1]}` : FMT[r.fmt].n}${S.rl[r.id] === 1 ? ' 🏆' : ''}</small></button>`).join('')}</div>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 0">${RACES.filter(r => S.rl[r.id]).length} of 40 races raced. ${sm < 4 ? 'Finish a season (or level up) to open the next 10 races.' : 'Every race is open.'}</p>`;
+  } else {
+    const w = weeklyRace(), won = S.wk.n === weekNo();
+    body = `${raceCard(w, true)}<div class="notice" style="margin-top:8px">${won ? 'You already won this week’s event. It still pays <b>double prize money</b> every time you race it.' : '<b>Double prize money</b>, and win it for a guaranteed <b>epic mystery crate</b>. A new event starts every Monday.'}</div>`;
+  }
+  return `<div class="seg modes" role="group" aria-label="Race mode">${[['season','Season'],['free','Free race'],['weekly','Event of the week']].map(([id, n]) => `<button data-mode="${id}" aria-pressed="${m === id}"><b>${n}</b></button>`).join('')}</div>${body}`;
+}
+function leagueBox(){
+  const rr = Math.round(S.rr ?? 35);
+  return `<div class="league"><div class="lh"><b>League speed: ${rr}</b><span class="tag">${leagueName(rr)}</span></div><div class="bar"><i style="width:${rr}%"></i></div>
+    <small class="muted">Win and the rivals get faster. Lose and they ease off. Fast, first-try pit stops are how you beat them.${S.h2h.w + S.h2h.l ? ` Against Kessler: you <b>${S.h2h.w}</b>, Kessler <b>${S.h2h.l}</b>.` : ''}${S.tok.nitro ? ` · ${S.tok.nitro} nitro bonus${S.tok.nitro > 1 ? 'es' : ''} waiting` : ''}${S.tok.dbl ? ` · double prize ready` : ''}</small></div>`;
+}
+
 /* ===== hub ===== */
 function ring(pct, label){
   const r = 36, c = 2*Math.PI*r;
@@ -2354,26 +2712,26 @@ function chartSVG(){
   return `<svg viewBox="0 0 ${w} ${H+22}" aria-label="Earnings for your last ${h.length} shifts">${h.map((x,i) => { const bh = Math.max(4, x.earned/mx*H); return `<rect style="animation-delay:${(.15+i*.06).toFixed(2)}s" x="${i*bw+6}" y="${H-bh}" width="${bw-12}" height="${bh}" rx="4" fill="var(--amber)" opacity="${.45 + .55*(i+1)/h.length}"/><text x="${i*bw+bw/2}" y="${H+16}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Barlow,sans-serif">$${Math.round(x.earned)}</text>`; }).join('')}</svg>`;
 }
 function drawHub(){
-  header(); ensureMissions(); closePad(); hideTrack();
+  header(); ensureMissions(); hideTrack();
   const L = S.level, cur = frontier(), nx = nextAfter(cur.id), solo = soloOf(cur.id), stars3 = S.skills[cur.id].m >= 300;
-  if (!trackOpen(TR(S.track))) S.track = 'river';
+  ensureSeason();
   const mis = S.missions.list.map(m => { const d = MISSION_POOL.find(x => x.id === m.id);
     return `<div class="mis ${m.done?'done':''}"><span class="ck">${m.done?'✓':''}</span><span>${d.text}</span><small>${Math.min(m.prog,d.goal)}/${d.goal}</small></div>`; }).join('');
   const value = S.cash + GEAR.reduce((a,g) => a + (S.gear[g.id] ? g.price : 0), 0);
   const sh = S.shift, look = kartLook();
-  const nextT = TRACKS.find(t => !trackOpen(t));
   $('#view').innerHTML = `
   <div class="hero">
     <div class="stage boot">${garageSVG()}</div>
     <div class="card">
       <h2 class="disp">${sh ? 'Race in progress' : 'Ready to race?'}</h2>
       ${sh ? `<p class="muted">${esc(sh.ev.t)}: ${sh.lapsDone ? `lap ${sh.lapsDone + 1} of ${sh.laps}${sh.place && sh.type !== 'trial' ? `, running <b>P${sh.place}</b>` : ''}` : 'qualifying'}. ${sh.phase === 'pit' ? 'Your crew is waiting in the pits.' : 'Your kart is on the track.'}</p>`
-      : `<span class="lbl">Track</span><div class="tracks" role="group" aria-label="Track">${TRACKS.map(t => `<button data-track="${t.id}" aria-pressed="${S.track===t.id}" ${trackOpen(t)?'':'disabled'} title="${esc(t.note)}">${trackThumb(t)}<b>${t.name}</b><small>${trackOpen(t) ? (t.pay > 1 ? `Prizes ×${t.pay}` : 'Starter track') : `Unlocks at level ${t.lvl}`}</small></button>`).join('')}</div>
-        <span class="lbl">Race type</span><div class="seg" role="group" aria-label="Race type">${RTYPES.map(r => `<button data-rtype="${r.id}" aria-pressed="${(S.rtype || 'race') === r.id}"><b>${r.name}</b><small>${r.note}</small></button>`).join('')}</div>
+      : `${racePicker()}
         <span class="lbl">Rivals</span><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(d => `<button data-diff="${d.id}" aria-pressed="${(S.diff || 'pro') === d.id}" ${S.level < d.lvl ? 'disabled' : ''}><b>${d.name}</b><small>${S.level < d.lvl ? `Level ${d.lvl}` : d.note}</small></button>`).join('')}</div>
-        <label class="dov"><input type="checkbox" id="kDov" ${S.pace === 'guided' ? 'checked' : ''}> Dovid helps step by step at every pit stop</label>
-        <p class="muted" style="font-size:13.5px;margin:2px 0 10px">${CFG.laps} laps · ${CFG.q === 1 ? 'one challenge' : CFG.q + ' challenges'} per pit stop${S.bestLaps && S.bestLaps[S.track + ':' + CFG.len] ? ` · your best lap here: <b>${fmtTime(S.bestLaps[S.track + ':' + CFG.len])}</b>` : ''}</p>`}
-      <button class="btn big" id="bGo" style="width:100%">${sh ? 'Back to my race' : 'Start the race'}</button>
+        ${leagueBox()}
+        <label class="dov"><input type="checkbox" id="kDov" ${S.pace === 'guided' ? 'checked' : ''}> Ezra helps step by step at every pit stop</label>
+        <p class="muted" style="font-size:13.5px;margin:2px 0 10px">${CFG.laps} laps · ${CFG.q === 1 ? 'one challenge' : CFG.q + ' challenges'} per pit stop${(() => { const k = pickedRace().id + ':' + CFG.len; return S.bestLaps && S.bestLaps[k] ? ` · your best lap here: <b>${fmtTime(S.bestLaps[k])}</b>` : ''; })()}</p>`}
+      ${!sh && S.mode === 'season' && S.season.done ? '' : `<button class="btn big" id="bGo" style="width:100%">${sh ? 'Back to my race' : S.mode === 'season' ? `Start season race ${S.season.i + 1}` : 'Start the race'}</button>`}
+      ${!sh && S.crate ? `<button class="btn big cratebtn" id="bCrateH">Open your ${S.crate} mystery crate</button>` : ''}
       ${S.bonus ? `<button class="btn big bonusbtn" id="bBonus">Coin run bonus is ready (${S.bonus.secs} sec)</button>` : ''}
       <div class="missions"><b>Today’s missions</b>${mis}${S.missions.chest ? '<small class="muted">Daily chest opened. New missions tomorrow.</small>' : '<small class="muted">Finish all three to open the daily chest (+$100).</small>'}</div>
     </div>
@@ -2381,7 +2739,7 @@ function drawHub(){
 
   <h3 class="sec">Your progress</h3>
   <div class="prog3">
-    <div class="card"><div class="bigl">${ring(S.xp/xpNeed(L), L)}<div><b style="font-size:20px">Team level ${L}</b><p class="muted" style="margin:2px 0 0">${xpNeed(L)-S.xp} points to level ${L+1}.${nextT ? ` Level ${nextT.lvl} opens <b>${nextT.name}</b>.` : ''}</p></div></div>
+    <div class="card"><div class="bigl">${ring(S.xp/xpNeed(L), L)}<div><b style="font-size:20px">Team level ${L}</b><p class="muted" style="margin:2px 0 0">${xpNeed(L)-S.xp} points to level ${L+1}.</p></div></div>
       <div class="goal"><b>Now learning: ${cur.name}</b>${nx ? `<p class="muted">To unlock <b>${nx.name}</b>:</p>
         <div class="gl ${stars3?'ok':''}"><span>${stars3?'✓':'★'}</span>Reach 3 stars</div>
         <div class="gl ${solo>=6?'ok':''}"><span>${solo>=6?'✓':solo}</span>Solve 6 of your last 8 on your own (${solo} of 8 now)</div>` : '<p class="muted">Every skill is unlocked. Keep collecting stars.</p>'}</div></div>
@@ -2410,7 +2768,10 @@ function drawHub(){
   <h3 class="sec">Paint shop</h3>
   <div class="paint">
     <div class="card"><b>Kart color</b><div class="swatches">${PAINTS.map(p => `<button data-paint="${p.c}" style="background:${p.c}" aria-pressed="${look.col === p.c}" title="${p.n}${S.level < p.lvl ? ` (level ${p.lvl})` : ''}" ${S.level < p.lvl ? `disabled data-lvl="Lv ${p.lvl}"` : ''} aria-label="${p.n}"></button>`).join('')}</div>
-      <p class="muted" style="margin:8px 0 0;font-size:14px">More colors open up as your team levels up.</p></div>
+      <p class="muted" style="margin:8px 0 0;font-size:14px">More colors open up as your team levels up.</p>
+      <b style="display:block;margin-top:12px">Your collection <small class="muted" style="font-weight:500">(${S.cos.length} of ${SPECIAL_PAINTS.length + CHAMP_PAINTS.length})</small></b>
+      ${S.cos.length ? `<div class="swatches">${[...SPECIAL_PAINTS, ...CHAMP_PAINTS].filter(p => S.cos.includes(p.c)).map(p => `<button data-paint="${p.c}" style="background:${p.c}" aria-pressed="${look.col === p.c}" title="${p.n}" aria-label="${p.n}"></button>`).join('')}</div>` : ''}
+      <p class="muted" style="margin:6px 0 0;font-size:14px">Rare paints come from mystery crates. Season champions get a paint nobody else has.</p></div>
     <div class="card"><b>Number and team name</b>
       <div class="frow2"><label for="kNum" class="muted" style="font-size:14px">Kart number</label><input id="kNum" type="number" min="1" max="99" value="${look.num}" style="width:84px"></div>
       <div class="frow2"><label for="kTeam" class="muted" style="font-size:14px">Team name</label><input id="kTeam" type="text" maxlength="26" value="${esc(S.company)}" style="flex:1;min-width:160px"></div>
@@ -2419,7 +2780,8 @@ function drawHub(){
 
   <h3 class="sec">Trophies</h3>
   <div class="trophies">${BADGES.map(b => `<div class="tro ${S.badges[b.id]?'':'off'}">${ICO.trophy}<b>${b.name}</b><small>${b.how}</small></div>`).join('')}</div>`;
-  $('#bGo').onclick = () => S.shift ? renderChal() : startShift('mixed');
+  if ($('#bGo')) $('#bGo').onclick = () => S.shift ? renderChal() : startShift('mixed');
+  if ($('#bCrateH')) $('#bCrateH').onclick = openCrate;
   if ($('#bBonus')) $('#bBonus').onclick = coinRun;
   if ($('#kDov')) $('#kDov').onchange = () => { S.pace = $('#kDov').checked ? 'guided' : 'steady'; save(); };
   $('#bKSave').onclick = () => {
@@ -2464,14 +2826,14 @@ async function fetchCfg(){
 const TRK = document.createElement('canvas'); TRK.id = 'trk'; TRK.setAttribute('role','img'); TRK.setAttribute('aria-label','Your kart on the track');
 function hideTrack(){ if (TRK.parentNode) TRK.remove(); }
 function raceOpts(sh, extra){
-  return {track:sh.track, len:sh.len, laps:sh.laps, type:sh.type, diff:sh.diff, rivals:sh.rivals, nitro:sh.nitro || 0,
-    start:sh.type === 'trial' ? 'Beat the target time' : `You start P${sh.grid || 6}`,
+  return {track:sh.track, len:sh.len, laps:sh.laps, type:sh.type, diff:sh.diff, rivals:sh.rivals, nitro:sh.nitro || 0, pitLo:sh.pitLo, pitHi:sh.pitHi, ghost:sh.ghost, pads:sh.fmt === 'boost', fest:sh.fmt === 'nitro',
+    start:sh.type === 'trial' ? 'Beat the target time' : sh.fmt === 'duel' ? 'One on one with Kessler' : sh.fmt === 'comeback' ? 'Start last. Pass them all!' : `You start P${sh.grid || 6}`,
     onLap:info => lapDone(info), onFinish:res => endShift(res), ...extra};
 }
 function renderDrive(){
   header(); hideTrack();
   const sh = S.shift;
-  const typeName = {race:'Grand Prix', knockout:'Knockout', trial:'Time trial'}[sh.type];
+  const typeName = sh.fmt && FMT[sh.fmt] ? FMT[sh.fmt].n : {race:'Grand Prix', knockout:'Knockout', trial:'Time trial'}[sh.type];
   $('#view').innerHTML = `
     <div class="cbar"><button class="ghost" id="bHQ">Back to the garage</button>
       <span class="muted" style="margin-right:auto">${esc(sh.ev.t)} · ${typeName} · ${{rookie:'Rookie',pro:'Pro',champion:'Champion'}[sh.diff]}</span>
@@ -2508,6 +2870,7 @@ function lapDone(info){
   sh.snap = KART.snapshot(); sh.lapsDone = info.lap; sh.place = info.place;
   sh.i++; newChallenge();
   sh.phase = 'pit'; sh.stop = {kind:'pit', no:info.lap, res:[], wrong:0};
+  sh.radio = (sh.rivals || []).some(r => r.k) ? pick(info.place === 1 ? KRADIO.ahead : KRADIO.behind) : null;
   report('lap', {lap:info.lap, laps:info.laps, place:info.place, time:sh.snap.lapTimes[sh.snap.lapTimes.length - 1]});
   save();
   if (!S.seen.pit) return pitTutorial();
@@ -2523,9 +2886,10 @@ function finishStop(){
   const sh = S.shift, st = sh.stop, r = pitResult(st);
   if (st.kind === 'qual'){
     const score = st.res.reduce((a, h) => a + ({solo1:2, solo2:1, team:0}[h]), 0)/(2*st.res.length);
-    sh.grid = sh.type === 'trial' ? 1 : score >= .99 ? 2 : score >= .5 ? 4 : 6;
-    sh.pendingExit = {kind:'qual', nitro:r.nitro};
-    toast(sh.type === 'trial' ? `Qualifying done.${r.nitro ? ` +${r.nitro} nitro` : ''}` : `You qualified <b>P${sh.grid}</b>${r.nitro ? ` with ${r.nitro} nitro` : ''}!`);
+    sh.grid = sh.type === 'trial' ? 1 : sh.fmt === 'comeback' ? 6 : sh.fmt === 'duel' ? (score >= .99 ? 1 : 2) : score >= .99 ? 2 : score >= .5 ? 4 : 6;
+    let nit = r.nitro + (sh.fmt === 'nitro' ? 3 : 0); if (S.tok.nitro > 0){ S.tok.nitro--; nit++; }
+    nit = Math.min(3, nit); sh.pendingExit = {kind:'qual', nitro:nit};
+    toast(sh.type === 'trial' ? `Qualifying done.${nit ? ` ${nit} nitro` : ''}` : sh.fmt === 'comeback' ? `Comeback race: you start at the back${nit ? ` with ${nit} nitro` : ''}. Go get them!` : `You qualified <b>P${sh.grid}</b>${nit ? ` with ${nit} nitro` : ''}!`);
   } else {
     sh.pendingExit = {kind:'pit', time:r.time, nitro:r.nitro};
     toast(`Pit stop: <b>${r.time.toFixed(1)} seconds</b>${r.nitro ? ` · +${r.nitro} nitro` : ''}`);
@@ -2537,14 +2901,23 @@ function finishStop(){
 
 /* ===== races (called shifts in the code) ===== *//* ===== races (called shifts in the code) ===== */
 function startShift(mode){
-  const tr = trackOpen(TR(S.track)) ? S.track : 'river', type = S.rtype || 'race', diff = S.diff || 'pro';
-  S.shift = {mode, track:tr, type, diff, laps:CFG.laps, q:CFG.q, len:CFG.len, ev:makeEvent(tr), n:CFG.laps*CFG.q, i:0, list:[], earned:0, xp:0, combo:0, best:0, solo:0, team:0, levels:[], skillUps:[], cur:null,
-    rivals:type === 'trial' ? [] : makeRivals(), phase:'pit', stop:{kind:'qual', no:0, res:[], wrong:0}, lapsDone:0, grid:6, nitro:0};
+  const diff = S.diff || 'pro', kind = S.mode || 'season', r = pickedRace();
+  if (kind === 'season' && S.season.done) return renderHub();
+  const type = r.fmt === 'ko' ? 'knockout' : r.fmt === 'trial' ? 'trial' : 'race', lead = leaguePace(r, diff);
+  let rivals = [];
+  if (type !== 'trial'){
+    if (r.fmt === 'duel') rivals = [{...KESSLER, skill:Math.round((lead + .012)*1000)/1000}];
+    else { const rost = kind === 'season' ? S.season.roster : seasonRoster();
+      rivals = rost.map((x, i) => ({name:x.name, col:x.col, num:x.num, k:!!x.k, skill:Math.round((lead + [-.05,-.035,-.02,-.01,0][i] + (Math.random() - .5)*.006)*1000)/1000})); }
+  }
+  const pitLo = Math.round((1.5 + .45*CFG.q - (S.rr ?? 35)*.004)*10)/10;
+  S.shift = {mode, kind, race:r.id, fmt:r.fmt, season:r.season, weekly:!!r.weekly, wkn:r.weekly ? weekNo() : null, track:r.id, type, diff, lead, pitLo, pitHi:Math.round((pitLo + .7)*10)/10, ghost:lead + .02,
+    laps:CFG.laps, q:CFG.q, len:CFG.len, ev:{t:r.name, c:'Pit radio', track:r.id}, n:CFG.laps*CFG.q, i:0, list:[], earned:0, xp:0, combo:0, best:0, solo:0, team:0, levels:[], skillUps:[], cur:null,
+    rivals, phase:'pit', stop:{kind:'qual', no:0, res:[], wrong:0}, lapsDone:0, grid:6, nitro:0};
   newChallenge(); save();
   if (!S.seen.drive) return raceTutorial(0);
   maybeLesson();
 }
-
 function chooseSkill(){
   const sh = S.shift;
   if (sh.mode !== 'mixed') return sh.mode;
@@ -2566,7 +2939,7 @@ function maybeLesson(){
   const c = S.shift.list[S.shift.i];
   if (S.seen.lessons[c.skill] === undefined){
     S.seen.lessons[c.skill] = 0; save();
-    showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO[SK(c.skill).icon]}</div><div><p class="muted" style="margin:0">New skill</p><h2 class="disp">${SK(c.skill).name}</h2><p>This one is about <b>${SK(c.skill).math.toLowerCase()}</b>. Dovid made a short video that shows you exactly how to do it.</p></div></div>
+    showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO[SK(c.skill).icon]}</div><div><p class="muted" style="margin:0">New skill</p><h2 class="disp">${SK(c.skill).name}</h2><p>This one is about <b>${SK(c.skill).math.toLowerCase()}</b>. Ezra made a short video that shows you exactly how to do it.</p></div></div>
       <div class="acts"><button class="btn line" id="bSkipL">Skip for now</button><button class="btn big" id="bWatch">Watch the video</button></div>`);
     $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
     $('#bWatch').onclick = () => playLesson(c.skill, () => renderChal());
@@ -2578,9 +2951,9 @@ const kartIc = '<svg viewBox="140 140 560 220" width="70" aria-hidden="true">' ;
 const RACE_TUT = [
   {img:() => `<svg viewBox="120 120 600 240" width="100%">${svgDefs('u')}${kartSide(kartLook(), 0, 0, 1, 'u')}</svg>`, h:'You drive the whole race', p:'Steer with the <b>◀ ▶</b> arrow keys (or A and D). Your kart speeds up on its own. <b>▼</b> brakes. Stay on the road: the grass slows you down, and the walls bump you.'},
   {img:() => pitSVG({kind:'pit', no:1, res:[]}, 3), h:'Every lap ends with a pit stop', p:'Your crew needs you to solve a challenge to finish each job. <b>Thinking time is free</b>: the race waits for you. The better you answer, the faster your stop.'},
-  {img:null, ic:'help', h:'First try = fastest stop + nitro', p:'Right on the first try gives the fastest stop and a <b>nitro</b> blast. Press <b>Space</b> on the track to fire it. A second try or help from Dovid is a slower stop, but you keep racing.'},
+  {img:null, ic:'help', h:'First try = fastest stop + nitro', p:'Right on the first try gives the fastest stop and a <b>nitro</b> blast. Press <b>Space</b> on the track to fire it. A second try or help from Ezra is a slower stop, but you keep racing.'},
   {img:null, ic:'play', h:'Qualifying decides where you start', p:'Before the race, solve the qualifying challenge. Ace it and you start near the front. Then the lights go red, red, red, red… <b>GO!</b>'},
-  {img:null, ic:'pencil', h:'Your pit tools', p:'<b>Pit help: Dovid</b> breaks a problem into small steps. <b>Watch how</b> plays a short video. <b>Scratch pad</b> is your paper. <b>Read it</b> reads the challenge out loud.'}
+  {img:null, ic:'pencil', h:'Your pit tools', p:'<b>Pit help: Ezra</b> breaks a problem into small steps. <b>Pit notes</b> shows the steps for that skill. <b>Watch how</b> plays a short video. <b>Read it</b> reads the challenge out loud.'}
 ];
 function raceTutorial(i){
   const t = RACE_TUT[i], last = i === RACE_TUT.length - 1;
@@ -2598,6 +2971,32 @@ function pitTutorial(){
   $('#bT').onclick = () => { closeModal(); maybeLesson(); };
 }
 function toolsTutorial(){ raceTutorial(0); }
+
+
+/* ===== pit notes: a quick reminder card for each skill (never the answer to the current problem) ===== */
+const NOTES = {
+  div:{h:'Long division', steps:['<b>Divide:</b> how many times does the number go into the first digit (or first two)?','<b>Multiply</b> and write it underneath.','<b>Subtract.</b>','<b>Bring down</b> the next digit, and start again.'], ex:'156 ÷ 4: 15 ÷ 4 = 3 (12), 15 − 12 = 3, bring down 6 → 36 ÷ 4 = 9. Answer: 39. Check: 39 × 4 = 156.'},
+  frb:{h:'Fraction basics', steps:['The bottom number says how many equal parts; the top says how many you have.','<b>Fraction of an amount:</b> divide by the bottom, then multiply by the top.','<b>Same size fractions:</b> multiply (or divide) the top and bottom by the same number.'], ex:'3/4 of 20: 20 ÷ 4 = 5, 5 × 3 = 15. And 2/3 = 4/6 = 8/12.'},
+  dec:{h:'Decimals and money', steps:['<b>Line up the decimal points</b> before you add or subtract.','Fill empty places with zeros so both numbers have the same number of places.','× 10 moves the point one place right; ÷ 10 moves it one place left.'], ex:'$12.5 + $3.75 → 12.50 + 3.75 = $16.25. And 4.2 × 10 = 42.'},
+  rate:{h:'Unit rates', steps:['A unit rate is <b>how much for one</b>.','Divide the total by the number of units.','Best buy: find the price for one of each, then compare.'], ex:'150 miles in 3 hours: 150 ÷ 3 = 50 miles per hour.'},
+  prop:{h:'Proportions', steps:['Find the rate for one, then multiply.','Or find the <b>scale factor</b>: how many times bigger is the new amount?','Or cross-multiply: a/b = c/x means a × x = b × c.'], ex:'3 laps take 12 minutes. 5 laps? 12 ÷ 3 = 4 a lap, 4 × 5 = 20 minutes.'},
+  int:{h:'Negative numbers', steps:['On a number line, adding moves right and subtracting moves left.','<b>Different signs:</b> subtract, and keep the sign of the bigger one.','Subtracting a negative is the same as adding.','× or ÷: same signs give a positive, different signs give a negative.'], ex:'−8 + 5 = −3.   4 − 9 = −5.   −3 − (−7) = 4.   −6 × 3 = −18.'},
+  pct:{h:'Percents', steps:['Percent means <b>out of 100</b>.','10% = divide by 10. 5% = half of 10%. 1% = divide by 100.','Discount: take it off. Tax or tip: add it on.','Percent change = change ÷ the original, × 100.'], ex:'15% of $40: 10% is $4, 5% is $2, so $6.'},
+  frac:{h:'Multiplying and dividing fractions', steps:['<b>Multiply:</b> top × top, bottom × bottom, then simplify.','<b>Divide:</b> flip the second fraction and multiply.','Turn mixed numbers into improper fractions first.'], ex:'2/3 × 3/4 = 6/12 = 1/2.   3/4 ÷ 1/8 = 3/4 × 8/1 = 6.'},
+  eq:{h:'Equations', steps:['Undo the steps in reverse order.','Whatever you do to one side, do to the other.','Check by putting your answer back in.','Inequality: flip the sign if you multiply or divide by a negative.'], ex:'3x + 5 = 20 → 3x = 15 → x = 5. Check: 3 × 5 + 5 = 20.'},
+  geo:{h:'Area, scale and circles', steps:['Rectangle area = length × width. Triangle = ½ × base × height.','Circle: around the edge = π × diameter; area = π × radius × radius (π ≈ 3.14).','Scale: multiply the drawing size by the scale.'], ex:'A circle 10 feet across: 3.14 × 10 = 31.4 feet around.'},
+  prob:{h:'Probability and averages', steps:['Probability = winning ways ÷ all the ways.','Mean (average) = add them all up, then divide by how many there are.'], ex:'3 red out of 12: 3/12 = 1/4.   Mean of 4, 7 and 10: 21 ÷ 3 = 7.'}
+};
+function pitNotes(skill){
+  const n = NOTES[skill]; if (!n) return;
+  report('notes', {skill});
+  showModal(`<p class="muted" style="margin:0">Pit notes</p><h2 class="disp" style="font-size:32px">${n.h}</h2>
+    <div class="notebox"><ol>${n.steps.map(x => `<li>${x}</li>`).join('')}</ol></div>
+    <div class="notebox"><b>Example</b> <small class="muted">(different numbers from your challenge)</small><br>${n.ex}</div>
+    <div class="acts"><button class="btn line" id="bNRead">Read it</button><button class="btn big" id="bNX">Back to the challenge</button></div>`);
+  $('#bNRead').onclick = () => speakEls([...$$('#sheet .notebox')]);
+  $('#bNX').onclick = () => { stopSpeak(); closeModal(); };
+}
 
 /* ===== challenge screen ===== */
 let activeInput = null;
@@ -2630,6 +3029,7 @@ function renderChal(){
         <div class="lefts">
         <p class="muted" style="margin:0 0 6px">${esc(sh.ev.t)} · ${sk.name}</p>
         <div class="scene"><div class="av" style="color:var(--amber)"><span style="width:24px;height:24px;display:block">${ICO.speak}</span></div><div class="bubble"><b class="who">${esc(sh.ev.c)}</b><span id="sceneTxt">${c.scene}</span></div></div>
+        ${sh.radio && sh.stop.kind === 'pit' ? `<p class="kradio"><b>Kessler on the radio:</b> “${esc(sh.radio)}”</p>` : ''}
         <div class="vis" id="visBox">${chalVis(c, cur)}</div>
         </div>
       </div>
@@ -2642,9 +3042,9 @@ function renderChal(){
           ${(c.kind === 'choice' && !cur.guide) || cur.solved ? '' : keypadHTML()}
           ${c.kind !== 'choice' && !cur.guide && !cur.solved ? '<div class="checkrow"><button class="btn big" id="bCheck">Check</button></div>' : ''}
           <div class="tools">
-            <button class="help" id="tHelp">${ICO.help}Pit help: Dovid</button>
+            <button class="help" id="tHelp">${ICO.help}Pit help: Ezra</button>
+            <button id="tNote">${ICO.receipt}Pit notes</button>
             <button id="tVid">${ICO.play}Watch how</button>
-            <button id="tPad">${ICO.pencil}Scratch pad</button>
             <button id="tRead">${ICO.speak}Read it</button>
           </div>
         </div>
@@ -2655,14 +3055,13 @@ function renderChal(){
   $('#bHQ').onclick = () => { save(); renderHub(); };
   $('#tHelp').onclick = openGuide; if (cur.guide || cur.solved) $('#tHelp').disabled = true;
   $('#tVid').onclick = () => playLesson(c.skill, () => {});
-  $('#tPad').onclick = openPad;
+  $('#tNote').onclick = () => pitNotes(c.skill);
   $('#tRead').onclick = () => speakEls([$('#sceneTxt'), $('#askTxt')]);
   if (c.kind === 'choice' && !cur.guide) $$('[data-pick]').forEach(b => b.onclick = () => checkMain(+b.dataset.pick));
   else if (!cur.guide && cur.solved){ const inp = $('#ans'); inp.value = fmtAns(c.ans, c.frac); inp.disabled = true; }
   else if (!cur.guide){ const inp = $('#ans'); $('#bCheck').onclick = () => checkMain(inp.value); bindInput(inp, () => checkMain(inp.value)); if (!isTouch()) inp.focus(); activeInput = inp; }
   if (cur.guide) renderGuide();
   if (cur.solved) showSolved();
-  $('#padQ').innerHTML = `${c.scene} ${c.ask}`;
 }
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
 function bindInput(inp, onEnter){
@@ -2693,8 +3092,8 @@ function checkMain(v){
   cur.tries++; if (sh.stop) sh.stop.wrong++;
   save();
   const inp = $('#ans'); if (inp){ inp.value = ''; const f = inp.closest('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
-  if (cur.tries === 1) fb('soft', `<b>Not quite, but you’re close.</b> Try once more, or call Dovid on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Dovid</button></div>`);
-  else { fb('soft', '<b>Let’s do this one together.</b> Dovid will take it step by step.'); const cid = c.id; setTimeout(() => { if (S.shift && S.shift.list[S.shift.i].id === cid) openGuide(); }, 700); }
+  if (cur.tries === 1) fb('soft', `<b>Not quite, but you’re close.</b> Try once more, or call Ezra on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Ezra</button></div>`);
+  else { fb('soft', '<b>Let’s do this one together.</b> Ezra will take it step by step.'); const cid = c.id; setTimeout(() => { if (S.shift && S.shift.list[S.shift.i].id === cid) openGuide(); }, 700); }
   const h = $('#fbHelp'); if (h) h.onclick = openGuide;
 }
 
@@ -2708,9 +3107,9 @@ function openGuide(){
 function renderGuide(){
   const c = S.shift.list[S.shift.i], g = S.shift.cur.guide, steps = c.guide;
   const box = $('#guideBox');
-  let h = `<div class="guide"><div class="gh"><div class="av dovid">D</div><p><b>Dovid:</b> ${g.step === 0 ? 'No problem. We’ll do it together, one small step at a time.' : g.step >= steps.length ? 'We did it!' : pick(['Nice. Next little step.','You’ve got this.','Good, keep going.','Great. Here’s the next piece.'])}</p></div>`;
+  let h = `<div class="guide"><div class="gh"><div class="av ezra">E</div><p><b>Ezra:</b> ${g.step === 0 ? 'No problem. We’ll do it together, one small step at a time.' : g.step >= steps.length ? 'We did it!' : pick(['Nice. Next little step.','You’ve got this.','Good, keep going.','Great. Here’s the next piece.'])}</p></div>`;
   steps.forEach((st, i) => {
-    if (i < g.step) h += `<div class="gs done"><span class="n">✓</span><div><div class="q">${st.q}</div><div class="a">${st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post && !st.post.startsWith('/') ? ' '+st.post : st.post||''}`}${g.done[i] === 'shown' ? ' <span class="muted" style="font-weight:500">(Dovid filled this in)</span>' : ''}</div></div></div>`;
+    if (i < g.step) h += `<div class="gs done"><span class="n">✓</span><div><div class="q">${st.q}</div><div class="a">${st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post && !st.post.startsWith('/') ? ' '+st.post : st.post||''}`}${g.done[i] === 'shown' ? ' <span class="muted" style="font-weight:500">(Ezra filled this in)</span>' : ''}</div></div></div>`;
     else if (i === g.step) h += `<div class="gs cur"><span class="n">${i+1}</span><div><div class="q">${st.q}</div>${st.kind === 'choice'
       ? `<div class="choices" style="margin-top:6px">${st.choices.map((x,k) => `<button class="btn line" data-gpick="${k}">${x}</button>`).join('')}</div>`
       : `<div class="row">${inputHTML('gIn', st, true)}<button class="btn" id="gCheck">Check</button></div>`}<div id="gHint"></div></div></div>`;
@@ -2730,7 +3129,7 @@ function checkGuide(v){
   if (isRight(st, v)){ g.done[g.step] = 'ok'; g.step++; g.tries = 0; floatAt($('#guideBox .gs.cur') || $('#qcard'), '✓', 'var(--good)'); return afterGuideStep(); }
   g.tries++; save();
   const hint = $('#gHint');
-  if (g.tries === 1) hint.innerHTML = `<div class="hint">${st.hint ? `<b>Tip:</b> ${st.hint}` : 'Almost. Try that step once more. The scratch pad can help.'}</div>`;
+  if (g.tries === 1) hint.innerHTML = `<div class="hint">${st.hint ? `<b>Tip:</b> ${st.hint}` : 'Almost. Try that step once more.'}</div>`;
   else { g.done[g.step] = 'shown'; const show = st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}`;
     hint.innerHTML = `<div class="hint">That’s okay. It’s <b>${show}</b>. Let’s keep going.</div>`;
     g.wait = true; $$('#gIn, #gCheck, [data-gpick]').forEach(e => e.disabled = true); const cid = c.id;
@@ -2786,7 +3185,7 @@ function showSolved(){
   const qc = $('#qcard'); qc.classList.add('flash');
   $$('#qcard [data-pick], #bCheck, #ans, #kp button, #tHelp').forEach(e => e.disabled = true);
   const ansTxt = c.kind === 'choice' ? c.choices[c.ans] : `${c.pre||''}${fmtAns(c.ans, c.frac)}${c.post ? ' '+c.post : ''}`;
-  const msg = cur.how === 'team' ? '<b>You and Dovid solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
+  const msg = cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
   const more = sh.stop && sh.stop.res.length < sh.q;
   const label = more ? 'Next job' : sh.stop && sh.stop.kind === 'qual' ? 'To the starting grid' : 'Back on the track!';
   fb('good', `${msg}<div style="margin-top:4px">The answer: <b>${ansTxt}</b></div><div class="acts"><button class="btn big good" id="bNext">${label}</button></div>`);
@@ -2795,7 +3194,6 @@ function showSolved(){
 function nextChal(){
   clearTimeout(showSolved.t);
   const sh = S.shift; if (!sh) return;
-  clearPad();
   if (!sh.stop) return renderChal();
   if (sh.stop.res.length >= sh.q) return finishStop();
   sh.i++; newChallenge(); save();
@@ -2803,10 +3201,14 @@ function nextChal(){
 }
 function endShift(res){
   const sh = S.shift; if (!sh || !res) return;
-  const place = res.place, tr = TR(sh.track), trial = sh.type === 'trial';
+  const place = res.place, tr = TR(sh.track), trial = sh.type === 'trial', fmt = sh.fmt || (trial ? 'trial' : sh.type === 'knockout' ? 'ko' : 'gp');
   const placeMult = (trial ? [1.6, 1.3, 1.15, .9] : [1.6, 1.3, 1.15, 1, 1, 1])[place - 1] || 1;
   const diffMult = {rookie:.85, pro:1, champion:1.25}[sh.diff] || 1;
-  const pay = Math.round((30 + S.level*10) * placeMult * diffMult * tr.pay * (1 + gearBonus()/100) * (sh.laps*sh.q/4));
+  let pay = Math.round((30 + S.level*10) * placeMult * diffMult * tr.pay * (1 + gearBonus()/100) * (sh.laps*sh.q/4));
+  const extra = [];
+  if (fmt === 'comeback' && !trial && place < 6){ const b = Math.round(pay*.1*(6 - place)); pay += b; extra.push(`Comeback bonus: passed ${6 - place}`); }
+  if (sh.weekly){ pay *= 2; extra.push('Event of the week: double prize'); }
+  if (S.tok.dbl > 0){ S.tok.dbl--; pay *= 2; extra.push('Double prize crate'); }
   addCash(pay); S.stats.shifts++; award('shift1'); if (S.stats.shifts >= 10) award('shift10');
   if (place <= 3){ award('pod'); mission('podium'); }
   if (place === 1 && !trial){ S.stats.wins = (S.stats.wins || 0) + 1; award('win1'); if (S.stats.wins >= 10) award('win10'); }
@@ -2814,39 +3216,81 @@ function endShift(res){
   if (sh.type === 'knockout' && !res.out) award('ko');
   if (sh.diff === 'champion' && place === 1 && !trial) award('champ');
   mission('shift');
+  // the league adapts: win and it gets faster, struggle and it eases off
+  const rrOld = S.rr ?? 35;
+  let d = trial ? [0, 5, 1, -2, -5][place] : place === 1 ? 6 + (res.margin > 4 ? 3 : 0) : place === 2 ? 1 : place === 3 ? -2 : place === 4 ? -5 : -7;
+  S.lossRun = place <= 3 ? 0 : (S.lossRun || 0) + 1; if (S.lossRun >= 3) d -= 3;
+  S.rr = Math.max(0, Math.min(100, rrOld + d)); if (S.rr >= 70) award('rr70');
+  // Kessler, head to head
+  let kRes = null; const ki = (sh.rivals || []).findIndex(r => r.k);
+  if (ki >= 0 && !trial){
+    const pos = (res.order || []).indexOf(ki), kPlace = pos < 0 ? 9 : pos + 1 >= place ? pos + 2 : pos + 1;
+    kRes = place < kPlace ? 'won' : 'lost';
+    if (kRes === 'won'){ S.h2h.w++; S.h2h.st++; if (S.h2h.st >= 3) award('k3'); } else { S.h2h.l++; S.h2h.st = 0; }
+  }
+  // season points
+  let season = null;
+  if (sh.kind === 'season' && S.season && S.season.n === sh.season && !S.season.done){
+    const pts = seasonPoints(sh, res); S.season.i++;
+    season = {pts, n:S.season.n, i:S.season.i};
+    if (S.season.i >= 10){
+      const pos = standings().findIndex(x => x.me) + 1, n = S.season.n;
+      let prize = pos === 1 ? 500*n : pos <= 3 ? 250*n : 100*n, paint = null;
+      if (pos === 1){ award('sc' + n); const cp = CHAMP_PAINTS[n - 1]; if (!S.cos.includes(cp.c)){ S.cos.push(cp.c); paint = cp; } }
+      addCash(prize); S.smax = Math.max(S.smax || 1, Math.min(4, n + 1));
+      S.season.done = {pos, prize, paint:paint && paint.n};
+      season.done = S.season.done; report('season', {n, name:SEASONS[n-1], pos, prize});
+    }
+  }
+  // event of the week
+  let weeklyWin = false;
+  if (sh.weekly && place === 1 && (S.wk.n !== sh.wkn)){ S.wk = {n:sh.wkn}; weeklyWin = true; award('weekly'); }
+  // races finished
+  const rkey = sh.weekly ? weeklyRace(sh.wkn || weekNo()).base : sh.race; S.rl[rkey] = Math.min(S.rl[rkey] || 9, place);
+  if (RACES.every(r => S.rl[r.id])) award('all40');
+  // a mystery crate? (keep the better one if one is already waiting)
+  const CR = {common:1, rare:2, epic:3}, crate = rollCrate(place, weeklyWin); if (crate && (CR[crate] || 0) >= (CR[S.crate] || 0)) S.crate = crate;
   const best = res.best && isFinite(res.best) ? res.best : null;
   const bestKey = sh.track + ':' + sh.len; S.bestLaps = S.bestLaps || {}; const newBest = best && (!S.bestLaps[bestKey] || best < S.bestLaps[bestKey]);
   if (newBest) S.bestLaps[bestKey] = r2(best);
   S.history.push({at:Date.now(), earned:sh.earned, solved:sh.list.length, solo:sh.solo, team:sh.team, place, track:sh.track, type:sh.type});
-  report('shift', {event:sh.ev.t, earned:sh.earned, solo:sh.solo, team:sh.team, best:sh.best, place, type:sh.type, out:res.out, time:res.time});
+  report('shift', {event:`${sh.ev.t}, ${FMT[fmt] ? FMT[fmt].n : sh.type}, league speed ${Math.round(rrOld)}`, earned:sh.earned, solo:sh.solo, team:sh.team, best:sh.best, place, type:sh.type, out:res.out, time:res.time});
   const secs = 30 + ({1:12, 2:8, 3:5}[place] || 0);
   S.bonus = CFG.coin ? {track:sh.track, secs} : null;
   const done = sh; S.shift = null; save(); header();
   const order = (res.order || []).map(i => done.rivals[i]).filter(Boolean);
-  showPodium(done, place, pay, order, res, newBest ? best : null);
+  showPodium(done, place, pay, order, res, newBest ? best : null, {rrOld, rr:S.rr, kRes, season, crate, extra, weeklyWin});
 }
-function showPodium(done, place, pay, order, res, newBest){
+function showPodium(done, place, pay, order, res, newBest, X = {}){
   renderHub();
   const trial = done.type === 'trial';
   const nextGear = GEAR.find(g => !S.gear[g.id]);
   const title = trial ? ['', 'Gold medal!', 'Silver medal!', 'Bronze medal!', 'Time trial done'][place] : res.out ? `Knocked out: P${place}` : place === 1 ? 'You won!' : place <= 3 ? `Podium! P${place}` : `You finished P${place}`;
-  const sub = trial ? `Your time: <b>${fmtTime(res.time)}</b>.${place === 4 ? ' Faster pit stops and cleaner driving will get you a medal.' : ''}` : place === 1 ? `First across the line at the ${esc(done.ev.t)}.` : place <= 3 ? `A spot on the podium at the ${esc(done.ev.t)}.` : `Good race at the ${esc(done.ev.t)}. Faster pit stops mean more nitro next time.`;
+  const mg = res.margin, close = mg != null && isFinite(mg) ? (place === 1 ? ` You beat the next kart by <b>${Math.abs(mg).toFixed(1)} seconds</b>.` : mg > -1.5 ? ` The leader was only <b>${Math.abs(mg).toFixed(1)} seconds</b> ahead. So close!` : '') : '';
+  const sub = trial ? `Your time: <b>${fmtTime(res.time)}</b>.${place === 4 ? ' Faster pit stops and cleaner driving will get you a medal.' : ''}` : (place === 1 ? `First across the line at ${esc(done.ev.t)}.` : place <= 3 ? `A spot on the podium at ${esc(done.ev.t)}.` : `Good race at ${esc(done.ev.t)}. First-try answers mean faster pit stops and more nitro.`) + close;
+  const rrNote = X.rr == null ? '' : X.rr > X.rrOld ? `League speed <b>${Math.round(X.rrOld)} → ${Math.round(X.rr)}</b>. The rivals are getting faster.` : X.rr < X.rrOld ? `League speed <b>${Math.round(X.rrOld)} → ${Math.round(X.rr)}</b>. The rivals eased off a little.` : '';
+  const ss = X.season;
   showModal(`${trial ? `<div class="stage">${garageSVG({place:place < 4 ? place : null, badge:['','GOLD','SILVER','BRONZE'][place]})}</div>` : `<div class="podium">${podiumSVG(place, order)}</div>`}
     <h2 class="disp" style="text-align:center">${title}</h2>
     <p style="text-align:center" class="muted">${sub}</p>
     <div class="sum"><div><b>${trial ? ['','Gold','Silver','Bronze','—'][place] : 'P' + place}</b><small>${trial ? 'Medal' : 'Finish'}</small></div><div><b>${res.best && isFinite(res.best) ? fmtTime(res.best) : '—'}</b><small>${newBest ? 'New best lap!' : 'Best lap'}</small></div><div><b>+${done.xp}</b><small>Level points</small></div></div>
-    <div class="pay"><div class="l"><span>Earned during the race</span><span class="num">+${money(done.earned - pay)}</span></div><div class="l"><span>Prize money for ${trial ? ['','gold','silver','bronze','finishing'][place] : 'P' + place}</span><span class="num">+${money(pay)}</span></div>
+    <div class="pay"><div class="l"><span>Earned during the race</span><span class="num">+${money(done.earned - pay)}</span></div><div class="l"><span>Prize money for ${trial ? ['','gold','silver','bronze','finishing'][place] : 'P' + place}${X.extra && X.extra.length ? ` <small class="muted">(${X.extra.join(', ')})</small>` : ''}</span><span class="num">+${money(pay)}</span></div>
       <div class="l tot"><span>Total this race</span><span class="num" id="earn">$0</span></div></div>
+    ${X.crate ? `<button class="btn big cratebtn" id="bCrate">${X.weeklyWin ? 'Event winner! ' : ''}You earned ${X.crate === 'epic' ? 'an' : 'a'} ${X.crate} mystery crate. Open it!</button>` : ''}
     ${S.bonus ? `<button class="btn big bonusbtn" id="bCoin">Bonus: ${S.bonus.secs}-second coin run</button>` : ''}
-    <div class="acts" style="margin-top:8px"><button class="btn line" id="bHQ2">Garage</button><button class="btn big" id="bAgain">Race again</button></div>
+    <div class="acts" style="margin-top:8px"><button class="btn line" id="bHQ2">Garage</button><button class="btn big" id="bAgain">${ss && !ss.done ? `Season race ${ss.i + 1}` : 'Race again'}</button></div>
+    ${ss ? `<div class="notice">${SEASONS[ss.n - 1]}: <b>+${ss.pts} points</b> (race ${ss.i} of 10).${ss.done ? ` <b>Season over: you finished ${['','1st','2nd','3rd','4th','5th','6th'][ss.done.pos]}!</b> +${money(ss.done.prize)}${ss.done.paint ? `, and the <b>${ss.done.paint}</b> paint` : ''}.${ss.n < 4 ? ` <b>${SEASONS[ss.n]}</b> is open.` : ''}` : ` You’re <b>${['','1st','2nd','3rd','4th','5th','6th'][standings().findIndex(x => x.me) + 1]}</b> in the standings.`}</div>` : ''}
+    ${X.kRes ? `<div class="notice">${X.kRes === 'won' ? `You beat <b>Kessler</b>!${S.h2h.st >= 2 ? ` That’s ${S.h2h.st} in a row.` : ''}` : '<b>Kessler</b> got you this time.'} Head to head: you ${S.h2h.w}, Kessler ${S.h2h.l}.</div>` : ''}
+    ${rrNote ? `<div class="notice">${rrNote}</div>` : ''}
     ${done.skillUps.length ? `<div class="notice">★ Skill up: ${[...new Set(done.skillUps)].map(s => SK(s).name).join(', ')}</div>` : ''}
-    ${done.levels.length ? `<div class="notice">Your team reached <b>level ${done.levels[done.levels.length-1]}</b>!${TRACKS.find(t => done.levels.includes(t.lvl)) ? ` New track open: <b>${TRACKS.find(t => done.levels.includes(t.lvl)).name}</b>.` : ''}</div>` : ''}
+    ${done.levels.length ? `<div class="notice">Your team reached <b>level ${done.levels[done.levels.length-1]}</b>!</div>` : ''}
     ${nextGear ? `<div class="notice">${S.cash >= nextGear.price ? `You can buy the <b>${nextGear.name.toLowerCase()}</b> now. Check the parts shop!` : `Next part: <b>${nextGear.name.toLowerCase()}</b>. ${money(nextGear.price - S.cash)} to go.`}</div>` : ''}`);
   countUp($('#earn'), done.earned);
   setTimeout(() => { FX.confetti(place <= 3 ? 170 : 90); if (place === 1) FX.lights(2400); }, 200);
+  if ($('#bCrate')) $('#bCrate').onclick = openCrate;
   if ($('#bCoin')) $('#bCoin').onclick = coinRun;
   $('#bHQ2').onclick = () => { closeModal(); renderHub(); window.scrollTo({top:0}); };
-  $('#bAgain').onclick = () => { closeModal(); startShift(done.mode); };
+  $('#bAgain').onclick = () => { closeModal(); if (S.mode === 'season' && S.season && S.season.done) return renderHub(); startShift(done.mode); };
 }
 
 /* ===== coin run: a short bonus where he drives the kart himself ===== */
@@ -3044,38 +3488,6 @@ function speakEls(els, done){
 }
 function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 
-/* ===== scratch pad ===== */
-const pad = {erase:false, drawing:false, last:null, ctx:null};
-function openPad(){
-  const p = $('#pad'); p.hidden = false; sizePad(); mission('pad');
-}
-function closePad(){ $('#pad').hidden = true; }
-function clearPad(){ const c = $('#padC'); if (pad.ctx) pad.ctx.clearRect(0,0,c.width,c.height); }
-function sizePad(){
-  const c = $('#padC'), r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
-  if (c.width === Math.round(r.width*dpr) && c.height === Math.round(r.height*dpr)) return;
-  const old = pad.ctx ? c.toDataURL() : null;
-  c.width = Math.round(r.width*dpr); c.height = Math.round(r.height*dpr);
-  pad.ctx = c.getContext('2d'); pad.ctx.scale(dpr,dpr); pad.ctx.lineCap = 'round'; pad.ctx.lineJoin = 'round';
-  if (old){ const im = new Image(); im.onload = () => pad.ctx.drawImage(im,0,0,r.width,r.height); im.src = old; }
-}
-(function initPad(){
-  const c = $('#padC');
-  const pos = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  c.addEventListener('pointerdown', e => { sizePad(); pad.drawing = true; pad.last = pos(e); c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', e => {
-    if (!pad.drawing) return; const p = pos(e), x = pad.ctx;
-    x.globalCompositeOperation = pad.erase ? 'destination-out' : 'source-over';
-    x.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--text'); x.lineWidth = pad.erase ? 22 : 3;
-    x.beginPath(); x.moveTo(...pad.last); x.lineTo(...p); x.stroke(); pad.last = p;
-  });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev => c.addEventListener(ev, () => pad.drawing = false));
-  $('#pPen').onclick = () => { pad.erase = false; $('#pPen').setAttribute('aria-pressed','true'); $('#pErase').setAttribute('aria-pressed','false'); };
-  $('#pErase').onclick = () => { pad.erase = true; $('#pErase').setAttribute('aria-pressed','true'); $('#pPen').setAttribute('aria-pressed','false'); };
-  $('#pClear').onclick = clearPad;
-  $('#pClose').onclick = closePad;
-})();
-
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
@@ -3093,10 +3505,13 @@ function helpScreen(){
   showModal(`<h2 class="disp">How to play</h2>
     <p><b>Driving.</b> Steer with <b>◀ ▶</b> (or A and D). <b>▼</b> brakes and <b>Space</b> fires nitro. Grass slows you down and the walls bump you. ${CFG.assist ? 'Your kart speeds up on its own.' : 'Hold <b>▲</b> for gas.'}</p>
     <p><b>Pit stops.</b> Every lap ends in the pits, where your crew needs you to solve a challenge for each job. The race waits while you think. First-try answers give the fastest stop and a nitro blast. Qualifying before the race decides where you start.</p>
-    <p><b>Race types.</b> <b>Grand Prix</b>: beat 5 karts. <b>Knockout</b>: the last kart at the end of each lap is out. <b>Time trial</b>: beat the target time for a gold medal. Pick <b>Rookie</b>, <b>Pro</b> or <b>Champion</b> rivals.</p>
-    <p><b>Stuck?</b> Tap <b>Pit help: Dovid</b>. He breaks the problem into little steps. Your combo keeps going.</p>
+    <p><b>40 races.</b> Race a <b>season</b> of 10 races for points (25 for a win), pick any open race in <b>Free race</b>, or try the <b>Event of the week</b> for double prize money. Win a season to open the next one: Rookie Cup, Pro Series, Masters, then the Apex Championship.</p>
+    <p><b>Kinds of races.</b> <b>Grand Prix</b>: beat 5 karts. <b>Knockout</b>: the last kart each lap is out. <b>Time trial</b>: beat the target time. <b>Duel</b>: one on one with Kessler. <b>Comeback</b>: start last and pass them all. <b>Boost pads</b>: hit the blue pads. <b>Nitro frenzy</b>: start with 3 nitro. Rain and snow make the turns slippery.</p>
+    <p><b>League speed.</b> The rivals keep up with you. Win and they get faster, lose and they ease off. They make pit stops too, so first-try answers are how you beat them. <b>Kessler</b> is the fastest driver in the league.</p>
+    <p><b>Mystery crates.</b> Good finishes can earn a crate with prize money, nitro, double prize, or a rare paint.</p>
+    <p><b>Stuck?</b> Tap <b>Pit help: Ezra</b>. He breaks the problem into little steps. Your combo keeps going.</p>
     ${CFG.coin ? '<p><b>Coin run.</b> After a race you get a bonus run to grab coins. A better finish gives you more time.</p>' : ''}
-    <p><b>Watch how</b> plays a short video for that skill. <b>Scratch pad</b> gives you paper to work on. <b>Read it</b> reads the challenge out loud.</p>
+    <p><b>Pit notes</b> shows the steps for that skill. <b>Watch how</b> plays a short video. <b>Read it</b> reads the challenge out loud.</p>
     <p><b>Combo.</b> Every challenge you solve adds to your combo. At 3 you earn 1½ times as much, at 5 double, and at 10 triple, plus streak bonuses.</p>
     <p><b>New skills.</b> You start with division. When you reach 3 stars and solve 6 of your last 8 on your own, the next skill unlocks: fractions, then decimals, then the bigger jobs.</p>
     <p><b>Growing.</b> Earn points to level up your team and open new tracks. Each skill earns up to 4 stars. Buy kart parts to make every race pay more and your kart faster, and finish your daily missions for the daily chest.</p>
@@ -3130,9 +3545,10 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.buy) return buy(b.dataset.buy);
   if (b.dataset.pace){ S.pace = b.dataset.pace; save(); $$('[data-pace]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
-  if (b.dataset.rtype){ S.rtype = b.dataset.rtype; save(); $$('[data-rtype]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.diff){ S.diff = b.dataset.diff; save(); $$('[data-diff]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
-  if (b.dataset.track){ S.track = b.dataset.track; save(); $$('[data-track]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.mode){ S.mode = b.dataset.mode; save(); renderHub(); return; }
+  if (b.dataset.race){ S.free = b.dataset.race; save(); $$('[data-race]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.season){ const n = +b.dataset.season; if (S.season && !S.season.done && S.season.i > 0 && !confirm(`Start ${SEASONS[n-1]}? Your points in the season you’re racing now will start over.`)) return; newSeason(n); S.mode = 'season'; save(); renderHub(); return; }
   if (b.dataset.paint){ S.paint = {...(S.paint || {}), c:b.dataset.paint}; save(); renderHub(); return; }
   if (b.dataset.practice){ if (S.shift){ toast('Finish your race first. It’s waiting for you.'); return; } return startShift(b.dataset.practice); }
   if (b.dataset.lesson) return playLesson(b.dataset.lesson, () => renderHub());
@@ -3144,7 +3560,6 @@ $('#inGo').onclick = signIn;
 $('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
 $('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#inPin').focus(); });
 $('#teachLink').onclick = () => { const p = prompt('Teacher password (same as the school portal):'); if (p){ TPASS = p; loadTeacher(); } };
-window.addEventListener('resize', () => { if (!$('#pad').hidden) sizePad(); });
 
 
 /* ===== teacher view ===== */
@@ -3167,8 +3582,8 @@ function studentRow(s){
     <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div></td>
     <td class="n">${recent.length ? `${solo} of ${recent.length}` : '—'}<div class="small">on his own</div></td>
     <td><div class="chips">${chips}</div></td>
-    <td class="n">${A.n} solved${A.t ? `<div class="small">${A.t} with Dovid</div>` : ''}<div class="small">${Math.round(A.m/60)} min</div></td>
-    <td class="n">${W.n} solved${W.t ? `<div class="small">${W.t} with Dovid</div>` : ''}<div class="small">${Math.round(W.m/60)} min</div></td>
+    <td class="n">${A.n} solved${A.t ? `<div class="small">${A.t} with Ezra</div>` : ''}<div class="small">${Math.round(A.m/60)} min</div></td>
+    <td class="n">${W.n} solved${W.t ? `<div class="small">${W.t} with Ezra</div>` : ''}<div class="small">${Math.round(W.m/60)} min</div></td>
     <td class="n">${(st.stats || {}).solved || 0}<div class="small">all time</div></td>
     <td>${fmtWhen(s.last_seen || s.updated_at)}</td>
     <td><button class="link" data-reset="${esc(s.id)}" data-name="${esc(s.name)}">Reset</button></td></tr>`;
@@ -3188,7 +3603,7 @@ async function loadTeacher(){
     <div class="tgrid">
       <div class="tcard"><table class="tbl"><tr><th>Student</th><th>Now learning</th><th class="n">Last 8</th><th>Skills (★ stars, ✓ understood)</th><th class="n">Today</th><th class="n">This week</th><th class="n">Solved</th><th>Last active</th><th></th></tr>
         ${res.students.map(studentRow).join('') || '<tr><td colspan="9">No one has signed in yet. Students show up here after their first sign-in.</td></tr>'}</table>
-        <p class="small" style="margin:10px 0 0">A skill unlocks the next one when he reaches 3 stars and solves 6 of his last 8 on his own. “Last 8” is for the skill he’s learning now. Problems solved with Dovid’s help count toward stars but not toward the 6 of 8.</p></div>
+        <p class="small" style="margin:10px 0 0">A skill unlocks the next one when he reaches 3 stars and solves 6 of his last 8 on his own. “Last 8” is for the skill he’s learning now. Problems solved with Ezra’s help count toward stars but not toward the 6 of 8.</p></div>
       <div class="tcard" style="grid-column:1/-1"><b>Race settings for each student</b>
         <p class="small" style="margin:4px 0 8px">Choose how much of each race is math. The driving share goes down as you add challenges per pit stop or shorten the laps. Changes take effect the next time he signs in.</p>
         ${cfgs === null ? `<div class="notice">To turn on these settings, run <b>race-settings.sql</b> once in the Supabase SQL Editor (it’s in the download, next to setup.sql). Until then every student gets the starting settings: 1 challenge per pit stop, 4 laps, medium laps, driving help on.</div>` : `
@@ -3242,11 +3657,16 @@ function repairState(deep){
   if (!PACES[S.pace]) S.pace = 'steady';
   S.history = Array.isArray(S.history) ? S.history.filter(h => h && typeof h.earned === 'number' && isFinite(h.earned)) : [];
   const m = S.missions;
+  if (m && Array.isArray(m.list)) m.list.forEach(x => { if (x && x.id === 'pad'){ const alt = MISSION_POOL.find(d => !m.list.some(y => y && y.id === d.id)); if (alt){ x.id = alt.id; x.prog = 0; x.done = false; } } });
   if (m && (!Array.isArray(m.list) || m.list.some(x => !x || !MISSION_POOL.find(d => d.id === x.id)))) S.missions = null;
   const sh = S.shift;
   if (sh && (!isObj(sh.ev) || !Array.isArray(sh.list) || !sh.list[sh.i] || !SK(sh.list[sh.i].skill) || !isObj(sh.cur) || !PACES[S.pace] || !sh.laps || (sh.phase === 'pit' && !isObj(sh.stop)))) S.shift = null;
   if (deep){ S.missions = null; S.shift = null; }
   S.act = isObj(S.act) ? S.act : {};
+  if (typeof S.rr !== 'number' || !isFinite(S.rr)) S.rr = 35; S.rr = Math.max(0, Math.min(100, S.rr));
+  ['rl','h2h','tok','wk'].forEach(k => { if (!isObj(S[k])) S[k] = base[k]; }); ['w','l','st'].forEach(k => { if (typeof S.h2h[k] !== 'number') S.h2h[k] = 0; }); ['nitro','dbl'].forEach(k => { if (typeof S.tok[k] !== 'number') S.tok[k] = 0; });
+  if (!Array.isArray(S.cos)) S.cos = []; if (!['season','free','weekly'].includes(S.mode)) S.mode = 'season'; if (!RACE(S.free)) S.free = 'r01';
+  if (S.season) ensureSeason();
 }
 
 function startGame(state){
