@@ -25,7 +25,7 @@ jobs:
             echo "Querying table: $TABLE"
             curl -s -o /dev/null -w "Database status: %{http_code}\n" \
               "$URL/rest/v1/$TABLE?select=*&limit=1" \
-              -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+              -H "apikey: $KEY"
           else
             echo "No table found to query"
           fi
