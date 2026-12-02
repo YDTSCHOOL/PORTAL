@@ -1,0 +1,34 @@
+name: Supabase keep-alive (Learning-Hub)
+
+on:
+  schedule:
+    - cron: "0 12 */3 * *"   # every 3 days at noon UTC
+  workflow_dispatch:          # lets you run it by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Learning-Hub database
+        shell: bash
+        run: |
+          URL="https://gqqspqcebmvzkavjqmxc.supabase.co"
+          KEY="${{ secrets.LEARNINGHUB_KEY }}"
+
+          # Find the first table in the project automatically
+          TABLE=$(curl -s "$URL/rest/v1/" -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
+            | jq -r '(.paths // {}) | keys[] | select(. != "/" and (startswith("/rpc/") | not))' 2>/dev/null \
+            | head -n 1 | tr -d '/' || true)
+
+          if [ -n "$TABLE" ]; then
+            echo "Querying table: $TABLE"
+            curl -s -o /dev/null -w "Database status: %{http_code}\n" \
+              "$URL/rest/v1/$TABLE?select=*&limit=1" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
+          else
+            echo "No table found to query"
+          fi
+
+          # Also check in with the sign-in service
+          curl -s -o /dev/null -w "Auth status: %{http_code}\n" \
+            "$URL/auth/v1/health" -H "apikey: $KEY"
