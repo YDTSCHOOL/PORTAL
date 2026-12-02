@@ -20,6 +20,7 @@ jobs:
             | jq -r '(.paths // {}) | keys[] | select(. != "/" and (startswith("/rpc/") | not))' 2>/dev/null \
             | head -n 1 | tr -d '/' || true)
 
+          TABLE="${TABLE:-hub_settings}"
           if [ -n "$TABLE" ]; then
             echo "Querying table: $TABLE"
             curl -s -o /dev/null -w "Database status: %{http_code}\n" \
