@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schoolhouse Days — A Reading Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3ECE1; --sheet:#FFFCF6; --ink:#2B221E; --muted:#6F625A; --line:#DFD3C3;
+  --berry:#9E3F2B; --berry-soft:#F6E1DA; --ochre:#B07D18; --ochre-soft:#F7EBCF;
+  --pine:#3B6A4C; --pine-soft:#DDEBE1; --sea:#355F78; --sea-soft:#DCE8EF;
+  --miss:#A8323E; --miss-soft:#F7DDE0; --copper:#C2702F;
+  --shadow:0 1px 0 rgba(43,34,30,.08), 0 10px 30px -18px rgba(43,34,30,.45);
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#1A1513; --sheet:#251E1B; --ink:#F1E8E0; --muted:#B3A598; --line:#3D332D;
+    --berry:#E88E73; --berry-soft:#3D241D; --ochre:#E5B657; --ochre-soft:#3A2F1A;
+    --pine:#8CC3A0; --pine-soft:#1F3427; --sea:#8DBAD3; --sea-soft:#1C2E3A;
+    --miss:#EC7083; --miss-soft:#3E1F26; --copper:#E39A5D;
+    --shadow:0 10px 30px -18px rgba(0,0,0,.8); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1A1513; --sheet:#251E1B; --ink:#F1E8E0; --muted:#B3A598; --line:#3D332D;
+  --berry:#E88E73; --berry-soft:#3D241D; --ochre:#E5B657; --ochre-soft:#3A2F1A;
+  --pine:#8CC3A0; --pine-soft:#1F3427; --sea:#8DBAD3; --sea-soft:#1C2E3A;
+  --miss:#EC7083; --miss-soft:#3E1F26; --copper:#E39A5D;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.8); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Atkinson Hyperlegible Next",Verdana,serif;font-size:clamp(15px,1.1vw + 6px,18px);line-height:1.45;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr;min-height:0}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:1rem;padding:.5rem 1.1rem;background:#3A2A22;color:#FBF3E8}
+.brand{display:flex;align-items:baseline;gap:.6rem;min-width:0}
+.brand h1{font-weight:800;font-size:1.25rem;margin:0;white-space:nowrap;letter-spacing:.01em}
+.brand span{font-size:.82rem;opacity:.75;white-space:nowrap}
+.hbar{flex:1;min-width:90px;display:flex;align-items:center;gap:.5rem}
+.hbar .track{flex:1;height:14px;border-radius:7px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.hbar .track i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#E0A240,#F5D27A);border-radius:7px;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
+.hbar .track b{position:absolute;top:0;bottom:0;width:2px;background:rgba(58,42,34,.55)}
+.hbar span{font-weight:800;font-size:.9rem;min-width:2.6em;text-align:right}
+.stats{display:flex;gap:.85rem;align-items:center}
+.stat{display:flex;align-items:center;gap:.3rem;font-weight:800;font-size:.95rem;white-space:nowrap}
+.stat svg{width:19px;height:19px}
+.stat small{font-weight:500;opacity:.7;font-size:.78rem}
+.stat.bump{animation:bump .6s}
+@keyframes bump{40%{transform:scale(1.35)}}
+.hud-btn{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:999px;padding:.25rem .75rem;font-size:.82rem;font-weight:700}
+.hud-btn.gold{background:#E0A240;border-color:#E0A240;color:#2B1C12}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .hud{background:#0F0B0A} }
+:root[data-theme="dark"] .hud{background:#0F0B0A}
+
+/* Stage */
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:1rem;padding:.9rem 1.1rem;min-height:0}
+.panel{background:var(--sheet);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.65rem 1.25rem;border-bottom:1px solid var(--line);min-height:3rem}
+.crumb{font-size:.85rem;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.panel-body{flex:1;overflow:auto;padding:1rem 1.4rem;min-height:0}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.65rem 1.25rem;border-top:1px solid var(--line);background:color-mix(in srgb,var(--sheet) 85%,var(--paper))}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ochre)}
+.dots i.now{background:var(--berry);transform:scale(1.25)}
+
+.side{display:grid;grid-template-rows:auto minmax(0,1fr);gap:1rem;min-height:0}
+.card{background:var(--sheet);border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);padding:.75rem 1rem}
+.card h3{font-weight:800;font-size:1.02rem;margin:0 0 .15rem}
+.card .sub{font-size:.8rem;color:var(--muted);margin:0 0 .4rem}
+
+/* Progress card */
+.prog-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.prog-top .pct{font-weight:800;font-size:1.6rem;color:var(--berry);line-height:1}
+.segs{display:flex;gap:6px;margin:.55rem 0 .2rem}
+.seg{flex:4;display:flex;flex-direction:column;gap:4px;min-width:0}
+.seg.fin{flex:2}
+.seg .cells{display:flex;gap:2px}
+.seg .cells i{flex:1;height:16px;border-radius:3px;background:var(--line);transition:background .6s}
+.seg .cells i.done{background:linear-gradient(180deg,#E8B34E,var(--ochre))}
+.seg .cells i.now{background:var(--berry-soft);box-shadow:inset 0 0 0 2px var(--berry);animation:glow 1.6s infinite}
+@keyframes glow{50%{box-shadow:inset 0 0 0 2px var(--berry),0 0 8px var(--berry)}}
+.seg .cap{display:flex;align-items:center;gap:3px;font-size:.66rem;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden}
+.seg .cap svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:2}
+.seg.got .cap{color:var(--ochre)}
+.next-reward{display:flex;align-items:center;gap:.6rem;margin-top:.55rem;padding:.45rem .6rem;border-radius:10px;background:var(--ochre-soft);font-size:.85rem}
+.next-reward svg{width:26px;height:26px;flex:none}
+.bracelet{margin-top:.5rem}
+.bracelet svg{width:100%;height:auto;display:block}
+
+/* Room card */
+.room-card{display:flex;flex-direction:column;min-height:0}
+.room-card .rhead{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.room-mini{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:.4rem 0;cursor:pointer}
+.room-mini svg{max-width:100%;max-height:100%;border-radius:10px;display:block;border:1px solid var(--line)}
+.purse{display:inline-flex;align-items:center;gap:.3rem;font-weight:800;color:var(--copper)}
+.purse svg{width:20px;height:20px}
+.newtag{background:var(--berry);color:#fff;border-radius:999px;font-size:.7rem;font-weight:800;padding:.05rem .45rem;margin-left:.3rem;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.6}}
+
+/* Content */
+h2.title{font-weight:800;font-size:clamp(1.4rem,2vw + .6rem,2rem);line-height:1.12;margin:.1rem 0 .5rem}
+.lede{color:var(--muted);max-width:60ch;margin:0 0 1rem}
+.kind{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:800;color:var(--pine);background:var(--pine-soft);padding:.15rem .6rem;border-radius:999px}
+.kind.sea{color:var(--sea);background:var(--sea-soft)}
+.kind.berry{color:var(--berry);background:var(--berry-soft)}
+.kind.ochre{color:var(--ochre);background:var(--ochre-soft)}
+.btn{background:var(--berry);color:#fff;border:none;border-radius:10px;padding:.6rem 1.2rem;font-weight:800;font-size:1rem;box-shadow:0 3px 0 color-mix(in srgb,var(--berry) 60%,#000)}
+:root[data-theme="dark"] .btn{color:#1A1513}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{color:#1A1513}}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--berry) 60%,#000)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.quiet{background:transparent;color:var(--ink)!important;border:1.5px solid var(--line);box-shadow:none}
+.btn.gold{background:var(--ochre);box-shadow:0 3px 0 color-mix(in srgb,var(--ochre) 60%,#000)}
+.read-aloud{display:inline-flex;align-items:center;gap:.35rem;background:var(--sea-soft);color:var(--sea);border:none;border-radius:999px;padding:.25rem .7rem;font-size:.85rem;font-weight:700}
+.read-aloud svg{width:16px;height:16px}
+.chips{display:flex;gap:.4rem;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:.3rem;font-weight:800;font-size:.85rem;padding:.15rem .6rem;border-radius:999px;background:var(--ochre-soft);color:var(--copper)}
+.chip svg{width:16px;height:16px}
+.chip.hot{background:var(--berry);color:#fff;animation:bump .5s}
+
+.prose{max-width:62ch;font-size:1.05em;line-height:1.62}
+.prose p{margin:0 0 .8rem}
+.q{font-size:1.12em;font-weight:700;max-width:60ch;margin:.3rem 0 .9rem}
+.choices{display:grid;gap:.55rem;max-width:62ch}
+.choice{display:flex;gap:.75rem;align-items:center;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;position:relative}
+.choice:hover:not([disabled]){border-color:var(--sea);background:var(--sea-soft)}
+.choice .ltr{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-weight:800;font-size:.85rem}
+.choice.right{border-color:var(--pine);background:var(--pine-soft)}
+.choice.right .ltr{background:var(--pine);color:var(--sheet)}
+.choice.wrong{border-color:var(--miss);background:var(--miss-soft)}
+.choice.wrong .ltr{background:var(--miss);color:#fff}
+.choice[disabled]{cursor:default}
+.why{margin-top:.9rem;max-width:62ch;padding:.7rem .9rem;border-left:4px solid var(--pine);background:var(--pine-soft);border-radius:0 8px 8px 0}
+.why.miss{border-color:var(--miss);background:var(--miss-soft)}
+.float{position:fixed;pointer-events:none;font-weight:800;color:var(--copper);font-size:1.25rem;z-index:50;display:flex;align-items:center;gap:.2rem;animation:floatup 1.1s ease-out forwards;text-shadow:0 1px 0 var(--sheet)}
+.float svg{width:22px;height:22px}
+@keyframes floatup{0%{opacity:0;transform:translateY(0) scale(.7)}20%{opacity:1;transform:translateY(-10px) scale(1.15)}100%{opacity:0;transform:translateY(-60px) scale(1)}}
+
+/* Match & order */
+.match{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:.6rem 1rem;max-width:66ch}
+.match .col{display:grid;gap:.5rem;align-content:start}
+.tile{border:1.5px solid var(--line);background:var(--sheet);border-radius:10px;padding:.5rem .75rem;text-align:left;font-size:.95rem}
+.tile.word{font-weight:800;color:var(--sea);font-size:1.05rem}
+.tile:hover:not([disabled]){border-color:var(--sea)}
+.tile.sel{border-color:var(--berry);background:var(--berry-soft);box-shadow:0 0 0 2px var(--berry)}
+.tile.ok{border-color:var(--pine);background:var(--pine-soft);color:var(--pine);opacity:.85}
+.tile.no{animation:shake .45s;border-color:var(--miss);background:var(--miss-soft)}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.order-slots{display:grid;gap:.4rem;max-width:62ch;margin-bottom:.8rem;counter-reset:o}
+.oslot{display:flex;align-items:center;gap:.6rem;min-height:2.4rem;border:1.5px dashed var(--line);border-radius:10px;padding:.35rem .7rem;color:var(--muted);font-size:.95rem}
+.oslot .n{flex:none;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-weight:800;font-size:.8rem;color:var(--ink)}
+.oslot.filled{border-style:solid;border-color:var(--pine);background:var(--pine-soft);color:var(--ink);animation:drop .45s}
+.oslot.filled .n{background:var(--pine);color:var(--sheet)}
+.order-pool{display:grid;gap:.45rem;max-width:62ch}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}100%{transform:none;opacity:1}}
+
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem}
+.word{border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;background:var(--sheet)}
+.word b{font-weight:800;font-size:1.25rem;color:var(--sea);display:block}
+.word p{margin:.2rem 0 0;font-size:.93rem}
+.word em{color:var(--muted);font-size:.88rem}
+textarea{width:100%;max-width:62ch;min-height:7rem;border:1.5px solid var(--line);border-radius:10px;padding:.7rem;font:inherit;background:var(--paper);color:var(--ink);resize:vertical}
+.count{font-size:.85rem;color:var(--muted);margin-top:.3rem}
+.gate{display:flex;gap:1.2rem;align-items:center;max-width:62ch}
+.gate svg{width:110px;flex:none}
+.journey-list{display:grid;gap:.45rem;max-width:64ch;margin:1rem 0}
+.jl{display:flex;align-items:center;gap:.7rem;padding:.5rem .75rem;border-radius:10px;border:1px solid var(--line)}
+.jl.done{opacity:.62}
+.jl.now{border:2px solid var(--berry);background:var(--berry-soft)}
+.jl .n{width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-weight:800;font-size:.8rem;flex:none}
+.jl.done .n{background:var(--pine);color:var(--sheet)}
+.jl .st{margin-left:auto;font-size:.82rem;color:var(--ochre);font-weight:800;white-space:nowrap;display:flex;align-items:center;gap:.3rem}
+.jl .st svg{width:22px;height:22px}
+.center{text-align:center}
+.bigstars{display:flex;justify-content:center;gap:.4rem;margin:.5rem 0}
+.bigstars svg{width:40px;height:40px}
+.bigstars svg.off path{fill:var(--line)}
+.bigstars svg.on{animation:pop .5s backwards}
+.bigstars svg.on:nth-child(2){animation-delay:.25s}.bigstars svg.on:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:none}}
+.tally{display:inline-grid;grid-template-columns:auto auto;gap:.15rem 1.4rem;text-align:left;margin:.4rem auto;font-size:.95rem}
+.tally b{text-align:right}
+.tally .tot{border-top:2px solid var(--line);padding-top:.2rem;font-size:1.15rem;color:var(--copper)}
+.bigcoin{display:flex;justify-content:center;align-items:center;gap:.4rem;font-weight:800;font-size:2rem;color:var(--copper)}
+.bigcoin svg{width:40px;height:40px}
+.namefield{font:inherit;font-size:1.2rem;padding:.6rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:min(320px,100%)}
+.note{font-size:.9rem;color:var(--muted);max-width:60ch}
+.cert{border:3px double var(--ochre);border-radius:12px;padding:1.1rem 1.5rem;max-width:560px;margin:0 auto;text-align:center;background:var(--ochre-soft)}
+
+/* Reward reveals */
+.reveal{display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
+.cards3{display:flex;gap:1rem;justify-content:center;margin:.6rem 0;perspective:900px}
+.dcard{width:120px;height:160px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.5,1);border:0;padding:0;background:none}
+.dcard:hover:not([disabled]){transform:translateY(-6px) rotate(-2deg)}
+.dcard .f,.dcard .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:grid;place-items:center}
+.dcard .f{background:#2F3D35;border:6px solid #8C5A35;color:#F2F2EA;font-weight:800;font-size:2.4rem;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.dcard .b{transform:rotateY(180deg);background:var(--ochre-soft);border:3px solid var(--ochre);flex-direction:column;align-content:center;gap:.2rem}
+.dcard .b b{font-size:1.8rem;color:var(--copper);display:flex;align-items:center;gap:.2rem}
+.dcard .b b svg{width:30px;height:30px}
+.dcard.flip{transform:rotateY(180deg)}
+.dcard.flip.picked .b{box-shadow:0 0 0 4px var(--berry),0 0 26px var(--ochre)}
+.dcard.flip:not(.picked){opacity:.55}
+.bundle,.pbox{width:200px;height:170px;border:0;background:none;padding:0;cursor:pointer}
+.bundle svg,.pbox svg{width:100%;height:100%;overflow:visible}
+.bundle:hover .wiggle,.pbox:hover .wiggle{animation:wig .6s}
+@keyframes wig{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.wiggle{transform-box:fill-box;transform-origin:50% 100%}
+.lid{transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .8s;transform-box:fill-box;transform-origin:50% 100%}
+.open .lid{transform:translate(70px,-90px) rotate(35deg);opacity:0}
+.prize-pop{animation:rise 1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes rise{0%{transform:translateY(40px) scale(.2);opacity:0}100%{transform:none;opacity:1}}
+.sparkle{animation:spark 1.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spark{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+.gotlist{display:grid;gap:.4rem;margin:.4rem auto;text-align:left;max-width:420px}
+.gotlist div{display:flex;align-items:center;gap:.6rem;padding:.4rem .7rem;border-radius:10px;background:var(--paper);animation:drop .5s backwards}
+.gotlist div:nth-child(2){animation-delay:.25s}.gotlist div:nth-child(3){animation-delay:.5s}.gotlist div:nth-child(4){animation-delay:.75s}
+.gotlist svg{width:30px;height:30px;flex:none}
+.charm-big{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#F8E2A6,#C9952E 72%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 12px 30px -10px rgba(176,127,34,.7)}
+.charm-big svg{width:56%;height:56%;stroke:#4A3208;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.item-prev{width:180px;height:140px;border-radius:12px;background:var(--paper);display:grid;place-items:center;border:1px solid var(--line)}
+.item-prev svg{max-width:85%;max-height:85%}
+
+.savestate{font-size:.78rem;opacity:.75;white-space:nowrap}
+.savestate[data-s^="Not"]{color:#FFB4BF;opacity:1;font-weight:700}
+.bad{color:var(--miss);font-weight:700;min-height:1.4em;margin:.6rem 0 0}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:0;font-size:.9rem}
+.signin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:460px}
+.signin-grid label{font-weight:700;display:block;margin-bottom:.3rem}
+.signin-grid input{width:100%}
+.pin{letter-spacing:.4em}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl td,.tbl th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+.tools select{font:inherit;padding:.35rem;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+
+/* Overlays */
+.overlay{position:fixed;inset:0;background:rgba(20,12,8,.6);display:none;place-items:center;z-index:20;padding:1rem}
+.overlay.show{display:grid}
+.sheet{background:var(--sheet);color:var(--ink);border-radius:14px;width:min(900px,100%);max-height:90%;overflow:auto;padding:1.2rem 1.4rem}
+.trow{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:.6rem 0}
+.trow summary{cursor:pointer;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.ans{font-size:.92rem;margin:.5rem 0;padding:.5rem .7rem;background:var(--paper);border-radius:8px}
+.ans b{display:block;font-size:.8rem;color:var(--muted)}
+
+/* Schoolhouse studio */
+.studio{background:var(--sheet);color:var(--ink);border-radius:16px;width:min(1240px,100%);height:min(720px,100%);display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.studio-head{display:flex;align-items:center;gap:1rem;padding:.6rem 1.1rem;border-bottom:1px solid var(--line)}
+.studio-head h2{margin:0;font-size:1.2rem;font-weight:800}
+.studio-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);min-height:0}
+.studio-room{padding:.8rem;display:flex;flex-direction:column;gap:.5rem;min-height:0;background:var(--paper)}
+.studio-room .svgwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.studio-room svg{max-width:100%;max-height:100%;border-radius:12px;box-shadow:var(--shadow)}
+.studio-room .hint{font-size:.85rem;color:var(--muted);text-align:center}
+.hit{cursor:pointer}
+.hit:hover{filter:brightness(1.12) drop-shadow(0 0 3px rgba(255,220,120,.9))}
+.ghost{cursor:pointer}
+.ghost:hover rect{opacity:.8}
+.picked-item{filter:drop-shadow(0 0 4px #F5C04E) drop-shadow(0 0 2px #F5C04E)}
+.newitem{animation:itempop .8s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:50% 100%}
+@keyframes itempop{0%{transform:scale(.1);opacity:0}100%{transform:none;opacity:1}}
+.studio-side{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+.tabs{display:flex;gap:.3rem;padding:.6rem .8rem 0}
+.tab{border:1.5px solid var(--line);border-bottom:none;background:var(--paper);border-radius:10px 10px 0 0;padding:.4rem .8rem;font-weight:800;font-size:.9rem;color:var(--muted)}
+.tab.on{background:var(--sheet);color:var(--berry);border-color:var(--berry)}
+.tabbody{flex:1;overflow:auto;padding:.7rem .9rem;border-top:1.5px solid var(--line);min-height:0}
+.shelf-h{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin:.6rem 0 .35rem;font-weight:800;font-size:.92rem}
+.shelf-h:first-child{margin-top:0}
+.shelf-h .lk{font-size:.75rem;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:.25rem}
+.shelf-h .lk svg{width:13px;height:13px}
+.irow{display:flex;align-items:center;gap:.6rem;padding:.4rem .5rem;border-radius:10px;border:1px solid var(--line);margin-bottom:.4rem;background:var(--sheet)}
+.irow.locked{opacity:.5}
+.irow.sel{border-color:var(--berry);box-shadow:0 0 0 2px var(--berry-soft)}
+.irow .ic{width:54px;height:42px;flex:none;border-radius:8px;background:var(--paper);display:grid;place-items:center}
+.irow .ic svg{max-width:90%;max-height:90%}
+.irow .nm{flex:1;min-width:0;font-weight:700;font-size:.9rem;line-height:1.2}
+.irow .nm small{display:block;font-weight:500;color:var(--muted);font-size:.75rem}
+.buy{border:0;border-radius:8px;padding:.35rem .65rem;font-weight:800;font-size:.85rem;background:var(--ochre);color:#2B1C12;display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap}
+.buy svg{width:15px;height:15px}
+.buy[disabled]{background:var(--line);color:var(--muted);cursor:not-allowed}
+.owned{font-size:.78rem;font-weight:800;color:var(--pine);white-space:nowrap}
+.swatches{display:flex;flex-wrap:wrap;gap:.45rem;margin:.4rem 0 .8rem}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid var(--sheet);box-shadow:0 0 0 1.5px var(--line);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--berry)}
+.sw.locked{opacity:.3;cursor:not-allowed;position:relative}
+.colorbox{padding:.6rem .7rem;border-radius:12px;background:var(--ochre-soft);margin-bottom:.7rem}
+.colorbox h4{margin:0 0 .1rem;font-size:.95rem}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;padding:.6rem}
+  .side{display:none}
+  .brand span,.stat small,.hbar{display:none}
+  .studio-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .studio-side{border-left:0;border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="brand"><h1>Schoolhouse Days</h1><span>with Kirsten Learns a Lesson</span></div>
+    <div class="hbar" title="Your progress through the book"><div class="track" id="track"><i id="stripFill" style="width:0"></i></div><span id="pctTxt">0%</span></div>
+    <div class="stats">
+      <div class="stat" title="Level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6"/><path d="M5 9v11h14V9"/><path d="M10 20v-5h4v5"/><path d="M12 4V1.5"/></svg><span id="sLevel">1</span><small>/ 22</small></div>
+      <div class="stat" title="Stars"><svg viewBox="0 0 24 24"><path fill="#F0C460" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg><span id="sStars">0</span></div>
+      <div class="stat" id="statCoins" title="Pennies to spend"><span class="coinI"></span><span id="sCoins">0</span></div>
+      <div class="stat" title="Charms"><svg viewBox="0 0 24 24" fill="none" stroke="#F0C460" stroke-width="2"><circle cx="12" cy="14" r="6"/><path d="M12 8V3M9 4.5h6"/></svg><span id="sCharm">0</span><small>/ 5</small></div>
+      <span class="savestate" id="saveState" aria-live="polite"></span>
+      <button class="hud-btn gold" id="roomBtn" hidden>Schoolhouse</button>
+      <button class="hud-btn" id="outBtn" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="stage">
+    <section class="panel" aria-live="polite">
+      <div class="panel-head"><div class="crumb" id="crumb"></div><div id="headRight"></div></div>
+      <div class="panel-body" id="body"></div>
+      <div class="panel-foot" id="foot"></div>
+    </section>
+    <aside class="side">
+      <div class="card" id="progCard"></div>
+      <div class="card room-card" id="roomCard"></div>
+    </aside>
+  </main>
+</div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="overlay" id="studioOv"><div class="studio" id="studio" role="dialog" aria-label="Decorate your schoolhouse"></div></div>
+<script>
+/* ---------- Icons ---------- */
+const ICON={
+ slate:'<rect x="3.5" y="5" width="17" height="13" rx="1.5"/><path d="M7 9h6M7 12h9M7 15h4"/>',
+ feather:'<path d="M19 4C11 5 6 11 5 20"/><path d="M19 4c1 8-5 13-12 12M10 12l4 .5M13 8.5l3 .5"/>',
+ ship:'<path d="M3 16h18l-3 4H6z"/><path d="M12 3v13M12 4l6 10h-6M12 6l-5 8h5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4 4 0 0 1 12 7.4a4 4 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ bell:'<path d="M6 17h12l-1.5-2V11a4.5 4.5 0 0 0-9 0v4z"/><path d="M10.5 19.5a1.6 1.6 0 0 0 3 0M12 4V2.5"/>',
+ star:'<path d="M12 3l2.2 6.3H21l-5.4 3.9 2.1 6.4L12 15.7l-5.7 3.9 2.1-6.4L3 9.3h6.8z"/>'
+};
+const ico=(k)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const STAR='<svg viewBox="0 0 24 24"><path fill="#E0A83A" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+const COIN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#C9763A"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="#8C4A1C" stroke-width="1.2"/><circle cx="12" cy="12" r="6.4" fill="none" stroke="#F2B57C" stroke-width="1.2"/><path d="M10.6 9.2l1.8-1.2v8" stroke="#FBE1C4" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+const SPEAK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+/* Reward pictures used in lists and on the progress card */
+const RW={
+ coins:`<svg viewBox="0 0 32 32"><circle cx="13" cy="18" r="9" fill="#A85F2C"/><circle cx="13" cy="16" r="9" fill="#C9763A"/><circle cx="20" cy="14" r="9" fill="#A85F2C"/><circle cx="20" cy="12" r="9" fill="#D98A4B"/><circle cx="20" cy="12" r="6" fill="none" stroke="#F6C292" stroke-width="1.3"/></svg>`,
+ draw:`<svg viewBox="0 0 32 32"><rect x="3" y="8" width="13" height="18" rx="2" fill="#2F3D35" stroke="#8C5A35" stroke-width="2" transform="rotate(-10 9 17)"/><rect x="10" y="6" width="13" height="18" rx="2" fill="#2F3D35" stroke="#8C5A35" stroke-width="2"/><rect x="17" y="8" width="13" height="18" rx="2" fill="#2F3D35" stroke="#8C5A35" stroke-width="2" transform="rotate(10 23 17)"/><text x="23.5" y="21" font-size="10" font-weight="800" fill="#F2F2EA" text-anchor="middle" transform="rotate(10 23 17)">?</text></svg>`,
+ gift:`<svg viewBox="0 0 32 32"><path d="M5 26c3-9 7-13 11-13s8 4 11 13z" fill="#C9A26B"/><path d="M8 25c2-6 5-9 8-9s6 3 8 9" fill="none" stroke="#8A6A3A" stroke-width="1.2"/><path d="M16 13c-3-5-7-4-6-1s5 2 6 1c1 1 5 2 6-1s-3-4-6 1z" fill="#B7412E"/><path d="M16 13v12" stroke="#B7412E" stroke-width="2"/></svg>`,
+ box:`<svg viewBox="0 0 32 32"><rect x="5" y="14" width="22" height="14" rx="2" fill="#9E3F2B"/><rect x="3" y="9" width="26" height="6" rx="1.5" fill="#B9533C"/><rect x="14" y="9" width="4" height="19" fill="#F0C460"/><path d="M16 9c-3-6-9-5-7-1s7 1 7 1c0 0 5 3 7-1s-4-5-7 1z" fill="#F0C460"/></svg>`,
+ merit:`<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="20" rx="1" fill="#B8862B"/><rect x="7" y="9" width="18" height="14" fill="#FFF7E4"/><circle cx="16" cy="14" r="3" fill="#D94F4F"/><path d="M11 19h10" stroke="#8A2E2E" stroke-width="1.5"/></svg>`,
+ shelf:`<svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" fill="#8C5A35"/><rect x="6" y="8" width="20" height="18" fill="#5B3A24"/><path d="M6 16h20" stroke="#8C5A35" stroke-width="2"/><rect x="8" y="10" width="3" height="6" fill="#B7412E"/><rect x="12" y="11" width="3" height="5" fill="#2F5D8A"/><rect x="16" y="10" width="3" height="6" fill="#3F7A55"/><rect x="9" y="19" width="3" height="7" fill="#D9A43A"/><rect x="13" y="20" width="4" height="6" fill="#8B4F8F"/></svg>`,
+ paint:`<svg viewBox="0 0 32 32"><rect x="4" y="5" width="18" height="9" rx="2" fill="#CFE0E8"/><rect x="4" y="5" width="18" height="9" rx="2" fill="none" stroke="#6F625A" stroke-width="1.5"/><path d="M22 9h4v8h-11v3" fill="none" stroke="#6F625A" stroke-width="2"/><rect x="12" y="20" width="6" height="9" rx="1.5" fill="#8C5A35"/></svg>`
+};
+
+/* ---------- Content ---------- */
+const CH=[
+ {n:1,title:"Miss Winston",charm:"Slate",icon:"slate"},
+ {n:2,title:"A Secret Friend",charm:"Feather",icon:"feather"},
+ {n:3,title:"Visitors",charm:"Ship",icon:"ship"},
+ {n:4,title:"Singing Bird and Yellow Hair",charm:"Sun",icon:"sun"},
+ {n:5,title:"Belonging",charm:"Heart",icon:"heart"}
+];
+const NUMW=["","One","Two","Three","Four","Five"];
+
+const L=[];
+/* ===== Chapter 1: Miss Winston ===== */
+L.push({ch:1,type:"vocab",title:"Words from the schoolroom",
+ words:[
+  ["slate","A small board of dark stone in a wooden frame, used for writing at school.","Kirsten copied the word onto her slate."],
+  ["strict","Making people follow rules closely.","The new teacher was strict about good manners."],
+  ["pupil","A student in a school.","Every pupil stood when the teacher came in."],
+  ["recess","A break from lessons to rest or play.","At recess, the children raced outside to play."],
+  ["scold","To speak angrily to someone who has done something wrong.","The teacher scolded the boy for his rude words."]],
+ match:true,
+ qs:[
+  {q:"Which word fits? “Miss Winston was ____: she expected every pupil to follow her rules.”",c:["strict","timid","scarce","generous"],a:0,why:"Strict means making people follow rules closely."},
+  {q:"Why did pupils write on slates instead of paper?",c:["Paper was expensive, and a slate could be wiped clean and used again","Slates were lighter than paper","Pencils had not been invented","Teachers liked the sound of chalk"],a:0,why:"A slate could be used over and over, which saved precious paper."},
+  {q:"When a teacher scolds a pupil, she —",c:["speaks angrily about something the pupil did wrong","gives the pupil a prize","sends the pupil home early","asks the pupil to recite"],a:0,why:"To scold is to speak angrily to someone who did something wrong."},
+  {q:"Which is the best time to play tag at school?",c:["Recess","The reading lesson","Recitation","The spelling lesson"],a:0,why:"Recess is the break from lessons for rest and play."}]});
+L.push({ch:1,type:"history",title:"The one-room schoolhouse",
+ pages:[
+  ["One room, every age","In 1854, most children on the frontier went to school in a single room. Pupils from about five years old to sixteen or older sat together, and one teacher taught them all. The youngest children usually sat near the front, and the oldest at the back. While one group came forward to recite a lesson, the others worked quietly on their own.|Many frontier schools were built of logs by the families who lived nearby. An iron stove heated the room, and older boys often carried in the firewood. Drinking water came from a bucket with one dipper that everyone shared, and there was an outhouse out back."],
+  ["Planned around the farm","Children walked to school, sometimes a mile or more, across fields and through the woods. They carried lunch from home: bread, cheese, a cold potato, or whatever the family had.|School terms were planned around farm work. Many schools held a winter term, when older children were not needed in the fields, and a summer term for younger children. During planting and harvest, many children stayed home to help. Kirsten starts school in November, after the harvest is in."]],
+ qs:[
+  {q:"In a one-room school, who taught all the pupils?",c:["One teacher taught every age together","Each grade had its own teacher","Parents took turns teaching","Older pupils taught everything"],a:0,why:"One teacher taught children of every age in the same room."},
+  {q:"Why did many schools hold a winter term?",c:["Older children were not needed for farm work in winter","Summer was too cold","Teachers only worked in winter","The roads were better in winter"],a:0,why:"After the harvest, older children could be spared from the fields."},
+  {q:"How was the schoolhouse kept warm?",c:["With an iron wood stove","With a big fireplace in every corner","With steam pipes","It wasn’t heated at all"],a:0,why:"An iron stove heated the room, and older boys often brought in the wood."}]});
+L.push({ch:1,type:"check",title:"Chapter One check",
+ qs:[
+  {q:"Why is Kirsten nervous on her first day at Powderkeg School?",c:["She knows very little English, and the lessons are in English","She has never seen a schoolhouse before","She forgot her lunch","Her cousins will not walk with her"],a:0,why:"Kirsten has only just come from Sweden, and everything at school happens in English."},
+  {q:"Why is Miss Winston teaching instead of Mr. Coogan?",c:["Mr. Coogan was hurt when he was thrown from a horse","Mr. Coogan moved to Sweden","Mr. Coogan was teaching at another school","The children asked for a new teacher"],a:0,why:"Miss Winston is filling in because Mr. Coogan was hurt."},
+  {q:"Which family members go to school with Kirsten?",c:["Her cousins Anna and Lisbeth and her brothers Lars and Peter","Only her mother","Her aunt and uncle","No one she knows"],a:0,why:"Kirsten’s cousins and brothers are her only familiar faces in the schoolroom."},
+  {q:"How would you describe Miss Winston on the first day?",c:["Strict: she expects good manners, hard work and English","Silly and full of jokes","Shy and quiet","Bored and uninterested"],a:0,why:"Miss Winston is firm with the pupils and expects a lot from Kirsten."},
+  {q:"What part of the school day is easiest for Kirsten?",c:["Playing outside, when words matter less","Reading aloud","Writing sentences","Answering the teacher’s questions"],a:0,why:"In outdoor games, Kirsten can join in without needing much English."}]});
+L.push({ch:1,type:"deeper",title:"Reading between the lines",
+ qs:[
+  {q:"Miss Winston gives Kirsten harder work than Kirsten expects. What might this show about Miss Winston?",c:["She believes Kirsten can do more than Kirsten thinks","She wants Kirsten to fail","She doesn’t notice Kirsten at all","She thinks Kirsten already speaks perfect English"],a:0,why:"Teachers who expect a lot often believe a pupil is capable, even if it doesn’t feel that way."},
+  {q:"Kirsten understands very little of what is said around her. How would that make school feel?",c:["Lonely and confusing, even in a crowded room","Exciting and easy","Boring, because she knows everything","Quiet and peaceful"],a:0,why:"Not understanding the language can make a person feel alone even with others nearby."}],
+ writes:[
+  {p:"Describe how Kirsten feels on her first day at Powderkeg School. Use two details from the chapter.",min:12,model:"Kirsten feels nervous and left out because she knows so little English. A strong answer names details such as the strict new teacher, the lesson in English, or how her cousins help her."},
+  {p:"Think of a time you were new somewhere. What was the same as Kirsten’s first day, and what was different?",min:12,model:"A strong answer compares one real feeling or event from your own life with one detail from Kirsten’s first day."}]});
+
+/* ===== Chapter 2: A Secret Friend ===== */
+L.push({ch:2,type:"vocab",title:"Words for a secret",
+ words:[
+  ["recite","To say something aloud from memory, often for an audience.","Each pupil had to recite a poem for the class."],
+  ["memorize","To learn something so well you can say it without looking.","Kirsten tried to memorize the poem line by line."],
+  ["merit","Goodness or skill that deserves praise or a reward.","Good work earned a Reward of Merit."],
+  ["trade","To give something and get something back.","The girls would trade little treasures by the stream."],
+  ["timid","Shy and easily frightened.","At first, both girls were timid and kept their distance."]],
+ match:true,
+ qs:[
+  {q:"Which word fits? “If you ____ a poem, you can say it with the book closed.”",c:["memorize","trade","scold","recess"],a:0,why:"To memorize something is to know it by heart."},
+  {q:"A Reward of Merit was given for —",c:["work that deserved praise","being the tallest pupil","bringing the most firewood","coming to school late"],a:0,why:"Merit means goodness or skill that deserves a reward."},
+  {q:"A timid deer at the edge of the woods would most likely —",c:["run away if you came closer","walk right up to you","follow you home","eat from your hand"],a:0,why:"Timid means shy and easily frightened."},
+  {q:"Which shows two people trading?",c:["One leaves a button and the other leaves a feather in return","One reads a book alone","One says goodbye","One draws a picture for herself"],a:0,why:"In a trade, each person gives something and gets something back."}]});
+L.push({ch:2,type:"history",title:"Slates, readers and reciting",
+ pages:[
+  ["No paper to waste","Paper was costly on the frontier, so pupils practiced on slates: thin boards of dark stone set in wooden frames. They wrote with a slate pencil and wiped the slate clean with a cloth, or sometimes a sleeve! Families had to buy their children’s schoolbooks, so brothers, sisters and cousins often shared one book.|Many schools used McGuffey Readers, a famous series of reading books first published in 1836. The early readers began with short, simple words. The later ones had longer stories and poems that taught lessons about honesty, kindness and hard work."],
+  ["Saying it out loud","Much of school was done out loud. Pupils came to the front of the room to recite: they read a passage, spelled words, or said a poem they had memorized. Teachers listened for clear speaking, good expression and the correct words.|A pupil who did especially well might earn a Reward of Merit, a small printed card often decorated with flowers or birds, with the pupil’s name written on it. Children treasured these cards, and some kept them for their whole lives."]],
+ qs:[
+  {q:"Why did brothers, sisters and cousins often share one schoolbook?",c:["Families had to buy schoolbooks, and books cost money","Teachers would not allow more than one","Books were too heavy to carry","Only older children could read"],a:0,why:"Books cost money, so children often shared."},
+  {q:"What was a McGuffey Reader?",c:["A popular series of reading books","A kind of slate pencil","A teacher’s ruler","A school bell"],a:0,why:"McGuffey Readers were reading books first published in 1836."},
+  {q:"What was a Reward of Merit?",c:["A small decorated card given for excellent work","A coin paid to the teacher","A punishment for talking","A prize for the fastest runner"],a:0,why:"These little cards honored excellent work, and children treasured them."}]});
+L.push({ch:2,type:"check",title:"Chapter check",note:"These questions may cover anything you’ve read so far.",
+ qs:[
+  {q:"What does Miss Winston ask each pupil to do?",c:["Memorize a poem and recite it","Build a fort","Write a letter to Sweden","Bring a gift for the class"],a:0,why:"Each pupil must memorize and recite a poem, and good work can earn a Reward of Merit."},
+  {q:"Kirsten’s doll Sari is packed away. What does she play with instead?",c:["An old stocking stuffed with milkweed","A doll made of corn husks","A wooden horse","A china doll from the store"],a:0,why:"Kirsten makes do with a stocking doll stuffed with milkweed fluff."},
+  {q:"How do Kirsten and the girl by the stream first become friends?",c:["They leave small gifts for each other","They sit together at school","Their mothers introduce them","They meet at church"],a:0,why:"Before they can talk, the girls trade little treasures by the stream."},
+  {q:"What is the girl’s name?",c:["Singing Bird","Brave Elk","Anna","Lisbeth"],a:0,why:"Kirsten’s secret friend is named Singing Bird."}],
+ order:{q:"Put these events in order.",items:["Kirsten finds a bead the girl dropped","Kirsten leaves a little mud cake decorated with shells","A duck feather is left in return","Kirsten leaves a honey sandwich and finally meets the girl"],why:"Small gifts came first. The friendship grew one treasure at a time until the girls finally met."}});
+L.push({ch:2,type:"deeper",title:"Reading between the lines",
+ qs:[
+  {q:"Why might gifts work as a kind of language for the two girls?",c:["A gift can show friendship even without shared words","Gifts are worth a lot of money","The girls are not allowed to speak","Gifts are easier to carry than letters"],a:0,why:"A thoughtful gift says “I’d like to be your friend” in any language."},
+  {q:"Kirsten keeps her new friend a secret. What is the most likely reason?",c:["She worries others might not understand or approve","She wants to keep the gifts for herself","She has forgotten about the girl","Singing Bird asked her to stay away"],a:0,why:"Some settlers distrusted Native people, so Kirsten fears others might not approve."}],
+ writes:[
+  {p:"The poem feels very hard to Kirsten. Why is memorizing a poem harder for her than for the other pupils? Give at least one reason.",min:12,model:"The poem is in English, a language Kirsten is still learning, so she has to understand the words and say them correctly before she can even begin to memorize them."},
+  {p:"If you could leave one small gift by the stream for a new friend, what would it be, and what would it say about you?",min:12,model:"A strong answer names one small object and explains what it shows about you, the way Kirsten’s little cake and Singing Bird’s feather did."}]});
+
+/* ===== Chapter 3: Visitors ===== */
+L.push({ch:3,type:"vocab",title:"Words about visitors",
+ words:[
+  ["boarder","A person who pays to live and eat in someone else’s home.","The teacher came to stay as a boarder."],
+  ["fort","A protected place; for children, a secret hideout.","The girls played with their dolls in their fort."],
+  ["model","A small copy of something bigger.","She built a tiny model of a house from twigs."],
+  ["invite","To ask someone to come somewhere or do something.","Singing Bird wanted to invite Kirsten to her village."],
+  ["gesture","A movement of the hands or body that shows what you mean.","With a gesture, she pointed toward the trees."]],
+ match:true,
+ qs:[
+  {q:"A teacher who lives and eats with a family is a —",c:["boarder","pupil","trapper","model"],a:0,why:"A boarder lives and takes meals in someone else’s home."},
+  {q:"Which is a gesture?",c:["Waving your hand to say hello","Reading silently","Thinking about lunch","Hearing a bird sing"],a:0,why:"A gesture is a movement that shows meaning."},
+  {q:"A tiny ship that looks just like a real one is a —",c:["model","fort","slate","boarder"],a:0,why:"A model is a small copy of something bigger."},
+  {q:"Which word fits? “I’d like to ____ you to my birthday party.”",c:["invite","scold","memorize","recite"],a:0,why:"To invite someone is to ask them to come."}]});
+L.push({ch:3,type:"history",title:"A teacher at the supper table",
+ pages:[
+  ["Boarding round","Frontier school districts had little money, so part of a teacher’s pay was often a place to live. A teacher might “board round,” staying with one family for a few weeks and then moving on to the next. The family gave the teacher a bed and meals.|Boarding round meant the teacher got to know every family, and every family got a close look at the teacher! Pupils who had their teacher living in their home might find supper a little uncomfortable. Imagine your teacher seeing whether you finished your chores!"],
+  ["Young teachers from far away","Many teachers were young women in their late teens or early twenties. Some came west from New England states like Maine and Massachusetts, where there were more schools and more people trained to teach.|Teachers were paid little, and women were usually paid less than men. A teacher had to keep order in a room of pupils of every age, from small children to big boys nearly as old as she was. It took a strong teacher to manage it."]],
+ qs:[
+  {q:"What did it mean for a teacher to “board round”?",c:["Live with one family for a while, then move to another","Teach on a boat","Travel to a new school every day","Build the schoolhouse from boards"],a:0,why:"Families took turns giving the teacher a bed and meals."},
+  {q:"Why did school districts have teachers board with families?",c:["The districts had little money, so a place to live was part of the pay","Teachers liked to move often","There were no houses for sale","Families needed help with chores"],a:0,why:"Room and meals took the place of some of the teacher’s pay."},
+  {q:"Where did some frontier teachers come from?",c:["New England states like Maine and Massachusetts","Sweden","California","Mexico"],a:0,why:"New England had many trained teachers, and some went west."}]});
+L.push({ch:3,type:"check",title:"Chapter check",note:"These questions may cover anything you’ve read so far.",
+ qs:[
+  {q:"What surprising news does Kirsten get about Miss Winston?",c:["Miss Winston is coming to live with the family","Miss Winston is leaving the school","Miss Winston is Kirsten’s aunt","Miss Winston wants to visit Sweden"],a:0,why:"Miss Winston will board with the family, which means more English at home."},
+  {q:"Why does this news worry Kirsten?",c:["She will have to use English at home too, and the teacher will see her struggles","She will have to give up her bed forever","Miss Winston has a dog Kirsten is afraid of","She will have to cook every meal"],a:0,why:"Home was the one place Kirsten could relax in Swedish, and she worries about what the teacher will think."},
+  {q:"What special place does Kirsten share with Singing Bird?",c:["The fort where the girls play with their dolls","The schoolhouse","The church","Aunt Inger’s kitchen"],a:0,why:"Kirsten shows her new friend the fort."},
+  {q:"What does Singing Bird make at the fort?",c:["A tiny model tipi of twigs and leaves","A clay bowl","A snow fort","A drum"],a:0,why:"She builds a little model of her own kind of home."},
+  {q:"How do the girls plan when to meet, without many shared words?",c:["They draw suns in the sand to count the days","They write letters","They ring the school bell","They ask Anna to tell each other"],a:0,why:"Drawing suns is a clever way to show how many days until they meet."}]});
+L.push({ch:3,type:"deeper",title:"Reading between the lines",
+ qs:[
+  {q:"Kirsten and Singing Bird teach each other words. What does this show?",c:["Both girls are curious and want to understand each other","Neither girl likes school","They want to keep secrets from their families","They already speak the same language"],a:0,why:"Learning each other’s words shows real interest and respect."},
+  {q:"Kirsten learns English faster with Singing Bird than at school. Why might that be?",c:["She feels relaxed and isn’t afraid of mistakes with a friend","Singing Bird is a strict teacher","They practice with slates","Singing Bird speaks Swedish"],a:0,why:"People often learn best when they feel safe and are having fun."}],
+ writes:[
+  {p:"Miss Winston moving in feels like bad news to Kirsten. Predict one way that living together could change things between them. Explain your thinking.",min:12,model:"Sharing a home means seeing each other outside the schoolroom. A strong prediction gives a reason, such as that they might talk at supper and understand each other better."},
+  {p:"What does Kirsten learn from Singing Bird, and what does Singing Bird learn from Kirsten?",min:12,model:"A strong answer names something from each girl, such as words, games or ways of living, and shows that both girls learn something."}]});
+
+/* ===== Chapter 4: Singing Bird and Yellow Hair ===== */
+L.push({ch:4,type:"vocab",title:"Words from the village",
+ words:[
+  ["tipi","A cone-shaped home of poles covered with hides or cloth.","Smoke rose from the top of each tipi."],
+  ["village","A small group of homes in the country.","Ponies and dogs wandered through the village."],
+  ["voyage","A long journey, especially across the sea.","Kirsten told about her voyage from Sweden."],
+  ["cargo","Goods carried by a ship, train or wagon.","Her father’s ship carried cargo across the ocean."],
+  ["sneak","To go somewhere quietly so no one will notice.","Kirsten decided to sneak away before school."]],
+ match:true,
+ qs:[
+  {q:"A ship’s cargo is —",c:["the goods it carries","the captain’s cabin","its tall mast","the waves around it"],a:0,why:"Cargo means the goods carried by a ship, train or wagon."},
+  {q:"Which word fits? “The ____ from Sweden to America took many weeks.”",c:["voyage","tipi","village","gesture"],a:0,why:"A voyage is a long journey, especially across the sea."},
+  {q:"Why could a tipi be useful for families who traveled to hunt?",c:["It could be taken down, packed and set up again quickly","It was made of stone","It had many rooms","It floated on water"],a:0,why:"Tipis were built to move with the family."},
+  {q:"Someone who tiptoes out so no one hears is trying to —",c:["sneak","recite","invite","scold"],a:0,why:"To sneak is to move quietly so no one notices."}]});
+L.push({ch:4,type:"history",title:"The Dakota people of Minnesota",
+ pages:[
+  ["Living with the seasons","The Dakota people lived in the land that became Minnesota long before settlers like Kirsten’s family arrived. Their year followed the seasons. In spring, families made maple sugar. In summer, they planted corn and gathered plants. In fall, they harvested wild rice and hunted deer, and farther west, buffalo.|When families traveled to hunt, they lived in tipis: cone-shaped homes of poles covered with buffalo hides or, later, canvas. A tipi could be taken down, packed and set up again quickly, so a whole village could move to where the food was."],
+  ["A changing land","In 1851, Dakota leaders signed treaties that gave most of their land in southern Minnesota to the United States. In return, the Dakota were promised money and supplies, and they were moved to land along the Minnesota River. Settlers soon poured onto the land they had left.|As farms and towns spread, deer and other animals became harder to find, and the promised payments and food often came late or not at all. Many Dakota families went hungry in hard winters. Kirsten’s story shows one friendship across two very different worlds during this difficult time."]],
+ qs:[
+  {q:"Which shows how the Dakota year followed the seasons?",c:["Maple sugar in spring, corn in summer, wild rice and hunting in fall","School in winter, vacation in summer","Fishing all year in one place","Planting only in winter"],a:0,why:"Each season brought its own work and its own foods."},
+  {q:"What happened after the treaties of 1851?",c:["Most Dakota land in southern Minnesota went to the United States, and settlers moved in","The Dakota moved to Sweden","Minnesota became part of Canada","The settlers left Minnesota"],a:0,why:"The treaties opened the land to settlers like Kirsten’s family."},
+  {q:"Why did many Dakota families go hungry in hard winters?",c:["Game grew scarce, and promised food and payments often came late","They did not know how to hunt","They gave all their food to the settlers","Winters were warmer than usual"],a:0,why:"Fewer animals and broken promises left families without enough food."}]});
+L.push({ch:4,type:"check",title:"Chapter check",note:"These questions may cover anything you’ve read so far.",
+ qs:[
+  {q:"What reason does Kirsten give her parents so she can slip away to the village?",c:["She says she is going to practice her poem","She says she is fetching water","She says she is visiting Anna","She tells them the truth"],a:0,why:"Kirsten says she will practice her poem, but she really goes to visit Singing Bird."},
+  {q:"Who is Brave Elk?",c:["Singing Bird’s father, who speaks English","Kirsten’s uncle","A boy at Powderkeg School","Miss Winston’s brother"],a:0,why:"Brave Elk greets Kirsten in English."},
+  {q:"What name does Brave Elk give Kirsten?",c:["Yellow Hair","Little Swede","Morning Star","Snow Girl"],a:0,why:"He calls her Yellow Hair, after her golden braids."},
+  {q:"At Sunday dinner, Miss Winston shows the family a model ship. Why is it special to her?",c:["Her father sails a ship","She built it at school","She bought it in Sweden","It belonged to Mr. Coogan"],a:0,why:"The ship reminds her of her father and the sea."},
+  {q:"After talking with Kirsten, what does Miss Winston give her?",c:["A new poem about sailing","A Reward of Merit","A new doll","A slate of her own"],a:0,why:"A sea poem fits Kirsten, who has made her own voyage."}],
+ order:{q:"Put these events in order.",items:["Kirsten sneaks away to visit Singing Bird’s village","Brave Elk welcomes her and calls her Yellow Hair","At Sunday dinner, Miss Winston shows the family a model ship","Kirsten tells the story of her own voyage in English","Miss Winston gives Kirsten a poem about sailing"],why:"The visit to the village comes first. Then the Sunday dinner helps Kirsten and Miss Winston understand each other."}});
+L.push({ch:4,type:"deeper",title:"Reading between the lines",
+ qs:[
+  {q:"Kirsten talks about her voyage at length, all in English. What does this show?",c:["She knows more English than she realized when she cares about the story","She has been secretly taking lessons","Miss Winston told her what to say","She memorized it from a book"],a:0,why:"When Kirsten speaks about something she cares about, the words come."},
+  {q:"Why does the sailing poem fit Kirsten better than her first poem?",c:["She has sailed across the ocean herself, so she understands its feelings","It is shorter than any other poem","It is written in Swedish","It is about a doll"],a:0,why:"A poem about the sea connects to Kirsten’s own life."}],
+ writes:[
+  {p:"Kirsten didn’t tell her parents the truth about where she was going. Do you think she made the right choice? Explain your thinking.",min:15,model:"A strong answer takes a side and gives reasons, such as that she wanted to see her friend but may have put herself in danger and broken her parents’ trust."},
+  {p:"How does Miss Winston change in this part of the story? Use a detail to show the change.",min:12,model:"Miss Winston seems less strict once she shares about her father’s ship and listens to Kirsten’s story. Giving Kirsten a sea poem shows she understands her better."}]});
+
+/* ===== Chapter 5: Belonging ===== */
+L.push({ch:5,type:"vocab",title:"Words about belonging",
+ words:[
+  ["belong","To be in the right place; to be part of a family or group.","Kirsten knew she belonged with her family."],
+  ["scarce","Hard to find; not enough of something.","Food was scarce that winter."],
+  ["farewell","Goodbye.","The two friends said farewell by the stream."],
+  ["torn","Pulled between two choices.","Kirsten felt torn between adventure and home."],
+  ["courage","Being brave when something is hard or scary.","It took courage to stand up and recite."]],
+ match:true,
+ qs:[
+  {q:"If deer are scarce, they are —",c:["hard to find","everywhere","very large","easy to catch"],a:0,why:"Scarce means hard to find."},
+  {q:"Which word fits? “She felt ____: she wanted to go, but she also wanted to stay.”",c:["torn","timid","strict","scarce"],a:0,why:"Torn means pulled between two choices."},
+  {q:"Standing up to recite when you feel scared takes —",c:["courage","cargo","merit","recess"],a:0,why:"Courage is being brave when something is hard."},
+  {q:"Another word for “goodbye” is —",c:["farewell","welcome","invite","village"],a:0,why:"Farewell means goodbye."}]});
+L.push({ch:5,type:"history",title:"Two languages, one family",
+ pages:[
+  ["Swedish at home, English at school","In the 1850s, thousands of Swedish families came to Minnesota. Many settled near other Swedes, so at home, at church and with neighbors they could keep speaking Swedish.|At school, though, lessons were in English. Immigrant children often learned English faster than their parents did. Sometimes children helped their families read signs, write letters, or talk with storekeepers."],
+  ["Becoming American, staying Swedish","Families held on to the songs, foods, holidays and stories they brought from Sweden. Many celebrated Swedish Christmas traditions and kept their churches running in Swedish for years.|Over time, many families came to feel both Swedish and American: speaking English in town and Swedish around the supper table. Kirsten’s lesson, that she can learn new ways without losing who she is, was one that many immigrant children learned."]],
+ qs:[
+  {q:"Why could many Swedish families keep speaking Swedish in Minnesota?",c:["They settled near other Swedes","Swedish was taught at every school","Everyone in America spoke Swedish","They never left their farms"],a:0,why:"Living near other Swedish families kept the language alive."},
+  {q:"How did immigrant children sometimes help their parents?",c:["By reading, writing and speaking English for them","By teaching them to farm","By building their houses","By sailing their ships"],a:0,why:"Children often learned English first and helped their families."},
+  {q:"What does it mean to feel “both Swedish and American”?",c:["Keeping old traditions while learning new ways","Forgetting everything about Sweden","Refusing to learn English","Moving back to Sweden"],a:0,why:"Many families kept their traditions and also became part of America."}]});
+L.push({ch:5,type:"check",title:"Chapter check",note:"These questions may cover anything you’ve read so far.",
+ qs:[
+  {q:"When the girls can’t meet for a while, what do they leave for each other?",c:["Kirsten leaves a tiny yarn doll, and Singing Bird leaves beadwork","Letters written in English","Coins","Pressed flowers"],a:0,why:"The gift trading continues even when they can’t meet."},
+  {q:"How does Kirsten’s recitation go?",c:["She says the poem from memory and is praised","She forgets every word","She refuses to stand up","Miss Winston cancels it"],a:0,why:"All her practice pays off, and the class and Miss Winston praise her."},
+  {q:"Why is Singing Bird’s village leaving?",c:["Food is scarce, and they must go west to hunt","They are moving to a town","Miss Winston asked them to go","They want to see the ocean"],a:0,why:"With game so hard to find, the village must move to where there is food."},
+  {q:"Why does Kirsten decide not to go with Singing Bird?",c:["She belongs with her family","She is afraid of ponies","She has a test the next day","Singing Bird changes her mind"],a:0,why:"Kirsten realizes her place is with her own family."},
+  {q:"What does Kirsten find waiting in her reader?",c:["A Reward of Merit from Miss Winston","A letter from Sweden","Singing Bird’s feather","A new poem"],a:0,why:"Miss Winston rewards Kirsten’s hard work."}],
+ order:{q:"Put these events in order.",items:["Kirsten leaves Singing Bird a tiny yarn doll","Kirsten recites her poem for the class","Singing Bird says her village must leave","Singing Bird gives Kirsten a bone needle as a farewell gift","Kirsten finds a Reward of Merit in her reader"],why:"Kirsten’s success at school and her goodbye to Singing Bird happen close together, and the Reward of Merit comes at the very end."}});
+L.push({ch:5,type:"deeper",title:"Reading between the lines",
+ qs:[
+  {q:"Singing Bird invites Kirsten to come along. What does the invitation show?",c:["Singing Bird loves Kirsten like a sister","Singing Bird wants help carrying things","Singing Bird is angry at Kirsten","Singing Bird is playing a joke"],a:0,why:"Asking a friend to join your family shows deep love."},
+  {q:"The last chapter is called “Belonging.” Which sentence best fits that title?",c:["Kirsten learns she can belong to her family and her new country, and still treasure a friend","Kirsten decides she belongs in Sweden","Kirsten belongs in the woods alone","Kirsten belongs at the front of the class"],a:0,why:"Kirsten finds her place with her family, in a new land, while keeping her friend in her heart."}],
+ writes:[
+  {p:"Kirsten feels torn when Singing Bird asks her to come along. Explain both sides of her choice.",min:15,model:"Kirsten loves her friend and the freedom of the village, and part of her wants to go. But she belongs with her family, and leaving would hurt them, so she stays."},
+  {p:"Why is the book called Kirsten Learns a Lesson? Is the lesson only about school?",min:15,model:"Kirsten learns English and recites her poem, but she also learns about friendship, courage and where she belongs. The biggest lesson isn’t about school."}]});
+
+/* ===== Looking back + final ===== */
+L.push({ch:6,type:"history",title:"Looking back: school days of 1854",
+ pages:[
+  ["Games at recess","Recess was a favorite time of day. Children played tag, blind man’s buff and “Annie Over,” a game where one team threw a ball over the schoolhouse roof and shouted “Annie over!” so the other side could try to catch it. In winter, they went sledding and had snowball fights.|There were no store-bought toys at most frontier schools. A ball might be made of yarn wrapped tight, and a jump rope could be a length of old rope."],
+  ["The heart of the community","The schoolhouse was often the center of a frontier neighborhood. Families came for spelling bees, where pupils stood in lines and spelled harder and harder words until only one was left. At the end of a term, pupils put on programs, reciting poems and speeches for their proud families.|On Sundays the schoolhouse might hold church services, and on other evenings, meetings and celebrations. A good school helped turn scattered farms into a real community."]],
+ qs:[
+  {q:"How was “Annie Over” played?",c:["Teams threw a ball over the schoolhouse roof","Children raced around the stove","Pupils spelled words in a line","Teams pulled a rope"],a:0,why:"The ball went over the roof, and the other team tried to catch it."},
+  {q:"What happened at a spelling bee?",c:["Pupils spelled harder and harder words until one was left","Pupils collected honey","Teams played ball","Families brought food to share"],a:0,why:"A spelling bee was a contest to be the last speller standing."},
+  {q:"Why was the schoolhouse called the heart of the community?",c:["Families gathered there for programs, church, meetings and celebrations","It was the biggest building in America","It was painted red","Only teachers were allowed inside"],a:0,why:"The schoolhouse brought scattered families together."}]});
+L.push({ch:6,type:"final",title:"Reward of Merit",
+ qs:[
+  {q:"What is the name of Kirsten’s school?",c:["Powderkeg School","Riverton Academy","Maple Hill School","Lincoln School"],a:0,why:"Kirsten goes to Powderkeg School, a one-room log schoolhouse."},
+  {q:"Why was school hard for Kirsten at first?",c:["She was still learning English","She was the oldest pupil","She lived far from any school","She did not like to read"],a:0,why:"All the lessons were in English, a new language for Kirsten."},
+  {q:"How did Kirsten and Singing Bird become friends?",c:["By trading small gifts before they could talk","By sitting together at school","By meeting at church","Through their fathers"],a:0,why:"Gifts by the stream came before words."},
+  {q:"What helped Kirsten and Miss Winston understand each other?",c:["Talking about ships and Kirsten’s voyage at Sunday dinner","A spelling bee","A walk to the village","A letter from Sweden"],a:0,why:"Sharing stories about the sea brought them closer."},
+  {q:"Which word means “pulled between two choices”?",c:["torn","timid","strict","scarce"],a:0,why:"Kirsten felt torn when Singing Bird asked her to come along."},
+  {q:"Which words best describe Kirsten in this book?",c:["Brave and loyal","Lazy and careless","Selfish and rude","Bored and quiet"],a:0,why:"She works hard at a new language, stands up to recite, and stays true to her friend and her family."}],
+ order:{q:"Put the whole story in order.",items:["Kirsten’s first day with strict Miss Winston","Gifts by the stream and a secret friend","News that Miss Winston will live with the family","A visit to Singing Bird’s village","Kirsten recites her poem and says goodbye to Singing Bird"],why:"From a scary first day to a brave recitation and a sad farewell, Kirsten learned more than her lessons."},
+ writes:[
+  {p:"Write a short letter from Kirsten to Singing Bird, wherever she is now. Tell her about something that happened after she left and how Kirsten feels. Include at least two details from the book.",min:20,model:"A strong letter mentions details like the recitation, the Reward of Merit, the bone needle, the fort or the gifts by the stream, and shares how Kirsten misses her friend."}]});
+
+L.forEach((l,i)=>l.id="L"+(i+1));
+const TOTAL=L.length;
+const needFor=(n)=>n<=3?n-1:Math.ceil(n*.8);
+const TYPE={
+ vocab:{label:"Word chest",cls:"sea",intro:"Meet five words from Kirsten’s school days, match them up, then show what you know."},
+ history:{label:"Field notes",cls:"ochre",intro:"Read a short history passage about Kirsten’s time, then answer questions."},
+ check:{label:"Chapter check",cls:"berry",intro:"Read the chapter in your book, then answer questions about what happened."},
+ deeper:{label:"Between the lines",cls:"",intro:"Think deeper: make inferences and write short answers."},
+ final:{label:"Final review",cls:"berry",intro:"Bring the whole book together and earn your Reward of Merit."}
+};
+/* What each level wins, besides pennies and stars */
+function rewardKind(i){
+  const lv=L[i];
+  if(lv.type==="final") return "merit";
+  if(lv.type==="history") return "draw";
+  if(lv.type==="check") return "gift";
+  if(lv.type==="deeper") return "box";
+  return "coins";
+}
+const REWARD_LABEL={coins:"Pennies + stars",draw:"Lucky draw",gift:"Gift by the stream",box:"Prize box",merit:"Reward of Merit"};
+</script>
+<script>
+/* ---------- The schoolhouse she decorates ---------- */
+function shade(hex,amt){
+  const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255;
+  const f=(v)=>Math.max(0,Math.min(255,Math.round(amt>0?v+(255-v)*amt/100:v*(1+amt/100))));
+  return "#"+[f(r),f(g),f(b)].map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+const FAB=[["#B7412E","Barn red"],["#2F5D8A","Blue"],["#3F7A55","Green"],["#D9A43A","Gold"],["#8B4F8F","Plum"],["#E9DFCB","Cream"],["#D77A8F","Rose"]];
+const WOOD=[["#8C5A35","Oak"],["#A87444","Maple"],["#6B4428","Walnut"],["#C49A6C","Pine"],["#4E3426","Dark wood"]];
+const METAL=[["#C0902F","Brass"],["#A7A9AC","Pewter"],["#B5643A","Copper"],["#3A3A3A","Iron"]];
+const IRON=[["#2E2E2E","Black iron"],["#3B4A5A","Blue enamel"],["#3E5A44","Green enamel"],["#6A2E2A","Red enamel"]];
+const PAPER=[["#EADBB8","Parchment"],["#F3E9D2","Cream"],["#DCE6D2","Sage"],["#E8D6C4","Rose"]];
+const BLOOM=[["#D94F4F","Red"],["#F2C14E","Yellow"],["#9B6BC3","Purple"],["#F29BB4","Pink"],["#F28C38","Orange"],["#FFFFFF","White"]];
+const OCEAN=[["#4F8FB8","Blue"],["#3E9C93","Teal"],["#6C7FB8","Indigo"],["#C9B27A","Antique"]];
+const PAINTS=[ // [color, name, unlocked after chapter]
+ ["#F1E8D8","Whitewash",0],["#EEDB9E","Butter",0],["#CFE0E8","Sky",0],
+ ["#C9D6B8","Sage",1],["#EBC9C2","Rose",1],
+ ["#D8CFE6","Lavender",2],["#F2CFAE","Peach",2],
+ ["#BFE0DA","Robin’s egg",3],["#E3CFA0","Wheat",3],
+ ["#C98B7A","Clay",4],["#9FB3C6","Slate blue",4],
+ ["#D2EBDC","Mint",5],["#E9C766","Sunflower",5]];
+const FLOORS=[["#B88B5A","Honey"],["#9C6B3F","Chestnut"],["#CDAE84","Ash"],["#7A5333","Dark oak"]];
+const SHELVES=[
+ {name:"Schoolroom basics",after:0},
+ {name:"Cozy corner",after:1},
+ {name:"On the walls",after:2},
+ {name:"Treasures",after:3},
+ {name:"Finishing touches",after:4}
+];
+const FONTF="Atkinson Hyperlegible Next, Verdana, serif";
+function flagSVG(){
+  let s=`<path d="M515 37v54" stroke="#6B4428" stroke-width="2.5"/>`;
+  for(let k=0;k<13;k++) s+=`<rect x="517" y="${40+k*40/13}" width="66" height="${40/13+.2}" fill="${k%2?"#FFFFFF":"#B22234"}"/>`;
+  s+=`<rect x="517" y="40" width="28" height="${40/13*7}" fill="#2B3A67"/>`;
+  for(let r=0;r<5;r++) for(let c=0;c<6;c++) s+=`<circle cx="${520+c*4.4}" cy="${43+r*4.2}" r=".9" fill="#fff"/>`;
+  return s+`<circle cx="542.2" cy="43" r=".9" fill="#fff"/>`;
+}
+function booksSVG(){
+  const cols=["#B7412E","#2F5D8A","#3F7A55","#D9A43A","#8B4F8F","#6B4428","#E9DFCB","#2E4A5A"];
+  let s="",k=0;
+  [191,219,247].forEach((yb,row)=>{let x=435;[6,8,5,7,6,9,5,7,6].forEach((w,i)=>{if(x+w>498) return;const h=17+((i*7+row*3)%7);s+=`<rect x="${x}" y="${yb-h}" width="${w}" height="${h}" fill="${cols[(k++)%cols.length]}"/>`;x+=w+1;});});
+  return s;
+}
+const ITEMS=[
+ /* shelf 0 */
+ {id:"curtains",name:"Window curtains",price:45,shelf:0,colors:FAB,z:3,box:[18,50,104,104],draw:c=>`<rect x="20" y="52" width="100" height="4" rx="2" fill="#5B3A24"/><path d="M22 56h28c-5 30-3 62 8 94H22z" fill="${c}"/><path d="M30 58c-1 30 0 60 4 90M40 58c-2 30 0 62 8 92" stroke="#000" stroke-opacity=".15" fill="none"/><path d="M118 56H90c5 30 3 62-8 94h36z" fill="${c}"/><path d="M110 58c1 30 0 60-4 90M100 58c2 30 0 62-8 92" stroke="#000" stroke-opacity=".15" fill="none"/><path d="M24 104q14 4 30 0M116 104q-14 4-30 0" stroke="${shade(c,-30)}" stroke-width="3" fill="none"/>`},
+ {id:"board",name:"Blackboard",price:45,shelf:0,colors:WOOD,z:2,box:[213,48,174,88],draw:c=>`<rect x="215" y="48" width="170" height="84" rx="2" fill="${c}"/><rect x="221" y="54" width="158" height="72" fill="#2F3D35"/><text x="300" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#F2F2EA" font-family="${FONTF}" opacity=".92">Powderkeg School</text><text x="300" y="106" text-anchor="middle" font-size="11" fill="#F2F2EA" font-family="${FONTF}" opacity=".7">November 1854</text><rect x="213" y="130" width="174" height="5" fill="${shade(c,-20)}"/><rect x="250" y="127" width="10" height="3" rx="1" fill="#fff"/><rect x="342" y="127" width="14" height="4" rx="1" fill="#8B6A4A"/>`},
+ {id:"desk",name:"Teacher’s desk",price:65,shelf:0,colors:WOOD,z:20,box:[226,170,148,70],draw:c=>`<rect x="226" y="170" width="148" height="9" rx="2" fill="${shade(c,12)}"/><rect x="232" y="179" width="136" height="44" fill="${c}"/><rect x="240" y="186" width="54" height="14" rx="2" fill="${shade(c,-15)}"/><rect x="306" y="186" width="54" height="14" rx="2" fill="${shade(c,-15)}"/><circle cx="267" cy="193" r="2" fill="#E3C27A"/><circle cx="333" cy="193" r="2" fill="#E3C27A"/><rect x="234" y="223" width="9" height="17" fill="${shade(c,-25)}"/><rect x="357" y="223" width="9" height="17" fill="${shade(c,-25)}"/>`},
+ {id:"stove",name:"Iron stove",price:70,shelf:0,colors:IRON,z:22,box:[516,104,68,158],draw:c=>`<rect x="545" y="112" width="10" height="60" fill="#3A3A3A"/><circle cx="550" cy="112" r="8" fill="#2A2A2A"/><circle cx="550" cy="112" r="5" fill="#111"/><rect x="522" y="174" width="56" height="62" rx="5" fill="${c}"/><rect x="518" y="168" width="64" height="8" rx="2" fill="${shade(c,18)}"/><rect x="534" y="190" width="32" height="24" rx="3" fill="#1A1A1A"/><rect x="537" y="196" width="26" height="15" rx="2" fill="#E8752A" opacity=".85"><animate attributeName="opacity" values=".55;.95;.55" dur="1.6s" repeatCount="indefinite"/></rect><path d="M527 236l-4 24M573 236l4 24" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`},
+ {id:"benches",name:"Pupils’ benches",price:50,shelf:0,colors:WOOD,z:40,box:[88,258,424,86],draw:c=>`<rect x="112" y="262" width="376" height="9" rx="2" fill="${shade(c,12)}"/><rect x="118" y="271" width="364" height="15" fill="${c}"/><path d="M124 286v8M476 286v8M300 286v8" stroke="${shade(c,-25)}" stroke-width="5"/><rect x="160" y="263" width="22" height="6" fill="#2F3D35"/><rect x="250" y="263" width="22" height="6" fill="#2F3D35"/><rect x="350" y="263" width="22" height="6" fill="#2F3D35"/><rect x="90" y="304" width="420" height="11" rx="2" fill="${shade(c,12)}"/><rect x="96" y="315" width="408" height="19" fill="${c}"/><path d="M104 334v8M496 334v8M300 334v8" stroke="${shade(c,-25)}" stroke-width="6"/><rect x="200" y="306" width="26" height="7" fill="#2F3D35"/><rect x="380" y="306" width="26" height="7" fill="#2F3D35"/>`},
+ {id:"bucket",name:"Water bucket & dipper",price:25,shelf:0,colors:WOOD,z:25,box:[38,216,52,50],draw:c=>`<path d="M42 236h32l-4 28H46z" fill="${c}"/><path d="M43 242h30M45 256h26" stroke="#555" stroke-width="2"/><ellipse cx="58" cy="236" rx="16" ry="4" fill="${shade(c,-35)}"/><ellipse cx="58" cy="236" rx="12" ry="2.5" fill="#7FB3C9"/><path d="M58 236L84 222" stroke="#9A9A9A" stroke-width="2.5" stroke-linecap="round"/><circle cx="85" cy="221" r="4" fill="none" stroke="#9A9A9A" stroke-width="2"/>`},
+ /* shelf 1 */
+ {id:"rug",name:"Braided rug",price:70,shelf:1,colors:FAB,z:10,box:[180,247,240,46],draw:c=>`<ellipse cx="300" cy="270" rx="120" ry="22" fill="${c}"/><ellipse cx="300" cy="270" rx="96" ry="16.5" fill="none" stroke="${shade(c,35)}" stroke-width="5"/><ellipse cx="300" cy="270" rx="70" ry="11.5" fill="none" stroke="${shade(c,-25)}" stroke-width="5"/><ellipse cx="300" cy="270" rx="42" ry="6.5" fill="${shade(c,25)}"/>`},
+ {id:"bell",name:"School bell",price:30,shelf:1,colors:METAL,z:21,box:[244,144,24,28],draw:c=>`<rect x="254" y="146" width="4" height="11" rx="2" fill="#6B4428"/><path d="M248 168q0-12 8-12t8 12z" fill="${c}"/><rect x="246" y="167" width="20" height="3" rx="1.5" fill="${shade(c,-20)}"/>`},
+ {id:"hooks",name:"Shawls on the pegs",price:45,shelf:1,colors:FAB,z:4,box:[116,122,74,68],draw:c=>`<rect x="118" y="124" width="70" height="6" fill="#6B4428"/><circle cx="131" cy="127" r="2.5" fill="#4E3426"/><circle cx="154" cy="127" r="2.5" fill="#4E3426"/><circle cx="177" cy="127" r="2.5" fill="#4E3426"/><path d="M124 129h14l6 46q-13 6-26 0z" fill="${c}"/><path d="M120 175l-1 6M126 177l-1 6M132 177v6M138 177l1 6M143 175l1 6" stroke="${c}" stroke-width="1.4"/><path d="M147 129h14l4 34q-11 5-22 0z" fill="${shade(c,30)}"/><path d="M170 129h12l5 52q-11 5-22 0z" fill="${shade(c,-30)}"/>`},
+ {id:"tines",name:"Painted lunch boxes",price:45,shelf:1,colors:FAB,z:5,box:[26,170,92,40],draw:c=>`<rect x="26" y="196" width="92" height="5" fill="#6B4428"/><path d="M34 201l4 8M110 201l-4 8" stroke="#6B4428" stroke-width="2.5"/>${[[32,c],[60,shade(c,30)],[88,shade(c,-20)]].map(([x,col])=>`<path d="M${x+4} 180q7-8 14 0" stroke="#6B4428" stroke-width="1.6" fill="none"/><rect x="${x}" y="180" width="22" height="16" rx="7" fill="${col}"/><path d="M${x+5} 188h12" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/><circle cx="${x+11}" cy="188" r="2.2" fill="#fff" fill-opacity=".85"/>`).join("")}`},
+ {id:"flowers",name:"Flowers in a jar",price:30,shelf:1,colors:BLOOM,z:21,box:[336,132,28,40],draw:c=>`<path d="M349 152l-4-10M349 152v-13M349 152l5-9" stroke="#4E7A3A" stroke-width="1.6"/><circle cx="345" cy="141" r="3.6" fill="${c}"/><circle cx="349" cy="137.5" r="3.6" fill="${c}"/><circle cx="354" cy="142" r="3.6" fill="${c}"/><circle cx="345" cy="141" r="1.1" fill="#F2C14E"/><circle cx="349" cy="137.5" r="1.1" fill="#F2C14E"/><circle cx="354" cy="142" r="1.1" fill="#F2C14E"/><path d="M341 151h16v16a3 3 0 0 1-3 3h-10a3 3 0 0 1-3-3z" fill="#CFE8EE" fill-opacity=".6" stroke="#8FB7C2"/>`},
+ /* shelf 2 */
+ {id:"map",name:"Map of Minnesota Territory",price:70,shelf:2,colors:PAPER,z:2,box:[420,43,87,69],draw:c=>`<rect x="422" y="45" width="83" height="65" fill="${c}" stroke="#6B4428" stroke-width="2"/><path d="M442 54h26l2-3 2 3 18 7-14 9v26h-34V68l-3-11z" fill="#CFDDB0" stroke="#6F5A3A" stroke-width="1"/><path d="M453 57q6 10 2 20t8 19" stroke="#4F8FB8" stroke-width="1.6" fill="none"/><circle cx="467" cy="88" r="2" fill="#B22234"/><text x="463.5" y="106" text-anchor="middle" font-size="6" font-weight="700" fill="#4E3426" font-family="${FONTF}">MINNESOTA TERRITORY</text>`},
+ {id:"flag",name:"Flag with 31 stars",price:65,shelf:2,colors:null,z:2,box:[513,36,74,56],draw:()=>flagSVG()},
+ {id:"books",name:"Shelf of readers",price:70,shelf:2,colors:WOOD,z:23,box:[426,156,81,98],draw:c=>`<rect x="428" y="158" width="77" height="94" fill="${c}"/><rect x="433" y="163" width="67" height="84" fill="${shade(c,-35)}"/>${booksSVG()}<rect x="433" y="191" width="67" height="4" fill="${c}"/><rect x="433" y="219" width="67" height="4" fill="${c}"/>`},
+ {id:"sampler",name:"Stitched sampler",price:60,shelf:2,colors:FAB,z:2,box:[123,58,49,49],draw:c=>`<rect x="125" y="60" width="45" height="45" fill="#6B4428"/><rect x="129" y="64" width="37" height="37" fill="#F4ECDC"/><rect x="132" y="67" width="31" height="31" fill="none" stroke="${c}" stroke-width="1.5" stroke-dasharray="2 2"/><text x="147.5" y="78" font-size="7" text-anchor="middle" fill="${c}" font-weight="800" font-family="${FONTF}">ABC</text><path d="M140 95v-9l7.5-6 7.5 6v9z" fill="${c}"/><rect x="146" y="89" width="3" height="6" fill="#F4ECDC"/>`},
+ /* shelf 3 */
+ {id:"clock",name:"Wall clock",price:80,shelf:3,colors:WOOD,z:2,box:[389,48,30,56],draw:c=>`<rect x="391" y="62" width="26" height="40" rx="2" fill="${c}"/><circle cx="404" cy="62" r="11" fill="${c}"/><circle cx="404" cy="62" r="8.5" fill="#FBF6EA"/><path d="M404 62v-6M404 62l4 2" stroke="#222" stroke-width="1.2" stroke-linecap="round"/><rect x="396" y="76" width="16" height="22" rx="1" fill="#000" opacity=".25"/><g><animateTransform attributeName="transform" type="rotate" values="-12 404 76;12 404 76;-12 404 76" dur="2s" repeatCount="indefinite"/><line x1="404" y1="76" x2="404" y2="92" stroke="#C0902F" stroke-width="1"/><circle cx="404" cy="93" r="2.6" fill="#C0902F"/></g>`},
+ {id:"globe",name:"Globe",price:85,shelf:3,colors:OCEAN,z:24,box:[448,118,38,42],draw:c=>`<path d="M467 158v-6M457 158h20" stroke="#6B4428" stroke-width="3"/><circle cx="467" cy="136" r="14" fill="${c}"/><path d="M458 130q5-6 10-2t6 6q-4 6-10 3t-6-7z" fill="#8DAA62"/><path d="M466 142q6-2 9 2q-3 5-8 4z" fill="#8DAA62"/><path d="M467 120a16 16 0 0 1 0 32" stroke="#C0902F" stroke-width="2" fill="none"/>`},
+ {id:"ship",name:"Ship in a bottle",price:90,shelf:3,colors:FAB,z:21,box:[282,150,52,22],draw:c=>`<rect x="284" y="156" width="40" height="14" rx="7" fill="#CFE8EE" fill-opacity=".55" stroke="#8FB7C2"/><rect x="323" y="160" width="8" height="6" rx="1" fill="#A87444"/><path d="M292 165h22l-3 3h-16z" fill="#6B4428"/><path d="M303 158v7" stroke="#4E3426"/><path d="M303.5 158l7 6h-7z" fill="${c}"/><path d="M302.5 159l-6 5h6z" fill="${shade(c,30)}"/>`},
+ /* shelf 4 */
+ {id:"lantern",name:"Hanging lantern",price:60,shelf:4,colors:METAL,z:2,box:[288,14,24,32],draw:c=>`<path d="M300 16v6" stroke="#333" stroke-width="1.5"/><path d="M293 26h14l-3-4h-8z" fill="${c}"/><rect x="294" y="26" width="12" height="14" fill="#FFF3C4" stroke="${c}" stroke-width="1.5"/><path d="M300 30c-2 3-2 5 0 7 2-2 2-4 0-7z" fill="#F2A33A"><animate attributeName="opacity" values=".7;1;.7" dur="1.3s" repeatCount="indefinite"/></path><rect x="292" y="40" width="16" height="4" rx="1" fill="${c}"/>`},
+ {id:"geranium",name:"Geranium on the sill",price:45,shelf:4,colors:BLOOM,z:6,box:[50,118,34,34],draw:c=>`<circle cx="61" cy="136" r="5" fill="#4E7A3A"/><circle cx="70" cy="136" r="5" fill="#4E7A3A"/><circle cx="65.5" cy="131" r="5" fill="#5E8A48"/><circle cx="61" cy="126" r="4" fill="${c}"/><circle cx="70" cy="124" r="4" fill="${c}"/><circle cx="66" cy="121" r="3" fill="${shade(c,25)}"/><path d="M56 140h19l-2 10h-15z" fill="#B5683D"/>`},
+ {id:"sari",name:"Sari, Kirsten’s doll",price:90,shelf:4,colors:FAB,z:45,box:[138,276,32,30],draw:c=>`<path d="M145 292h16l4 13h-24z" fill="${c}"/><path d="M149 293h8l1 10h-10z" fill="#F7F1E3"/><circle cx="153" cy="286" r="6" fill="#F2D3B3"/><path d="M147 284q6-8 12 0" fill="#E6C35C"/><path d="M147.5 285q-2 6 0 10M158.5 285q2 6 0 10" stroke="#E6C35C" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="151" cy="287" r=".8" fill="#333"/><circle cx="155" cy="287" r=".8" fill="#333"/>`},
+ /* gifts from the stream (free) */
+ {id:"feather",name:"Duck feather in a jar",gift:1,colors:null,z:6,box:[86,114,20,38],draw:()=>`<path d="M95 141C93 130 96 122 102 117c2 7-1 16-7 24z" fill="#7A8C9A"/><path d="M95 141l6-22" stroke="#3E4A55" stroke-width=".8"/><rect x="90" y="139" width="10" height="11" rx="2" fill="#CFE8EE" fill-opacity=".6" stroke="#8FB7C2"/>`},
+ {id:"pot",name:"Clay pot",gift:2,colors:null,z:26,box:[378,224,34,32],draw:()=>`<path d="M384 230q-4 12 4 22h16q8-10 4-22z" fill="#B5683D"/><ellipse cx="396" cy="230" rx="12" ry="3" fill="#8A4A28"/><path d="M385 240h22" stroke="#F3E2C2" stroke-width="1.5" stroke-dasharray="3 2"/>`},
+ {id:"beads",name:"Beadwork",gift:3,colors:null,z:3,box:[428,112,72,11],draw:()=>{let s=`<rect x="430" y="113" width="68" height="8" rx="2" fill="#7A4B2A"/>`;const cl=["#B22234","#2F5D8A","#FFFFFF","#F2C14E"];for(let i=0;i<16;i++) s+=`<rect x="${432+i*4}" y="${i%2?116:114.5}" width="3" height="3" fill="${cl[i%4]}"/>`;return s;}},
+ {id:"yarndoll",name:"Tiny yarn doll",gift:4,colors:null,z:41,box:[206,244,18,20],draw:()=>`<g transform="translate(-246,0)"><circle cx="461" cy="250" r="4" fill="#C8A26B"/><path d="M458 254h6l3 8h-12z" fill="#C8A26B"/><path d="M457 257h8M456.5 260h9" stroke="#8A6A3A" stroke-width="1"/><path d="M457 255l-3 4M465 255l3 4" stroke="#C8A26B" stroke-width="1.6"/></g>`},
+ {id:"needle",name:"Bone needle",gift:5,colors:null,z:6,box:[31,138,22,13],draw:()=>`<rect x="33" y="145" width="16" height="5" rx="2" fill="#8A5A3A"/><path d="M35 143l15-2" stroke="#EFE6D2" stroke-width="1.8" stroke-linecap="round"/>`},
+ {id:"merit",name:"Reward of Merit",gift:6,colors:null,z:2,box:[43,20,54,32],draw:()=>`<rect x="45" y="22" width="50" height="28" fill="#C0902F"/><rect x="48" y="25" width="44" height="22" fill="#FFF7E4"/><text x="70" y="34" font-size="6" text-anchor="middle" fill="#8A2E2E" font-weight="800" font-family="${FONTF}">REWARD</text><text x="70" y="42" font-size="6" text-anchor="middle" fill="#8A2E2E" font-family="${FONTF}">of Merit</text><circle cx="53" cy="29" r="1.6" fill="#D94F4F"/><circle cx="87" cy="29" r="1.6" fill="#D94F4F"/>`}
+];
+const ITEM=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
+const GIFT_FOR_CH=["","feather","pot","beads","yarndoll","needle"];
+
+/* Room state lives inside the saved answers, under "_room" */
+function room(){
+  let r=P.answers._room;
+  if(!r||typeof r!=="object"){ r={earned:0,owned:{},wall:0,floor:0}; P.answers._room=r; }
+  r.owned=r.owned||{}; r.earned=r.earned||0; r.wall=r.wall||0; r.floor=r.floor||0;
+  return r;
+}
+const spent=()=>Object.keys(room().owned).reduce((a,id)=>a+((ITEM[id]&&ITEM[id].price)||0),0);
+const pennies=()=>Math.max(0,room().earned-spent());
+const shelfOpen=(s)=>charmsEarned()>=SHELVES[s].after;
+const paintOpen=(k)=>charmsEarned()>=PAINTS[k][2];
+
+function roomSVG(opts){
+  opts=opts||{};
+  const r=room(), wall=PAINTS[Math.min(r.wall,PAINTS.length-1)][0], floor=FLOORS[Math.min(r.floor,FLOORS.length-1)][0];
+  let s=`<svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Your schoolhouse">`;
+  s+=`<rect width="600" height="252" fill="${wall}"/>`;
+  for(let y=40;y<252;y+=24) s+=`<path d="M0 ${y}h600" stroke="#000" stroke-opacity=".07" stroke-width="2"/>`;
+  s+=`<rect width="600" height="16" fill="#5B3A24"/><rect y="14" width="600" height="3" fill="#000" opacity=".15"/>`;
+  s+=`<rect y="252" width="600" height="108" fill="${floor}"/>`;
+  for(let x=-300;x<=900;x+=55) s+=`<path d="M${300+(x-300)*.45} 252L${x} 360" stroke="#000" stroke-opacity=".1"/>`;
+  s+=`<path d="M0 290h600M0 325h600" stroke="#000" stroke-opacity=".06"/><rect y="247" width="600" height="6" fill="${shade(floor,-30)}"/>`;
+  // the window is always there
+  s+=`<rect x="30" y="58" width="80" height="92" fill="#CDE4F0"/><path d="M30 128q20-12 40-4t40-6v32H30z" fill="#C7AE6E"/><path d="M30 140q30-8 80 0v10H30z" fill="#A98D50"/><rect x="30" y="58" width="80" height="92" fill="none" stroke="#6B4428" stroke-width="5"/><path d="M70 58v92M30 104h80" stroke="#6B4428" stroke-width="3"/><rect x="24" y="150" width="92" height="7" fill="#6B4428"/>`;
+  const list=ITEMS.slice().sort((a,b)=>a.z-b.z);
+  list.forEach(it=>{
+    const own=it.id in r.owned;
+    if(own){
+      const c=it.colors?it.colors[Math.min(r.owned[it.id],it.colors.length-1)][0]:null;
+      const cls=[opts.interactive?"hit":"",opts.pick===it.id?"picked-item":"",opts.fresh===it.id?"newitem":""].join(" ").trim();
+      s+=`<g data-item="${it.id}" class="${cls}">${it.draw(c)}</g>`;
+    } else if(opts.ghosts && !it.gift && shelfOpen(it.shelf)){
+      const [x,y,w,h]=it.box;
+      s+=`<g class="ghost" data-ghost="${it.id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="#fff" fill-opacity=".18" stroke="#3A2A22" stroke-opacity=".45" stroke-dasharray="4 3"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="${Math.min(13,Math.max(8,w/5))}" font-weight="800" fill="#3A2A22" fill-opacity=".55" font-family="${FONTF}">${it.price}¢</text></g>`;
+    }
+  });
+  return s+`</svg>`;
+}
+function itemPreview(it,colorIdx){
+  const [x,y,w,h]=it.box, c=it.colors?it.colors[colorIdx||0][0]:null;
+  return `<svg viewBox="${x-4} ${y-4} ${w+8} ${h+8}" aria-hidden="true">${it.draw(c)}</svg>`;
+}
+</script>
+<script>
+/* ---------- School database (SCHOOL project, same sign-in as the portal) ---------- */
+const SUPABASE_URL="https://belathxxgwayxdmiqvpd.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+const DB="schoolhouse_";   // this program's database functions
+const IDLE_MINUTES=20;     // signs out after this many quiet minutes
+
+function fresh(){return {name:"",level:0,stars:[],answers:{},attempts:{}}}
+let P=fresh(), SESSION=null;
+async function rpc(fn,args,opts){
+  const h={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+  if(SUPABASE_KEY.startsWith("eyJ")) h.Authorization="Bearer "+SUPABASE_KEY;
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+DB+fn,{method:"POST",headers:h,body:JSON.stringify(args||{}),keepalive:!!(opts&&opts.keepalive)});
+  const t=await r.text(); let d=null; try{d=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok) throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status));
+  return d;
+}
+const queue=[]; let flushing=false, retryT=null, roomT=null;
+function setSaveState(t){const el=$("saveState"); el.textContent=t; el.dataset.s=t;}
+function save(event,detail){
+  if(!SESSION) return;
+  clearTimeout(roomT);
+  queue.push({p_token:SESSION,p_level:P.level,p_stars:JSON.parse(JSON.stringify(P.stars)),p_answers:JSON.parse(JSON.stringify(P.answers)),p_attempts:JSON.parse(JSON.stringify(P.attempts)),p_event:event||null,p_detail:detail||null});
+  flush();
+}
+function roomSave(){ clearTimeout(roomT); setSaveState("Saving…"); roomT=setTimeout(()=>save(null,null),1200); }
+async function flush(){
+  if(flushing) return; flushing=true; clearTimeout(retryT);
+  while(queue.length){
+    setSaveState("Saving…");
+    try{
+      const r=await rpc("save",queue[0]);
+      if(r&&r.ok===false){ queue.length=0; flushing=false; return sessionLost(); }
+      queue.shift();
+    }catch(e){ setSaveState("Not saved yet — checking the internet"); flushing=false; retryT=setTimeout(flush,8000); return; }
+  }
+  setSaveState("Progress saved"); flushing=false;
+}
+function sessionLost(){
+  SESSION=null; R=null; $("outBtn").hidden=true; $("roomBtn").hidden=true; closeStudio(true);
+  signIn("You were signed in on another computer, so this one was signed out. Sign in again to keep going.");
+}
+async function signOut(msg){
+  const t=SESSION; if(!t) return signIn(msg);
+  if(roomT){ clearTimeout(roomT); save(null,null); }
+  const until=Date.now()+4000; while((queue.length||flushing)&&Date.now()<until) await new Promise(r=>setTimeout(r,200));
+  SESSION=null; closeStudio(true); try{await rpc("signout",{p_token:t});}catch(e){}
+  signIn(msg);
+}
+window.addEventListener("pagehide",()=>{ if(SESSION){ if(roomT) save(null,null); rpc("signout",{p_token:SESSION},{keepalive:true}).catch(()=>{}); } });
+let idleT=null;
+function poke(){ clearTimeout(idleT); if(SESSION) idleT=setTimeout(()=>signOut("You were signed out after "+IDLE_MINUTES+" quiet minutes. Your progress is saved."),IDLE_MINUTES*60000); }
+["click","keydown","pointermove"].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));
+
+/* ---------- Helpers ---------- */
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const totalStars=()=>P.stars.reduce((a,b)=>a+(b||0),0);
+const charmsEarned=()=>CH.filter(c=>P.level>=c.n*4).length;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function speak(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=.92; speechSynthesis.speak(u);}catch(e){} }
+function speakBtn(t){ return `<button class="read-aloud" data-say="${esc(t)}">${SPEAK} Read to me</button>`; }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]"); if(b) speak(b.dataset.say);});
+const chName=(n)=>n<=5?`Chapter ${NUMW[n]}: ${CH[n-1].title}`:"Looking Back";
+function bump(id){ const el=$(id); if(!el) return; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+function floatAt(el,text){
+  if(!el) return; const b=el.getBoundingClientRect(), f=document.createElement("div");
+  f.className="float"; f.innerHTML=COIN+text; f.style.left=(b.right-70)+"px"; f.style.top=(b.top+b.height/2-14)+"px";
+  document.body.appendChild(f); setTimeout(()=>f.remove(),1200);
+}
+function cheapestOpen(){ const c=ITEMS.filter(it=>!it.gift&&shelfOpen(it.shelf)&&!(it.id in room().owned)).map(it=>it.price); return c.length?Math.min(...c):Infinity; }
+const canShop=()=>SESSION&&pennies()>=cheapestOpen();
+
+/* ---------- HUD & side cards ---------- */
+function hud(){
+  $("sLevel").textContent=Math.min(P.level+1,TOTAL);
+  $("sStars").textContent=totalStars();
+  $("sCoins").textContent=SESSION?pennies():0;
+  $("sCharm").textContent=charmsEarned();
+  const pct=Math.round(100*P.level/TOTAL);
+  $("stripFill").style.width=pct+"%"; $("pctTxt").textContent=pct+"%";
+  $("track").querySelectorAll("b").forEach(b=>b.remove());
+  [4,8,12,16,20].forEach(n=>{const b=document.createElement("b"); b.style.left=(100*n/TOTAL)+"%"; $("track").appendChild(b);});
+}
+function braceletSVG(){
+  const n=charmsEarned(), xs=[40,95,150,205,260];
+  return `<svg viewBox="0 0 300 72" role="img" aria-label="Charm bracelet: ${n} of 5 charms">
+   <path d="M10 10 Q150 46 290 10" fill="none" stroke="#C0902F" stroke-width="2.5" stroke-dasharray="5 2.5" stroke-linecap="round"/>
+   ${CH.map((c,i)=>{const x=xs[i], y=10+18*(1-Math.pow((x-150)/140,2)); const got=i<n;
+     return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="#C0902F" stroke-width="2"/>
+     <circle cx="${x}" cy="${y+22}" r="14" fill="${got?"#E3B24E":"none"}" stroke="${got?"#9A6E17":"var(--line)"}" stroke-width="2" ${got?"":'stroke-dasharray="3 3"'}/>
+     ${got?`<g transform="translate(${x-8},${y+14}) scale(.67)" fill="none" stroke="#4A3208" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[c.icon]}</g>`:`<text x="${x}" y="${y+26}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--muted)" font-family="${FONTF}">${i+1}</text>`}`}).join("")}
+  </svg>`;
+}
+function drawSide(){
+  const pct=Math.round(100*P.level/TOTAL);
+  const groups=[1,2,3,4,5,6].map(ch=>L.map((l,i)=>[l,i]).filter(([l])=>l.ch===ch));
+  let next="";
+  if(SESSION&&P.level<TOTAL){
+    const k=rewardKind(P.level), lv=L[P.level];
+    next=`<div class="next-reward">${RW[k==="coins"?"coins":k]}<div><b>Next reward: ${REWARD_LABEL[k]}</b>${k==="box"?` with the ${CH[lv.ch-1].charm} charm`:""}<br><span class="crumb">Finish level ${P.level+1} to win it.</span></div></div>`;
+  } else if(SESSION) next=`<div class="next-reward">${RW.merit}<div><b>Every reward earned!</b><br><span class="crumb">Keep decorating with your pennies.</span></div></div>`;
+  $("progCard").innerHTML=`<div class="prog-top"><div><h3>Your progress</h3><p class="sub" style="margin:0">${P.level} of ${TOTAL} levels · ${charmsEarned()} of 5 charms</p></div><span class="pct">${pct}%</span></div>
+   <div class="segs">${groups.map((g,gi)=>{const ch=gi+1, got=ch<=5?P.level>=ch*4:P.level>=TOTAL;
+     return `<div class="seg ${ch===6?"fin":""} ${got?"got":""}"><div class="cells">${g.map(([l,i])=>`<i class="${i<P.level?"done":i===P.level&&SESSION?"now":""}" title="Level ${i+1}: ${esc(l.title)}"></i>`).join("")}</div>
+     <span class="cap">${ch<=5?ico(CH[ch-1].icon)+" Ch "+ch:ico("star")+" End"}</span></div>`}).join("")}</div>
+   ${next}<div class="bracelet">${braceletSVG()}</div>`;
+  const shop=canShop();
+  $("roomCard").innerHTML=`<div class="rhead"><div><h3>Your schoolhouse</h3><p class="sub" style="margin:0">Buy things with your pennies and pick their colors.</p></div><span class="purse">${COIN}${SESSION?pennies():0}</span></div>
+   <div class="room-mini" id="roomMini" title="Decorate">${roomSVG({})}</div>
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem"><span class="crumb">${Object.keys(room().owned).length} things so far</span><button class="btn ${shop?"gold":"quiet"}" id="decBtn" ${SESSION?"":"disabled"}>Decorate${shop?'<span class="newtag">New!</span>':""}</button></div>`;
+  $("decBtn").onclick=()=>openStudio();
+  $("roomMini").onclick=()=>{ if(SESSION) openStudio(); };
+}
+function refresh(){ hud(); drawSide(); }
+
+/* ---------- Screens ---------- */
+let R=null;
+function setPanel(crumb,body,foot,right){$("crumb").innerHTML=crumb;$("body").innerHTML=body;$("foot").innerHTML=foot||"";$("headRight").innerHTML=right||"";$("body").scrollTop=0;}
+
+function signIn(msg){
+  R=null; P=fresh(); refresh(); $("outBtn").hidden=true; $("roomBtn").hidden=true; setSaveState("");
+  setPanel("<b>Welcome</b>",`
+   <span class="kind sea">November 1854</span>
+   <h2 class="title">A new school, a new language, and a secret friend</h2>
+   <p class="lede">Go to school with Kirsten Larson at Powderkeg School. Every answer earns pennies, every level brings a reward, and every chapter opens a prize box. Spend your pennies to decorate your very own schoolhouse.</p>
+   <div class="signin-grid">
+     <div><label for="nm">First name</label><input id="nm" class="namefield" maxlength="40" autocomplete="off" spellcheck="false"></div>
+     <div><label for="pn">PIN</label><input id="pn" class="namefield pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+   </div>
+   <p class="bad" id="sm" role="alert">${msg?esc(msg):""}</p>
+   <p class="note">Use the same first name and PIN you use for the school portal.</p>`,
+   `<button class="linkbtn" id="tlink" type="button">Teacher</button><button class="btn" id="go">Sign in</button>`);
+  const nm=$("nm"), pn=$("pn"), go=$("go"), sm=$("sm");
+  pn.addEventListener("input",()=>pn.value=pn.value.replace(/\D/g,""));
+  [nm,pn].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter") go.click();}));
+  $("tlink").onclick=teacherLogin;
+  go.onclick=async()=>{
+    const name=nm.value.trim(), pin=pn.value.trim();
+    if(!name){sm.textContent="Type your first name."; nm.focus(); return;}
+    if(!/^\d{4}$/.test(pin)){sm.textContent="Your PIN is 4 numbers."; pn.focus(); return;}
+    go.disabled=true; sm.textContent="";
+    try{
+      const r=await rpc("login",{p_name:name,p_pin:pin});
+      if(!r||!r.ok){
+        const e=r&&r.error;
+        sm.textContent= e==="name"?"That name isn’t on the list. Check the spelling or ask your teacher."
+          : e==="locked"?"Too many wrong PINs. Wait 5 minutes, or ask your teacher."
+          : "That PIN doesn’t match. Try again.";
+        pn.value=""; pn.focus(); return;
+      }
+      SESSION=r.token;
+      P={name:r.name,level:r.level||0,stars:r.stars||[],answers:(r.answers&&typeof r.answers==="object")?r.answers:{},attempts:r.attempts||{}};
+      room();
+      $("outBtn").hidden=false; $("roomBtn").hidden=false; setSaveState("Signed in"); poke(); home();
+    }catch(e){ sm.textContent="Can’t reach the school server right now. Check the internet and try again."; }
+    finally{ go.disabled=false; }
+  };
+  nm.focus();
+}
+$("outBtn").onclick=()=>signOut();
+$("roomBtn").onclick=()=>openStudio();
+
+function home(){
+  R=null; refresh();
+  if(!SESSION) return signIn();
+  if(room().pendingDraw) return showDraw(true);
+  if(P.level>=TOTAL) return finale();
+  const lv=L[P.level], chN=lv.ch, chLevels=L.map((l,i)=>[l,i]).filter(([l])=>l.ch===chN);
+  setPanel(`<b>${esc(chName(chN))}</b>`,`
+   <p class="crumb" style="margin:0 0 .3rem">Welcome back, ${esc(P.name)}.</p>
+   <h2 class="title">${chN<=5?esc(chName(chN)):"The last school days"}</h2>
+   <p class="lede">${chN<=5?`Finish all four levels to open this chapter’s <b>prize box</b> and win the <b>${CH[chN-1].charm} charm</b>.`:"Two levels stand between you and your Reward of Merit."}</p>
+   <div class="journey-list">${chLevels.map(([l,i])=>{
+     const st=i<P.level?"done":i===P.level?"now":"", k=rewardKind(i);
+     const right=i<P.level?`<span style="color:var(--ochre)">${"★".repeat(P.stars[i]||0)}</span>`:`${RW[k]} ${i===P.level?"Win: ":""}${REWARD_LABEL[k]}`;
+     return `<div class="jl ${st}"><span class="n">${i<P.level?"✓":i+1}</span><span><b>${esc(l.title)}</b><br><span class="crumb">${TYPE[l.type].label}</span></span><span class="st">${right}</span></div>`}).join("")}
+   </div>`,
+   `<span class="crumb">Level ${P.level+1} of ${TOTAL}</span><span style="display:flex;gap:.5rem">${canShop()?'<button class="btn quiet" id="shopNow">Shop</button>':""}<button class="btn" id="start">Begin level ${P.level+1}</button></span>`);
+  $("start").onclick=()=>startLevel();
+  if($("shopNow")) $("shopNow").onclick=()=>openStudio();
+}
+
+function startLevel(){
+  const lv=L[P.level], steps=[{t:"intro"}];
+  if(lv.type==="vocab") steps.push({t:"words"});
+  if(lv.match) steps.push({t:"match"});
+  if(lv.pages) lv.pages.forEach((p,k)=>steps.push({t:"page",p,k}));
+  if(lv.type==="check") steps.push({t:"gate"});
+  shuffle(lv.qs).forEach(q=>{const order=shuffle(q.c.map((c,i)=>i)); steps.push({t:"mc",q,order});});
+  if(lv.order) steps.push({t:"order"});
+  (lv.writes||[]).forEach((w,k)=>steps.push({t:"write",w,k}));
+  const total=steps.filter(s=>["mc","match","order"].includes(s.t)).length;
+  R={lv,steps,i:0,right:0,total,answered:false,pennies:0,streak:0,checked:{},written:(P.answers[lv.id]||[]).slice()};
+  render();
+}
+function crumbFor(lv){return `<b>Level ${P.level+1}</b> &nbsp;·&nbsp; ${esc(chName(lv.ch))}`}
+function dots(){return `<div class="dots">${R.steps.map((s,k)=>`<i class="${k<R.i?"on":k===R.i?"now":""}"></i>`).join("")}</div>`}
+function chips(){ return `<span class="chips">${R.streak>=3?`<span class="chip hot">${R.streak} in a row!</span>`:""}<span class="chip" id="lvChip" title="Pennies this level">${COIN}<span id="lvP">${R.pennies}</span></span></span>`; }
+function scored(ok,el){
+  if(ok){ R.right++; R.streak++; const g=5+(R.streak>=3?3:0); R.pennies+=g; $("headRight").innerHTML=chips(); floatAt(el,"+"+g); }
+  else { R.streak=0; $("headRight").innerHTML=chips(); }
+}
+
+function render(){
+  const s=R.steps[R.i], lv=R.lv, t=TYPE[lv.type];
+  const next=(label="Next",dis=false)=>`${dots()}<button class="btn" id="nx" ${dis?"disabled":""}>${label}</button>`;
+  const qNum=()=>R.steps.filter(x=>["mc","match","order"].includes(x.t)).indexOf(s)+1;
+  const k=rewardKind(P.level);
+  if(s.t==="intro"){
+    setPanel(crumbFor(lv),`
+     <span class="kind ${t.cls}">${t.label}</span>
+     <h2 class="title">${esc(lv.title)}</h2>
+     <p class="lede">${t.intro}</p>
+     ${lv.note?`<p class="note"><b>${lv.note}</b></p>`:""}
+     <p class="note">Get at least ${needFor(R.total)} of ${R.total} right to move on.${lv.writes?` You’ll also write ${lv.writes.length===1?"one short answer":lv.writes.length+" short answers"}.`:""} Each right answer earns 5 pennies, and 3 in a row earns bonus pennies. A perfect first try earns three stars.</p>
+     <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem;padding:.6rem .8rem;border-radius:12px;background:var(--ochre-soft);max-width:60ch">${RW[k]?RW[k].replace("<svg",'<svg style="width:48px;height:48px;flex:none"'):""}<div><b>Reward for this level: ${REWARD_LABEL[k]}</b><br><span class="crumb">${k==="draw"?"Pick one of three cards to win bonus pennies.":k==="gift"?"Singing Bird leaves something special for your schoolhouse.":k==="box"?`Open a prize box: the ${CH[lv.ch-1].charm} charm, bonus pennies${lv.ch<5?" and a new shelf in the shop":" and new wall colors"}.`:k==="merit"?"Finish the book to win the Reward of Merit.":"Pennies for every right answer, plus star bonus pennies."}</span></div></div>`,next("Start"),chips());
+  }
+  else if(s.t==="words"){
+    setPanel(crumbFor(lv),`<span class="kind sea">Word chest</span><h2 class="title" style="font-size:1.45rem">Study these five words</h2>
+     <div class="words">${lv.words.map(w=>`<div class="word"><b>${w[0]}</b><p>${w[1]}</p><em>${w[2]}</em><div style="margin-top:.4rem">${speakBtn(w[0]+". "+w[1]+" "+w[2])}</div></div>`).join("")}</div>`,next("I’m ready to match"),chips());
+  }
+  else if(s.t==="match"){
+    const defs=s.defs||(s.defs=shuffle(lv.words.map((w,i)=>i)));
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind sea">Question ${qNum()} of ${R.total} · Match-up</span></div>
+     <p class="q">Tap a word, then tap its meaning.</p>
+     <div class="match"><div class="col">${lv.words.map((w,i)=>`<button class="tile word" data-w="${i}">${w[0]}</button>`).join("")}</div>
+     <div class="col">${defs.map(i=>`<button class="tile" data-d="${i}">${lv.words[i][1]}</button>`).join("")}</div></div>
+     <div id="fb"></div>`,next("Next",true),chips());
+    let sel=null, done=0, miss=0;
+    const finishM=()=>{ const ok=miss<=1; scored(ok,$("fb")); $("fb").innerHTML=`<div class="why ${ok?"":"miss"}"><b>${ok?(miss?"All matched, with just one slip!":"Perfect match-up!"):"All matched."}</b> ${ok?"You know these words.":`That took ${miss} tries that missed. Look over the word list again before the quiz.`}</div>`; $("nx").disabled=false; $("nx").focus(); };
+    document.querySelectorAll(".tile.word").forEach(b=>b.onclick=()=>{ if(b.disabled) return; document.querySelectorAll(".tile.word").forEach(x=>x.classList.remove("sel")); sel=+b.dataset.w; b.classList.add("sel"); });
+    document.querySelectorAll(".tile[data-d]").forEach(b=>b.onclick=()=>{
+      if(sel==null||b.disabled) return; const wb=document.querySelector(`.tile.word[data-w="${sel}"]`);
+      if(+b.dataset.d===sel){ [wb,b].forEach(x=>{x.classList.remove("sel");x.classList.add("ok");x.disabled=true;}); sel=null; if(++done===lv.words.length) finishM(); }
+      else { miss++; [wb,b].forEach(x=>{x.classList.remove("no");void x.offsetWidth;x.classList.add("no");}); setTimeout(()=>b.classList.remove("no"),500); }
+    });
+  }
+  else if(s.t==="page"){
+    setPanel(crumbFor(lv),`<span class="kind ochre">Field notes · page ${s.k+1} of ${lv.pages.length}</span>
+     <h2 class="title" style="font-size:1.5rem">${s.p[0]}</h2>
+     <div style="margin-bottom:.6rem">${speakBtn(s.p[0]+". "+s.p[1].replace(/\|/g," "))}</div>
+     <div class="prose">${s.p[1].split("|").map(x=>`<p>${x}</p>`).join("")}</div>`,next(s.k+1<lv.pages.length?"Turn the page":"On to the questions"),chips());
+  }
+  else if(s.t==="gate"){
+    setPanel(crumbFor(lv),`<div class="gate">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14 Q34 6 60 16 V84 Q34 74 8 82Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2"/><path d="M112 14 Q86 6 60 16 V84 Q86 74 112 82Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2"/>${[28,38,48,58].map(y=>`<path d="M18 ${y} q16-4 32 2 M70 ${y+2} q16-6 32-2" stroke="var(--muted)" stroke-width="1.5" fill="none"/>`).join("")}<path d="M92 10 v26 l5-4 5 4 V10" fill="var(--berry)"/></svg>
+      <div><span class="kind berry">Reading time</span><h2 class="title" style="font-size:1.5rem">Read ${esc(chName(lv.ch))}</h2><p class="lede">Open your copy of <i>Kirsten Learns a Lesson</i> and read the whole chapter. Take your time: the questions ask about details.</p></div></div>
+      <label style="display:flex;gap:.6rem;align-items:center;font-weight:700;margin-top:.6rem"><input type="checkbox" id="rd" style="width:1.2rem;height:1.2rem"> I’ve finished reading the chapter</label>`,next("Start the questions",true),chips());
+    $("rd").onchange=e=>$("nx").disabled=!e.target.checked;
+  }
+  else if(s.t==="mc"){
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind ${t.cls}">Question ${qNum()} of ${R.total}</span>${speakBtn(s.q.q+" "+s.order.map((o,k)=>"ABCD"[k]+". "+s.q.c[o]).join(". "))}</div>
+     <p class="q">${s.q.q}</p>
+     <div class="choices">${s.order.map((o,k)=>`<button class="choice" data-o="${o}"><span class="ltr">${"ABCD"[k]}</span><span>${s.q.c[o]}</span></button>`).join("")}</div>
+     <div id="fb"></div>`,next("Next",true),chips());
+    R.answered=false;
+    document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+      if(R.answered) return; R.answered=true;
+      const o=+b.dataset.o, ok=o===s.q.a;
+      document.querySelectorAll(".choice").forEach(x=>{x.disabled=true; if(+x.dataset.o===s.q.a) x.classList.add("right");});
+      if(!ok) b.classList.add("wrong");
+      scored(ok,b);
+      $("fb").innerHTML=`<div class="why ${ok?"":"miss"}"><b>${ok?"Correct!":"Not quite."}</b> ${s.q.why}</div>`;
+      $("nx").disabled=false; $("nx").focus();
+    });
+  }
+  else if(s.t==="order"){
+    const o=lv.order, pool=s.pool||(s.pool=shuffle(o.items.map((x,i)=>i)));
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind ${t.cls}">Question ${qNum()} of ${R.total} · Story order</span>${speakBtn(o.q+" "+pool.map(i=>o.items[i]).join(". "))}</div>
+     <p class="q">${o.q} Tap the event that happened first, then the next, and so on.</p>
+     <div class="order-slots">${o.items.map((x,i)=>`<div class="oslot" id="os${i}"><span class="n">${i+1}</span><span></span></div>`).join("")}</div>
+     <div class="order-pool">${pool.map(i=>`<button class="tile" data-ev="${i}">${o.items[i]}</button>`).join("")}</div>
+     <div id="fb"></div>`,next("Next",true),chips());
+    let nextI=0, miss=0;
+    document.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.ev;
+      if(i===nextI){ const sl=$("os"+nextI); sl.classList.add("filled"); sl.lastElementChild.textContent=o.items[i]; b.remove(); nextI++;
+        if(nextI===o.items.length){ const ok=miss<=1; scored(ok,$("fb")); $("fb").innerHTML=`<div class="why ${ok?"":"miss"}"><b>${ok?(miss?"In order, with just one slip!":"Perfect order!"):"That’s the right order now."}</b> ${o.why}</div>`; $("nx").disabled=false; $("nx").focus(); } }
+      else { miss++; b.classList.remove("no"); void b.offsetWidth; b.classList.add("no"); setTimeout(()=>b.classList.remove("no"),500); }
+    });
+  }
+  else if(s.t==="write"){
+    const prev=R.written[s.k]||"";
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind">Short answer ${s.k+1} of ${lv.writes.length} · 10 pennies</span>${speakBtn(s.w.p)}</div>
+     <p class="q">${s.w.p}</p>
+     <textarea id="ta" placeholder="Write in complete sentences…">${esc(prev)}</textarea>
+     <div class="count" id="ct"></div><div id="fb"></div>`,
+     `${dots()}<span style="display:flex;gap:.5rem"><button class="btn quiet" id="chk">Check my answer</button><button class="btn" id="nx" disabled>Next</button></span>`,chips());
+    const ta=$("ta"), ct=$("ct");
+    const wc=()=>ta.value.trim().split(/\s+/).filter(Boolean).length;
+    const upd=()=>{const c=wc(); ct.textContent=c>=s.w.min?`${c} words: great.`:`${c} of at least ${s.w.min} words`; $("chk").disabled=c<s.w.min;};
+    ta.oninput=()=>{upd(); $("nx").disabled=true; $("fb").innerHTML="";}; upd();
+    $("chk").onclick=()=>{R.written[s.k]=ta.value.trim();
+      if(!R.checked[s.k]){ R.checked[s.k]=1; R.pennies+=10; $("headRight").innerHTML=chips(); floatAt($("chk"),"+10"); }
+      $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now, then tap Next.</span></div>`; $("nx").disabled=false;};
+    ta.focus();
+  }
+  const nx=$("nx");
+  if(nx) nx.onclick=()=>{
+    if(s.t==="write"){R.written[s.k]=$("ta").value.trim();}
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    if(R.i<R.steps.length-1){R.i++;render();} else finish();
+  };
+}
+
+function finish(){
+  const lv=R.lv, need=needFor(R.total), pass=R.right>=need;
+  P.answers[lv.id]=R.written;
+  if(!pass){
+    P.attempts[lv.id]=(P.attempts[lv.id]||0)+1; save("retry",`Level ${P.level+1}: ${R.right} of ${R.total}, trying again`);
+    setPanel(crumbFor(lv),`<div class="center"><h2 class="title">Almost there</h2>
+      <p class="lede" style="margin:0 auto 1rem">You got <b>${R.right} of ${R.total}</b>. You need ${need} to move on. ${lv.type==="check"?"Look back at the chapter in your book, then":"Review the explanations, then"} try this level again. The questions will be in a new order.</p>
+      <p class="note" style="margin:0 auto">Pennies go into your purse when you pass the level, so they’re waiting for you on the next try.</p>
+      <div class="bigstars">${[0,1,2].map(()=>STAR.replace("<svg",'<svg class="off"')).join("")}</div></div>`,
+      `<span class="crumb">${lv.writes?"Your written answers are saved.":""}</span><button class="btn" id="again">Try level ${P.level+1} again</button>`);
+    $("again").onclick=startLevel; return;
+  }
+  const firstTry=!(P.attempts[lv.id]>0);
+  const stars=firstTry?(R.right===R.total?3:2):1;
+  const from=P.level, kind=rewardKind(from), r=room();
+  const starP=stars*10, bonus=kind==="box"?40:kind==="merit"?60:0, total=R.pennies+starP+bonus;
+  P.stars[from]=stars; P.level++;
+  r.earned+=total;
+  if(kind==="draw") r.pendingDraw=lv.id;
+  if(kind==="gift") r.owned[GIFT_FOR_CH[lv.ch]]=0;
+  if(kind==="merit") r.owned.merit=0;
+  save("level",`Finished level ${from+1} (${lv.title}): ${R.right} of ${R.total}, ${stars} star${stars>1?"s":""}, +${total} pennies`);
+  refresh(); bump("statCoins");
+  const btnLabel={coins:"Continue",draw:"Pick a lucky card",gift:"Go to the stream",box:"Open the prize box",merit:"Claim your Reward of Merit"}[kind];
+  setPanel(crumbFor(lv),`<div class="center">
+     <span class="kind ochre">Level ${from+1} complete</span>
+     <h2 class="title" style="margin-top:.5rem">${stars===3?"A perfect first try!":stars===2?"Strong work!":"You kept going, and you made it!"}</h2>
+     <div class="bigstars">${[0,1,2].map(k=>STAR.replace("<svg",`<svg class="${k<stars?"on":"off"}"`)).join("")}</div>
+     <p class="crumb" style="margin:0">${R.right} of ${R.total} correct${firstTry?"":" (after another try)"}</p>
+     <div class="bigcoin" style="margin:.6rem 0 .2rem">${COIN}<span id="cu">0</span></div>
+     <div class="tally"><span>Answers${R.checked&&Object.keys(R.checked).length?" & writing":""}</span><b>+${R.pennies}</b><span>Star bonus (${stars} × 10)</span><b>+${starP}</b>${bonus?`<span>${kind==="box"?"Chapter bonus":"Finish-the-book bonus"}</span><b>+${bonus}</b>`:""}<span class="tot">Into your purse</span><b class="tot">+${total}</b></div>
+     ${kind==="coins"&&canShop()?`<p class="note" style="margin:.5rem auto 0">You have enough pennies for something new in your schoolhouse!</p>`:""}
+   </div>`,`<span class="crumb">Purse: ${pennies()} pennies</span><span style="display:flex;gap:.5rem">${kind==="coins"&&canShop()?'<button class="btn quiet" id="shop">Shop</button>':""}<button class="btn ${kind==="coins"?"":"gold"}" id="cont">${btnLabel}</button></span>`);
+  let n=0; const step=Math.max(1,Math.ceil(total/30)), cu=$("cu"); const tm=setInterval(()=>{n=Math.min(total,n+step); if(cu) cu.textContent=n; if(n>=total) clearInterval(tm);},35);
+  if($("shop")) $("shop").onclick=()=>openStudio();
+  $("cont").onclick=()=>{ if(kind==="draw") showDraw(); else if(kind==="gift") showGift(lv.ch); else if(kind==="box") showBox(lv.ch); else if(kind==="merit") showMerit(); else home(); };
+}
+
+/* ---------- Rewards ---------- */
+function showDraw(waiting){
+  const amounts=shuffle([10,20,30]);
+  setPanel(`<b>Lucky draw</b>`,`<div class="reveal">
+    <span class="kind ochre">${waiting?"A lucky draw is waiting for you!":"Lucky draw"}</span>
+    <h2 class="title">Pick one slate</h2>
+    <p class="lede" style="margin:0">One of these slates hides 30 bonus pennies. Which one will you choose?</p>
+    <div class="cards3">${amounts.map((a,k)=>`<button class="dcard" data-k="${k}" aria-label="Slate ${k+1}"><span class="f">?</span><span class="b"><b>${COIN}${a}</b><span class="crumb">${a===30?"Jackpot!":"pennies"}</span></span></button>`).join("")}</div>
+    <p id="dmsg" class="lede" style="margin:0;min-height:1.5em"></p></div>`,
+    `<span></span><button class="btn" id="cont" disabled>Continue</button>`);
+  document.querySelectorAll(".dcard").forEach(b=>b.onclick=()=>{
+    const r=room(); if(!r.pendingDraw) return;
+    const k=+b.dataset.k, a=amounts[k];
+    r.earned+=a; delete r.pendingDraw; save(null,null); refresh(); bump("statCoins");
+    b.classList.add("flip","picked"); document.querySelectorAll(".dcard").forEach(x=>x.disabled=true);
+    setTimeout(()=>document.querySelectorAll(".dcard:not(.picked)").forEach(x=>x.classList.add("flip")),700);
+    $("dmsg").innerHTML=a===30?"<b>Jackpot!</b> 30 pennies for your purse!":`<b>+${a} pennies</b> for your purse!`;
+    $("cont").disabled=false; $("cont").focus();
+  });
+  $("cont").onclick=home;
+}
+function showGift(ch){
+  const it=ITEM[GIFT_FOR_CH[ch]];
+  setPanel(`<b>A gift by the stream</b>`,`<div class="reveal">
+    <span class="kind sea">Gift by the stream</span>
+    <h2 class="title">Something is waiting by the stream</h2>
+    <p class="lede" style="margin:0" id="gmsg">Singing Bird left a little bundle where the girls trade treasures. Tap it to open it.</p>
+    <button class="bundle" id="bundle" aria-label="Open the bundle"><svg viewBox="0 0 200 170">
+      <path d="M0 150 Q100 130 200 150 V170 H0Z" fill="var(--sea-soft)"/><path d="M10 156 q30-6 60 0 t60 0 t60 0" stroke="var(--sea)" stroke-opacity=".4" fill="none" stroke-width="2"/>
+      <g class="wiggle"><path d="M45 140c10-40 30-62 55-62s45 22 55 62z" fill="#C9A26B"/><path d="M58 138c8-30 24-48 42-48s34 18 42 48" fill="none" stroke="#8A6A3A" stroke-width="2"/>
+      <path d="M100 78c-12-20-30-16-26-4s20 8 26 4c6 4 22 8 26-4s-14-16-26 4z" fill="#B7412E"/><path d="M100 78v60" stroke="#B7412E" stroke-width="5"/></g>
+      <circle class="sparkle" cx="40" cy="70" r="4" fill="#F0C460"/><circle class="sparkle" cx="165" cy="60" r="3" fill="#F0C460" style="animation-delay:.5s"/></svg></button>
+    <div id="gout"></div></div>`,`<span></span><span style="display:flex;gap:.5rem"><button class="btn quiet" id="see" hidden>See it in my schoolhouse</button><button class="btn" id="cont" disabled>Continue</button></span>`);
+  $("bundle").onclick=()=>{
+    $("bundle").remove();
+    $("gmsg").innerHTML=`Singing Bird left you a gift: <b>${esc(it.name)}</b>. It’s already in your schoolhouse!`;
+    $("gout").innerHTML=`<div class="item-prev prize-pop">${itemPreview(it)}</div>`;
+    $("see").hidden=false; $("cont").disabled=false; $("cont").focus();
+  };
+  $("see").onclick=()=>openStudio({pick:it.id});
+  $("cont").onclick=home;
+}
+function showBox(ch){
+  const c=CH[ch-1], shelf=SHELVES.find(s=>s.after===ch), paints=PAINTS.filter(p=>p[2]===ch);
+  const nItems=shelf?ITEMS.filter(it=>it.shelf===SHELVES.indexOf(shelf)).length:0;
+  setPanel(`<b>Prize box</b>`,`<div class="reveal">
+    <span class="kind berry">Chapter ${NUMW[ch]} finished!</span>
+    <h2 class="title" id="bh">Your prize box has arrived</h2>
+    <button class="pbox" id="pbox" aria-label="Open the prize box"><svg viewBox="0 0 200 170">
+      <ellipse cx="100" cy="160" rx="70" ry="8" fill="#000" opacity=".12"/>
+      <g class="wiggle"><rect x="40" y="80" width="120" height="78" rx="6" fill="#9E3F2B"/><rect x="92" y="80" width="16" height="78" fill="#F0C460"/>
+      <g class="lid"><rect x="30" y="58" width="140" height="26" rx="5" fill="#B9533C"/><rect x="92" y="58" width="16" height="26" fill="#F0C460"/><path d="M100 58c-14-26-42-22-34-6s34 6 34 6c0 0 26 10 34-6s-20-20-34 6z" fill="#F0C460"/></g></g>
+      <path class="sparkle" d="M30 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#F0C460"/><path class="sparkle" style="animation-delay:.6s" d="M172 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#F0C460"/></svg></button>
+    <div id="bout"></div></div>`,`<span></span><span style="display:flex;gap:.5rem"><button class="btn quiet" id="shop" hidden>Go shopping</button><button class="btn" id="cont" disabled>Continue</button></span>`);
+  $("pbox").onclick=()=>{
+    $("pbox").classList.add("open"); $("pbox").onclick=null;
+    setTimeout(()=>{
+      $("pbox").remove(); $("bh").textContent=`You won the ${c.charm} charm!`;
+      $("bout").innerHTML=`<div class="charm-big prize-pop" style="margin:0 auto">${ico(c.icon)}</div>
+       <div class="gotlist">
+        <div>${RW.box}<span><b>${c.charm} charm</b> added to your bracelet</span></div>
+        <div>${RW.coins}<span><b>+40 bonus pennies</b> for finishing the chapter</span></div>
+        ${shelf?`<div>${RW.shelf}<span><b>New shop shelf: ${shelf.name}</b> · ${nItems} new things to buy</span></div>`:""}
+        ${paints.length?`<div>${RW.paint}<span><b>New wall colors:</b> ${paints.map(p=>p[1]).join(" and ")}</span></div>`:""}
+       </div>`;
+      $("shop").hidden=false; $("cont").disabled=false; $("cont").focus();
+    },650);
+  };
+  $("shop").onclick=()=>openStudio();
+  $("cont").onclick=home;
+}
+function showMerit(){
+  setPanel(`<b>Reward of Merit</b>`,`<div class="reveal">
+    <div class="item-prev prize-pop" style="width:240px;height:150px">${itemPreview(ITEM.merit)}</div>
+    <h2 class="title">You earned the Reward of Merit!</h2>
+    <p class="lede" style="margin:0">Just like Kirsten found one in her reader, yours is now framed on your schoolhouse wall. Plus 60 bonus pennies!</p></div>`,
+    `<button class="btn quiet" id="see">See it in my schoolhouse</button><button class="btn gold" id="cont">See my certificate</button>`);
+  $("see").onclick=()=>openStudio({pick:"merit"});
+  $("cont").onclick=home;
+}
+function finale(){
+  setPanel("<b>Reward of Merit</b>",`<div class="cert">
+    <p class="crumb" style="margin:0">Powderkeg School · Minnesota, 1854</p>
+    <p style="margin:.3rem 0 0;font-weight:800;letter-spacing:.2em;color:var(--berry)">REWARD OF MERIT</p>
+    <h2 class="title" style="margin:.2rem 0 .4rem">presented to ${esc(P.name)}</h2>
+    <p style="margin:0 0 .4rem">for reading every chapter of <i>Kirsten Learns a Lesson</i>, earning all five charms, and building a schoolhouse of her own.</p>
+    <div class="bigstars">${STAR.replace("<svg",'<svg class="on"')}</div>
+    <p style="font-size:1.4rem;font-weight:800;margin:.1rem 0">${totalStars()} of ${TOTAL*3} stars</p>
+    <div class="bracelet" style="max-width:320px;margin:0 auto">${braceletSVG()}</div>
+  </div>`,`<span class="crumb">Wonderful work. Ask your teacher about the next book.</span><button class="btn gold" id="see">Visit my schoolhouse</button>`);
+  $("see").onclick=()=>openStudio();
+}
+
+/* ---------- Decorate the schoolhouse ---------- */
+const ST={tab:"shop",pick:null,fresh:null,focus:null};
+function openStudio(opts){
+  if(!SESSION) return;
+  opts=opts||{}; ST.pick=opts.pick||null; ST.fresh=null; ST.focus=null; ST.tab=opts.pick?"mine":"shop";
+  $("studioOv").classList.add("show"); renderStudio();
+}
+function closeStudio(silent){ $("studioOv").classList.remove("show"); if(!silent){ refresh(); if(!R&&SESSION&&$("start")) home(); } }
+function swatchRow(list,cur,onTitle,locked){
+  return `<div class="swatches">${list.map((c,k)=>{const lk=locked&&locked(k);return `<button class="sw ${k===cur?"on":""} ${lk?"locked":""}" data-sw="${k}" style="background:${c[0]}" title="${esc(lk?lk:c[1])}" aria-label="${esc(c[1])}${lk?" (locked)":""}" ${lk?"disabled":""}></button>`}).join("")}</div>`;
+}
+function renderStudio(){
+  const r=room(), purse=pennies();
+  const tabBody=()=>{
+    let h="";
+    const it=ST.pick&&ITEM[ST.pick];
+    if(it&&(it.id in r.owned)){
+      h+=`<div class="colorbox"><h4>${esc(it.name)}</h4>${it.colors?`<span class="crumb">Pick a color</span>${swatchRow(it.colors,r.owned[it.id])}`:`<span class="crumb">${it.gift?(it.id==="merit"?"Your prize for finishing the book.":"A gift from Singing Bird."):"This one has just one look."}</span>`}</div>`;
+    }
+    if(ST.tab==="shop"){
+      SHELVES.forEach((sh,si)=>{
+        const open=shelfOpen(si);
+        h+=`<div class="shelf-h"><span>${esc(sh.name)}</span>${open?"":`<span class="lk">${ico("lock")} Unlocks after Chapter ${sh.after}</span>`}</div>`;
+        ITEMS.filter(x=>x.shelf===si&&!x.gift).forEach(x=>{
+          const own=x.id in r.owned;
+          h+=`<div class="irow ${open?"":"locked"} ${ST.focus===x.id||ST.pick===x.id?"sel":""}" id="ir_${x.id}"><span class="ic">${itemPreview(x)}</span><span class="nm">${esc(x.name)}${x.colors?`<small>${x.colors.length} colors to choose from</small>`:""}</span>
+           ${own?`<button class="buy" data-pick="${x.id}" style="background:var(--pine-soft);color:var(--pine)">${x.colors?"Color":"✓ Yours"}</button>`
+            :open?`<button class="buy" data-buy="${x.id}" ${purse<x.price?"disabled":""} title="${purse<x.price?`You need ${x.price-purse} more pennies`:""}">${COIN}${x.price}</button>`
+            :`<span class="owned" style="color:var(--muted)">${COIN.replace("<svg",'<svg style="width:14px;height:14px;vertical-align:-2px"')} ${x.price}</span>`}</div>`;
+        });
+      });
+    } else if(ST.tab==="mine"){
+      const mine=ITEMS.filter(x=>x.id in r.owned);
+      h+=mine.length?`<p class="crumb" style="margin:0 0 .5rem">Tap something to change its color. You can also tap it in the picture.</p>`+mine.map(x=>`<div class="irow ${ST.pick===x.id?"sel":""}" data-pick="${x.id}" style="cursor:pointer"><span class="ic">${itemPreview(x,r.owned[x.id])}</span><span class="nm">${esc(x.name)}<small>${x.gift?(x.id==="merit"?"Prize":"Gift from Singing Bird"):x.colors?x.colors[r.owned[x.id]][1]:""}</small></span></div>`).join("")
+        :`<p class="note">Nothing here yet. Visit the <b>Shop</b> tab to buy your first piece.</p>`;
+    } else {
+      h+=`<h4 style="margin:.2rem 0">Wall paint</h4><span class="crumb">More colors unlock as you finish chapters.</span>${swatchRow(PAINTS,r.wall,null,k=>paintOpen(k)?"":"Unlocks after Chapter "+PAINTS[k][2]).replace(/data-sw/g,"data-wall")}
+        <h4 style="margin:.2rem 0">Floor boards</h4>${swatchRow(FLOORS,r.floor).replace(/data-sw/g,"data-floor")}`;
+    }
+    return h;
+  };
+  $("studio").innerHTML=`<div class="studio-head"><h2>Decorate your schoolhouse</h2><span class="purse" style="margin-left:auto">${COIN}<span id="stP">${purse}</span> pennies</span><button class="btn quiet" id="stClose">Done</button></div>
+   <div class="studio-body">
+    <div class="studio-room"><div class="svgwrap" id="stRoom">${roomSVG({interactive:true,ghosts:true,pick:ST.pick,fresh:ST.fresh})}</div>
+     <p class="hint">Dashed spots show what you can buy. Tap anything in your schoolhouse to change its color.</p></div>
+    <div class="studio-side"><div class="tabs">${[["shop","Shop"],["mine","My things"],["walls","Walls & floor"]].map(([k,n])=>`<button class="tab ${ST.tab===k?"on":""}" data-tab="${k}">${n}</button>`).join("")}</div>
+     <div class="tabbody" id="stBody">${tabBody()}</div></div>
+   </div>`;
+  ST.fresh=null;
+  const S=$("studio");
+  $("stClose").onclick=()=>closeStudio();
+  S.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ST.tab=b.dataset.tab; ST.focus=null; renderStudio();});
+  S.querySelectorAll("#stRoom [data-item]").forEach(g=>g.onclick=()=>{ST.pick=g.dataset.item; renderStudio();});
+  S.querySelectorAll("#stRoom [data-ghost]").forEach(g=>g.onclick=()=>{ST.tab="shop"; ST.pick=null; ST.focus=g.dataset.ghost; renderStudio(); const el=$("ir_"+ST.focus); if(el) el.scrollIntoView({block:"center",behavior:"smooth"});});
+  S.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ST.pick=b.dataset.pick; renderStudio(); $("stBody").scrollTop=0;});
+  S.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
+    const it=ITEM[b.dataset.buy]; if(!it||pennies()<it.price||(it.id in room().owned)) return;
+    room().owned[it.id]=0; ST.fresh=it.id; ST.pick=it.colors?it.id:null; ST.focus=null;
+    roomSave(); hud(); bump("statCoins"); renderStudio(); $("stBody").scrollTop=0;
+  });
+  S.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>{ if(!ST.pick) return; room().owned[ST.pick]=+b.dataset.sw; roomSave(); renderStudio(); });
+  S.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{ room().wall=+b.dataset.wall; roomSave(); renderStudio(); });
+  S.querySelectorAll("[data-floor]").forEach(b=>b.onclick=()=>{ room().floor=+b.dataset.floor; roomSave(); renderStudio(); });
+}
+$("studioOv").addEventListener("click",e=>{if(e.target.id==="studioOv") closeStudio();});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("studioOv").classList.contains("show")) closeStudio(); });
+
+/* ---------- Teacher view (uses the portal’s teacher password) ---------- */
+let TPASS=null;
+function closeTeacher(){ $("overlay").classList.remove("show"); TPASS=null; if(location.hash==="#teacher") history.replaceState(null,"",location.pathname); }
+function teacherLogin(){
+  const ov=$("overlay"), sh=$("sheet"); ov.classList.add("show");
+  sh.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title" style="font-size:1.5rem;margin:0">Teacher view</h2><button class="btn quiet" id="cls">Close</button></div>
+   <p class="note">Enter the teacher password you use for the school portal.</p>
+   <input id="tp" type="password" class="namefield" autocomplete="off"> <button class="btn" id="tgo">Open</button>
+   <p class="bad" id="tm"></p>`;
+  $("cls").onclick=closeTeacher;
+  const go=async()=>{
+    $("tm").textContent=""; $("tgo").disabled=true;
+    try{ const d=await rpc("admin_data",{p_pass:$("tp").value}); TPASS=$("tp").value; renderTeacher(d); }
+    catch(e){ $("tm").textContent=/password/i.test(e.message)?"That password doesn’t match.":e.message; }
+    finally{ const b=$("tgo"); if(b) b.disabled=false; }
+  };
+  $("tgo").onclick=go; $("tp").addEventListener("keydown",e=>{if(e.key==="Enter") go();}); $("tp").focus();
+}
+const when=(t)=>{ if(!t) return "—"; const d=new Date(t); return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+function renderTeacher(d){
+  const sh=$("sheet"), rows=(d&&d.students)||[], log=(d&&d.log)||[];
+  sh.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title" style="font-size:1.5rem;margin:0">Teacher view</h2><span style="display:flex;gap:.5rem"><button class="btn quiet" id="rf">Refresh</button><button class="btn quiet" id="cls">Close</button></span></div>
+  <p class="note">${rows.length} student${rows.length===1?" has":"s have"} started Schoolhouse Days. Students sign in with their portal name and PIN; add new students in the portal.</p>
+  ${rows.length?rows.map(r=>{
+    const st=(r.stars||[]).reduce((a,b)=>a+(b||0),0), mine=log.filter(l=>l.student_id===r.id).slice(0,40), ans=r.answers||{}, rm=ans._room||{};
+    const items=Object.keys(rm.owned||{}).length, left=Math.max(0,(rm.earned||0)-Object.keys(rm.owned||{}).reduce((a,id)=>a+((ITEM[id]&&ITEM[id].price)||0),0));
+    const written=L.map(l=>{const a=ans[l.id]; if(!a||!a.length) return ""; return (l.writes||[]).map((w,k)=>a[k]?`<div class="ans"><b>${esc(l.title)} · ${esc(chName(l.ch))}</b><i>${esc(w.p)}</i><br>${esc(a[k])}</div>`:"").join("")}).join("");
+    return `<details class="trow"><summary><b>${esc(r.name)}</b><span>${r.level>=TOTAL?"Finished!":"On level "+(r.level+1)+" of "+TOTAL}</span><span>★ ${st} of ${TOTAL*3}</span><span>${rm.earned||0} pennies earned · ${items} things in her schoolhouse · ${left} left</span><span class="crumb">Last active ${when(r.updated_at)}</span></summary>
+      <h4 style="margin:.8rem 0 .3rem">Activity</h4>
+      ${mine.length?`<div style="max-height:220px;overflow:auto"><table class="tbl"><tbody>${mine.map(l=>`<tr><td style="white-space:nowrap">${when(l.at)}</td><td>${l.event==="in"?"Signed in":l.event==="out"?"Signed out":l.event==="level"?"✓":l.event==="retry"?"Retry":"Teacher"}</td><td>${esc(l.detail||"")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="crumb">No activity yet.</p>'}
+      <h4 style="margin:.8rem 0 .3rem">Written answers</h4>${written||'<p class="crumb">No written answers yet.</p>'}
+      <div class="tools"><label>Move to level <select data-lvsel="${esc(r.id)}">${L.map((l,i)=>`<option value="${i}" ${i===Math.min(r.level,TOTAL-1)?"selected":""}>${i+1}. ${esc(l.title)}</option>`).join("")}</select></label><button class="btn quiet" data-setlv="${esc(r.id)}">Move</button><button class="btn quiet" data-reset="${esc(r.id)}">Start over at level 1</button></div>
+    </details>`}).join(""):'<p>No one has signed in yet. Add the student in the portal’s teacher area, then have them sign in here.</p>'}`;
+  $("cls").onclick=closeTeacher;
+  $("rf").onclick=async()=>{ try{renderTeacher(await rpc("admin_data",{p_pass:TPASS}));}catch(e){} };
+  sh.querySelectorAll("[data-setlv]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.setlv, lv=+sh.querySelector(`[data-lvsel="${id}"]`).value;
+    if(!confirm(`Move this student to level ${lv+1}? Stars, pennies and answers already earned stay.`)) return;
+    try{ await rpc("admin_set_level",{p_pass:TPASS,p_student:id,p_level:lv}); renderTeacher(await rpc("admin_data",{p_pass:TPASS})); }catch(e){ alert(e.message); }
+  });
+  sh.querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Start this student over at level 1? Their stars, pennies, schoolhouse and written answers will be cleared.")) return;
+    try{ await rpc("admin_reset",{p_pass:TPASS,p_student:b.dataset.reset}); renderTeacher(await rpc("admin_data",{p_pass:TPASS})); }catch(e){ alert(e.message); }
+  });
+}
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay") closeTeacher();});
+
+/* ---------- Boot ---------- */
+document.querySelector(".coinI").outerHTML=COIN;
+signIn();
+if(location.hash==="#teacher") teacherLogin();
+</script>
+</body>
+</html>
