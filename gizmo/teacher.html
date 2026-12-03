@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gizmo Lab Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F172A;--muted:#5B6B86;--bg:#F3F6FC;--line:#E1E7F3;--blue:#3D5AFE;--violet:#7C5CFF;--green:#12B76A;--red:#F04438;--amber:#F5A524;--soft:#EEF2FF;--mint:#E6F8EF;--rose:#FDECEA;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:500 15px/1.45 'Inter',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;margin:0;line-height:1.15}
+.top{display:flex;align-items:center;gap:1rem;padding:.8rem 1.2rem;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:1.3rem}.top h1 b{color:var(--violet)}
+.sp{flex:1}
+main{max-width:76rem;margin:0 auto;padding:1rem 1.2rem 3rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1rem 1.2rem;margin-bottom:1rem;box-shadow:0 6px 20px rgba(31,41,100,.06)}
+.btn{font:600 .92rem 'Space Grotesk',sans-serif;border:1px solid #CBD5EB;border-radius:.7rem;padding:.4rem .9rem;background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn.go{background:linear-gradient(135deg,#3D5AFE,#7C5CFF);color:#fff;border-color:transparent}
+.btn.warn{color:#B42318;border-color:#F4B3AD}
+.btn.on{background:var(--soft);border-color:var(--blue)}
+input,select{font:500 1rem 'Inter',sans-serif;border:1px solid #CBD5EB;border-radius:.7rem;padding:.45rem .7rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .8rem 'Space Grotesk',sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+tr.pick{cursor:pointer}tr.pick:hover td{background:#FAFBFF}
+.pill{display:inline-block;border-radius:99px;padding:.05rem .55rem;font:600 .78rem 'Space Grotesk',sans-serif;background:var(--soft);color:#3340A0}
+.sc{display:inline-block;min-width:3.2rem;text-align:center;border-radius:.5rem;padding:.1rem .3rem;font:600 .85rem 'Space Grotesk',sans-serif}
+.sc.g{background:var(--mint);color:#0B6B40}.sc.y{background:#FFF8E1;color:#7A5500}.sc.r{background:var(--rose);color:#B42318}.sc.n{color:#A0AABF}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(1.15rem,1fr));gap:3px;max-width:60rem}
+.wk{height:1.15rem;border-radius:3px;background:#E8ECF6}
+.wk.l1{background:#C7D2FE}.wk.l2{background:#818CF8}.wk.l3{background:#4F46E5}.wk.now{outline:2px solid var(--amber)}
+.log{max-height:24rem;overflow:auto}
+.log div{padding:.3rem 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:9.5rem 7rem 1fr;gap:.5rem}
+.ev{font:600 .8rem 'Space Grotesk',sans-serif}
+.ev.job{color:#0B6B40}.ev.race{color:#C2410C}.ev.sign{color:#3340A0}.ev.teacher{color:#B42318}
+.wr{white-space:pre-wrap;background:#FAFBFF;border:1px solid var(--line);border-radius:.7rem;padding:.6rem .8rem;margin:.3rem 0 .8rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.6rem 0}
+.stat{background:#FAFBFF;border:1px solid var(--line);border-radius:.8rem;padding:.5rem .7rem}
+.stat b{display:block;font:700 1.35rem 'Space Grotesk',sans-serif}
+#msg{min-height:1.3rem;font-weight:600}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><h1>Gizmo <b>Lab</b> · Teacher</h1><div class="sp"></div><a class="btn" href="./">Open Gizmo Lab</a><button class="btn hidden" id="refresh">Refresh</button><button class="btn hidden" id="lock">Lock</button></div>
+<main>
+  <div class="card" id="signin"><h2>Teacher sign in</h2><p class="muted">Use the school portal's teacher password.</p>
+    <form id="pf" class="row"><input type="password" id="pw" placeholder="Teacher password" autocomplete="current-password" required><button class="btn go">Open</button></form><p id="msg" style="color:#B42318"></p></div>
+  <div id="app" class="hidden">
+    <div class="card"><div class="row"><h2>Students</h2><div class="sp"></div><label class="small muted"><input type="checkbox" id="all"> Show every portal student</label></div>
+      <p class="small muted" style="margin:.2rem 0 .6rem">Click a student for his scores, writing, school-year activity, starting level and reset.</p>
+      <table><thead><tr><th>Student</th><th>Now on</th><th>Jobs done</th><th>Average</th><th>Hints</th><th>Coins</th><th>Races</th><th>Last active</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="card hidden" id="detail"></div>
+    <div class="card"><h2>Recent activity, all students</h2><p class="small muted">Sign in, sign out, page closed, every job with its score, races, and a "working" note every 5 minutes he is active.</p><div class="log" id="alllog"></div></div>
+  </div>
+</main>
+<script>
+"use strict";
+const SUPABASE_URL="https://belathxxgwayxdmiqvpd.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+const STOPS=[["spelling","Spelling"],["vocab","Vocabulary"],["synant","Synonyms"],["conn","Connections"],["grammar","Grammar"],["reading","Reading"],["writing","Writing"]];
+const LEVELS=["Level 1 (foundation)","Level 2 (foundation)","Level 3 (about grade 5)","Level 4","Level 5","Level 6","Level 7","Level 8 (grade 8 and up)"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let PASS="",DATA=null,OPEN=null;
+async function rpc(fn,args){
+  const h={"Content-Type":"application/json","apikey":SUPABASE_KEY};if(SUPABASE_KEY.startsWith("eyJ"))h.Authorization="Bearer "+SUPABASE_KEY;
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/gizmo_"+fn,{method:"POST",headers:h,body:JSON.stringify(args||{})});
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status+". Has setup.sql been run in Supabase?"));
+  if(d&&d.ok===false&&d.error==="pass")throw new Error("That teacher password is not right.");
+  return d;
+}
+const fmtD=t=>t?new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
+/* the same leveling rules as the student app */
+function prog(st){
+  st=st||{};const done=st.done||{},pl=st.placement||{},start=pl.start||0,skips=st.skips||{},fast=st.fast||{};
+  const cnt=ci=>STOPS.filter(s=>done[ci+"."+s[0]]).length,comp=ci=>cnt(ci)===7||!!fast[ci];
+  const passed=ci=>comp(ci)||!!skips[ci]||ci<start,unl=ci=>ci===0||ci<=start||passed(ci-1);
+  let cur=7;for(let i=start;i<8;i++)if(unl(i)&&!passed(i)){cur=i;break;}
+  const scores=Object.entries(done).filter(([k])=>!k.endsWith(".writing")).map(([,v])=>v.best);
+  const hints=Object.values(done).reduce((a,v)=>a+(v.h||0),0);
+  return {placed:!!pl.done,start,cur,curDone:cnt(cur),jobs:Object.keys(done).length,avg:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null,hints,comp,cnt};
+}
+const scCls=v=>v==null?"n":v>=.9?"g":v>=.7?"y":"r";
+function renderRows(){
+  const all=$("all").checked,list=DATA.students.filter(s=>all||s.has);
+  $("rows").innerHTML=list.length?list.map(s=>{const p=prog(s.state),r=(s.state&&s.state.race)||{};
+    return `<tr class="pick" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b></td><td>${!s.has?'<span class="muted">not started</span>':!p.placed?'<span class="pill">level check</span>':esc(LEVELS[p.cur].split(" (")[0])+` <span class="muted small">${p.curDone}/7</span>`}</td>
+      <td>${s.has?p.jobs+" of 56":""}</td><td>${p.avg==null?"":`<span class="sc ${scCls(p.avg)}">${Math.round(p.avg*100)}%</span>`}</td><td>${s.has?p.hints:""}</td>
+      <td>${s.state&&s.state.points!=null?s.state.points:""}</td><td>${r.races?`${r.races} (${r.wins||0} won)`:""}</td><td class="small">${fmtD(s.last_seen)}</td></tr>`;}).join("")
+    :`<tr><td colspan="8" class="muted">No one has opened Gizmo Lab yet. Tick "Show every portal student" to set a starting level before he begins.</td></tr>`;
+  $("alllog").innerHTML=logHTML(DATA.log,true);
+}
+function evCls(e){return e==="job"?"job":e==="race"?"race":/sign|page/.test(e)?"sign":e==="teacher"?"teacher":"";}
+function logHTML(log,withName){
+  if(!log||!log.length)return '<p class="muted">Nothing yet.</p>';
+  return log.map(l=>`<div><span class="small muted">${fmtD(l.at)}</span><span class="ev ${evCls(l.event)}">${esc(withName&&l.name?l.name+": ":"")}${esc(l.event)}</span><span class="small">${esc(l.detail||"")}</span></div>`).join("");
+}
+/* active minutes: each 5-minute stretch with any activity counts as 5 minutes */
+function minutes(log,from,to){const b=new Set();log.forEach(l=>{const t=new Date(l.at).getTime();if(t>=from&&t<to&&l.event!=="sign out"&&l.event!=="teacher")b.add(Math.floor(t/300000));});return b.size*5;}
+function yearGrid(log){
+  const now=new Date(),y=now.getMonth()>=7?now.getFullYear():now.getFullYear()-1;
+  let d=new Date(y,8,1);d.setDate(d.getDate()-d.getDay());const end=new Date(y+1,6,31),cells=[];
+  while(d<=end){const a=d.getTime(),b=a+7*864e5,jobs=log.filter(l=>l.event==="job"&&new Date(l.at)>=a&&new Date(l.at)<b).length,m=minutes(log,a,b);
+    cells.push(`<div class="wk ${jobs>=8?"l3":jobs>=4?"l2":jobs>0||m>0?"l1":""} ${now>=a&&now<b?"now":""}" title="Week of ${new Date(a).toLocaleDateString(undefined,{month:"short",day:"numeric"})}: ${jobs} jobs, about ${m} minutes"></div>`);d=new Date(b);}
+  return `<div class="grid">${cells.join("")}</div><p class="small muted">September to July, one square per week. Darker means more jobs finished. Hover for minutes. The orange outline is this week.</p>`;
+}
+async function openStudent(id){
+  const s=DATA.students.find(x=>x.id===id);if(!s)return;OPEN=id;
+  const box=$("detail");box.classList.remove("hidden");box.innerHTML='<p class="muted">Loading…</p>';
+  let d;try{d=await rpc("admin_student",{p_pass:PASS,p_student:id});}catch(e){box.innerHTML=`<p style="color:#B42318">${esc(e.message)}</p>`;return;}
+  const st=d.state||{},p=prog(st),log=d.log||[],r=st.race||{};
+  const now=Date.now(),wkStart=(()=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime();})();
+  const today=new Date();today.setHours(0,0,0,0);
+  const lv=LEVELS.map((n,ci)=>{const row=STOPS.map(([k])=>{const v=(st.done||{})[ci+"."+k];if(!v)return '<td><span class="sc n">·</span></td>';
+      if(k==="writing")return `<td><span class="sc g">sent</span></td>`;return `<td><span class="sc ${scCls(v.best)}">${Math.round(v.best*100)}%</span>${v.h?`<span class="small muted"> ${v.h}h</span>`:""}</td>`;}).join("");
+    const tag=(st.fast||{})[ci]?" fast-tracked":ci<p.start?" placed out":(st.skips||{})[ci]?" skipped (90%+)":"";
+    return `<tr><td><b>${esc(n)}</b><span class="small muted">${tag}</span></td>${row}</tr>`;}).join("");
+  const wr=Object.entries(st.writing||{}).filter(([,w])=>w.submitted).map(([ci,w])=>`<b>${esc(LEVELS[ci])}</b> <span class="small muted">${w.words||0} words · ${fmtD(w.at)}</span><div class="wr">${esc(w.text||"")}</div>`).join("")||'<p class="muted">No writing submitted yet.</p>';
+  box.innerHTML=`<div class="row"><h2>${esc(s.name)}</h2><span class="pill">${p.placed?"Now on "+esc(LEVELS[p.cur]):"Has not done the level check"}</span><div class="sp"></div><button class="btn" id="close">Close</button></div>
+   <div class="stats"><div class="stat"><span class="small muted">Today</span><b>${minutes(log,today.getTime(),now+1)} min</b></div><div class="stat"><span class="small muted">This week</span><b>${minutes(log,wkStart,now+1)} min</b></div>
+    <div class="stat"><span class="small muted">Jobs finished</span><b>${p.jobs} of 56</b></div><div class="stat"><span class="small muted">Average score</span><b>${p.avg==null?"–":Math.round(p.avg*100)+"%"}</b></div>
+    <div class="stat"><span class="small muted">Hints used</span><b>${p.hints}</b></div><div class="stat"><span class="small muted">Races</span><b>${r.races||0} <span class="small muted">${r.wins||0} won · ${r.tickets||0} tickets</span></b></div></div>
+   <h3>School year</h3>${yearGrid(log)}
+   <h3 style="margin-top:.8rem">Scores by level</h3><p class="small muted">Percent on each job (one try each). "2h" means 2 hints used.</p>
+   <div style="overflow:auto"><table><thead><tr><th>Level</th>${STOPS.map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>${lv}</tbody></table></div>
+   <h3 style="margin-top:.8rem">Writing</h3>${wr}
+   <h3 style="margin-top:.8rem">Teacher controls</h3>
+   <div class="row" style="margin:.4rem 0"><span>Starting level</span><select id="lvSel">${LEVELS.map((n,i)=>`<option value="${i}" ${i===p.start?"selected":""}>${esc(n)}</option>`).join("")}</select><button class="btn" id="setLv">Set starting level</button>
+    <span class="sp"></span><button class="btn warn" id="reset">Reset Gizmo Lab for ${esc(s.name)}</button></div>
+   <p class="small muted">Setting a level skips the level check and starts him there. Reset erases his Gizmo Lab progress (not the activity log). Either one signs him out of Gizmo Lab.</p><p id="dmsg" class="small" style="font-weight:600"></p>
+   <h3 style="margin-top:.8rem">Activity this year</h3><div class="log">${logHTML(log,false)}</div>`;
+  $("close").onclick=()=>{box.classList.add("hidden");OPEN=null;};
+  $("setLv").onclick=async()=>{try{await rpc("admin_set_level",{p_pass:PASS,p_student:id,p_level:+$("lvSel").value});await load();openStudent(id);}catch(e){$("dmsg").textContent=e.message;}};
+  $("reset").onclick=async()=>{if(!confirm("Erase all Gizmo Lab progress for "+s.name+"? This cannot be undone."))return;try{await rpc("admin_reset",{p_pass:PASS,p_student:id});await load();openStudent(id);}catch(e){$("dmsg").textContent=e.message;}};
+  box.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function load(){DATA=await rpc("admin_data",{p_pass:PASS});renderRows();}
+$("pf").onsubmit=async e=>{e.preventDefault();$("msg").textContent="";PASS=$("pw").value;
+  try{await load();try{sessionStorage.setItem("gz_tpass",PASS);}catch(x){}$("signin").classList.add("hidden");$("app").classList.remove("hidden");$("refresh").classList.remove("hidden");$("lock").classList.remove("hidden");}
+  catch(err){$("msg").textContent=err.message;PASS="";}};
+$("rows").onclick=e=>{const tr=e.target.closest("tr[data-id]");if(tr)openStudent(tr.dataset.id);};
+$("all").onchange=renderRows;
+$("refresh").onclick=async()=>{await load();if(OPEN)openStudent(OPEN);};
+$("lock").onclick=()=>{try{sessionStorage.removeItem("gz_tpass");}catch(e){}location.reload();};
+(()=>{let p="";try{p=sessionStorage.getItem("gz_tpass")||"";}catch(e){}if(p){$("pw").value=p;$("pf").requestSubmit();}})();
+</script>
+</body>
+</html>
