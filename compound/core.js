@@ -5,7 +5,7 @@ const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL pro
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
 const PASS_MARK = 90;      // quiz percent needed to open the next week
-const VERSION = "4.1 (Dec 2026)";
+const VERSION = "4.2 (Dec 2026)";
 const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
 const MASTERY = 90;       // practice percent needed for a day to count
 const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads
@@ -22,8 +22,11 @@ const PRACTICE_CALC = 0;    // typed calculation problems per lesson day (0 = no
 const PRACTICE_CONCEPT = 2; // decision and concept questions per lesson day (pick an answer, no typing)
 const CASE_SECONDS = 45;    // reading time before the first Case File question can be checked
 const QUIZ_CALC = 0;        // weekly quiz: typed calculation problems; the rest are reading and decision questions
-const QV = 3;               // question-set version, so a lesson saved under the old setup restarts cleanly
+const QV = 4;               // question-set version, so a lesson saved under the old setup restarts cleanly
 const READ_WPS = 4;          // reading speed for the timers: 4 words a second (240 a minute). Longer pages stay locked longer.
+const SHOW_CALCULATOR = false; // calculator panel on question screens (off: the course asks no math)
+const SHOW_FORMULAS = false;   // "Formula sheet" tab in the Library
+const AUTO_CONTINUE = false;   // after a day, start the next one by itself after a countdown (off: he clicks when ready)
 const WATCH_REQUIRED = 0.85; // share of a video that must be played before the lesson unlocks
 
 /* ================= Helpers ================= */
@@ -39,7 +42,11 @@ const pc = x => (Math.round(x*1000)/1000).toString()+"%";
 const nf = (x,d=4) => (+x.toFixed(d)).toString();
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
-const work = (title, lines, ans) => `<div class="board"><h4>${title}</h4><ol>${lines.map(l=>`<li>${l}</li>`).join("")}</ol>${ans?`<div class="ans">${ans}</div>`:""}</div>`;
+const MATHY = /\d\s*[+×÷=−*]\s*[$£¥\d(]|[×÷]|=\s*[$£¥\d]/;
+const work = (title, lines, ans) => (lines.some(l=>MATHY.test(String(l).replace(/<[^>]*>/g,"")))||MATHY.test(String(ans||"")))
+  ? `<details class="mathbox"><summary><b>${title}</b><span>Optional: an example with numbers. You don't need it to answer anything.</span></summary>${workBoard(title,lines,ans)}</details>`
+  : workBoard(title,lines,ans);
+const workBoard = (title, lines, ans) => `<div class="board"><h4>${title}</h4><ol>${lines.map(l=>`<li>${l}</li>`).join("")}</ol>${ans?`<div class="ans">${ans}</div>`:""}</div>`;
 const NAMES = ["Eli","Dovid","Yosef","Ari","Moshe","Avi","Chaim","Yehuda","Ben","Sam","Natan","Meir"];
 
 /* Guilloche seal: the engraved rosette from banknotes and stock certificates */

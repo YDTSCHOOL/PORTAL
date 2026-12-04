@@ -230,6 +230,7 @@ function renderCourse(w){
 let libTab="glossary", libQ="";
 function formulaSets(){return WEEKS.map((W,i)=>W.days?{w:i+1,t:W.title,f:[...new Set(W.days.flatMap(D=>D.steps.flatMap(s=>[...s.t.matchAll(/<div class="formula">(.*?)<\/div>/g)].map(m=>m[1]))))]}:null).filter(Boolean)}
 function renderLibrary(){
+  if(!SHOW_FORMULAS) libTab="glossary";
   const q=libQ.toLowerCase();
   let body;
   if(libTab==="glossary"){
@@ -239,7 +240,7 @@ function renderLibrary(){
     const sets=formulaSets().filter(s=>!q||s.t.toLowerCase().includes(q)||s.f.some(f=>f.toLowerCase().includes(q)));
     body=`<div class="scroll"><div class="fs">${sets.map(s=>`<div class="card"><span class="eyebrow">Week ${s.w}</span><h3 style="font-size:17px;margin:2px 0 8px">${esc(s.t)}</h3><table>${s.f.map(f=>`<tr><td>${f}</td></tr>`).join("")}</table></div>`).join("")}</div></div>`;
   }
-  $("library").innerHTML=`<div class="lib-bar"><div class="tabs"><button data-t="glossary" class="${libTab==="glossary"?"on":""}">Glossary (${GLOSSARY.length} terms)</button><button data-t="formulas" class="${libTab==="formulas"?"on":""}">Formula sheet</button></div><input id="libQ" placeholder="Search" value="${esc(libQ)}" aria-label="Search the library"></div>${body}`;
+  $("library").innerHTML=`<div class="lib-bar"><div class="tabs"><button data-t="glossary" class="${libTab==="glossary"?"on":""}">Glossary (${GLOSSARY.length} terms)</button>${SHOW_FORMULAS?`<button data-t="formulas" class="${libTab==="formulas"?"on":""}">Formula sheet</button>`:""}</div><input id="libQ" placeholder="Search" value="${esc(libQ)}" aria-label="Search the library"></div>${body}`;
   $("library").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{libTab=b.dataset.t;renderLibrary()});
   const inp=$("libQ"); inp.oninput=()=>{libQ=inp.value;renderLibrary();const n=$("libQ");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
   show("library");
@@ -315,6 +316,11 @@ function renderTrack(){
   else if(L.phase==="dive"&&L.diveScore!==undefined){const pc=Math.round(L.diveScore/3*100); $("lScore").innerHTML=`<span class="muted">Deep Dive</span> ${pc}% ${gchip(pc)}`; $("lScore").hidden=false}
   else $("lScore").hidden=true;
 }
+/* "Part 2 of 5 · " so he always knows where he is in the day */
+function partOf(ph){ if(!L||L.boss||L.day.quiz) return "";
+  const parts=[]; if(hasVid(L.w,L.d)||hasWalk(L.w,L.d)) parts.push("vid"); parts.push("learn");
+  if(L.qs.some(q=>!q.kase)) parts.push("dec"); if(L.qs.some(q=>q.kase)) parts.push("case"); if(DIVES[key(L.w,L.d)]) parts.push("dive");
+  const i=parts.indexOf(ph); return i<0?"":`Part ${i+1} of ${parts.length} · `; }
 let stepTimer=null;
 function renderLesson(){
   clearInterval(stepTimer);
@@ -326,7 +332,7 @@ function renderLesson(){
   if(L.phase==="walk"){renderWalk();return}
   if(L.phase==="learn"){
     const st=L.day.steps[L.step], last=L.step===L.day.steps.length-1;
-    $("lPhase").textContent=`Lesson, step ${L.step+1} of ${L.day.steps.length}`;
+    $("lPhase").textContent=partOf("learn")+`Lesson, step ${L.step+1} of ${L.day.steps.length}`;
     $("lLeft").innerHTML=`<h2>${st.h}</h2>${st.t}`; $("lRight").innerHTML=st.b();
     const label=last?(L.day.quiz?"Start the quiz":(L.qs[0]&&L.qs[0].kase?"Open the Case File":"Start the questions")):"Next step";
     $("lNav").innerHTML=`<button class="btn ghost" id="nBack" ${L.step===0?"disabled":""}>Back</button><span class="spacer"></span><button class="btn" id="nNext">${label}</button>`;
@@ -345,7 +351,7 @@ function formulaCards(){ if(L.day.quiz||L.boss) return "";
 }
 function caseQuestion(q){
   const C=CASES[q.kase], first=L.qs.findIndex(x=>x.kase), n=L.qs.length-first;
-  $("lPhase").textContent=`Case File, question ${L.qi-first+1} of ${n}`;
+  $("lPhase").textContent=partOf("case")+`Case File, question ${L.qi-first+1} of ${n}`;
   $("lBody").className="dive"; $("lLeft").className="col read";
   $("lLeft").innerHTML=`<span class="eyebrow">Case File</span><h2>${esc(C.title)}</h2>${C.sections.map(s=>`<h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>`).join("")}`;
   $("lRight").innerHTML=`<div class="board" id="qBox"><span class="eyebrow">Question ${L.qi-first+1} of ${n}</span><p class="q" style="margin-top:6px">${esc(q.q)}</p><div class="choices" id="choices">${q.choices.map((c,i)=>`<button class="choice" data-i="${i}">${esc(c)}</button>`).join("")}</div><div id="fb"></div></div>`;
@@ -358,12 +364,19 @@ function renderQuestion(){
   if(q.kase){caseQuestion(q);return}
   $("lBody").className="lbody"; $("lLeft").className="col lesson-text";
   const nP=L.qs.filter(x=>!x.kase).length;
-  $("lPhase").textContent=`${L.boss?"Boss":L.day.quiz?"Quiz":PRACTICE_CALC?"Practice":"Decisions"}, question ${L.qi+1} of ${nP}`;
+  $("lPhase").textContent=partOf("dec")+`${L.boss?"Boss":L.day.quiz?"Quiz":PRACTICE_CALC?"Practice":"Questions"}, question ${L.qi+1} of ${nP}`;
   const ansUI = q.choices ? `<div class="choices" id="choices">${q.choices.map((c,i)=>`<button class="choice" data-i="${i}">${esc(c)}</button>`).join("")}</div>`
     : `<div class="ansrow">${q.unit==="$"?'<span class="unit">$</span>':""}<input id="ans" inputmode="decimal" autocomplete="off" aria-label="Your answer">${q.unit&&q.unit!=="$"?`<span class="unit">${q.unit}</span>`:""}</div>`;
   $("lLeft").innerHTML=`<p class="q">${q.q}</p>${ansUI}<div id="fb"></div>`;
+  if(SHOW_CALCULATOR||!q.choices){
   $("lRight").innerHTML=`<div class="board tools"><h4>Calculator</h4><div class="calc"><input id="calcIn" aria-label="Calculator" placeholder="e.g. 2500*1.06^8"><button class="btn small" id="calcGo">=</button></div><div class="calc-out" id="calcOut"></div><p class="calc-tip">Use ^ for powers and brackets for roots: 2^(1/8). Press Enter to calculate.</p>${formulaCards()}</div>`;
   $("calcGo").onclick=calc; $("calcIn").addEventListener("keydown",e=>{if(e.key==="Enter")calc()});
+  } else if(L.boss||L.day.quiz){
+  $("lRight").innerHTML=`<div class="board remind"><h4>How to answer</h4><ol><li>Read the question all the way through.</li><li>Read all four choices before you pick.</li><li>Click your answer, then press <b>Check answer</b>.</li></ol><p class="muted">Keyboard: press 1, 2, 3 or 4 to pick, and Enter to check.</p></div>`;
+  } else {
+  $("lRight").innerHTML=`<div class="board remind"><h4>Need a reminder?</h4><p class="muted" style="margin:0 0 10px">Click any part of today's lesson to look at it again. Then come back to this question.</p>${L.day.steps.map((s,i)=>`<button class="rm" data-s="${i}"><span>${i+1}</span>${s.h}</button>`).join("")}<p class="muted" style="margin:12px 0 0;font-size:13px">Keyboard: press 1, 2, 3 or 4 to pick, and Enter to check.</p></div>`;
+  $("lRight").querySelectorAll(".rm").forEach(b=>b.onclick=()=>reviewLesson(+b.dataset.s));
+  }
   navForQuestion();
   if(q.choices) $("choices").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{if(L.answered)return;$("choices").querySelectorAll(".choice").forEach(x=>x.classList.remove("picked"));b.classList.add("picked")});
   else { $("ans").addEventListener("keydown",e=>{if(e.key==="Enter"){L.answered?next():check()}}); setTimeout(()=>$("ans")&&$("ans").focus(),30) }
@@ -377,7 +390,7 @@ function navForQuestion(){
     $("nHint").onclick=()=>{qHelp().hint=true; $("fb").innerHTML=`<div class="fb hint"><b>Hint.</b> ${q.hint}</div>`; navForQuestion()};
     if($("nSetup")) $("nSetup").onclick=()=>{qHelp().setup=true; const lines=setupLines(q);
       $("fb").innerHTML=`<div class="fb hint"><b>Set it up.</b> Here's how to set up the problem. You fill in each <span class="qmark">?</span>.${lines.length?`<ol>${lines.map(x=>`<li>${x}</li>`).join("")}</ol>`:`<br>${q.hint}`}</div>`; navForQuestion()};
-    if($("nLesson")) $("nLesson").onclick=reviewLesson;
+    if($("nLesson")) $("nLesson").onclick=()=>reviewLesson(0);
     if($("nStuck")) $("nStuck").onclick=showStuckForm;
   }
   if(L.answered) $("nNext").onclick=next; else $("nCheck").onclick=check;
@@ -386,8 +399,8 @@ function navForQuestion(){
     const caseSecs=readSecs(CASES[q.kase].sections.map(s=>s.join(" ")).join(" "),CASE_SECONDS); const tick=()=>{const left=Math.ceil((caseSecs*1000-(Date.now()-L.caseT0))/1000); if(left>0){b.disabled=true;b.textContent=`Read first (${left})`} else {b.disabled=false;b.textContent="Check answer";clearInterval(stepTimer)}};
     tick(); stepTimer=setInterval(tick,1000) }
 }
-function reviewLesson(){
-  let i=0; const tries=L.tries;
+function reviewLesson(start){
+  let i=start||0; const tries=L.tries;
   $("lBody").className="lbody"; $("lLeft").className="col lesson-text";
   const draw=()=>{const st=L.day.steps[i];$("lPhase").textContent=`Reviewing step ${i+1} of ${L.day.steps.length}`;$("lLeft").innerHTML=`<h2>${st.h}</h2>${st.t}`;$("lRight").innerHTML=st.b();
     $("lNav").innerHTML=`<button class="btn ghost" id="rB" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="rN" ${i===L.day.steps.length-1?"disabled":""}>Next step</button><span class="spacer"></span><button class="btn" id="rDone">Back to question</button>`;
@@ -404,7 +417,7 @@ function check(){
   if(!test) qHelp().tries.push(q.choices?q.choices[+document.querySelector(".choice.picked").dataset.i]:$("ans").value.trim());
   const sol=`<ol>${q.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
   if(ok) finishQ(test?1:(L.tries===0?1:.5), `<div class="fb good"><b>Correct.</b>${sol}</div>`);
-  else if(!test && L.tries===0){ L.tries=1; $("fb").innerHTML=`<div class="fb bad"><b>Not quite.</b> ${q.kase?"Go back through the Case File on the left and find the part that answers this.":"Open <b>Review lesson</b> and reread the part this question is about."} A second try is worth half credit, and a day needs ${MASTERY}% to count.<br>${q.hint}</div>`; if(!q.choices)$("ans").select(); rereadLock() }
+  else if(!test && L.tries===0){ L.tries=1; $("fb").innerHTML=`<div class="fb bad"><b>Not this one. You get one more try.</b> ${q.kase?"Look back at the Case File on the left. The answer is in the story.":"Click a part of the lesson on the right to look at it again."}<br><span class="hintline">Hint: ${q.hint}</span></div>`; if(!q.choices)$("ans").select(); rereadLock() }
   else finishQ(0, `<div class="fb bad"><b>The answer is ${q.choices?esc(q.choices[q.correct]):fmtAns(q)}.</b> Here's how:${sol}</div>`);
 }
 function rereadLock(){
@@ -486,7 +499,7 @@ function renderDive(){
   const k=key(L.w,L.d), D=DIVES[k], rng=mulberry(L.seed+11);
   L.diveQs=D.qs.map(q=>{const order=shuffle(rng,q.choices.map((_,i)=>i));return {q:q.q,why:q.why,choices:order.map(i=>q.choices[i]),correct:order.indexOf(0)}});
   L.dPick={}; L.diveDone=false;
-  $("lPhase").textContent="Deep Dive: read, then answer";
+  $("lPhase").textContent=partOf("dive")+"Deep Dive: read, then answer";
   $("lBody").className="dive";
   $("lLeft").className="col read"; $("lLeft").innerHTML=`<span class="eyebrow">Deep Dive</span><h2>${esc(D.title)}</h2>${D.sections.map(s=>`<h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>`).join("")}`;
   $("lRight").innerHTML=`<div class="board">${L.diveQs.map((q,qi)=>`<div class="dq"><p>${qi+1}. ${esc(q.q)}</p><div class="choices">${q.choices.map((c,i)=>`<button class="choice" data-q="${qi}" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="why" id="why${qi}"></div></div>`).join("")}</div>`;
@@ -546,14 +559,14 @@ function contRow(extra,w,d){
   if(nx.none) return `<div class="row">${extra||""}<button class="btn" id="toDash">Back to dashboard</button></div>`;
   const same=nx.w===w&&nx.d===d, D=WEEKS[nx.w-1].days[nx.d-1];
   const label=same?(D.quiz?"Retake the quiz":`Redo day ${nx.d}`):`Continue: week ${nx.w}, day ${nx.d}`;
-  return `<div class="row">${extra||""}<button class="btn" id="goOn">${label}</button></div><p class="muted" style="font-size:13px">Starting automatically in <b id="autoN">${AUTO_SECONDS}</b> seconds.</p>`;
+  return `<div class="row">${extra||""}<button class="btn" id="goOn">${label}</button></div>${AUTO_CONTINUE?`<p class="muted" style="font-size:13px">Starting automatically in <b id="autoN">${AUTO_SECONDS}</b> seconds.</p>`:`<p class="muted" style="font-size:13px">Take a breath. Click the button when you're ready.</p>`}`;
 }
 function wireCont(){
   clearInterval(autoT); const nx=upNext();
   if($("toDash")) $("toDash").onclick=renderDash;
   if(!$("goOn")) return;
   const go=()=>{clearInterval(autoT); openDay(nx.w,nx.d)};
-  $("goOn").onclick=go; let n=AUTO_SECONDS;
+  $("goOn").onclick=go; if(!AUTO_CONTINUE) return; let n=AUTO_SECONDS;
   autoT=setInterval(()=>{n--; if($("autoN"))$("autoN").textContent=Math.max(n,0); if(n<=0&&CUR_SCREEN==="result"&&!$("help").classList.contains("on")) go()},1000);
 }
 
@@ -722,3 +735,28 @@ window.addEventListener("load",async()=>{ const rm=location.hash.match(/^#reply=
   await Promise.race([fetchLock(), new Promise(r=>setTimeout(r,3000))]);
   if(DEMO&&!isClosed()){NAME="Demo student"; if(needsOrientation()&&!DEMO_FAST) openOrientation(); else {S.oriented=S.oriented||DEMO_FAST; renderDash()}} else {DEMO=false;show("signin");setClosedView();if(!isClosed())$("inName").focus()} });
 window.addEventListener("pagehide",()=>{if(TOKEN&&!DEMO){try{rpc("finance_save",{p_token:TOKEN,p_state:S,p_event:null,p_detail:null},true);rpc("finance_signout",{p_token:TOKEN},true)}catch(e){}}});
+
+/* ---------- Easier to use (4.2): keyboard and read-aloud ---------- */
+/* 1-4 (or A-D) picks a choice. Enter presses the main button: Next step, Check answer, Next question, Continue. */
+document.addEventListener("keydown",e=>{
+  if(CUR_SCREEN==="result"&&e.key==="Enter"&&$("goOn")){$("goOn").click();e.preventDefault();return}
+  if(CUR_SCREEN!=="lesson"||!L) return; const t=e.target; if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")) return;
+  if($("help")&&$("help").classList.contains("on")) return;
+  const k=e.key.toLowerCase(), n="1234".indexOf(k)>=0?"1234".indexOf(k):"abcd".indexOf(k);
+  if(n>=0&&L.phase==="practice"&&!L.answered){const cs=document.querySelectorAll("#choices .choice"); if(cs[n]){cs[n].click(); e.preventDefault()} return}
+  if(k==="enter"){const b=["nNext","nCheck","dCheck","dFin"].map(id=>$(id)).find(x=>x&&!x.disabled); if(b){b.click(); e.preventDefault()}}
+});
+/* Listen: reads the page on the left aloud, male voice only (same rule as the walkthroughs). Hidden if no male voice. */
+function listenBtn(){
+  if(!("speechSynthesis" in window)||typeof pickVoice!=="function"||!(WVOICE||pickVoice())) return;
+  const nav=$("lNav"); if(!nav||$("nListen")) return;
+  const b=document.createElement("button"); b.className="btn ghost"; b.id="nListen"; b.textContent=speechSynthesis.speaking?"Stop reading":"Listen";
+  b.onclick=()=>{ if(speechSynthesis.speaking){speechSynthesis.cancel(); b.textContent="Listen"; return}
+    const u=new SpeechSynthesisUtterance(speakify($("lLeft").innerHTML)); u.voice=WVOICE; u.rate=.95; u.onend=()=>{if($("nListen"))$("nListen").textContent="Listen"};
+    speechSynthesis.speak(u); b.textContent="Stop reading" };
+  nav.insertBefore(b, nav.firstChild);
+}
+(function(){ const rl=renderLesson; renderLesson=function(){ if("speechSynthesis" in window) speechSynthesis.cancel(); rl.apply(this,arguments); if(L&&(L.phase==="learn"||L.phase==="dive")) listenBtn(); };
+  const nq=navForQuestion; navForQuestion=function(){ nq.apply(this,arguments); const q=L&&L.qs[L.qi]; if(q&&q.kase) listenBtn(); };
+  const sd=show; show=function(id){ if(id!=="lesson"&&"speechSynthesis" in window) speechSynthesis.cancel(); return sd.apply(this,arguments); };
+})();

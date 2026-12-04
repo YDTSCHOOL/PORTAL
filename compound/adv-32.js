@@ -129,7 +129,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
  ],
  dec:[
   ["You own 100 shares at $50 and fear a crash before earnings, but don't want to sell. Which option protects you?", "Buying a put", "Buying a call", "Selling a put", "Nothing; options can't protect stock", "A put lets you sell at the strike even if the price collapses."],
-  ["A call with a $40 strike costs $2. At expiration the stock is at $41. Ignoring fees, what's the buyer's result?", "A $1 loss per share: the call is worth $1, but cost $2", "A $1 profit per share, because the stock rose above $40", "A $41 profit", "Break even exactly", "Break-even is $42. At $41, the call is worth $1, less than the $2 paid."]
+  ["A buyer pays for a call option. At expiration, the stock is only a little above the strike price. Why might he still have lost money?", "The small gain may be less than what he paid for the option", "Calls always lose money", "He has to buy the shares at the market price, not the strike price", "Options can only be sold at a loss", "An option only makes a profit if the stock moves enough to cover its cost, called the premium."]
  ],
  kase:["The option that expired",[
   ["The tip","Eli's older brother heard that a tech company would announce strong results. Shares were $200. He bought ten call contracts with a $220 strike expiring in two weeks, for $4 each, spending $4,000 for the right to buy 1,000 shares."],

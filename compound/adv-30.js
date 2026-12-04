@@ -52,7 +52,7 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
    "Lessons from the Depression", ["Don't let the banking system collapse", "Don't let the money supply shrink", "Deposit insurance stops runs", "Act fast and big in a panic"]]
  ],
  dec:[
-  ["An investor buys $10,000 of stock with $2,000 of his own money and $8,000 borrowed. The stock falls 20%. What happens to his own money?", "It's wiped out: the stock is worth $8,000, exactly what he owes", "He loses 20% of his own money, or $400", "He loses nothing until he sells", "He gains, because the borrowed money absorbs the loss first", "A 20% drop on 5-to-1 leverage erases his entire stake."],
+  ["An investor buys stock mostly with borrowed money and only a little of his own. The stock drops a modest amount. Why can this be a disaster for him?", "Leverage magnifies losses, so a small drop can wipe out his own money", "Borrowed money protects him, because the lender shares in every single loss", "He only loses when he sells, so there's no danger", "The lender takes all the losses first", "Borrowing makes every move bigger for the owner, in both directions."],
   ["Why did bank failures in the 1930s shrink the money supply?", "Deposits that were lent out vanished, and survivors hoarded cash instead of lending", "The government burned old paper money to limit inflation", "Gold was shipped overseas by banks", "Interest rates were raised to 50% to stop people withdrawing", "Fractional reserve money creation ran in reverse."]
  ],
  kase:["Great-grandfather's lesson",[
@@ -166,7 +166,7 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
    "After 2008", ["Higher bank capital requirements", "Yearly stress tests for big banks", "Derivatives cleared with collateral", "Lenders must verify ability to repay"]]
  ],
  dec:[
-  ["A firm holds $40 of assets for every $1 of its own capital. Its assets fall 3%. What happens?", "Its capital is wiped out and it's insolvent", "It loses 3% of its capital", "Nothing, because the assets will recover", "It gains, because of leverage", "At 40-to-1, a 2.5% drop erases all capital; 3% leaves it owing more than it owns."],
+  ["A firm owns huge amounts of assets but almost all of it is paid for with borrowed money. Its assets lose a small amount of value. What's the danger?", "Its own thin cushion can be wiped out, leaving it insolvent", "None, because big firms can't fail", "It will simply earn a little less this year and then recover", "Its lenders must cover the loss", "This is what happened to Lehman Brothers: extreme leverage leaves no room for even small losses."],
   ["Why did the government rescue AIG?", "Banks worldwide depended on AIG's promises to pay on credit default swaps", "AIG was partly owned by the government already", "AIG owned the Federal Reserve", "AIG had too much cash that needed to be invested quickly", "Its failure would have spread losses through the whole system."]
  ],
  kase:["The overnight run",[

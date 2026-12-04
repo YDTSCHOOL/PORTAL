@@ -1,4 +1,26 @@
-COMPOUND 4.1 - LAUNCH CHECKLIST
+COMPOUND 4.2 - LAUNCH CHECKLIST
+
+WHAT CHANGED IN 4.2 (less math, easier to use - for Shmuel)
+  Less math:
+  - No calculator on question screens. In its place: "Need a reminder?" - click any part of
+    today's lesson to look at it again.
+  - All 12 formula boxes in Weeks 26-35 are now "The big idea": one plain-English sentence.
+    The Formula sheet tab is gone from the Library.
+  - Worked examples with arithmetic are folded away under "Optional: an example with numbers."
+  - 12 decision questions that needed calculating were rewritten as reasoning questions.
+  - The 11 equations written into the reading (lessons, Case Files, answers) are now in words.
+  Easier to use:
+  - Every screen says where he is in the day: "Part 2 of 5 - Lesson, step 3 of 5."
+  - Keyboard: 1-4 picks an answer, Enter checks / goes on.
+  - "Listen" button reads the lesson, Case File or Deep Dive aloud (male voice only; the
+    button hides if the Chromebook has none).
+  - No more surprise auto-start: after a day he clicks Continue when he's ready.
+  - A wrong answer now says "Not this one. You get one more try." and points to where to look.
+  - Unchanged: 90% mastery, 90% quizzes, half credit on a second try, the reread pause.
+  - Switches in core.js: SHOW_CALCULATOR, SHOW_FORMULAS, AUTO_CONTINUE.
+  - To install: upload the whole compound folder to GitHub, replacing the old files.
+    No database changes. His progress is kept; a day he's in the middle of restarts its questions.
+
 
 WHAT CHANGED IN 4.1 (harder, and starts him at the advanced level)
   - Automatic start at Week 26: the next time he signs in, he is moved straight to Compound
