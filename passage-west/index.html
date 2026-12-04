@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Passage West — A Reading Journey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Alegreya+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E6EAE3; --sheet:#F8F9F5; --ink:#1C2B44; --muted:#596476; --line:#C7CEC4;
+  --berry:#9E2238; --berry-soft:#F3DEE2; --ochre:#B07F22; --ochre-soft:#F4E8CC;
+  --pine:#2D5145; --pine-soft:#DCE8E2; --sea:#3D6788; --sea-soft:#DCE6EE;
+  --shadow:0 1px 0 rgba(28,43,68,.08), 0 10px 30px -18px rgba(28,43,68,.45);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111924; --sheet:#1A2433; --ink:#E8ECF2; --muted:#9CA8BA; --line:#2F3C50;
+    --berry:#E46A7E; --berry-soft:#3A1E27; --ochre:#E2B65C; --ochre-soft:#3A3020;
+    --pine:#82B9A6; --pine-soft:#1C3330; --sea:#7CA8CB; --sea-soft:#1B2C3D;
+    --shadow:0 10px 30px -18px rgba(0,0,0,.8); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111924; --sheet:#1A2433; --ink:#E8ECF2; --muted:#9CA8BA; --line:#2F3C50;
+  --berry:#E46A7E; --berry-soft:#3A1E27; --ochre:#E2B65C; --ochre-soft:#3A3020;
+  --pine:#82B9A6; --pine-soft:#1C3330; --sea:#7CA8CB; --sea-soft:#1B2C3D;
+  --shadow:0 10px 30px -18px rgba(0,0,0,.8); color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:"Alegreya Sans",system-ui,"Segoe UI",sans-serif;font-size:clamp(15px,1.15vw + 6px,18px);line-height:1.45;overflow:hidden}
+.serif{font-family:"IM Fell English",Georgia,"Times New Roman",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+#app{height:100%;display:grid;grid-template-rows:auto 1fr;min-height:0}
+
+/* HUD */
+.hud{display:flex;align-items:center;gap:1rem;padding:.55rem 1.1rem;background:var(--ink);color:var(--paper)}
+.brand{display:flex;align-items:baseline;gap:.6rem;min-width:0}
+.brand h1{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.35rem;margin:0;white-space:nowrap}
+.brand span{font-size:.85rem;opacity:.75;white-space:nowrap}
+.hud .strip{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.14);position:relative;overflow:hidden;min-width:60px}
+.hud .strip i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--ochre),#E5C06E);border-radius:4px;transition:width 1.2s cubic-bezier(.3,.7,.2,1)}
+.stats{display:flex;gap:.9rem;align-items:center}
+.stat{display:flex;align-items:center;gap:.3rem;font-weight:700;font-size:.95rem;white-space:nowrap}
+.stat svg{width:18px;height:18px}
+.stat small{font-weight:500;opacity:.7;font-size:.78rem}
+.hud-btn{background:transparent;border:1px solid rgba(255,255,255,.3);color:inherit;border-radius:999px;padding:.25rem .7rem;font-size:.82rem}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) .hud{background:#0A1019;color:var(--ink)} }
+:root[data-theme="dark"] .hud{background:#0A1019;color:var(--ink)}
+
+/* Stage */
+.stage{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:1rem;padding:1rem 1.1rem;min-height:0}
+.panel{background:var(--sheet);border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.75rem 1.25rem;border-bottom:1px solid var(--line)}
+.crumb{font-size:.85rem;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.panel-body{flex:1;overflow:auto;padding:1.1rem 1.4rem;min-height:0}
+.panel-foot{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.7rem 1.25rem;border-top:1px solid var(--line);background:color-mix(in srgb,var(--sheet) 85%,var(--paper))}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ochre)}
+.dots i.now{background:var(--berry);transform:scale(1.25)}
+
+.side{display:grid;grid-template-rows:auto 1fr;gap:1rem;min-height:0}
+.card{background:var(--sheet);border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);padding:.8rem 1rem}
+.card h3{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.15rem;margin:0 0 .3rem}
+.card .sub{font-size:.8rem;color:var(--muted);margin:0 0 .4rem}
+#map svg{width:100%;height:auto;display:block}
+.trunk-card{display:flex;flex-direction:column;min-height:0}
+.trunk-wrap{display:flex;gap:.8rem;align-items:center}
+.trunk-wrap svg.trunk{width:92px;flex:none}
+.slots{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;margin-top:.6rem}
+.slot{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;position:relative}
+.slot.got{border:none;background:radial-gradient(circle at 35% 30%,#F2D58E,var(--ochre) 70%);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.slot svg{width:62%;height:62%;stroke:#3A2A08;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.slot.new{animation:drop .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{0%{transform:translateY(-40px) scale(1.6);opacity:0}100%{transform:none;opacity:1}}
+.stamps{display:flex;gap:6px;margin-top:.7rem}
+.stamp{flex:1;border:1.5px dashed var(--line);border-radius:6px;padding:.25rem .2rem;text-align:center;font-size:.7rem;color:var(--muted);line-height:1.15}
+.stamp.got{border:2px solid var(--berry);color:var(--berry);transform:rotate(-3deg);font-weight:700;background:var(--berry-soft)}
+
+/* Content */
+h2.title{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(1.5rem,2.2vw + .6rem,2.2rem);line-height:1.1;margin:.1rem 0 .5rem}
+.lede{color:var(--muted);max-width:60ch;margin:0 0 1rem}
+.kind{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;font-weight:700;color:var(--pine);background:var(--pine-soft);padding:.15rem .6rem;border-radius:999px}
+.kind.sea{color:var(--sea);background:var(--sea-soft)}
+.kind.berry{color:var(--berry);background:var(--berry-soft)}
+.kind.ochre{color:var(--ochre);background:var(--ochre-soft)}
+.btn{background:var(--berry);color:#fff;border:none;border-radius:10px;padding:.6rem 1.2rem;font-weight:800;font-size:1rem;box-shadow:0 3px 0 color-mix(in srgb,var(--berry) 60%,#000)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--berry) 60%,#000)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.read-aloud{display:inline-flex;align-items:center;gap:.35rem;background:var(--sea-soft);color:var(--sea);border:none;border-radius:999px;padding:.25rem .7rem;font-size:.85rem;font-weight:700}
+.read-aloud svg{width:16px;height:16px}
+
+.prose{max-width:62ch;font-size:1.06em;line-height:1.6}
+.prose p{margin:0 0 .8rem}
+.q{font-size:1.15em;font-weight:700;max-width:60ch;margin:.3rem 0 .9rem}
+.choices{display:grid;gap:.55rem;max-width:62ch}
+.choice{display:flex;gap:.75rem;align-items:center;text-align:left;background:var(--sheet);border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem}
+.choice:hover:not([disabled]){border-color:var(--sea);background:var(--sea-soft)}
+.choice .ltr{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-weight:800;font-size:.85rem}
+.choice.right{border-color:var(--pine);background:var(--pine-soft)}
+.choice.right .ltr{background:var(--pine);color:#fff}
+.choice.wrong{border-color:var(--berry);background:var(--berry-soft)}
+.choice.wrong .ltr{background:var(--berry);color:#fff}
+.choice[disabled]{cursor:default}
+.why{margin-top:.9rem;max-width:62ch;padding:.7rem .9rem;border-left:4px solid var(--pine);background:var(--pine-soft);border-radius:0 8px 8px 0}
+.why.miss{border-color:var(--berry);background:var(--berry-soft)}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.7rem}
+.word{border:1px solid var(--line);border-radius:10px;padding:.7rem .85rem;background:var(--sheet)}
+.word b{font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.35rem;color:var(--sea);display:block}
+.word p{margin:.2rem 0 0;font-size:.93rem}
+.word em{color:var(--muted);font-size:.88rem}
+textarea{width:100%;max-width:62ch;min-height:7.5rem;border:1.5px solid var(--line);border-radius:10px;padding:.7rem;font:inherit;background:var(--paper);color:var(--ink);resize:vertical}
+.count{font-size:.85rem;color:var(--muted);margin-top:.3rem}
+.gate{display:flex;gap:1.2rem;align-items:center;max-width:62ch}
+.gate svg{width:110px;flex:none}
+.journey-list{display:grid;gap:.45rem;max-width:62ch;margin:1rem 0}
+.jl{display:flex;align-items:center;gap:.7rem;padding:.5rem .75rem;border-radius:10px;border:1px solid var(--line)}
+.jl.done{opacity:.6}
+.jl.now{border:2px solid var(--berry);background:var(--berry-soft)}
+.jl .n{width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);font-weight:800;font-size:.8rem;flex:none}
+.jl.done .n{background:var(--pine);color:#fff}
+.jl .st{margin-left:auto;font-size:.85rem;color:var(--ochre);font-weight:700;white-space:nowrap}
+.medal{width:140px;height:140px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#F6DE9E,var(--ochre) 72%);box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 12px 30px -10px rgba(176,127,34,.7);animation:medal 1.1s cubic-bezier(.3,1.5,.5,1)}
+.medal svg{width:58%;height:58%;stroke:#3A2A08;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@keyframes medal{0%{transform:scale(.2) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+.center{text-align:center}
+.bigstars{display:flex;justify-content:center;gap:.4rem;margin:.6rem 0}
+.bigstars svg{width:40px;height:40px}
+.bigstars svg.off path{fill:var(--line)}
+.bigstars svg.on{animation:pop .5s backwards}
+.bigstars svg.on:nth-child(2){animation-delay:.25s}.bigstars svg.on:nth-child(3){animation-delay:.5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:none}}
+.namefield{font:inherit;font-size:1.2rem;padding:.6rem .8rem;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:min(320px,100%)}
+.note{font-size:.9rem;color:var(--muted);max-width:60ch}
+.cert{border:3px double var(--ochre);border-radius:12px;padding:1.2rem 1.5rem;max-width:560px;margin:0 auto;text-align:center;background:var(--ochre-soft)}
+
+.savestate{font-size:.78rem;opacity:.75;white-space:nowrap}
+.savestate[data-s^="Not"]{color:#FFB4BF;opacity:1;font-weight:700}
+.bad{color:var(--berry);font-weight:700;min-height:1.4em;margin:.6rem 0 0}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:0;font-size:.9rem}
+.signin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:460px}
+.signin-grid label{font-weight:700;display:block;margin-bottom:.3rem}
+.signin-grid input{width:100%}
+.pin{letter-spacing:.4em}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem}
+.tbl td,.tbl th{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem}
+.tools select{font:inherit;padding:.35rem;border-radius:8px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+/* Teacher overlay */
+.overlay{position:fixed;inset:0;background:rgba(10,16,25,.55);display:none;place-items:center;z-index:20;padding:1rem}
+.overlay.show{display:grid}
+.sheet{background:var(--sheet);color:var(--ink);border-radius:14px;width:min(900px,100%);max-height:90%;overflow:auto;padding:1.2rem 1.4rem}
+.trow{border:1px solid var(--line);border-radius:10px;padding:.7rem .9rem;margin:.6rem 0}
+.trow summary{cursor:pointer;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.ans{font-size:.92rem;margin:.5rem 0;padding:.5rem .7rem;background:var(--paper);border-radius:8px}
+.ans b{display:block;font-size:.8rem;color:var(--muted)}
+
+@media (max-width:860px){
+  .stage{grid-template-columns:1fr;padding:.6rem}
+  .side{display:none}
+  .brand span,.stat small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="brand"><h1>Passage West</h1><span>A reading journey with Meet Kirsten</span></div>
+    <div class="strip" aria-hidden="true"><i id="stripFill" style="width:0"></i></div>
+    <div class="stats">
+      <div class="stat" title="Level"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V5l8-2 8 2v15"/><path d="M9 20v-5h6v5"/></svg><span id="sLevel">1</span><small>/ 22</small></div>
+      <div class="stat" title="Stars"><svg viewBox="0 0 24 24"><path fill="#E5C06E" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg><span id="sStars">0</span></div>
+      <div class="stat" title="Keepsakes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M3 12h18M8 8V6a4 4 0 0 1 8 0v2"/></svg><span id="sKeep">0</span></div>
+      <div class="stat" title="Passport stamps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2"/><circle cx="12" cy="12" r="4"/></svg><span id="sStamp">0</span><small>/ 5</small></div>
+      <span class="savestate" id="saveState" aria-live="polite"></span><button class="hud-btn" id="outBtn" hidden>Sign out</button>
+    </div>
+  </header>
+  <main class="stage">
+    <section class="panel" aria-live="polite">
+      <div class="panel-head"><div class="crumb" id="crumb"></div><div id="headRight"></div></div>
+      <div class="panel-body" id="body"></div>
+      <div class="panel-foot" id="foot"></div>
+    </section>
+    <aside class="side">
+      <div class="card" id="map"></div>
+      <div class="card trunk-card">
+        <div class="trunk-wrap">
+          <svg class="trunk" viewBox="0 0 120 90" aria-hidden="true">
+            <path d="M10 34 Q60 6 110 34 V40 H10Z" fill="#7A3F22"/>
+            <rect x="10" y="38" width="100" height="46" rx="3" fill="#8E4A28"/>
+            <rect x="10" y="38" width="100" height="5" fill="#5C2E17"/>
+            <rect x="28" y="22" width="9" height="62" fill="#3E2A1C"/><rect x="83" y="22" width="9" height="62" fill="#3E2A1C"/>
+            <rect x="52" y="40" width="16" height="14" rx="2" fill="#D9AE4F"/><circle cx="60" cy="47" r="2.4" fill="#5C2E17"/>
+            <path d="M10 78h8v6h-8zM102 78h8v6h-8zM10 38h8v6h-8zM102 38h8v6h-8z" fill="#D9AE4F"/>
+            <path d="M20 62 q8 -6 16 0 q8 6 16 0 q8 -6 16 0 q8 6 16 0 q8 -6 16 0" stroke="#E7C98A" stroke-width="2" fill="none" opacity=".55"/>
+          </svg>
+          <div><h3>The family trunk</h3><p class="sub">Every finished level packs one keepsake. Each finished chapter earns a passport stamp.</p></div>
+        </div>
+        <div class="slots" id="slots"></div>
+        <div class="stamps" id="stamps"></div>
+      </div>
+    </aside>
+  </main>
+</div>
+<div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ---------- Icons ---------- */
+const ICON={
+ compass:'<circle cx="12" cy="12" r="9"/><path d="M12 5l2.5 7L12 19l-2.5-7z"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/>',
+ ticket:'<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+ flower:'<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="6.5" r="3"/><circle cx="17.2" cy="10.3" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.8" cy="10.3" r="3"/>',
+ lantern:'<path d="M9 5h6M12 2v3M8 7h8l1 12H7z"/><path d="M12 11v5"/>',
+ key:'<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3M21 12v2"/>',
+ ribbon:'<path d="M12 9c-3-5-8-4-7 0s5 2 7 0c2 2 6 4 7 0s-4-5-7 0z"/><path d="M10 11l-3 9 3-2 2 3M14 11l3 9-3-2"/>',
+ kettle:'<path d="M5 11h12v6a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M17 13l4-2M8 11a3 3 0 0 1 6 0"/>',
+ book:'<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',
+ mitten:'<path d="M8 21V11a4 4 0 0 1 8 0v4l2-2a2 2 0 0 1 3 3l-5 5z"/><path d="M8 18h8"/>',
+ anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14M5 13a7 7 0 0 0 14 0M8 10h8"/>',
+ pencil:'<path d="M4 20l3-1 12-12-2-2L5 17z"/><path d="M15 5l2 2"/>',
+ watch:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M10 3h4"/>',
+ seed:'<path d="M12 21c0-7 0-11 0-14"/><path d="M12 12c-4 0-6-3-6-6 4 0 6 3 6 6zM12 9c3 0 5-2 5-5-3 0-5 2-5 5z"/>',
+ cup:'<path d="M5 6h11v7a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 9h2a2 2 0 0 1 0 4h-2"/>',
+ basket:'<path d="M3 10h18l-2 10H5z"/><path d="M7 10l3-6M17 10l-3-6M8 14h8"/>',
+ wheel:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',
+ quilt:'<rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16M4 4l8 8 8-8M4 20l8-8 8 8"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
+ map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>'
+};
+const ico=(k)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const STAR='<svg viewBox="0 0 24 24"><path fill="#D9A53A" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+const SPEAK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>';
+
+/* ---------- Content ---------- */
+const CH=[
+ {n:1,title:"America!",stop:"Atlantic",stamp:"At Sea"},
+ {n:2,title:"Lost",stop:"New York",stamp:"New York"},
+ {n:3,title:"Across the New Land",stop:"Chicago",stamp:"Chicago"},
+ {n:4,title:"A Sad Journey",stop:"Mississippi",stamp:"River"},
+ {n:5,title:"Home at Last",stop:"Minnesota",stamp:"Minnesota"}
+];
+const NUMW=["","One","Two","Three","Four","Five"];
+
+const L=[];
+/* Chapter 1 */
+L.push({ch:1,type:"vocab",title:"Words from the ship",keep:["Brass compass","compass"],
+ words:[
+  ["voyage","A long journey, especially across the sea.","The voyage across the ocean took many weeks."],
+  ["emigrate","To leave your own country to live in another one.","The Larsons chose to emigrate from Sweden."],
+  ["steerage","The cheapest, most crowded part of a ship, below the deck.","Families in steerage slept in narrow wooden bunks."],
+  ["hull","The main body of a ship, the part that sits in the water.","Waves pounded against the ship’s hull."],
+  ["rigging","The ropes that hold up a ship’s masts and sails.","Sailors climbed high into the rigging before the storm."]],
+ qs:[
+  {q:"What does emigrate mean?",c:["To leave your country to live in another one","To build a new ship","To visit a place for one day","To learn a new language"],a:0,why:"To emigrate is to leave your home country for good. The Larsons emigrated from Sweden."},
+  {q:"Which word fits? “Sailors climbed into the ____ to tie down the sails.”",c:["hull","rigging","steerage","voyage"],a:1,why:"The rigging is the ropes that hold the masts and sails — sailors climb it."},
+  {q:"Where on the ship would a family with little money most likely travel?",c:["On the captain’s deck","In the rigging","In steerage","Outside the hull"],a:2,why:"Steerage was the cheapest place, crowded and below deck."},
+  {q:"Which word means “a long journey by sea”?",c:["hull","voyage","harbor","rigging"],a:1,why:"A voyage is a long trip, especially by sea."},
+  {q:"Which word fits? “During the storm, water leaked through a crack in the ____.”",c:["hull","voyage","rigging","emigrate"],a:0,why:"The hull is the body of the ship that sits in the water, so a crack there lets water in."}]});
+L.push({ch:1,type:"history",title:"Why families left Sweden",keep:["Knitted mittens","mitten"],
+ pages:[
+  ["Small farms, hard winters","In the 1850s, Sweden was a land of small farms. Families grew rye, oats and potatoes on rocky soil, and the summers were short. As families grew larger, there was not enough good land for every son and daughter to farm. When a harvest failed, many people went hungry.|Then letters began to arrive from America. Swedes who had already crossed the ocean wrote home about wide, rich farmland in places like Illinois, Wisconsin and Minnesota. People called them “America letters.” They were passed from house to house and read aloud, and a single letter from a brother could convince a whole family to sell everything and go."],
+  ["Crossing the Atlantic","The trip was hard. Most families crossed the Atlantic on sailing ships, and the voyage often lasted six weeks or longer, depending on the wind. Poorer passengers traveled in steerage, below deck, sleeping in narrow bunks stacked close together. Each family packed its own food — dried bread, salted fish, cheese — in trunks.|Storms tossed the ships, and seasickness was common. Fresh water could run low. Still, thousands of Swedes made the crossing in the 1850s, hoping that hard work in a new land would give their children a better life."]],
+ qs:[
+  {q:"What was one main reason Swedish families left home in the 1850s?",c:["There was not enough good farmland, and harvests sometimes failed","They wanted to see the ocean","The king ordered them to leave","Sweden had no schools"],a:0,why:"The passage explains that land was scarce and failed harvests brought hunger."},
+  {q:"What were “America letters”?",c:["Letters from Swedes in America describing life there","Tickets for the ship","Newspapers printed in New York","Lessons in English"],a:0,why:"They were letters sent home by Swedes already in America — and they convinced many others to come."},
+  {q:"Why did the length of the voyage change from ship to ship?",c:["Sailing ships depended on the wind","Some ships stopped in Africa","Captains took long breaks","The ocean was smaller in summer"],a:0,why:"Sailing ships moved only as fast as the wind allowed, so trips could take six weeks or more."}]});
+L.push({ch:1,type:"check",title:"Chapter One check",keep:["Ship’s anchor charm","anchor"],
+ qs:[
+  {q:"What is the name of the ship the Larsons sail on?",c:["The Eagle","The Swallow","The North Star","The Viking"],a:0,why:"The family crosses the ocean on a ship called the Eagle."},
+  {q:"Where in America is the Larson family going?",c:["To Uncle Olav’s farm in Minnesota","To a city in Texas","To a fishing village in Maine","To stay in New York"],a:0,why:"They are going to Minnesota to join Uncle Olav and help on his farm."},
+  {q:"Who is Kirsten’s friend on the ship?",c:["Anna","Marta","Lisbeth","Inger"],a:1,why:"Marta is the friend Kirsten meets on the ship. Anna and Lisbeth are cousins she hasn’t met yet."},
+  {q:"Who is Sari?",c:["Kirsten’s little sister","A sailor","Kirsten’s doll","Marta’s mother"],a:2,why:"Sari is Kirsten’s doll, which she keeps close during the voyage."},
+  {q:"When the ship reaches New York, why can’t the passengers get off right away?",c:["They must wait for the health inspector","The dock is closed on Sundays","They have no tickets","The captain is lost"],a:0,why:"A health inspector had to check the passengers for disease before anyone could go ashore."}]});
+L.push({ch:1,type:"deeper",title:"Reading between the lines",keep:["Tin of sea biscuits","coin"],
+ qs:[
+  {q:"Marta says the first thing she wants to do in America is pick an apple. What can you infer about life on the ship?",c:["Fresh fruit was hard to get on the long voyage","Marta did not like Swedish food","Apples grew on the ship","Marta had never seen an apple"],a:0,why:"On a long voyage, families ate food that would keep, like dried bread. Fresh fruit was something they missed."},
+  {q:"Kirsten dislikes being below deck. Which detail best explains why?",c:["It was crowded and smelled bad","She was not allowed to talk there","It was too sunny","Her doll was lost there"],a:0,why:"Below deck was cramped and shared by many families — not a pleasant place to be."}],
+ writes:[
+  {p:"Kirsten’s family left almost everything behind in Sweden. What do you think was the hardest thing for Kirsten to leave? Explain why.",min:12,model:"A strong answer names one thing — her home, her grandparents, friends, animals — and gives a reason, such as that it connected her to the place she grew up."},
+  {p:"During the storm, Kirsten and Mama talk about their plans in America. Why do you think talking about the future helped them?",min:12,model:"It took their minds off the danger, and it reminded them why the hard trip was worth it."}]});
+/* Chapter 2 */
+L.push({ch:2,type:"vocab",title:"Words from the harbor",keep:["Harbor lantern","lantern"],
+ words:[
+  ["immigrant","A person who comes to live in a new country.","As an immigrant, Kirsten had to learn a new language."],
+  ["inspector","An official whose job is to check that things are safe or correct.","The inspector checked every passenger for illness."],
+  ["agent","A person who does business for someone else.","Papa paid an agent to help buy the train tickets."],
+  ["harbor","A protected area of water where ships can dock.","Hundreds of ships crowded the New York harbor."],
+  ["bewildered","Very confused.","Lost in the busy street, Kirsten felt bewildered."]],
+ qs:[
+  {q:"Kirsten leaves Sweden and arrives in America. In America, she is called an —",c:["immigrant","inspector","agent","emigrant ship"],a:0,why:"An immigrant comes INTO a new country. (She emigrated FROM Sweden and is an immigrant IN America.)"},
+  {q:"Which word fits? “The crowds and strange words left Kirsten ____.”",c:["bewildered","harbor","inspector","agent"],a:0,why:"Bewildered means very confused — exactly how a lost child would feel."},
+  {q:"What does an agent do?",c:["Does business for someone else","Steers the ship","Checks people for sickness","Builds houses"],a:0,why:"An agent acts for another person — Papa’s agent helped with money and tickets."},
+  {q:"Which word names a safe place where ships dock?",c:["hull","harbor","prairie","frontier"],a:1,why:"A harbor is protected water where ships can dock."},
+  {q:"Who decided whether passengers were healthy enough to come ashore?",c:["An agent","An inspector","A sailor","A runner"],a:1,why:"The health inspector checked passengers for disease."}]});
+L.push({ch:2,type:"history",title:"Arriving in New York, 1854",keep:["Copper coin","coin"],
+ pages:[
+  ["A record-breaking year","The year 1854 was one of the busiest in American history for newcomers: more than 400,000 immigrants arrived in the United States, and most came through New York. Before passengers could land, officials checked the ship for sickness. Anyone with a dangerous disease could be taken to a quarantine hospital on Staten Island, where sick people were kept apart so the illness would not spread through the city."],
+  ["No welcome station yet","In 1854 there was no official place to greet immigrants. Families stepped straight onto crowded docks, where people called “runners” rushed at them, offering rooms, tickets and help — often at unfair prices. Many newcomers could not read English, so they were easy to cheat.|An honest agent who spoke the family’s language could be a lifesaver. A dishonest one could take all their savings. In 1855, the next year, New York opened Castle Garden, a station where immigrants could change money and buy tickets safely."]],
+ qs:[
+  {q:"Why were sick passengers kept apart at a quarantine hospital?",c:["So the disease would not spread","So they could rest on the beach","Because they had no tickets","Because they spoke a different language"],a:0,why:"Quarantine separated sick people so illness would not spread through the city."},
+  {q:"Who were the “runners” on the New York docks?",c:["People who often tricked newcomers with unfair prices","Doctors who checked for disease","Children who carried luggage for free","Sailors leaving the ship"],a:0,why:"Runners rushed at immigrants offering help — often to cheat them."},
+  {q:"Why was Castle Garden opened in 1855?",c:["To help immigrants change money and buy tickets safely","To build new ships","To keep immigrants out","As a park for children"],a:0,why:"It gave newcomers a safe, official place to start their lives in America."}]});
+L.push({ch:2,type:"check",title:"Chapter Two check",keep:["Pencil stub","pencil"],
+ qs:[
+  {q:"What does Papa get an agent to help the family do?",c:["Change their money and buy train tickets","Find a doctor","Build a house","Learn to read English"],a:0,why:"The agent helps with money and tickets for the trip west."},
+  {q:"Why can’t Kirsten ask for directions when she gets lost?",c:["She can’t speak English yet","She is too shy to speak","Everyone is asleep","She forgot her family’s name"],a:0,why:"Kirsten speaks only Swedish, so people can’t understand her."},
+  {q:"How does Kirsten finally show the kind woman where she belongs?",c:["She draws a picture of a ship","She sings a Swedish song","She shows her a letter","She points to a map"],a:0,why:"Kirsten draws a ship, and the woman understands she came from the docks."},
+  {q:"Who helps Kirsten when she is lost?",c:["A kind woman she doesn’t know","Uncle Olav","Marta’s father","The ship’s captain"],a:0,why:"A stranger — a kind woman — notices Kirsten is upset and helps her."},
+  {q:"Where does Kirsten find her family again?",c:["At a park near the docks","At the train station","On the ship","At a church"],a:0,why:"The woman leads her back toward the docks, and she finds her family at the nearby park."}]});
+L.push({ch:2,type:"deeper",title:"Reading between the lines",keep:["Swedish–English phrase book","book"],
+ qs:[
+  {q:"When no one understands her, Kirsten draws a ship. What does this show about her?",c:["She is clever and finds a new way to solve a problem","She would rather draw than talk","She wants to go back to Sweden","She is not afraid at all"],a:0,why:"When words didn’t work, she found another way to communicate — that’s resourceful thinking."},
+  {q:"Why would Papa want an agent who spoke Swedish?",c:["The family couldn’t yet speak or read English","Agents who spoke English cost more","Swedish is easier to write","The law required it"],a:0,why:"Without English, the family needed someone they could understand and trust."}],
+ writes:[
+  {p:"Imagine you are lost in a city where no one speaks your language. Besides drawing, what is one other way you could get help? Explain.",min:12,model:"Good ideas: pointing, acting it out, finding a police officer or someone in uniform, staying in one place, showing a written name or address."},
+  {p:"How do you think Kirsten felt when she saw her family again? Use a detail from the chapter to support your answer.",min:12,model:"Relieved and happy — after being frightened and unable to talk to anyone, seeing Mama and Papa meant she was safe."}]});
+/* Chapter 3 */
+L.push({ch:3,type:"vocab",title:"Words from the rails",keep:["Train ticket","ticket"],
+ words:[
+  ["locomotive","The engine that pulls a train.","The locomotive puffed black smoke as it left the station."],
+  ["frontier","The edge of settled land, where few people live yet.","Minnesota was part of the frontier in 1854."],
+  ["fare","The price of a ticket to travel.","Papa counted his coins to pay the fare."],
+  ["boarding house","A house where travelers pay for a room and meals.","They slept at a boarding house in Chicago."],
+  ["prairie","A wide, flat land covered with tall grass.","The wagon rolled across the prairie for miles."]],
+ qs:[
+  {q:"What is a locomotive?",c:["The engine that pulls a train","A ticket for the train","A wooden railroad car","The train conductor"],a:0,why:"The locomotive is the engine at the front that pulls the cars."},
+  {q:"Which word fits? “The ____ was so tall it brushed the horses’ bellies.”",c:["prairie grass","fare","frontier","locomotive"],a:0,why:"Prairies are known for wide spaces of tall grass."},
+  {q:"Papa needed money for the ____ before they could board the train.",c:["fare","prairie","frontier","harbor"],a:0,why:"The fare is the price of the ticket."},
+  {q:"Where might a traveling family stay for a night in a city?",c:["A boarding house","A locomotive","A harbor","A hull"],a:0,why:"A boarding house rents rooms and meals to travelers."},
+  {q:"What does frontier mean?",c:["The edge of settled land","A large city","The front of a ship","A train station"],a:0,why:"The frontier was the edge of settled land, where newcomers were just arriving."}]});
+L.push({ch:3,type:"history",title:"Iron horses head west",keep:["Pocket watch","watch"],
+ pages:[
+  ["A railroad race","In 1854, railroads were new and spreading fast. Trains from the East first reached Chicago in 1852, and soon Chicago became a meeting point where many rail lines came together. In February 1854, a railroad from Chicago became the first to reach the Mississippi River. For the first time, a family could ride from the East Coast almost all the way to the great river by train."],
+  ["Hard benches, fast travel","Riding a train in the 1850s was not comfortable. Cars were made of wood, benches were hard, and smoke and cinders blew in through open windows. Immigrants usually rode in the cheapest cars.|Still, a train could travel twenty miles an hour or more. A wagon pulled by oxen moved about two miles an hour. Where the rails ended, families switched back to wagons, river boats and their own two feet."]],
+ qs:[
+  {q:"Why did Chicago become so important in the 1850s?",c:["Many railroad lines came together there","It was the capital of the United States","It was on the Atlantic Ocean","It had the only harbor in America"],a:0,why:"Chicago was a meeting point for railroads heading west."},
+  {q:"About how much faster was a train than an ox wagon?",c:["About ten times faster","About the same","Slower","Twice as slow"],a:0,why:"Twenty miles an hour compared with about two is around ten times faster."},
+  {q:"What did families do where the railroad ended?",c:["Switched to wagons, boats or walking","Waited for new tracks to be built","Went back to New York","Rode horses only"],a:0,why:"The passage says they switched to wagons, river boats and walking."}]});
+L.push({ch:3,type:"check",title:"Chapter Three check",keep:["Wooden wagon wheel","wheel"],
+ qs:[
+  {q:"Why must Kirsten say goodbye to Marta in New York?",c:["Marta’s family will leave a day later","Marta is staying in New York forever","Marta is going back to Sweden","They had an argument"],a:0,why:"The Larsons leave first; Marta’s family is to leave the next day."},
+  {q:"How does Marta describe a train?",c:["Loud, with lots of smoke","Quiet and slow","Like a big ship","Pulled by horses"],a:0,why:"Marta says trains are loud and smoky."},
+  {q:"Kirsten tells Marta that a train is like —",c:["many wagons traveling together","a house on wheels","a boat on land","a giant horse"],a:0,why:"She compares the train to many wagons traveling one after another."},
+  {q:"Which city does the train carry the Larsons to?",c:["Chicago","Boston","St. Louis","Philadelphia"],a:0,why:"After days on the train, they arrive in Chicago."},
+  {q:"Where are Kirsten and Marta reunited?",c:["At a boarding house in Chicago","On the train","At Uncle Olav’s farm","On the riverboat"],a:0,why:"To Kirsten’s joy, Marta’s family arrives at the same boarding house in Chicago."}]});
+L.push({ch:3,type:"deeper",title:"Reading between the lines",keep:["Pressed prairie flower","flower"],
+ qs:[
+  {q:"Marta worries they may never see each other again. Why was this a real worry in 1854?",c:["There were no phones, and travelers could easily lose track of each other","Trains always crashed","Marta was moving to Europe","Girls weren’t allowed to write letters"],a:0,why:"Without phones or addresses yet, families moving west could easily lose touch."},
+  {q:"Why might Kirsten compare a train to many wagons?",c:["To explain something new by connecting it to something familiar","Because trains were pulled by horses","Because she had ridden a train before","To make Marta laugh"],a:0,why:"Connecting a new idea to a familiar one helps it seem less frightening."}],
+ writes:[
+  {p:"What makes Kirsten and Marta good friends? Give one example of how they treat each other.",min:12,model:"They share, comfort and look out for each other — like sharing bread with their dolls or Kirsten reassuring Marta about the train."},
+  {p:"The train ride frightened Kirsten at first. Describe a time something new scared you at first but became easier.",min:12,model:"Any honest personal example works — a first day somewhere, a new activity — with a detail about how it became easier."}]});
+/* Chapter 4 */
+L.push({ch:4,type:"vocab",title:"Words from the river",keep:["River map","map"],
+ words:[
+  ["contagious","Able to spread from one person to another.","A contagious illness can travel quickly through a crowd."],
+  ["cholera","A dangerous illness caused by germs in dirty water or food.","In 1854, many people did not know how cholera spread."],
+  ["gangplank","A board or ramp used to walk on and off a boat.","The passengers crossed the gangplank onto the riverboat."],
+  ["current","The flow of water moving in one direction.","The boat pushed north against the river’s current."],
+  ["grieve","To feel deep sadness, especially when someone dies.","It is natural to grieve when you lose a friend."]],
+ qs:[
+  {q:"What does contagious mean?",c:["Able to spread from person to person","Very loud","Easy to cure","Found only in Sweden"],a:0,why:"A contagious sickness spreads from one person to another."},
+  {q:"Which word fits? “The steamboat had to push hard against the ____.”",c:["current","gangplank","fare","harbor"],a:0,why:"The current is the river’s flow; going upstream means pushing against it."},
+  {q:"What did passengers walk across to get onto the boat?",c:["A gangplank","A current","A prairie","Rigging"],a:0,why:"A gangplank is the ramp between the dock and the boat."},
+  {q:"What causes cholera?",c:["Germs in dirty water or food","Cold weather","Too much sun","Being tired"],a:0,why:"Cholera comes from germs in contaminated water or food."},
+  {q:"Which word describes the deep sadness of losing someone?",c:["grieve","bewildered","emigrate","contagious"],a:0,why:"To grieve is to feel deep sadness after a loss."}]});
+L.push({ch:4,type:"history",title:"Steamboats and sickness",keep:["Steamboat whistle","anchor"],
+ pages:[
+  ["Up the Mississippi","Steamboats were the highways of the 1850s. They burned wood to boil water, and the steam turned great paddlewheels that pushed the boat upriver. Boats carried passengers, animals, lumber and supplies north toward St. Paul, Minnesota. Families with little money rode as “deck passengers,” sleeping on the open deck among crates and barrels."],
+  ["A hidden danger","Cholera was one of the most feared illnesses of the time. It spread through water or food that had germs in it — but in 1854, almost no one knew that. On crowded boats, passengers often drank river water, so the sickness could spread quickly.|That same year in London, a doctor named John Snow mapped where sick people lived and traced an outbreak to a single water pump. His work helped prove that cholera spread through dirty water. Today, clean water and medicine prevent most cholera deaths."]],
+ qs:[
+  {q:"How did cholera spread?",c:["Through germs in water or food","Through cold wind","By touching a steamboat","Through loud noises"],a:0,why:"Cholera spreads through contaminated water or food."},
+  {q:"Why was a crowded steamboat a dangerous place during an outbreak?",c:["Many people shared the same water, so sickness spread fast","The boat moved too fast","There was no room for luggage","Passengers could not sleep"],a:0,why:"Shared, often unclean water let the illness pass from person to person."},
+  {q:"What did Dr. John Snow discover in 1854?",c:["That cholera spread through dirty water","How to build steamboats","A cure for seasickness","A new route to Minnesota"],a:0,why:"By mapping cases around one pump, he showed the water was the source."}]});
+L.push({ch:4,type:"check",title:"Chapter Four check",keep:["Ribbon of remembrance","ribbon"],
+ note:"This chapter is a sad one. It’s okay to feel sad while reading it.",
+ qs:[
+  {q:"How do the families travel north on the Mississippi?",c:["On a riverboat","On a sailing ship","By train","On horseback"],a:0,why:"They board a riverboat to travel up the Mississippi."},
+  {q:"What worries Mama when they board the riverboat?",c:["She sees sailors burying a passenger who died of cholera","The boat is too small","Papa has lost the tickets","Peter is missing"],a:0,why:"Seeing the burial warns her that cholera is on the boat."},
+  {q:"What illness does Marta catch?",c:["Cholera","A cold","Seasickness","A broken arm"],a:0,why:"Marta becomes very sick with cholera."},
+  {q:"What does the chapter title, “A Sad Journey,” prepare the reader for?",c:["Something sorrowful will happen","A funny adventure","A birthday party","A race between boats"],a:0,why:"The title warns that this part of the trip brings sorrow."},
+  {q:"Where is the riverboat taking the Larsons?",c:["North, toward Minnesota","Back to New York","South to the ocean","To Chicago"],a:0,why:"They travel upriver toward Minnesota and Uncle Olav’s farm."}]});
+L.push({ch:4,type:"deeper",title:"Reading between the lines",keep:["Tin drinking cup","cup"],
+ qs:[
+  {q:"Why do you think Mama worried so much after seeing the burial?",c:["She knew the sickness could spread to others on the boat","She did not like boats","She was tired of traveling","She wanted to turn back to Sweden"],a:0,why:"A death from cholera meant the illness was aboard and could reach her family."},
+  {q:"After losing Marta, Kirsten still had to keep traveling. What does this show about immigrants’ lives?",c:["They often had to keep going even through great sadness","They could always stop and rest","Travel was easy","They did not care about friends"],a:0,why:"The journey couldn’t stop, even in grief — one of the hardest parts of immigrant life."}],
+ writes:[
+  {p:"Kirsten has lost her friend. What is one kind thing someone could say or do to comfort a friend who is sad?",min:12,model:"Listening, staying close, sharing a happy memory, or simply saying “I’m here for you.”"},
+  {p:"Why do you think the author included this sad event in the story?",min:12,model:"To show the real dangers immigrants faced in 1854 and to help readers understand how brave families like Kirsten’s had to be."}]});
+/* Chapter 5 */
+L.push({ch:5,type:"vocab",title:"Words from the farm",keep:["Packet of seeds","seed"],
+ words:[
+  ["settler","A person who moves to a new area to live and farm.","Settlers built cabins from the trees they cut."],
+  ["clearing","An open space in a forest where trees have been cut away.","The cabin stood in a sunny clearing."],
+  ["kin","Your family and relatives.","Uncle Olav was Papa’s closest kin in America."],
+  ["homesick","Sad because you miss your home.","At night, Kirsten felt homesick for Sweden."],
+  ["threshold","The bottom of a doorway; the entrance to a home.","Kirsten stepped over the threshold of her new home."]],
+ qs:[
+  {q:"Who are your kin?",c:["Your family and relatives","Your neighbors","Your teachers","People on a ship"],a:0,why:"Kin means family members."},
+  {q:"Which word fits? “Missing her old house, Kirsten felt ____.”",c:["homesick","contagious","bewildered by the fare","kin"],a:0,why:"Homesick is the sadness of missing home."},
+  {q:"What is a clearing?",c:["Open land in a forest where trees were cut","A clean glass of water","A river crossing","A train station"],a:0,why:"Settlers made clearings to build and farm."},
+  {q:"Which word names a person who moves to new land to live and farm?",c:["settler","inspector","agent","runner"],a:0,why:"Settlers came to settle — to stay and farm."},
+  {q:"Where would you find a threshold?",c:["At a doorway","On a ship’s mast","In a river","On a train ticket"],a:0,why:"The threshold is the entrance at the bottom of a doorway."}]});
+L.push({ch:5,type:"history",title:"Minnesota Territory, 1854",keep:["Iron kettle","kettle"],
+ pages:[
+  ["Not yet a state","In 1854, Minnesota was not yet a state. It was a territory, created in 1849, and it became the 32nd state in 1858. Treaties signed in 1851 opened large parts of southern Minnesota to settlers. This land had been home to the Dakota and Ojibwe peoples for many generations, and the treaties changed their lives greatly."],
+  ["Starting from nothing","Newcomers usually built a small log cabin first, using trees they cut themselves. They cleared fields by hand and with oxen, planted wheat and potatoes, and worked hard to store enough food for the long winter.|Swedish families often settled near one another. They helped each other raise barns, kept their language and foods, and gathered for holidays. Many towns in Minnesota still celebrate their Swedish heritage today."]],
+ qs:[
+  {q:"In what year did Minnesota become a state?",c:["1858","1849","1776","1854"],a:0,why:"It was a territory from 1849 and became a state in 1858."},
+  {q:"Who lived on the land in Minnesota before the settlers came?",c:["The Dakota and Ojibwe peoples","No one","Only fur traders from France","Swedish farmers"],a:0,why:"The Dakota and Ojibwe had lived there for many generations."},
+  {q:"What did most new settlers build first?",c:["A small log cabin","A brick school","A railroad","A steamboat"],a:0,why:"A log cabin from their own trees gave them shelter quickly."}]});
+L.push({ch:5,type:"check",title:"Chapter Five check",keep:["Birch-bark basket","basket"],
+ qs:[
+  {q:"Who are Anna and Lisbeth?",c:["Kirsten’s cousins","Kirsten’s sisters","Girls from the ship","Marta’s sisters"],a:0,why:"Anna and Lisbeth are Aunt Inger’s daughters — Kirsten’s new cousins."},
+  {q:"Who is Uncle Olav?",c:["Papa’s brother","Mama’s father","The riverboat captain","The agent from New York"],a:0,why:"Uncle Olav is Papa’s brother, who came to America first."},
+  {q:"Who is Aunt Inger?",c:["Uncle Olav’s wife","Kirsten’s grandmother","Marta’s mother","A teacher"],a:0,why:"Aunt Inger is married to Uncle Olav and is Anna and Lisbeth’s mother."},
+  {q:"Why did the Larsons come to Minnesota?",c:["To join Uncle Olav and help on his farm","To look for gold","To open a store","To work on the railroad"],a:0,why:"Uncle Olav asked them to come and help on his farm."},
+  {q:"How does Kirsten feel at the end of the book?",c:["Hopeful that Minnesota could become home","Angry at her parents","Ready to go back to Sweden","Bored"],a:0,why:"Meeting her cousins gives Kirsten hope that this new place can feel like home."}]});
+L.push({ch:5,type:"deeper",title:"Reading between the lines",keep:["Cabin door key","key"],
+ qs:[
+  {q:"The chapter is called “Home at Last.” Why is “at last” a fitting phrase?",c:["The journey had been very long and hard","They arrived early","Home was the last place they wanted to go","It was the last day of summer"],a:0,why:"After months of ships, trains, boats and walking, they finally arrive."},
+  {q:"Why might meeting her cousins be especially important to Kirsten right now?",c:["She lost her friend and needs friends nearby","She wanted to borrow their dolls","She did not like her brothers","They spoke English"],a:0,why:"After losing Marta, new friends nearby give Kirsten comfort and hope."}],
+ writes:[
+  {p:"How is Kirsten different at the end of the book than she was at the beginning?",min:14,model:"She has become braver and stronger — she has faced storms, getting lost and losing a friend, and she still feels hope."},
+  {p:"What do you think will be Kirsten’s biggest challenge in Minnesota? Explain why.",min:12,model:"Ideas: learning English, a hard winter, school, missing Marta or Sweden — with a reason."}]});
+/* Looking back + final */
+L.push({ch:6,type:"history",title:"Looking back: what went in the trunk",keep:["Painted trunk tag","tag"],
+ pages:[
+  ["Only what fits","An immigrant family could bring only what fit in a few wooden trunks. Every item had to earn its place. Families packed tools like an axe and a saw, an iron cooking pot, warm wool clothing, feather bedding, and seeds from home to plant in new fields."],
+  ["Keepsakes and memories","There was usually a little room for something special — a painted wooden box, a carved toy, a doll, or letters from family left behind. Trunks were often painted with the family’s name and home village so they would not be lost along the way.|Many of these trunks still exist today in museums and in family homes, carrying the story of a long journey to a new life."]],
+ qs:[
+  {q:"Why did every item in the trunk have to “earn its place”?",c:["There was only room for a few trunks","Items were very expensive to buy in America","Ships did not allow tools","Trunks were made of glass"],a:0,why:"Space was limited, so families chose carefully."},
+  {q:"Why might a family pack seeds from home?",c:["To plant familiar crops in their new fields","To eat on the ship","To sell to sailors","To decorate the trunk"],a:0,why:"Seeds let them grow the crops they knew in a new place."},
+  {q:"Why were trunks painted with a family’s name and village?",c:["So they would not be lost on the journey","Because the law required paint","To make them waterproof","To sell them later"],a:0,why:"A name and village helped the trunk find its way to the right family."}]});
+L.push({ch:6,type:"final",title:"Journey’s end",keep:["Family quilt","quilt"],
+ qs:[
+  {q:"Put Kirsten’s journey in order. Which is correct?",c:["Ship → New York → train to Chicago → riverboat → Minnesota farm","Train → ship → Minnesota → New York","Riverboat → ship → Chicago → New York","New York → ship → Minnesota → Chicago"],a:0,why:"Ship to New York, train to Chicago, river north, then the farm."},
+  {q:"In which city did Kirsten get lost?",c:["New York","Chicago","St. Paul","Stockholm"],a:0,why:"She was lost in New York, soon after the ship arrived."},
+  {q:"Kirsten emigrated from Sweden. In America she was an —",c:["immigrant","agent","inspector","emigrant ship"],a:0,why:"Emigrate FROM, immigrate TO — in America she was an immigrant."},
+  {q:"How did cholera spread?",c:["Through germs in water or food","Through cold air","By train smoke","By reading letters"],a:0,why:"Contaminated water or food spread cholera."},
+  {q:"What helped Kirsten feel that Minnesota might become home?",c:["Meeting her cousins Anna and Lisbeth","Finding Marta at the farm","Getting a new doll","Learning to drive a wagon"],a:0,why:"Her new cousins gave her friendship and hope."},
+  {q:"Which word best describes Kirsten across the whole book?",c:["Brave","Lazy","Careless","Unkind"],a:0,why:"She faced storms, being lost and loss — and kept her courage."}],
+ writes:[
+  {p:"Write a short postcard from Kirsten to her grandparents in Sweden telling them about the journey. Include at least two places she traveled.",min:20,model:"A strong postcard names places (New York, Chicago, the Mississippi, Minnesota), shares a feeling, and mentions one event — such as getting lost or meeting her cousins."}]});
+L.forEach((l,i)=>l.id="L"+(i+1));
+const TOTAL=L.length;
+const needFor=(n)=>n<=3?n-1:Math.ceil(n*.8);
+const TYPE={
+ vocab:{label:"Word chest",cls:"sea",intro:"Meet five words from Kirsten’s world, then show what you know."},
+ history:{label:"Field notes",cls:"ochre",intro:"Read a short history passage about 1854, then answer questions."},
+ check:{label:"Chapter check",cls:"berry",intro:"Read the chapter in your book, then answer questions about what happened."},
+ deeper:{label:"Between the lines",cls:"",intro:"Think deeper: make inferences and write short answers."},
+ final:{label:"Final journey",cls:"berry",intro:"Bring the whole book together."}
+};
+
+/* ---------- School database (SCHOOL project, same sign-in as the portal) ---------- */
+const SUPABASE_URL="https://belathxxgwayxdmiqvpd.supabase.co";
+const SUPABASE_KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+const IDLE_MINUTES=20;   // signs out after this many minutes with no activity
+
+function fresh(){return {name:"",level:0,stars:[],answers:{},attempts:{}}}
+let P=fresh(), SESSION=null;
+async function rpc(fn,args,opts){
+  const h={"Content-Type":"application/json","apikey":SUPABASE_KEY};
+  if(SUPABASE_KEY.startsWith("eyJ")) h.Authorization="Bearer "+SUPABASE_KEY;
+  const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:h,body:JSON.stringify(args||{}),keepalive:!!(opts&&opts.keepalive)});
+  const t=await r.text(); let d=null; try{d=t?JSON.parse(t):null;}catch(e){}
+  if(!r.ok) throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status));
+  return d;
+}
+const queue=[]; let flushing=false, retryT=null;
+function setSaveState(t){const el=$("saveState"); el.textContent=t; el.dataset.s=t;}
+function save(event,detail){
+  if(!SESSION) return;
+  queue.push({p_token:SESSION,p_level:P.level,p_stars:JSON.parse(JSON.stringify(P.stars)),p_answers:JSON.parse(JSON.stringify(P.answers)),p_attempts:JSON.parse(JSON.stringify(P.attempts)),p_event:event||null,p_detail:detail||null});
+  flush();
+}
+async function flush(){
+  if(flushing) return; flushing=true; clearTimeout(retryT);
+  while(queue.length){
+    setSaveState("Saving…");
+    try{
+      const r=await rpc("kirsten_save",queue[0]);
+      if(r&&r.ok===false){ queue.length=0; flushing=false; return sessionLost(); }
+      queue.shift();
+    }catch(e){ setSaveState("Not saved yet — checking the internet"); flushing=false; retryT=setTimeout(flush,8000); return; }
+  }
+  setSaveState("Progress saved"); flushing=false;
+}
+function sessionLost(){
+  SESSION=null; R=null; $("outBtn").hidden=true;
+  signIn("You were signed in on another computer, so this one was signed out. Sign in again to keep going.");
+}
+async function signOut(msg){
+  const t=SESSION; if(!t) return signIn(msg);
+  const until=Date.now()+4000; while((queue.length||flushing)&&Date.now()<until) await new Promise(r=>setTimeout(r,200));
+  SESSION=null; try{await rpc("kirsten_signout",{p_token:t});}catch(e){}
+  signIn(msg);
+}
+window.addEventListener("pagehide",()=>{ if(SESSION) rpc("kirsten_signout",{p_token:SESSION},{keepalive:true}).catch(()=>{}); });
+let idleT=null;
+function poke(){ clearTimeout(idleT); if(SESSION) idleT=setTimeout(()=>signOut("You were signed out after "+IDLE_MINUTES+" quiet minutes. Your progress is saved."),IDLE_MINUTES*60000); }
+["click","keydown","pointermove"].forEach(ev=>document.addEventListener(ev,poke,{passive:true}));
+
+/* ---------- Helpers ---------- */
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const totalStars=()=>P.stars.reduce((a,b)=>a+(b||0),0);
+const stampsEarned=()=>CH.filter(c=>P.level>=c.n*4).length;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function speak(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=.92; speechSynthesis.speak(u);}catch(e){} }
+function speakBtn(t){ return `<button class="read-aloud" data-say="${esc(t)}">${SPEAK} Read to me</button>`; }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]"); if(b) speak(b.dataset.say);});
+const chName=(n)=>n<=5?`Chapter ${NUMW[n]}: ${CH[n-1].title}`:"Looking Back";
+
+/* ---------- Map ---------- */
+const PATH="M20 120 C70 95 95 140 140 118 S210 80 250 104 S330 140 370 110 S440 70 480 96 S545 128 580 100";
+function drawMap(){
+  $("map").innerHTML=`<h3>Kirsten’s route, 1854</h3><p class="sub">Your marker moves as you finish levels. There’s no turning back on this road.</p>
+  <svg viewBox="0 0 600 175" role="img" aria-label="Journey map">
+   <defs><linearGradient id="seaG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".35"/><stop offset="1" stop-color="var(--sea)" stop-opacity=".12"/></linearGradient></defs>
+   <rect x="0" y="0" width="600" height="175" rx="10" fill="var(--paper)"/>
+   <path d="M0 60 H120 Q125 175 0 175Z" fill="url(#seaG)"/>
+   <g stroke="var(--sea)" fill="none" stroke-width="1.2" opacity=".6"><path d="M10 75 q8-5 16 0 t16 0"/><path d="M40 92 q8-5 16 0 t16 0"/><path d="M15 140 q8-5 16 0 t16 0"/><path d="M70 155 q8-5 16 0 t16 0"/></g>
+   <g transform="translate(40,58)"><path d="M0 22 H36 L30 30 H6Z" fill="var(--ink)"/><path d="M17 0 V22 M17 2 L30 18 H17Z M17 4 L6 18 H17" fill="var(--sheet)" stroke="var(--ink)" stroke-width="1.2"/></g>
+   <g fill="var(--ink)" opacity=".75" transform="translate(126,50)"><rect x="0" y="22" width="9" height="20"/><rect x="11" y="12" width="8" height="30"/><path d="M21 42 V18 l5 -10 5 10 v24z"/><rect x="33" y="26" width="10" height="16"/></g>
+   <g stroke="var(--ink)" stroke-width="1.4" opacity=".55"><path d="M140 152 H310"/><path d="M140 158 H310"/>${Array.from({length:17},(_,i)=>`<path d="M${143+i*10} 149 v12"/>`).join("")}</g>
+   <g transform="translate(165,124)" fill="var(--ink)"><rect x="0" y="8" width="26" height="14" rx="2"/><rect x="18" y="0" width="8" height="10"/><rect x="2" y="2" width="5" height="8"/><path d="M-2 2 h11 v-2 h-11z"/><circle cx="6" cy="24" r="4"/><circle cx="20" cy="24" r="4"/><rect x="30" y="10" width="22" height="12" rx="1"/><rect x="56" y="10" width="22" height="12" rx="1"/><circle cx="36" cy="24" r="3"/><circle cx="72" cy="24" r="3"/><circle cx="4" cy="-6" r="4" opacity=".25"/><circle cx="-4" cy="-14" r="6" opacity=".15"/></g>
+   <g fill="var(--ink)" opacity=".7" transform="translate(212,52)"><rect x="0" y="18" width="12" height="16"/><rect x="14" y="10" width="10" height="24"/><rect x="26" y="20" width="12" height="14"/></g>
+   <path d="M338 0 C322 55 352 95 334 175" stroke="var(--sea)" stroke-opacity=".35" stroke-width="16" fill="none"/>
+   <g transform="translate(352,26)"><rect x="0" y="12" width="40" height="8" fill="var(--ink)"/><rect x="6" y="5" width="26" height="7" fill="var(--sheet)" stroke="var(--ink)"/><rect x="12" y="-8" width="3" height="13" fill="var(--ink)"/><rect x="20" y="-8" width="3" height="13" fill="var(--ink)"/><circle cx="34" cy="14" r="7" fill="none" stroke="var(--berry)" stroke-width="2"/></g>
+   <g fill="var(--pine)">${[[470,60],[488,50],[505,62],[560,52],[578,64],[540,148]].map(([x,y])=>`<path d="M${x} ${y} l9 22 h-18z M${x} ${y+10} l11 24 h-22z"/>`).join("")}</g>
+   <g transform="translate(515,52)"><path d="M0 14 L14 2 L28 14Z" fill="var(--berry)"/><rect x="3" y="14" width="22" height="16" fill="#8E4A28"/><rect x="11" y="20" width="6" height="10" fill="var(--ink)"/>${[17,21,25].map(y=>`<path d="M3 ${y} h22" stroke="#5C2E17" stroke-width=".8"/>`).join("")}</g>
+   <path id="route" d="${PATH}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="4 5"/>
+   <path id="routeDone" d="${PATH}" fill="none" stroke="var(--berry)" stroke-width="3.5" stroke-linecap="round"/>
+   <g id="stops"></g>
+   <g id="marker"><circle r="11" fill="var(--berry)" opacity=".25"><animate attributeName="r" values="8;14;8" dur="2.2s" repeatCount="indefinite"/></circle><circle r="6.5" fill="var(--berry)" stroke="var(--sheet)" stroke-width="2.5"/></g>
+  </svg>`;
+  const route=$("route"), len=route.getTotalLength(), stops=$("stops");
+  const labels=["Sweden","New York","Chicago","Mississippi","Minnesota","Home"];
+  stops.innerHTML=[0,4,8,12,16,20].map((lv,i)=>{const p=route.getPointAtLength(len*lv/TOTAL);return `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${P.level>=lv&&lv>0||i===0?"var(--berry)":"var(--sheet)"}" stroke="var(--berry)" stroke-width="1.5"/><text x="${p.x}" y="${p.y+20}" text-anchor="middle" font-size="11" font-family="Alegreya Sans, sans-serif" font-weight="700" fill="var(--ink)">${labels[i]}</text>`}).join("");
+  const done=$("routeDone"); done.style.strokeDasharray=len; done.style.strokeDashoffset=len-len*P.level/TOTAL;
+  placeMarker(P.level);
+}
+let markerAt=null;
+function placeMarker(lv,animateFrom){
+  const route=$("route"); if(!route) return; const len=route.getTotalLength(), m=$("marker");
+  const go=(f)=>{const p=route.getPointAtLength(len*f/TOTAL); m.setAttribute("transform",`translate(${p.x},${p.y})`); $("routeDone").style.strokeDashoffset=len-len*f/TOTAL;};
+  if(animateFrom==null||matchMedia("(prefers-reduced-motion: reduce)").matches){go(lv);markerAt=lv;return;}
+  const t0=performance.now(), d=1600;
+  const step=(t)=>{const k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,3); go(animateFrom+(lv-animateFrom)*e); if(k<1) requestAnimationFrame(step); else markerAt=lv;};
+  requestAnimationFrame(step);
+}
+
+/* ---------- HUD & trunk ---------- */
+function hud(newSlot){
+  $("sLevel").textContent=Math.min(P.level+1,TOTAL);
+  $("sStars").textContent=totalStars();
+  $("sKeep").textContent=P.level;
+  $("sStamp").textContent=stampsEarned();
+  $("stripFill").style.width=(100*P.level/TOTAL)+"%";
+  $("slots").innerHTML=L.map((l,i)=>`<div class="slot ${i<P.level?"got":""} ${i===newSlot?"new":""}" title="${i<P.level?esc(l.keep[0]):"Locked"}">${i<P.level?ico(l.keep[1]):""}</div>`).join("");
+  $("stamps").innerHTML=CH.map(c=>`<div class="stamp ${P.level>=c.n*4?"got":""}">${P.level>=c.n*4?"✓ ":""}${c.stamp}</div>`).join("");
+}
+
+/* ---------- Screens ---------- */
+let R=null;
+function setPanel(crumb,body,foot,right){$("crumb").innerHTML=crumb;$("body").innerHTML=body;$("foot").innerHTML=foot||"";$("headRight").innerHTML=right||"";$("body").scrollTop=0;}
+
+function signIn(msg){
+  R=null; P=fresh(); hud(); drawMap(); $("outBtn").hidden=true; setSaveState("");
+  setPanel("<b>Welcome aboard</b>",`
+   <span class="kind sea">The year is 1854</span>
+   <h2 class="title">A long journey begins on the deck of a ship</h2>
+   <p class="lede">Travel with Kirsten Larson from Sweden to the Minnesota frontier. Every level you finish moves you farther down the road and packs a keepsake in your family trunk. There’s no going back, only forward.</p>
+   <div class="signin-grid">
+     <div><label for="nm">First name</label><input id="nm" class="namefield" maxlength="40" autocomplete="off" spellcheck="false"></div>
+     <div><label for="pn">PIN</label><input id="pn" class="namefield pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+   </div>
+   <p class="bad" id="sm" role="alert">${msg?esc(msg):""}</p>
+   <p class="note">Use the same first name and PIN you use for the school portal.</p>`,
+   `<button class="linkbtn" id="tlink" type="button">Teacher</button><button class="btn" id="go">Sign in</button>`);
+  const nm=$("nm"), pn=$("pn"), go=$("go"), sm=$("sm");
+  pn.addEventListener("input",()=>pn.value=pn.value.replace(/\D/g,""));
+  [nm,pn].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter") go.click();}));
+  $("tlink").onclick=teacherLogin;
+  go.onclick=async()=>{
+    const name=nm.value.trim(), pin=pn.value.trim();
+    if(!name){sm.textContent="Type your first name."; nm.focus(); return;}
+    if(!/^\d{4}$/.test(pin)){sm.textContent="Your PIN is 4 numbers."; pn.focus(); return;}
+    go.disabled=true; sm.textContent="";
+    try{
+      const r=await rpc("kirsten_login",{p_name:name,p_pin:pin});
+      if(!r||!r.ok){
+        const e=r&&r.error;
+        sm.textContent= e==="name"?"That name isn’t on the list. Check the spelling or ask your teacher."
+          : e==="locked"?"Too many wrong PINs. Wait 5 minutes, or ask your teacher."
+          : "That PIN doesn’t match. Try again.";
+        pn.value=""; pn.focus(); return;
+      }
+      SESSION=r.token;
+      P={name:r.name,level:r.level||0,stars:r.stars||[],answers:r.answers||{},attempts:r.attempts||{}};
+      $("outBtn").hidden=false; setSaveState("Signed in"); poke(); home();
+    }catch(e){ sm.textContent="Can’t reach the school server right now. Check the internet and try again."; }
+    finally{ go.disabled=false; }
+  };
+  nm.focus();
+}
+$("outBtn").onclick=()=>signOut();
+
+function home(){
+  R=null; hud(); drawMap();
+  if(!SESSION) return signIn();
+  if(P.level>=TOTAL) return finale();
+  const lv=L[P.level], chN=lv.ch, first=(chN-1)*4, chLevels=L.map((l,i)=>[l,i]).filter(([l])=>l.ch===chN);
+  const t=TYPE[lv.type];
+  setPanel(`<b>${esc(chName(chN))}</b>`,`
+   <p class="crumb" style="margin:0 0 .3rem">Welcome back, ${esc(P.name)}.</p>
+   <h2 class="title">${chN<=5?`Next stop: ${CH[chN-1].stop}`:"The last miles home"}</h2>
+   <p class="lede">${chN<=5?`Finish all four levels of this chapter to earn the <b>${CH[chN-1].stamp}</b> passport stamp.`:"Two levels stand between you and the end of the road."}</p>
+   <div class="journey-list">${chLevels.map(([l,i])=>{
+     const st=i<P.level?"done":i===P.level?"now":"";
+     return `<div class="jl ${st}"><span class="n">${i<P.level?"✓":i+1}</span><span><b>${esc(l.title)}</b><br><span class="crumb">${TYPE[l.type].label}</span></span><span class="st">${i<P.level?"★".repeat(P.stars[i]||0):i===P.level?"Up next":"Locked"}</span></div>`}).join("")}
+   </div>`,
+   `<span class="crumb">Level ${P.level+1} of ${TOTAL} &nbsp;·&nbsp; Keepsake waiting: <b>${esc(lv.keep[0])}</b></span><button class="btn" id="start">Begin level ${P.level+1}</button>`);
+  $("start").onclick=()=>startLevel();
+}
+
+function startLevel(){
+  const lv=L[P.level], steps=[{t:"intro"}];
+  if(lv.type==="vocab") steps.push({t:"words"});
+  if(lv.pages) lv.pages.forEach((p,k)=>steps.push({t:"page",p,k}));
+  if(lv.type==="check") steps.push({t:"gate"});
+  shuffle(lv.qs).forEach(q=>{const order=shuffle(q.c.map((c,i)=>i)); steps.push({t:"mc",q,order});});
+  (lv.writes||[]).forEach((w,k)=>steps.push({t:"write",w,k}));
+  R={lv,steps,i:0,right:0,total:lv.qs.length,answered:false,written:(P.answers[lv.id]||[]).slice()};
+  render();
+}
+function crumbFor(lv){return `<b>Level ${P.level+1}</b> &nbsp;·&nbsp; ${esc(chName(lv.ch))}`}
+function dots(){return `<div class="dots">${R.steps.map((s,k)=>`<i class="${k<R.i?"on":k===R.i?"now":""}"></i>`).join("")}</div>`}
+
+function render(){
+  const s=R.steps[R.i], lv=R.lv, t=TYPE[lv.type];
+  const next=(label="Next",dis=false)=>`${dots()}<button class="btn" id="nx" ${dis?"disabled":""}>${label}</button>`;
+  if(s.t==="intro"){
+    setPanel(crumbFor(lv),`
+     <span class="kind ${t.cls}">${t.label}</span>
+     <h2 class="title">${esc(lv.title)}</h2>
+     <p class="lede">${t.intro}</p>
+     ${lv.note?`<p class="why">${lv.note}</p>`:""}
+     <p class="note">Answer at least ${needFor(R.total)} of ${R.total} questions correctly to move on.${lv.writes?` You’ll also write ${lv.writes.length===1?"one short answer":lv.writes.length+" short answers"}.`:""} First-try perfect scores earn three stars.</p>
+     <div style="display:flex;align-items:center;gap:1rem;margin-top:1rem"><div class="slot got" style="width:52px;height:52px">${ico(lv.keep[1])}</div><div><b>Keepsake for this level</b><br><span class="crumb">${esc(lv.keep[0])}</span></div></div>`,next("Start"));
+  }
+  else if(s.t==="words"){
+    setPanel(crumbFor(lv),`<span class="kind sea">Word chest</span><h2 class="title" style="font-size:1.5rem">Study these five words</h2>
+     <div class="words">${lv.words.map(w=>`<div class="word"><b>${w[0]}</b><p>${w[1]}</p><em>${w[2]}</em><div style="margin-top:.4rem">${speakBtn(w[0]+". "+w[1]+" "+w[2])}</div></div>`).join("")}</div>`,next("I’m ready for the quiz"));
+  }
+  else if(s.t==="page"){
+    setPanel(crumbFor(lv),`<span class="kind ochre">Field notes · page ${s.k+1} of ${lv.pages.length}</span>
+     <h2 class="title" style="font-size:1.6rem">${s.p[0]}</h2>
+     <div style="margin-bottom:.6rem">${speakBtn(s.p[0]+". "+s.p[1].replace(/\|/g," "))}</div>
+     <div class="prose">${s.p[1].split("|").map(x=>`<p>${x}</p>`).join("")}</div>`,next(s.k+1<lv.pages.length?"Turn the page":"On to the questions"));
+  }
+  else if(s.t==="gate"){
+    setPanel(crumbFor(lv),`<div class="gate">
+      <svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 14 Q34 6 60 16 V84 Q34 74 8 82Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2"/><path d="M112 14 Q86 6 60 16 V84 Q86 74 112 82Z" fill="var(--sheet)" stroke="var(--ink)" stroke-width="2"/>${[28,38,48,58].map(y=>`<path d="M18 ${y} q16-4 32 2 M70 ${y+2} q16-6 32-2" stroke="var(--muted)" stroke-width="1.5" fill="none"/>`).join("")}<path d="M92 10 v26 l5-4 5 4 V10" fill="var(--berry)"/></svg>
+      <div><span class="kind berry">Reading time</span><h2 class="title" style="font-size:1.6rem">Read ${esc(chName(lv.ch))}</h2><p class="lede">Open your copy of <i>Meet Kirsten</i> and read the whole chapter. Take your time — the questions ask about details.</p></div></div>
+      <label style="display:flex;gap:.6rem;align-items:center;font-weight:700;margin-top:.6rem"><input type="checkbox" id="rd" style="width:1.2rem;height:1.2rem"> I’ve finished reading the chapter</label>`,next("Start the questions",true));
+    $("rd").onchange=e=>$("nx").disabled=!e.target.checked;
+  }
+  else if(s.t==="mc"){
+    const n=R.steps.filter(x=>x.t==="mc").indexOf(s)+1;
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind ${t.cls}">Question ${n} of ${R.total}</span>${speakBtn(s.q.q+" "+s.order.map((o,k)=>"ABCD"[k]+". "+s.q.c[o]).join(". "))}</div>
+     <p class="q">${s.q.q}</p>
+     <div class="choices">${s.order.map((o,k)=>`<button class="choice" data-o="${o}"><span class="ltr">${"ABCD"[k]}</span><span>${s.q.c[o]}</span></button>`).join("")}</div>
+     <div id="fb"></div>`,next("Next",true));
+    R.answered=false;
+    document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+      if(R.answered) return; R.answered=true;
+      const o=+b.dataset.o, ok=o===s.q.a;
+      if(ok) R.right++;
+      document.querySelectorAll(".choice").forEach(x=>{x.disabled=true; if(+x.dataset.o===s.q.a) x.classList.add("right");});
+      if(!ok) b.classList.add("wrong");
+      $("fb").innerHTML=`<div class="why ${ok?"":"miss"}"><b>${ok?"Correct!":"Not quite."}</b> ${s.q.why}</div>`;
+      $("nx").disabled=false; $("nx").focus();
+    });
+  }
+  else if(s.t==="write"){
+    const prev=R.written[s.k]||"";
+    setPanel(crumbFor(lv),`<div style="display:flex;justify-content:space-between;align-items:center;gap:1rem"><span class="kind">Short answer ${s.k+1} of ${lv.writes.length}</span>${speakBtn(s.w.p)}</div>
+     <p class="q">${s.w.p}</p>
+     <textarea id="ta" placeholder="Write in complete sentences…">${esc(prev)}</textarea>
+     <div class="count" id="ct"></div><div id="fb"></div>`,
+     `${dots()}<span style="display:flex;gap:.5rem"><button class="btn quiet" id="chk">Check my answer</button><button class="btn" id="nx" disabled>Next</button></span>`);
+    const ta=$("ta"), ct=$("ct");
+    const wc=()=>ta.value.trim().split(/\s+/).filter(Boolean).length;
+    const upd=()=>{const c=wc(); ct.textContent=c>=s.w.min?`${c} words — great.`:`${c} of at least ${s.w.min} words`; $("chk").disabled=c<s.w.min;};
+    ta.oninput=()=>{upd(); $("nx").disabled=true; $("fb").innerHTML="";}; upd();
+    $("chk").onclick=()=>{R.written[s.k]=ta.value.trim(); $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now — then tap Next.</span></div>`; $("nx").disabled=false;};
+    ta.focus();
+  }
+  const nx=$("nx");
+  if(nx) nx.onclick=()=>{
+    if(s.t==="write"){R.written[s.k]=$("ta").value.trim();}
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    if(R.i<R.steps.length-1){R.i++;render();} else finish();
+  };
+}
+
+function finish(){
+  const lv=R.lv, need=needFor(R.total), pass=R.right>=need;
+  P.answers[lv.id]=R.written;
+  if(!pass){
+    P.attempts[lv.id]=(P.attempts[lv.id]||0)+1; save("retry",`Level ${P.level+1}: ${R.right} of ${R.total}, trying again`);
+    setPanel(crumbFor(lv),`<div class="center"><h2 class="title">Almost there</h2>
+      <p class="lede" style="margin:0 auto 1rem">You got <b>${R.right} of ${R.total}</b>. You need ${need} to move on. ${lv.type==="check"?"Look back at the chapter in your book, then":"Review the explanations, then"} try this level again — the questions will be in a new order.</p>
+      <div class="bigstars">${[0,1,2].map(()=>STAR.replace("<svg",'<svg class="off"')).join("")}</div></div>`,
+      `<span class="crumb">${lv.writes?"Your written answers are saved.":""}</span><button class="btn" id="again">Try level ${P.level+1} again</button>`);
+    $("again").onclick=startLevel; return;
+  }
+  const firstTry=!(P.attempts[lv.id]>0);
+  const stars=firstTry?(R.right===R.total?3:2):1;
+  const from=P.level;
+  P.stars[from]=stars; P.level++;
+  const chapterDone=lv.ch<=5&&P.level===lv.ch*4;
+  save("level",`Finished level ${from+1} (${lv.title}): ${R.right} of ${R.total}, ${stars} star${stars>1?"s":""}`); hud(from);
+  setPanel(crumbFor(lv),`<div class="center">
+     <div class="medal">${ico(lv.keep[1])}</div>
+     <h2 class="title" style="margin-top:.8rem">Packed: ${esc(lv.keep[0])}</h2>
+     <div class="bigstars">${[0,1,2].map(k=>STAR.replace("<svg",`<svg class="${k<stars?"on":"off"}"`)).join("")}</div>
+     <p class="lede" style="margin:0 auto">${R.right} of ${R.total} correct${firstTry?"":" (after another try)"}. ${stars===3?"A perfect first try!":stars===2?"Strong work.":"You kept going — that’s what pioneers do."}</p>
+     ${chapterDone?`<div class="cert" style="margin-top:1rem;padding:.7rem 1rem"><b class="serif" style="font-size:1.3rem">Passport stamp earned: ${CH[lv.ch-1].stamp}</b><br><span class="crumb">You’ve finished ${esc(chName(lv.ch))}.</span></div>`:""}
+   </div>`,`<span class="crumb">Level ${from+1} complete and locked in.</span><button class="btn" id="cont">Continue the journey</button>`);
+  $("cont").onclick=()=>{ home(); placeMarker(P.level,from); };
+}
+
+function finale(){
+  setPanel("<b>Journey complete</b>",`<div class="cert">
+    <p class="crumb" style="margin:0">Minnesota Territory, 1854</p>
+    <h2 class="title">${esc(P.name)} has made the passage west</h2>
+    <p>Every chapter of <i>Meet Kirsten</i> read, every keepsake packed, all five passport stamps earned.</p>
+    <div class="bigstars">${STAR.replace("<svg",'<svg class="on"')}</div>
+    <p class="serif" style="font-size:1.6rem;margin:.2rem 0">${totalStars()} of ${TOTAL*3} stars</p>
+  </div>`,`<span class="crumb">Ask your teacher about the next book in the series.</span><span></span>`);
+}
+
+/* ---------- Teacher view (uses the portal’s teacher password) ---------- */
+let TPASS=null;
+function closeTeacher(){ $("overlay").classList.remove("show"); TPASS=null; if(location.hash==="#teacher") history.replaceState(null,"",location.pathname); }
+function teacherLogin(){
+  const ov=$("overlay"), sh=$("sheet"); ov.classList.add("show");
+  sh.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title" style="font-size:1.6rem;margin:0">Teacher view</h2><button class="btn quiet" id="cls">Close</button></div>
+   <p class="note">Enter the teacher password you use for the school portal.</p>
+   <input id="tp" type="password" class="namefield" autocomplete="off"> <button class="btn" id="tgo">Open</button>
+   <p class="bad" id="tm"></p>`;
+  $("cls").onclick=closeTeacher;
+  const go=async()=>{
+    $("tm").textContent=""; $("tgo").disabled=true;
+    try{ const d=await rpc("kirsten_admin_data",{p_pass:$("tp").value}); TPASS=$("tp").value; renderTeacher(d); }
+    catch(e){ $("tm").textContent=/password/i.test(e.message)?"That password doesn’t match.":e.message; }
+    finally{ const b=$("tgo"); if(b) b.disabled=false; }
+  };
+  $("tgo").onclick=go; $("tp").addEventListener("keydown",e=>{if(e.key==="Enter") go();}); $("tp").focus();
+}
+const when=(t)=>{ if(!t) return "—"; const d=new Date(t); return d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})+", "+d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}); };
+function renderTeacher(d){
+  const sh=$("sheet"), rows=(d&&d.students)||[], log=(d&&d.log)||[];
+  sh.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="title" style="font-size:1.6rem;margin:0">Teacher view</h2><span style="display:flex;gap:.5rem"><button class="btn quiet" id="rf">Refresh</button><button class="btn quiet" id="cls">Close</button></span></div>
+  <p class="note">${rows.length} student${rows.length===1?" has":"s have"} started Passage West. Students sign in with their portal name and PIN; add new students in the portal.</p>
+  ${rows.length?rows.map(r=>{
+    const st=(r.stars||[]).reduce((a,b)=>a+(b||0),0), mine=log.filter(l=>l.student_id===r.id).slice(0,40), ans=r.answers||{};
+    const written=L.map(l=>{const a=ans[l.id]; if(!a||!a.length) return ""; return (l.writes||[]).map((w,k)=>a[k]?`<div class="ans"><b>${esc(l.title)} — ${esc(chName(l.ch))}</b><i>${esc(w.p)}</i><br>${esc(a[k])}</div>`:"").join("")}).join("");
+    return `<details class="trow"><summary><b>${esc(r.name)}</b><span>${r.level>=TOTAL?"Finished!":"On level "+(r.level+1)+" of "+TOTAL}</span><span>★ ${st} of ${TOTAL*3}</span><span class="crumb">Last active ${when(r.updated_at)}</span></summary>
+      <h4 style="margin:.8rem 0 .3rem">Activity</h4>
+      ${mine.length?`<div style="max-height:220px;overflow:auto"><table class="tbl"><tbody>${mine.map(l=>`<tr><td style="white-space:nowrap">${when(l.at)}</td><td>${l.event==="in"?"Signed in":l.event==="out"?"Signed out":l.event==="level"?"✓":l.event==="retry"?"Retry":"Teacher"}</td><td>${esc(l.detail||"")}</td></tr>`).join("")}</tbody></table></div>`:'<p class="crumb">No activity yet.</p>'}
+      <h4 style="margin:.8rem 0 .3rem">Written answers</h4>${written||'<p class="crumb">No written answers yet.</p>'}
+      <div class="tools"><label>Move to level <select data-lvsel="${esc(r.id)}">${L.map((l,i)=>`<option value="${i}" ${i===Math.min(r.level,TOTAL-1)?"selected":""}>${i+1}. ${esc(l.title)}</option>`).join("")}</select></label><button class="btn quiet" data-setlv="${esc(r.id)}">Move</button><button class="btn quiet" data-reset="${esc(r.id)}">Start over at level 1</button></div>
+    </details>`}).join(""):'<p>No one has signed in yet. Add the student in the portal’s teacher area, then have them sign in here.</p>'}`;
+  $("cls").onclick=closeTeacher;
+  $("rf").onclick=async()=>{ try{renderTeacher(await rpc("kirsten_admin_data",{p_pass:TPASS}));}catch(e){} };
+  sh.querySelectorAll("[data-setlv]").forEach(b=>b.onclick=async()=>{
+    const id=b.dataset.setlv, lv=+sh.querySelector(`[data-lvsel="${id}"]`).value;
+    if(!confirm(`Move this student to level ${lv+1}? Stars and answers already earned stay.`)) return;
+    try{ await rpc("kirsten_admin_set_level",{p_pass:TPASS,p_student:id,p_level:lv}); renderTeacher(await rpc("kirsten_admin_data",{p_pass:TPASS})); }catch(e){ alert(e.message); }
+  });
+  sh.querySelectorAll("[data-reset]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Start this student over at level 1? Their stars, keepsakes and written answers will be cleared.")) return;
+    try{ await rpc("kirsten_admin_reset",{p_pass:TPASS,p_student:b.dataset.reset}); renderTeacher(await rpc("kirsten_admin_data",{p_pass:TPASS})); }catch(e){ alert(e.message); }
+  });
+}
+$("overlay").addEventListener("click",e=>{if(e.target.id==="overlay") closeTeacher();});
+
+/* ---------- Boot ---------- */
+signIn();
+if(location.hash==="#teacher") teacherLogin();
+</script>
+</body>
+</html>
