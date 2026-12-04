@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070B14"><title>Sign in · Learning Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#070B14;--panel:#0C1322;--line:rgba(232,237,245,.12);--line2:rgba(214,176,102,.38);--text:#E8EDF5;--mut:#98A6BF;--dim:#66758F;--gold:#D6B066;--bad:#F2A0A0;--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;background:radial-gradient(1000px 600px at 80% -10%,rgba(214,176,102,.09),transparent 62%),radial-gradient(800px 560px at -10% 105%,rgba(76,110,170,.10),transparent 60%),var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);display:grid;place-items:center}
+.card{width:min(420px,calc(100vw - 32px));padding:34px 28px 28px;border:1px solid var(--line);border-radius:18px;background:rgba(12,19,34,.82)}
+.top{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:14px 0 6px;letter-spacing:-.01em}
+p{color:var(--mut);margin:0 0 18px}
+label{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:1.1rem;color:var(--text);background:#0A101D;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button.go{margin-top:20px;width:100%;font:inherit;font-weight:700;font-size:1.05rem;color:#171208;background:var(--gold);border:0;border-radius:12px;padding:13px;cursor:pointer}
+button.go[disabled]{opacity:.6;cursor:default}
+button.alt{font:inherit;color:var(--mut);background:none;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;margin-top:12px;width:100%}
+.msg{min-height:1.4em;margin-top:14px;font-size:.95rem}.msg.bad{color:var(--bad)}.msg.ok{color:var(--gold)}
+.foot{margin-top:22px;font-size:.8rem;color:var(--dim)}.foot a{color:var(--mut)}
+</style></head><body>
+<main class="card">
+<div class="top">Learning Hub</div>
+<div id="form">
+<h1>Sign in</h1><p>Use the name and PIN your teacher gave you. Your work is saved to your account, so it will be here next time.</p>
+<form id="f" autocomplete="on"><label for="u">Your name</label><input id="u" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="p">PIN</label><input id="p" name="password" type="password" autocomplete="current-password" required><button class="go" id="go" type="submit">Sign in</button></form>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+</div>
+<div id="already" hidden><h1 id="hi"></h1><p>You are signed in.</p><button class="go" id="cont" type="button">Continue</button><button class="alt" id="out" type="button">Sign out</button></div>
+<div id="off" hidden><h1>Saving is not set up yet</h1><p>Your programs still work and save on this computer. Ask your teacher to finish setting up the saving service.</p><button class="go" id="home" type="button">Go to the programs</button></div>
+<div class="foot"><a href='/teacher'>Teacher</a></div>
+</main>
+<script src="config.js"></script><script src="cloud.js"></script>
+<script>
+(function(){
+function $(i){return document.getElementById(i)}
+function nextUrl(){var R=location.pathname.replace(/login\.html$/,""),n=new URLSearchParams(location.search).get("next")||R;if(n.indexOf(R)===0){var t=n.slice(R.length);if(/^((math|english|music)\/?)?$/.test(t)||/^index\.html$/.test(t))return n}return R}
+var H=window.HubCloud;
+if(!H||!H.on){$("form").hidden=true;$("off").hidden=false;$("home").onclick=function(){location.href=location.pathname.replace(/login\.html$/,"")};return}
+var s=H.session();
+if(s){$("form").hidden=true;$("already").hidden=false;$("hi").textContent="Hello, "+s.name;$("cont").onclick=function(){location.replace(nextUrl())};$("out").onclick=function(){H.logout()};return}
+$("f").addEventListener("submit",function(e){
+  e.preventDefault();var u=$("u").value.trim(),p=$("p").value,m=$("msg"),b=$("go");
+  if(!u||!p){m.className="msg bad";m.textContent="Please type your name and your PIN.";return}
+  b.disabled=true;m.className="msg";m.textContent="Signing in\u2026";
+  H.login(u,p).then(function(r){
+    if(r&&r.ok){m.className="msg ok";m.textContent="Welcome, "+r.name+". Getting your work\u2026";location.replace(nextUrl());return}
+    b.disabled=false;$("p").value="";
+    var e=r&&r.error;m.className="msg bad";
+    if(e==="locked")m.textContent="Too many tries. Please wait about "+Math.max(1,Math.ceil((r.wait_seconds||600)/60))+" minutes, or ask your teacher.";
+    else if(e==="bad_login")m.textContent="That name or PIN isn\u2019t right. Check it and try again.";
+    else if(e==="offline")m.textContent="Can\u2019t reach the saving service. Check the internet connection and try again.";
+    else m.textContent="Something went wrong. Please try again, or ask your teacher.";
+  });
+});
+$("u").focus();
+})();
+</script></body></html>

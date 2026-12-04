@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Investor Academy</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<script>
+/* ============ SETTINGS — fill these in ============ */
+window.CONFIG = {
+  SUPABASE_URL: "https://belathxxgwayxdmiqvpd.supabase.co",      // same as your other programs, e.g. https://abcd.supabase.co
+  SUPABASE_KEY: "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9",         // Project settings → API → anon public key
+  FINNHUB_KEY:  "dbshko9r01qib80e5ad0dbshko9r01qib80e5adg",               // free key from finnhub.io (for real stock prices)
+  TWELVE_KEY:   "b17067278ee74229889b0cf524ef599c",                       // free key from twelvedata.com (long-term price history charts)
+  CLASS_DAYS: [1,2,3,4],                           // 1=Mon ... 4=Thu
+  CLASS_END: "15:10",                              // 24-hour time the class ends (America/Detroit)
+  START_CASH: 10000
+};
+</script>
+<script src="content.js"></script>
+<script src="companies.js"></script>
+<script src="companies2.js"></script>
+<script src="terminal.js"></script>
+<script src="analyst-module1.js"></script>
+<script src="analyst-module2.js"></script>
+<script src="analyst.js"></script>
+<script src="explore.js"></script>
+<script src="history.js"></script>
+<script src="arena.js"></script>
+<script src="quality.js"></script>
+<style>
+:root{--ink:#16302b;--paper:#f7f3ea;--card:#fffdf7;--line:#e2dccd;--muted:#6b6f66;--accent:#1f7a5a;--gold:#c99a2e;--red:#b4432f;--green:#1f7a4d;
+ --fd:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--fb:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16px/1.45 var(--fb)}
+body.big{font-size:19px}
+h1,h2,h3{font-family:var(--fd);margin:0 0 .4em;line-height:1.15}
+h1{font-size:1.9rem}h2{font-size:1.35rem}h3{font-size:1.08rem}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:.55em 1em;background:var(--accent);color:#fff;font-weight:700}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.small{padding:.3em .7em;font-size:.88rem}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{border:1.5px solid var(--line);border-radius:9px;padding:.5em .65em;background:#fff;width:100%}
+textarea{min-height:5.5em;resize:vertical}
+.hidden{display:none!important}
+#top{height:56px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--ink);color:#f3eedf}
+#top .brand{font-family:var(--fd);font-weight:800;font-size:1.15rem;white-space:nowrap}
+#nav{display:flex;gap:2px;flex:1;overflow-x:auto}
+#nav a{color:#cfd8cf;text-decoration:none;padding:.4em .75em;border-radius:8px;white-space:nowrap;font-weight:700;font-size:.95rem}
+#nav a.on{background:rgba(255,255,255,.14);color:#fff}
+#who{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:.9rem}
+#who .av{font-size:1.5rem}
+.xpbar{width:90px;height:7px;background:rgba(255,255,255,.2);border-radius:9px;overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--gold)}
+#main{height:calc(100vh - 56px);overflow:auto;padding:16px 20px}
+.wrap{max-width:1180px;margin:0 auto}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:1.4fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:1500px){#who .xpbar{display:none}}@media(max-width:1300px){#top .brand{display:none}}
+@media(max-width:820px){.g2,.g3,.g4{grid-template-columns:1fr}#who .xpbar,#who .rk{display:none}#top .brand{display:none}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-family:var(--fd);font-size:1.6rem}
+.stat span{color:var(--muted);font-size:.85rem}
+.up{color:var(--green)}.down{color:var(--red)}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.93rem}
+th,td{text-align:left;padding:.4em .5em;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.pill{display:inline-block;padding:.12em .6em;border-radius:99px;background:#ece6d6;font-size:.82rem;font-weight:700}
+.co{display:flex;gap:10px;align-items:center;padding:.55em .6em;border-radius:10px;cursor:pointer;border:1.5px solid transparent}
+.co:hover{border-color:var(--line);background:#fff}
+.co .ic{font-size:1.5rem;width:2rem;text-align:center}
+.steps{display:flex;gap:6px;margin-bottom:12px}
+.steps i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.steps i.done{background:var(--accent)}.steps i.cur{background:var(--gold)}
+.lcard{max-width:760px;margin:0 auto}
+.choice{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);margin:6px 0;font-weight:400}
+.choice.sel{border-color:var(--accent);background:#e7f3ec}
+.choice.right{border-color:var(--green);background:#dff0e4}.choice.wrong{border-color:var(--red);background:#f7e1dc}
+.term{border-bottom:2px dotted var(--gold);cursor:help}
+.fb{padding:.6em .8em;border-radius:9px;margin-top:8px}
+.fb.ok{background:#dff0e4}.fb.no{background:#f7e1dc}
+#helpBtn{position:fixed;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;font-size:1.4rem;background:var(--gold);color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:20}
+.modal{position:fixed;inset:0;background:rgba(10,20,15,.45);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px}
+.modal>div{background:var(--card);border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:18px 20px}
+#banner{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ink);padding:.7em 1.2em;border-radius:12px;font-weight:700;z-index:25;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.7em 1.2em;border-radius:12px;z-index:26}
+#saveInd{font-size:.78rem;color:#aab8ae}
+.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{max-width:380px;width:100%}
+.avs{display:flex;flex-wrap:wrap;gap:6px}
+.avs button{background:#fff;border:1.5px solid var(--line);font-size:1.5rem;padding:.2em .4em}
+.avs button.sel{border-color:var(--accent);background:#e7f3ec}
+.sortitem{display:flex;gap:8px;align-items:center;padding:.35em 0;border-bottom:1px solid var(--line)}
+.sortitem span{flex:1}
+.sortitem button{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:400}
+.sortitem button.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.badge{text-align:center;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:#fff}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.badge div{font-size:1.8rem}
+@media print{#top,#helpBtn,.noprint{display:none!important}#main{height:auto;overflow:visible}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="helpBtn" class="hidden" title="Help" onclick="openHelp()">?</button>
+<div id="banner" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+<script>
+"use strict";
+const C = window.CONFIG, SESS = window.IA_SESSIONS || [], GLOSS = window.IA_GLOSSARY || [];
+const COS = (window.IA_COMPANIES||[]).concat((window.IA_COMPANIES2||[]).filter(r=>!(window.IA_COMPANIES||[]).some(x=>x[0]===r[0]))).map(r=>({t:r[0],n:r[1],sec:r[2],ic:r[3],what:r[4],money:r[5],str:r[6],risk:r[7],fact:r[8],comp:r[9],ind:r[10]||"",yr:r[11]||null,col:r[12]||"",adv:!!r[12]}));
+const COMAP = Object.fromEntries(COS.map(c=>[c.t,c]));
+const RANKS = ["Market Explorer","Junior Investor","Company Researcher","Portfolio Builder","Diversification Specialist","Financial Analyst","Value Investor","Market Scholar","Investment Strategist","Investor Academy Graduate","Equity Analyst","Senior Analyst","Portfolio Manager","Chief Investment Officer","Market Master"];
+const RANK_XP = [0,150,500,1000,1800,2800,4000,5500,7500,10000,12500,15500,19000,23000,28000];
+const AVATARS = ["🦁","🦅","📈","🏆","🛡️","⚡","🚀","🦉","🐺","🐯","🌟","🔥","🧭","🏔️","⚓","🎯","💎","🌳"];
+const COLORS = ["#1f7a5a","#1d5fa8","#7a3fa0","#b4572f","#2f6f7a","#8a6d1d"];
+const TIPS = ["Patience is an investor's superpower. Great companies grow over years, not days.","Diversification means not putting all your eggs in one basket.","Before you buy, ask: what does this company do, and why will people still need it in 10 years?","The market goes up and down every day. Long-term investors look at years, not hours.","Learning from a wrong prediction is worth more than being lucky.","Read first, buy second. Research protects your money.","Compound growth: small gains, kept for a long time, become big gains."];
+
+let U = null;      // {u,p,name}
+let S = null;      // student state
+let TP = null;     // teacher password
+let page = "home", pageArg = null, loginAt = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const words = s => window.IAQ?IAQ.count(s):(String(s||"").trim().match(/\S+/g)||[]).length;
+function flagJunk(){const j=window.IAQ&&IAQ.lastJunk;if(!j||Date.now()-j.at>4000||!S)return null;S.flags=S.flags||[];if(!S.flags.some(f=>f.text===j.text)){S.flags.push({d:today(),text:j.text,why:j.why,page});if(S.flags.length>60)S.flags.shift();save();}IAQ.lastJunk=null;return IAQ.msg(j.why);}
+const money = n => (n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = n => (n>=0?"+":"")+n.toFixed(2)+"%";
+const cls = n => n>0?"up":n<0?"down":"";
+
+/* ---------- Detroit time ---------- */
+function det(){const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/Detroit",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false,weekday:"short"}).formatToParts(new Date());const o={};p.forEach(x=>o[x.type]=x.value);
+ const wd={Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6}[o.weekday];return{date:`${o.year}-${o.month}-${o.day}`,min:(+o.hour%24)*60+ +o.minute,wd};}
+const today = ()=>det().date;
+function addDays(d,n){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+
+/* ---------- Supabase ---------- */
+async function rpc(fn,args){
+  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:C.SUPABASE_KEY},C.SUPABASE_KEY.startsWith("sb_")?{}:{Authorization:"Bearer "+C.SUPABASE_KEY}),body:JSON.stringify(args),keepalive:true});
+  if(!r.ok){const t=await r.text();throw new Error(t||r.status);} const t=await r.text(); return t?JSON.parse(t):null;
+}
+const connected = ()=>C.SUPABASE_URL.startsWith("http");
+
+/* ---------- State ---------- */
+function freshState(name){return{v:1,profile:{name,avatar:"📈",color:COLORS[0],sector:"",goal:""},xp:0,xpLog:{},attendance:[],sessions:{},lastDoneDate:null,unlock:false,
+ cash:C.START_CASH,deposits:C.START_CASH,holdings:{},tx:[],research:{},predictions:[],history:[],spyStart:null,lastPrices:{},badges:{},notes:[],settings:{big:false},started:today()};}
+function award(key,amt){if(S.xpLog[key])return;S.xpLog[key]=amt;S.xp+=amt;toast(`+${amt} XP`);}
+function rankOf(xp){let i=0;RANK_XP.forEach((t,k)=>{if(xp>=t)i=k});return i;}
+let saveT=null,saving=false;
+function save(){if(!S||!U)return;S.savedAt=Date.now();try{localStorage.setItem("ia2_"+U.u,JSON.stringify(S))}catch(e){}
+ clearTimeout(saveT);saveT=setTimeout(flush,1200);ind("Saving…");}
+async function flush(){if(!S||!U||!connected())return;clearTimeout(saveT);try{const r=await rpc("ia2_save",{u:U.u,p:U.p,d:S});ind("Saved ✓");if(r&&r.cmds&&r.cmds.length){applyCmds(r.cmds);save();render();}}catch(e){ind("Offline – will retry");saveT=setTimeout(flush,8000);}}
+function ind(t){const e=$("#saveInd");if(e)e.textContent=t;}
+function applyCmds(cmds){(cmds||[]).forEach(c=>{
+ if(c.type==="cash"){S.cash+=+c.amount;S.deposits+=+c.amount;toast(`Your teacher added ${money(+c.amount)} practice cash`);}
+ if(c.type==="reset"){Object.assign(S,{cash:C.START_CASH,deposits:C.START_CASH,holdings:{},tx:[],history:[],spyStart:null});toast("Your teacher reset your portfolio");}
+ if(c.type==="unlock"){S.unlock=true;toast("Your teacher unlocked the next session");}
+ if(c.type==="rmbonus"){const b=(S.bonus||[]).find(x=>x.id==c.id);if(b)b.off=true;}
+ if(c.type==="labreset"){S.lab=null;ensureLab();toast("Your teacher reset your Strategy Lab");}});}
+window.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")flush();});
+window.addEventListener("online",()=>flush());
+
+/* ---------- Prices (Finnhub) ---------- */
+const QC={};
+async function quote(t){if(QC[t]&&Date.now()-QC[t].at<300000)return QC[t];
+ if(!C.FINNHUB_KEY||C.FINNHUB_KEY.startsWith("PASTE"))return null;
+ try{let j=null;for(const k of [C.FINNHUB_KEY,C.FINNHUB_KEY2].filter(Boolean)){try{const r=await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(t)}&token=${k}`);if(r.ok){j=await r.json();if(j&&j.c)break;}}catch(e){}}
+  if(!j||!j.c)return null;const q={c:j.c,pc:j.pc||j.c,at:Date.now()};QC[t]=q;if(S){S.lastPrices[t]=j.c;}return q;}catch(e){return null;}}
+const priceOf = t => QC[t]?QC[t].c:(S.lastPrices[t]||0);
+async function loadPrices(list){await Promise.all([...new Set(list)].map(quote));}
+/* ---------- Two portfolios + weekly trade budget ---------- */
+const FEE=5, BONUS_MAX=6;
+const RULES={main:{name:"Main Portfolio",ic:"💼",base:8,cap:0.25},lab:{name:"Strategy Lab",ic:"⚡",base:10,cap:0.40,start:5000}};
+function ensureLab(){if(!S.lab)S.lab={cash:RULES.lab.start,deposits:RULES.lab.start,holdings:{},tx:[],fees:0,started:today()};if(S.fees==null)S.fees=0;if(!S.bonus)S.bonus=[];}
+const ACC=k=>k==="lab"?S.lab:S;
+function weekStart(d){const wd=new Date(d+"T12:00:00Z").getUTCDay();return addDays(d,-((wd+6)%7));}
+const bonusThisWeek=()=>Math.min(BONUS_MAX,(S.bonus||[]).filter(b=>b.wk===weekStart(today())&&!b.off).length);
+const usedThisWeek=k=>ACC(k).tx.filter(x=>x.d>=weekStart(today())).length;
+const allowThisWeek=k=>RULES[k].base+(k==="main"?bonusThisWeek():0);
+const tradesLeft=k=>Math.max(0,allowThisWeek(k)-usedThisWeek(k));
+const sentences=s=>String(s||"").split(/[.!?]+/).filter(x=>words(x)>=3).length;
+function parseAcc(arg){const s=String(arg||"");return s.startsWith("lab:")?["lab",s.slice(4)]:["main",s];}
+function portfolio(k){const A=ACC(k);let inv=0,day=0;const rows=Object.entries(A.holdings).map(([t,h])=>{const p=priceOf(t),v=h.shares*p;inv+=v;const pc=h.since===today()?h.cost/h.shares:(QC[t]?QC[t].pc:p);day+=h.shares*(p-pc);
+ return{t,shares:h.shares,cost:h.cost,p,v,gain:v-h.cost};});const total=A.cash+inv;return{rows,inv,total,day,gain:total-A.deposits};}
+
+/* ---------- Badges ---------- */
+const BADGES=[
+ ["first-lesson","📘","First Lesson","Finish your first session",()=>doneCount()>=1],
+ ["self-starter","🌅","Self Starter","Attend 5 class days",()=>S.attendance.length>=5],
+ ["week1","1️⃣","Week 1 Complete","Finish Sessions 1–4",()=>doneCount()>=4],
+ ["unit-runner","🏃","Steady Learner","Finish 12 sessions",()=>doneCount()>=12],
+ ["quiz-ace","💯","Quiz Ace","Score 5/5 on a quiz",()=>Object.values(S.sessions).some(x=>x.quiz&&x.quiz.score===5)],
+ ["journal-master","📓","Journal Master","Write 10 journal entries",()=>Object.values(S.sessions).filter(x=>x.journalDone).length+S.notes.length>=10],
+ ["researcher","🔎","Company Researcher","Research 3 companies",()=>Object.keys(S.research).length>=3],
+ ["research-expert","🧪","Research Expert","Research 10 companies",()=>Object.keys(S.research).length>=10],
+ ["first-trade","🤝","First Trade","Make your first purchase",()=>S.tx.some(x=>x.side==="buy")],
+ ["diversified","🧺","Diversified Investor","Own 5 investments in 3+ sectors",()=>{const k=Object.keys(S.holdings);return k.length>=5&&new Set(k.map(t=>(COMAP[t]||{}).sec)).size>=3}],
+ ["etf","🌐","Index Investor","Own an ETF",()=>Object.keys(S.holdings).some(t=>(COMAP[t]||{}).sec==="ETF")],
+ ["long-term","🌳","Long-Term Thinker","Hold an investment for 30 days",()=>Object.values(S.holdings).some(h=>h.since&&h.since<=addDays(today(),-30))],
+ ["predictor","🔮","Market Analyst","Make 3 predictions",()=>S.predictions.length>=3],
+ ["humble","🪞","Problem Solver","Reflect on a finished prediction",()=>S.predictions.some(p=>p.refl)],
+ ["streak4","🔥","4-Day Streak","Attend 4 class days in a row",()=>streak()>=4],
+ ["streak12","⚡","12-Day Streak","Attend 12 class days in a row",()=>streak()>=12],
+ ["rank5","🏅","Specialist","Reach rank 5",()=>rankOf(S.xp)>=4],
+ ...(window.ANALYST_BADGES||[]),
+];
+function checkBadges(){BADGES.forEach(([id,ic,n,,f])=>{try{if(!S.badges[id]&&f()){S.badges[id]=today();toast(`${ic} Badge earned: ${n}!`);save();}}catch(e){}});}
+const doneCount=()=>Object.values(S.sessions).filter(x=>x.done).length;
+function streak(){const set=new Set(S.attendance);let d=today(),n=0,guard=0;if(!set.has(d))d=addDays(d,-1);
+ while(guard++<400){const wd=new Date(d+"T12:00:00Z").getUTCDay();if(C.CLASS_DAYS.includes(wd)){if(set.has(d))n++;else break;}d=addDays(d,-1);}return n;}
+
+/* ---------- UI helpers ---------- */
+function toast(t){if(/word/i.test(t)){const jm=flagJunk();if(jm)t=jm;}const e=$("#toast");e.textContent=t;e.classList.remove("hidden");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.add("hidden"),2600);}
+function banner(t){const e=$("#banner");if(!t){e.classList.add("hidden");return;}e.textContent=t;e.classList.remove("hidden");}
+function go(p,a){page=p;pageArg=a??null;render();$("#main")&&($("#main").scrollTop=0);}
+function linkTerms(text,terms){let out=esc(text);(terms||[]).forEach(id=>{const g=GLOSS.find(x=>x[0].toLowerCase()===id.replace(/-/g," ").toLowerCase());if(!g)return;
+ const re=new RegExp("\\b("+g[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","i");out=out.replace(re,`<span class="term" title="${esc(g[1])}">$1</span>`);});return out;}
+
+/* ---------- Login ---------- */
+function showLogin(msg){$("#helpBtn").classList.add("hidden");
+ $("#app").innerHTML=`<div class="center"><div class="card login">
+ <h1>📈 Investor Academy</h1><p class="muted">Sign in to see your portfolio.</p>
+ ${connected()?"":`<p class="fb no">Not connected yet: fill in SUPABASE_URL and SUPABASE_KEY at the top of index.html.</p>`}
+ <label>Username<input id="lu" autocomplete="username"></label><br><br>
+ <label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><br><br>
+ <button style="width:100%" onclick="doLogin()">Sign in</button>
+ <p id="lmsg" class="${msg?"fb no":""}">${esc(msg||"")}</p>
+ <p style="text-align:right"><a href="#" onclick="showTeacherLogin();return false" class="muted">Teacher</a></p></div></div>`;
+ $("#lp").onkeydown=e=>{if(e.key==="Enter")doLogin()};}
+async function doLogin(){const u=$("#lu").value.trim().toLowerCase(),p=$("#lp").value.trim();if(!u||!p)return;
+ $("#lmsg").textContent="Signing in…";$("#lmsg").className="";
+ try{const r=await rpc("ia2_login",{u,p});U={u,p,name:r.name};let d=r.data&&r.data.v?r.data:freshState(r.name);
+  try{const loc=JSON.parse(localStorage.getItem("ia2_"+u)||"null");if(loc&&loc.savedAt>(d.savedAt||0))d=loc;}catch(e){}
+  S=d;ensureLab();applyCmds(r.cmds);loginAt=det();const t=today();if(!S.attendance.includes(t)){S.attendance.push(t);award("att-"+t,10);}
+  save();page="home";startApp();}catch(e){showLogin("That username or PIN didn't work. Try again or ask your teacher.");}}
+
+/* ---------- App shell ---------- */
+const NAV=[["home","Home"],["learn","Lesson"],["library","Library"],["analyst","🧠 Analyst"],["explore","🧭 Explore"],["arena","🎮 Challenges"],["portfolio","Portfolio"],["predict","Predictions"],["journal","Journal"],["me","Me"]];
+function startApp(){document.body.classList.toggle("big",!!S.settings.big);document.documentElement.style.setProperty("--accent",S.profile.color);
+ $("#helpBtn").classList.remove("hidden");
+ $("#app").innerHTML=`<div id="top"><div class="brand">📈 Investor Academy</div><nav id="nav"></nav><div id="who"></div></div><div id="main"></div>`;render();if(!S.seenRules2)showRulesTour();else if(window.IA_WHATS_NEW&&S.seenNew!==IA_WHATS_NEW.version)showWhatsNew();}
+function renderTop(){$("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#" class="${page===k?"on":""}" onclick="go('${k}');return false">${l}</a>`).join("");
+ const r=rankOf(S.xp),lo=RANK_XP[r],hi=RANK_XP[r+1]||S.xp,pr=hi>lo?(S.xp-lo)/(hi-lo):1;
+ $("#who").innerHTML=`<span class="av">${S.profile.avatar}</span><div><div><b>${esc(S.profile.name)}</b> · 🔥${streak()}</div><div class="rk" style="font-size:.78rem;color:#cfd8cf">Lv ${r+1} ${RANKS[r]} · ${S.xp} XP</div></div><div class="xpbar"><i style="width:${Math.round(pr*100)}%"></i></div><span id="saveInd"></span><button class="small ghost" style="color:#f3eedf" onclick="logout()">Sign out</button>`;}
+function render(){if(!S)return;checkBadges();renderTop();const m=$("#main");
+ ({home:pHome,learn:pLearn,library:pLibrary,company:pCompany,research:pResearch,portfolio:pPortfolio,trade:pTrade,predict:pPredict,journal:pJournal,me:pMe,analyst:pAnalyst,alesson:pALesson,mystery:pMystery,terminal:pTerminal,explore:pExplore,xitem:pXItem,arena:pArena}[page]||pHome)(m);}
+async function logout(goodbye){await flush();try{localStorage.removeItem("ia2_"+U.u)}catch(e){}const wd=det().wd;S=null;U=null;banner("");
+ if(goodbye){$("#helpBtn").classList.add("hidden");const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
+  $("#app").innerHTML=`<div class="center"><div class="card login" style="max-width:520px;text-align:center"><div style="font-size:3rem">🏆</div><h1>Great work today!</h1><p style="font-size:1.15rem">${wd===4?"See you next week.":"See you tomorrow."}<br>Time for your next class.</p><div class="fb ok">💡 ${esc(tip)}</div></div></div>`;}
+ else showLogin();}
+
+/* ---------- Home ---------- */
+async function pHome(m){const s=nextSession();const pf0=portfolio();
+ m.innerHTML=`<div class="wrap grid g2"><div class="grid" style="align-content:start">
+  <div class="card"><div class="row"><h2 class="sp">Your portfolio</h2><span class="muted" id="pstat">Loading prices…</span></div>
+   <div class="grid g3" id="pnums"></div><div id="chart" style="margin-top:10px"></div></div>
+  <div class="card">${s.s?`<div class="row"><div class="sp"><span class="pill">Week ${wk(s.s.session_no)} · Session ${s.s.session_no}</span><h2 style="margin-top:6px">${esc(s.s.title)}</h2><p class="muted" style="margin:0">${esc(s.s.objective)}</p></div>
+   ${s.locked?`<div class="muted" style="max-width:220px">✅ Today's session is done. The next one opens next class. Use the time in 🎮 Challenges, 🧭 Explore or the 🧠 Analyst Level!</div>`:`<button onclick="go('learn')">${S.sessions[s.s.session_no]?"Continue ▶":"Start ▶"}</button>`}</div>`
+   :`<h2>You're all caught up!</h2><p class="muted">New lessons are on the way. Use this time in 🎮 Challenges, 🧭 Explore, or the Analyst Level.</p>`}</div>
+ </div><div class="grid" style="align-content:start">
+  <div class="card"><h3>What to do today</h3><ol style="margin:0;padding-left:1.2em">
+   <li>Check your portfolio (5 min)</li><li>Today's lesson + quiz (15 min)</li><li>Research a company in the Library (10 min)</li><li>🎮 A Challenge, a trade or a prediction (5 min)</li><li>Write your reflection (5 min)</li></ol></div>
+  <div class="card"><h3>Badges</h3><div class="row">${BADGES.filter(b=>S.badges[b[0]]).map(b=>`<span title="${esc(b[2])}" style="font-size:1.6rem">${b[1]}</span>`).join("")||'<span class="muted">Finish your first session to earn one.</span>'}</div><p style="margin:.5em 0 0"><a href="#" onclick="go('me');return false">See all badges →</a></p></div>
+  <div class="card"><h3>🎟️ Trades left this week</h3><p style="margin:0">💼 Main Portfolio: <b>${tradesLeft("main")}</b> · ⚡ Strategy Lab: <b>${tradesLeft("lab")}</b></p><p class="muted" style="margin:.4em 0 0">Finish a Research Report to earn a bonus trade (${bonusThisWeek()} of ${BONUS_MAX} earned this week). <a href="#" onclick="go('portfolio');return false">My portfolios →</a></p></div>
+  <div class="card"><h3>💡 Tip</h3><p style="margin:0">${esc(TIPS[new Date().getDate()%TIPS.length])}</p></div>
+ </div></div>`;
+ await loadPrices([...Object.keys(S.holdings),"SPY"]);if(page!=="home")return;
+ const pf=portfolio();const spy=priceOf("SPY");if(spy&&!S.spyStart)S.spyStart=spy;
+ const t=today();const h=S.history.find(x=>x.d===t);if(h)h.v=pf.total;else S.history.push({d:t,v:pf.total});S.lastValue=pf.total;save();
+ const bench=S.spyStart&&spy?(spy/S.spyStart-1)*100:null,mine=(pf.total/S.deposits-1)*100;
+ $("#pstat").textContent=QC.SPY?"Prices are delayed":"Prices unavailable right now";
+ $("#pnums").innerHTML=`<div class="stat"><span>Total value</span><b>${money(pf.total)}</b></div>
+  <div class="stat"><span>Today</span><b class="${cls(pf.day)}">${money(pf.day)}</b></div>
+  <div class="stat"><span>Since you started</span><b class="${cls(pf.gain)}">${pct(mine)}</b><span>Market (S&amp;P 500): ${bench==null?"—":pct(bench)}</span></div>`;
+ $("#chart").innerHTML=spark(S.history.map(x=>x.v));}
+function spark(vals){if(vals.length<2)return`<p class="muted" style="margin:0">Your value chart will grow day by day.</p>`;const w=600,h=90,mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+ const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-((v-mn)/r)*(h-8)-4).toFixed(1)}`).join(" ");
+ return`<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:90px"><polyline fill="none" stroke="var(--accent)" stroke-width="3" points="${pts}"/></svg>`;}
+const wk=n=>Math.ceil(n/4);
+function nextSession(){const s=SESS.find(x=>!(S.sessions[x.session_no]||{}).done);const locked=!!s&&S.lastDoneDate===today()&&!S.unlock&&!S.sessions[s.session_no];return{s,locked};}
+
+/* ---------- Lesson player ---------- */
+const STEPS=["Review","Lesson","Activity","Decide","Quiz","Journal","Reflect"];
+const isChal=n=>n%2===0;
+const stepName=(n,i)=>i===5&&isChal(n)?"Challenge":STEPS[i];
+function pLearn(m){const {s,locked}=nextSession();
+ if(!s){m.innerHTML=`<div class="wrap card lcard"><h2>All available sessions are finished 🎉</h2><p>New lessons are coming soon. Try a 🎮 Challenge or the new Analyst Module 2 while you wait.</p><div class="row"><button onclick="go('arena')">🎮 Challenges</button><button class="ghost" onclick="go('analyst')">🧠 Analyst Level</button></div></div>`;return;}
+ if(locked){m.innerHTML=`<div class="wrap card lcard"><h2>✅ You finished today's session</h2><p>Session ${s.session_no} opens next class. Great time to research a company or check your predictions.</p><div class="row"><button onclick="go('library')">Library</button><button class="ghost" onclick="go('predict')">Predictions</button></div></div>`;return;}
+ const n=s.session_no;const st=S.sessions[n]||(S.sessions[n]={step:0,card:0,act:{},quiz:{ans:{}},refl:[]});
+ const head=`<div class="row"><span class="pill">Week ${wk(n)} · Session ${n}</span><b class="sp">${esc(s.title)}</b><span class="muted">${stepName(n,st.step)}</span></div>
+  <div class="steps" style="margin-top:8px">${STEPS.map((x,i)=>`<i class="${i<st.step?"done":i===st.step?"cur":""}"></i>`).join("")}</div>`;
+ const body=[stReview,stLesson,stActivity,stDecide,stQuiz,isChal(n)?stChallenge:stJournal,stReflect][st.step](s,st);
+ m.innerHTML=`<div class="wrap lcard">${head}<div class="card">${body}</div></div>`;wire(s,st);}
+function next(st,xpKey,xp){if(xpKey)award(xpKey,xp);st.step++;save();render();}
+function stReview(s,st){return`<h2>📊 Portfolio check-in</h2><p>${esc(s.review.prompt)}</p><textarea id="rv">${esc(st.review||"")}</textarea><p class="muted">Write at least 5 real words.</p><button id="nx">Next ▶</button>`;}
+function stLesson(s,st){const c=s.lesson[st.card];const last=st.card===s.lesson.length-1;let inner;
+ if(c.kind==="check"){const a=st["chk"+st.card];inner=`<h2>${esc(c.title)}</h2><p>${esc(c.question)}</p>${c.choices.map((x,i)=>`<button class="choice ${a!=null?(i===c.answer?"right":i===a?"wrong":""):""}" data-ck="${i}" ${a!=null?"disabled":""}>${esc(x)}</button>`).join("")}${a!=null?`<div class="fb ${a===c.answer?"ok":"no"}">${a===c.answer?"Correct! ":"Not quite. "}${esc(c.explain)}</div>`:""}`;}
+ else inner=`<p class="muted" style="margin:0">${c.kind==="example"?"Example":"Learn"} · card ${st.card+1} of ${s.lesson.length}</p><h2>${esc(c.title)}</h2><p style="font-size:1.1em">${linkTerms(c.body,c.terms)}</p><p class="muted" style="font-size:.85em">Tip: hover over dotted words for a definition.</p>`;
+ const blocked=c.kind==="check"&&st["chk"+st.card]==null;
+ return inner+`<div class="row" style="margin-top:12px"><button class="ghost" id="bk" ${st.card?"":"disabled"}>◀ Back</button><span class="sp"></span><button id="nx" ${blocked?"disabled":""}>${last?"Go to activity ▶":"Next ▶"}</button></div>`;}
+function stActivity(s,st){const a=s.activity,A=st.act;let h=`<h2>🛠️ ${esc(a.title)}</h2><p>${esc(a.instructions)}</p>`;
+ if(a.kind==="sort"){A.pick=A.pick||{};h+=a.items.map((it,i)=>`<div class="sortitem"><span>${esc(it.text)} ${A.checked?(A.pick[i]===it.bucket?"✅":"❌"):""}</span>${a.buckets.map((b,j)=>`<button class="small ${A.pick[i]===j?"sel":""}" data-sort="${i}:${j}">${esc(b)}</button>`).join("")}</div>`).join("");}
+ if(a.kind==="order"){if(!A.order){A.order=a.items.map((_,i)=>i).sort(()=>Math.random()-.5);}
+  h+=A.order.map((ix,pos)=>`<div class="sortitem"><b>${pos+1}.</b><span>${esc(a.items[ix])} ${A.checked?(ix===pos?"✅":"❌"):""}</span><button class="small" data-mv="${pos}:-1">▲</button><button class="small" data-mv="${pos}:1">▼</button></div>`).join("");}
+ if(a.kind==="allocate"){A.vals=A.vals||{};h+=`<div class="grid g3">${a.fields.map(f=>`<label>${esc(f)} ($)<input type="number" min="0" data-al="${esc(f)}" value="${esc(A.vals[f]??"")}"></label>`).join("")}</div><p>Total: <b id="altot">$0</b> of $${a.total}</p>`;}
+ if(a.kind==="scenario"){h+=a.options.map((o,i)=>`<button class="choice ${A.pick===i?"sel":""}" data-sc="${i}"><b>${esc(o.title)}</b> — ${esc(o.text)}<br><span class="muted">${esc(o.tradeoff)}</span></button>`).join("")+`<label>Why did you choose it? (at least ${a.min_words||15} words)<textarea id="scw">${esc(A.why||"")}</textarea></label>`;}
+ if(a.kind==="calc"){A.vals=A.vals||{};h+=`<table><tr><th></th>${a.columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr>${a.rows.map((r,i)=>`<tr><td>${esc(r.label)}</td>${a.columns.map(c=>{const k=i+"_"+c.id,v=A.vals[k];const ok=A.checked?Math.abs(+v-r.answers[c.id])<=(a.tolerance||0):null;return`<td><input type="number" data-cl="${k}" value="${esc(v??"")}" style="max-width:130px"> ${ok===null?"":ok?"✅":"❌"}</td>`}).join("")}</tr>`).join("")}</table>`;}
+ const fb=A.checked?`<div class="fb ${A.passed?"ok":"no"}">${A.passed?"Great job — you passed!":A.tries>=2?"Look at the ✅ and ❌ marks to see what to fix. You can move on now.":"Some answers need another look. Fix the ❌ ones and check again."}</div>`:"";
+ const canGo=A.passed||(A.tries||0)>=2;
+ return h+fb+`<div class="row" style="margin-top:12px"><button class="ghost" id="chk">Check my work</button><span class="sp"></span><button id="nx" ${canGo?"":"disabled"}>Next ▶</button></div>`;}
+function checkActivity(s,st){const a=s.activity,A=st.act;let ok=false;
+ if(a.kind==="sort"){const c=a.items.filter((it,i)=>A.pick[i]===it.bucket).length;ok=c>=(a.pass||a.items.length);}
+ if(a.kind==="order"){const c=A.order.filter((ix,pos)=>ix===pos).length;ok=c>=(a.pass||a.items.length);}
+ if(a.kind==="allocate"){const sum=a.fields.reduce((t,f)=>t+(+A.vals[f]||0),0);ok=sum===a.total;}
+ if(a.kind==="scenario"){A.why=$("#scw").value;ok=A.pick!=null&&words(A.why)>=(a.min_words||15);}
+ if(a.kind==="calc"){ok=a.rows.every((r,i)=>a.columns.every(c=>Math.abs(+A.vals[i+"_"+c.id]-r.answers[c.id])<=(a.tolerance||0)&&A.vals[i+"_"+c.id]!==""&&A.vals[i+"_"+c.id]!=null));}
+ A.checked=true;A.tries=(A.tries||0)+1;if(ok)A.passed=true;save();render();}
+function stDecide(s,st){const d=s.decide;return`<h2>🤔 Decide</h2><p>${esc(d.question)}</p>${d.options.map((o,i)=>`<button class="choice ${st.decide===i?"sel":""}" data-dc="${i}">${esc(o)}</button>`).join("")}${d.note?`<p class="muted">${esc(d.note)}</p>`:""}<button id="nx" ${st.decide==null?"disabled":""}>Go to quiz ▶</button>`;}
+function stQuiz(s,st){const Q=st.quiz;const done=Q.done;
+ let h=`<h2>📝 Quiz</h2>${done?`<p class="fb ${Q.score>=4?"ok":"no"}">You scored <b>${Q.score} / ${s.quiz.length}</b>.</p>`:""}`;
+ h+=s.quiz.map((q,i)=>{const a=Q.ans[q.id];const right=done?gradeQ(q,a):null;
+  return`<div style="margin:10px 0"><b>${i+1}. ${esc(q.prompt)}</b>${q.kind==="choice"?q.choices.map(c=>`<button class="choice ${done?(c.id===q.key.correct?"right":c.id===a?"wrong":""):a===c.id?"sel":""}" data-qz="${q.id}:${c.id}" ${done?"disabled":""}>${esc(c.text)}</button>`).join(""):`<input data-qt="${q.id}" value="${esc(a||"")}" ${done?"disabled":""}>`}
+  ${done?`<div class="fb ${right?"ok":"no"}">${right?"✅":"❌"} ${esc(q.key.explanation)}${!right&&q.kind==="text"?` (Answer: ${esc(q.key.accept[0])})`:""}</div>`:""}</div>`;}).join("");
+ const all=s.quiz.every(q=>Q.ans[q.id]);
+ return h+(done?`<button id="nx">Go to journal ▶</button>`:`<button id="sub" ${all?"":"disabled"}>Submit quiz</button>`);}
+function gradeQ(q,a){if(!a)return false;if(q.kind==="choice")return a===q.key.correct;const x=String(a).trim().toLowerCase();return q.key.accept.some(t=>x.includes(String(t).toLowerCase()));}
+function stChallenge(s,st){const n=s.session_no;if(!st.chKind)st.chKind=sessionChallenge(n);const [t,d]=sessionChallengeInfo(st.chKind);
+ return`<h2>🎮 Daily Challenge</h2><p>No journal today. Instead, take on today's challenge:</p><div class="card" style="background:#fff"><h2 style="margin:0">${t}</h2><p>${esc(d)}</p>${st.chDone?`<p class="fb ok">✅ Challenge complete!</p>`:`<button id="chgo">Start the challenge ▶</button>`}</div><p class="muted">When you finish, you'll come right back here.</p><button id="nx" ${st.chDone?"":"disabled"}>Next ▶</button>`;}
+function stJournal(s,st){const prompt=typeof s.journal==="string"?s.journal:s.journal.prompt;return`<h2>📓 Journal</h2><p>${esc(prompt)}</p><textarea id="jr" style="min-height:9em">${esc(st.journal||"")}</textarea><p class="muted"><span id="wc">${words(st.journal)}</span> real words · at least 30 · saves automatically</p><button id="nx" ${words(st.journal)>=30?"":"disabled"}>Next ▶</button>`;}
+function stReflect(s,st){const qs=Array.isArray(s.reflection)?s.reflection:s.reflection.questions;return`<h2>🪞 Reflect</h2>${qs.map((q,i)=>`<label><b>${esc(q)}</b><textarea data-rf="${i}" style="min-height:3.5em">${esc(st.refl[i]||"")}</textarea></label>`).join("")}<p class="muted">At least 15 words in total.</p><button id="nx">Finish session ✓</button>`;}
+function wire(s,st){const nx=$("#nx"),n=s.session_no;
+ if(st.step===0){nx.onclick=()=>{st.review=$("#rv").value;if(words(st.review)<5)return toast("Write at least 5 real words.");next(st,`s${n}-rv`,5);};$("#rv").oninput=e=>{st.review=e.target.value;save();};}
+ if(st.step===1){document.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{st["chk"+st.card]=+b.dataset.ck;save();render();});
+  $("#bk").onclick=()=>{st.card--;save();render();};nx.onclick=()=>{if(st.card<s.lesson.length-1){st.card++;save();render();}else next(st,`s${n}-ls`,20);};}
+ if(st.step===2){const A=st.act;$("#chk").onclick=()=>checkActivity(s,st);nx.onclick=()=>next(st,`s${n}-ac`,A.passed?15:5);
+  document.querySelectorAll("[data-sort]").forEach(b=>b.onclick=()=>{const[i,j]=b.dataset.sort.split(":");A.pick[i]=+j;A.checked=false;save();render();});
+  document.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const[p,d]=b.dataset.mv.split(":").map(Number);const q=p+d;if(q<0||q>=A.order.length)return;[A.order[p],A.order[q]]=[A.order[q],A.order[p]];A.checked=false;save();render();});
+  document.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{A.why=$("#scw").value;A.pick=+b.dataset.sc;save();render();});
+  const sw=$("#scw");if(sw)sw.oninput=e=>{A.why=e.target.value;save();};
+  const tot=()=>{const e=$("#altot");if(e)e.textContent="$"+s.activity.fields.reduce((t,f)=>t+(+A.vals[f]||0),0);};tot();
+  document.querySelectorAll("[data-al]").forEach(i=>i.oninput=()=>{A.vals[i.dataset.al]=i.value;tot();save();});
+  document.querySelectorAll("[data-cl]").forEach(i=>i.oninput=()=>{A.vals[i.dataset.cl]=i.value;save();});}
+ if(st.step===3){document.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{st.decide=+b.dataset.dc;save();render();});nx.onclick=()=>next(st,`s${n}-dc`,5);}
+ if(st.step===4){const Q=st.quiz;document.querySelectorAll("[data-qz]").forEach(b=>b.onclick=()=>{const[q,c]=b.dataset.qz.split(":");Q.ans[q]=c;save();render();});
+  document.querySelectorAll("[data-qt]").forEach(i=>i.oninput=()=>{Q.ans[i.dataset.qt]=i.value;save();const sb=$("#sub");if(sb)sb.disabled=!s.quiz.every(q=>Q.ans[q.id]);});
+  const sb=$("#sub");if(sb)sb.onclick=()=>{Q.score=s.quiz.filter(q=>gradeQ(q,Q.ans[q.id])).length;Q.done=true;award(`s${n}-qz`,Q.score*5);save();render();};
+  if(nx)nx.onclick=()=>next(st);}
+ if(st.step===5&&isChal(n)){const g=$("#chgo");if(g)g.onclick=()=>{save();goSessionChallenge(n);};nx.onclick=()=>{if(!st.chDone)return;next(st,`s${n}-ch`,20);};}
+ if(st.step===5&&!isChal(n)){const jp=typeof s.journal==="string"?s.journal:s.journal.prompt;$("#jr").oninput=e=>{st.journal=e.target.value;const w=words(st.journal);$("#wc").textContent=w;nx.disabled=w<30;save();};nx.onclick=()=>{if(words(st.journal)<30)return toast("Write at least 30 real words.");if(!IAQ.relevant(st.journal,jp))return toast("Your journal needs to answer the question. Use ideas from the prompt.");st.journalDone=true;next(st,`s${n}-jr`,20);};}
+ if(st.step===6){document.querySelectorAll("[data-rf]").forEach(t=>t.oninput=()=>{st.refl[+t.dataset.rf]=t.value;save();});
+  nx.onclick=()=>{if(words(st.refl.join(" "))<15)return toast("Write at least 15 real words in total.");{const qs=Array.isArray(s.reflection)?s.reflection:s.reflection.questions;if(!IAQ.relevant(st.refl.join(" "),qs.join(" ")))return toast("Your reflection needs to answer the questions. Use ideas from them.");}st.done=today();S.lastDoneDate=today();S.unlock=false;award(`s${n}-rf`,10);award(`s${n}-done`,10);save();
+   $("#main").innerHTML=`<div class="wrap card lcard" style="text-align:center"><div style="font-size:3rem">🎉</div><h2>Session ${n} complete!</h2><p>Quiz: ${st.quiz.score}/${s.quiz.length}. Now use your time to research a company or check your portfolio.</p><div class="row" style="justify-content:center"><button onclick="go('library')">Library</button><button class="ghost" onclick="go('portfolio')">Portfolio</button></div></div>`;renderTop();};}}
+
+/* ---------- Library / research ---------- */
+function pLibrary(m){const q=(pageArg||"").toLowerCase();const cols=Object.keys(COL_DESC);
+ const base=LIBCOL==="starter"?COS.filter(c=>!c.adv):LIBCOL?COS.filter(c=>c.col===LIBCOL):COS;
+ const list=base.filter(c=>!q||(c.t+" "+c.n+" "+c.sec+" "+c.ind+" "+c.col).toLowerCase().includes(q));const secs=[...new Set(list.map(c=>c.sec))].sort();
+ const chip=(k,l,n)=>`<button class="chip ${LIBCOL===k?"on":""}" data-col="${esc(k)}">${esc(l)} <span style="opacity:.6">${n}</span></button>`;
+ const own=t=>S.holdings[t]||(S.lab&&S.lab.holdings&&S.lab.holdings[t]);
+ m.innerHTML=`<div class="wrap"><div class="row"><h1 class="sp">📚 Company Library</h1><input id="ls" placeholder="Search name, ticker, sector or industry" style="max-width:300px" value="${esc(pageArg||"")}"></div>
+ <div class="chips">${chip("","All",COS.length)}${chip("starter","Starter library",COS.filter(c=>!c.adv).length)}${cols.map(c=>chip(c,c,COS.filter(x=>x.col===c).length)).join("")}</div>
+ ${LIBCOL&&COL_DESC[LIBCOL]?`<p class="fb ok" style="margin-top:0">${esc(COL_DESC[LIBCOL])}</p>`:""}
+ <p class="muted">Research a company (4 questions) before you can buy it. ✅ = researched · 📟 = full Terminal history.</p>
+ ${list.length?"":`<p class="muted">No companies match.</p>`}
+ ${secs.map(sec=>{const cs=list.filter(c=>c.sec===sec);return`<h3 style="margin-top:12px">${esc(sec)} <span class="muted" style="font-size:.85rem">${cs.length}</span></h3><div class="grid g4">${cs.map(c=>`<div class="co card" style="padding:.5em" onclick="go('company','${c.t}')"><span class="ic">${c.ic}</span><div><b>${esc(c.n)}</b><div class="muted" style="font-size:.85rem">${c.t} ${(window.TERMINAL||{})[c.t]?"📟":""} ${S.research[c.t]?"✅":""} ${own(c.t)?"· owned":""}</div></div></div>`).join("")}</div>`}).join("")}</div>`;
+ document.querySelectorAll("[data-col]").forEach(b=>b.onclick=()=>{LIBCOL=b.dataset.col;render();});
+ const i=$("#ls");i.oninput=()=>{pageArg=i.value;const pos=i.selectionStart;render();const j=$("#ls");j.focus();j.setSelectionRange(pos,pos);};}
+async function pCompany(m){const c=COMAP[pageArg];if(!c)return go("library");const r=S.research[c.t];
+ m.innerHTML=`<div class="wrap"><button class="ghost small" onclick="go('library')">◀ Library</button>
+ <div class="grid g2" style="margin-top:10px"><div class="card"><div class="row"><span style="font-size:2.4rem">${c.ic}</span><div class="sp"><h1 style="margin:0">${esc(c.n)}</h1><span class="pill">${c.t}</span> <span class="pill">${esc(c.sec)}</span></div><div class="stat" style="text-align:right"><span>Price</span><b id="cp">…</b><span id="cd"></span></div></div>
+  ${c.adv?`<h3 style="margin-top:12px">The story</h3><p>${esc(c.what)}</p><p><b>Industry:</b> ${esc(c.ind)} · <b>Founded:</b> ${c.yr} · <b>Collection:</b> ${esc(c.col)}</p>
+  <p class="fb ok" style="margin:0">📟 This is an Analyst Level company. Open its Terminal for live key numbers${(window.TERMINAL||{})[c.t]?" and its full history from founding":""}, then use them for your research.</p>`
+  :`<h3 style="margin-top:12px">What it does</h3><p>${esc(c.what)}</p><h3>How it makes money</h3><p>${esc(c.money)}</p>
+  <div class="grid g2"><div><h3>💪 Strengths</h3><p>${esc(c.str)}</p></div><div><h3>⚠️ Risks</h3><p>${esc(c.risk)}</p></div></div>
+  <p><b>Competitors:</b> ${esc(c.comp)}</p><p class="fb ok" style="margin:0">💡 ${esc(c.fact)}</p>`}
+  <button class="ghost" style="margin-top:10px" onclick="go('terminal','${c.t}')">📟 Open Company Terminal${(window.TERMINAL||{})[c.t]?" (full history)":""}</button></div>
+ <div class="grid" style="align-content:start"><div class="card">${r?`<h3>✅ You researched this</h3><p class="muted">Your verdict: <b>${esc(r.verdict)}</b> (${r.d})</p><button class="ghost small" onclick="go('research','${c.t}')">View / edit my research</button>`:`<h3>🔎 Research first</h3><p>Answer 4 questions to unlock buying ${c.t}.</p><button onclick="go('research','${c.t}')">Start research</button>`}</div>
+  <div class="card"><h3>Trade</h3><p class="muted">💼 Main: ${S.holdings[c.t]?S.holdings[c.t].shares+" shares":"none"} · ⚡ Lab: ${S.lab.holdings[c.t]?S.lab.holdings[c.t].shares+" shares":"none"}</p><div class="row"><button ${r?"":"disabled"} onclick="go('trade','${c.t}')">💼 Main Portfolio</button><button class="ghost" ${r?"":"disabled"} onclick="go('trade','lab:${c.t}')">⚡ Strategy Lab</button></div></div></div></div></div>`;
+ const q=await quote(c.t);if(!q||page!=="company")return;$("#cp").textContent=money(q.c);const ch=(q.c/q.pc-1)*100;$("#cd").innerHTML=`<span class="${cls(ch)}">${pct(ch)} today</span>`;}
+const RQ=["What does this company do? (in your own words)","Why might it succeed over the next 5 years?","What risks could hurt it?","Who are its competitors, and what makes this company different?"];
+function pResearch(m){const c=COMAP[pageArg];const r=S.research[c.t]||{a:["","","",""],verdict:""};const dr=S["draft_"+c.t]||r;
+ m.innerHTML=`<div class="wrap lcard"><button class="ghost small" onclick="go('company','${c.t}')">◀ ${esc(c.n)}</button><div class="card" style="margin-top:10px"><h2>🔎 Research: ${c.ic} ${esc(c.n)}</h2><p class="muted">Use the company page${c.adv?" and its Terminal":""}. At least 10 words per answer.</p><p class="fb ok">🎟️ <b>Bonus trade:</b> write at least 2 full sentences for every answer to earn 1 bonus trade (one per company each week, up to ${BONUS_MAX} a week). This week: ${bonusThisWeek()} of ${BONUS_MAX}.</p>
+ ${RQ.map((q,i)=>`<label><b>${i+1}. ${q}</b><textarea data-ra="${i}" style="min-height:3.6em">${esc(dr.a[i]||"")}</textarea></label>`).join("")}
+ <p><b>5. Would you invest in it?</b></p><div class="row">${["Yes","Maybe","No"].map(v=>`<button class="choice ${dr.verdict===v?"sel":""}" style="width:auto" data-rv="${v}">${v}</button>`).join("")}</div>
+ <button id="rsv" style="margin-top:10px">Save research ✓</button></div></div>`;
+ const d=S["draft_"+c.t]=S["draft_"+c.t]||JSON.parse(JSON.stringify(r));
+ document.querySelectorAll("[data-ra]").forEach(t=>t.oninput=()=>{d.a[+t.dataset.ra]=t.value;save();});
+ document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{d.verdict=b.dataset.rv;save();render();});
+ $("#rsv").onclick=()=>{if(d.a.some(x=>words(x)<10))return toast("Each answer needs at least 10 words.");if(!d.verdict)return toast("Choose Yes, Maybe or No.");
+  const prev=S.research[c.t],changed=!prev||prev.a.join("|")!==d.a.join("|"),good=d.a.every(x=>sentences(x)>=2),wkS=weekStart(today()),already=S.bonus.some(b=>b.t===c.t&&b.wk===wkS);
+  S.research[c.t]={a:d.a,verdict:d.verdict,d:today()};delete S["draft_"+c.t];award("rs-"+c.t,25);
+  let msg="Research saved ✓";
+  if(!good)msg="Research saved. Write 2 full sentences per answer to earn a bonus trade.";
+  else if(already)msg="Research saved. You already earned a bonus trade for this company this week.";
+  else if(bonusThisWeek()>=BONUS_MAX)msg="Research saved. You've earned all "+BONUS_MAX+" bonus trades this week!";
+  else if(!changed)msg="Research saved. Update your answers to earn a bonus trade.";
+  else{S.bonus.push({id:Date.now(),t:c.t,wk:wkS,d:today()});msg="🎟️ +1 bonus trade earned!";}
+  save();setTimeout(()=>toast(msg),50);go("company",c.t);};}
+
+/* ---------- Portfolio & trading ---------- */
+async function pPortfolio(m){const k=pageArg==="lab"?"lab":"main",A=ACC(k),R=RULES[k],pre=k==="lab"?"lab:":"";
+ m.innerHTML=`<div class="wrap"><h1>💼 My Portfolios</h1><p class="muted">Loading prices…</p></div>`;
+ await loadPrices([...Object.keys(S.holdings),...Object.keys(S.lab.holdings),"SPY"]);if(page!=="portfolio")return;
+ const pf=portfolio(k),pm=portfolio("main"),pl=portfolio("lab"),rm=(pm.total/S.deposits-1)*100,rl=(pl.total/S.lab.deposits-1)*100,bn=bonusThisWeek();
+ const tabs=["main","lab"].map(x=>`<button class="choice ${x===k?"sel":""}" style="width:auto;margin:0" onclick="go('portfolio','${x}')">${RULES[x].ic} ${RULES[x].name}</button>`).join("");
+ const ideas=Object.keys(S.research).filter(t=>COMAP[t]&&!A.holdings[t]);
+ m.innerHTML=`<div class="wrap"><h1>💼 My Portfolios</h1><div class="row" style="margin:6px 0 12px">${tabs}</div>
+ ${k==="lab"?`<p class="fb ok" style="margin:0 0 12px">⚡ Your bolder portfolio: up to 40% in one company and 10 trades a week. At the end of each unit you'll compare it with your Main Portfolio.</p>`:""}
+ <div class="grid g4">
+  <div class="card stat"><span>Total value</span><b>${money(pf.total)}</b></div><div class="card stat"><span>Cash</span><b>${money(A.cash)}</b></div>
+  <div class="card stat"><span>Today</span><b class="${cls(pf.day)}">${money(pf.day)}</b></div><div class="card stat"><span>Total gain/loss</span><b class="${cls(pf.gain)}">${money(pf.gain)}</b></div></div>
+ <div class="grid g2" style="margin-top:14px">
+  <div class="card"><h3>🎟️ Trades this week</h3><p style="font-size:1.5rem;margin:.1em 0"><b>${tradesLeft(k)}</b> left</p>
+   <p class="muted" style="margin:0">${k==="main"?`${R.base} regular + ${bn} bonus = ${allowThisWeek(k)}`:`${R.base} per week`} · ${usedThisWeek(k)} used · resets Monday</p>
+   ${k==="main"?`<p class="muted" style="margin:.4em 0 0">Earn bonus trades by finishing Research Reports: ${bn} of ${BONUS_MAX} earned this week.</p>`:""}</div>
+  <div class="card"><h3>⚖️ Main vs. Strategy Lab</h3><table><tr><th></th><th>Return</th><th>Trading costs</th></tr>
+   <tr><td>💼 Main</td><td class="${cls(rm)}">${pct(rm)}</td><td>${money(S.fees||0)}</td></tr>
+   <tr><td>⚡ Lab</td><td class="${cls(rl)}">${pct(rl)}</td><td>${money(S.lab.fees||0)}</td></tr></table></div></div>
+ <div class="card" style="margin-top:14px"><h3>Holdings</h3>
+ ${pf.rows.length?`<div style="overflow-x:auto"><table><tr><th>Company</th><th>Shares</th><th>Price</th><th>Value</th><th>Gain/loss</th><th>% of portfolio</th><th></th></tr>${pf.rows.map(r=>`<tr><td>${(COMAP[r.t]||{}).ic||""} <b>${r.t}</b></td><td>${r.shares}</td><td>${money(r.p)}</td><td>${money(r.v)}</td><td class="${cls(r.gain)}">${money(r.gain)}</td><td>${(r.v/pf.total*100).toFixed(1)}%</td><td><button class="small ghost" onclick="go('trade','${pre}${r.t}')">Trade</button></td></tr>`).join("")}</table></div>`:`<p class="muted">Nothing here yet.</p>`}
+ ${ideas.length?`<p style="margin:.8em 0 .3em"><b>Researched companies you can buy:</b></p><div class="row">${ideas.map(t=>`<button class="small ghost" onclick="go('trade','${pre}${t}')">${COMAP[t].ic} ${t}</button>`).join("")}</div>`:`<p class="muted">Research a company in the Library to unlock buying it.</p><button onclick="go('library')">Go to the Library</button>`}</div>
+ <div class="card" style="margin-top:14px"><h3>History of trades</h3>${A.tx.length?`<div style="overflow-x:auto"><table><tr><th>Date</th><th>Action</th><th>Shares</th><th>Price</th><th>Fee</th><th>Why</th></tr>${A.tx.slice().reverse().map(x=>`<tr><td>${x.d}</td><td>${x.side==="buy"?"Bought":"Sold"} ${x.t}</td><td>${x.shares}</td><td>${money(x.price)}</td><td>${x.fee?money(x.fee):"—"}</td><td class="muted">${esc(x.why)}</td></tr>`).join("")}</table></div>`:`<p class="muted">No trades yet.</p>`}</div></div>`;}
+async function pTrade(m){const [k,t]=parseAcc(pageArg),c=COMAP[t];if(!c)return go("library");const A=ACC(k),R=RULES[k],pre=k==="lab"?"lab:":"";
+ m.innerHTML=`<div class="wrap lcard"><p class="muted">Getting price…</p></div>`;
+ await loadPrices([c.t,...Object.keys(A.holdings)]);if(page!=="trade")return;const p=priceOf(c.t),h=A.holdings[c.t],pf=portfolio(k);
+ const left=tradesLeft(k),isEtf=c.sec==="ETF",capPct=Math.round(R.cap*100);
+ const tabs=["main","lab"].map(x=>`<button class="choice ${x===k?"sel":""}" style="width:auto;margin:0" onclick="go('trade','${x==="lab"?"lab:":""}${c.t}')">${RULES[x].ic} ${RULES[x].name}</button>`).join("");
+ const stop=!p?`Price is not available right now, so trading is paused. Try again later.`
+  :left<=0?(k==="main"?`You've used all your Main Portfolio trades this week. Finish a Research Report (2 full sentences per answer) to earn a bonus trade, or use your Strategy Lab. Trades reset on Monday.`:`You've used your ${R.base} Strategy Lab trades this week. They reset on Monday.`)
+  :!S.research[c.t]?`Research this company first.`:"";
+ m.innerHTML=`<div class="wrap lcard"><button class="ghost small" onclick="go('company','${c.t}')">◀ ${esc(c.n)}</button><div class="card" style="margin-top:10px">
+ <h2>${c.ic} Trade ${esc(c.n)} (${c.t})</h2><p class="muted" style="margin:.2em 0">Which portfolio?</p><div class="row" style="margin-bottom:10px">${tabs}</div>
+ ${stop?`<p class="fb no">${stop}</p>`:`
+ <p>Price: <b>${money(p)}</b> · Cash: <b>${money(A.cash)}</b> · You own: <b>${h?h.shares:0}</b> shares · Trades left this week: <b>${left}</b></p>
+ <div class="row"><button class="choice sel" style="width:auto" id="bBuy">Buy</button><button class="choice" style="width:auto" id="bSell" ${h?"":"disabled"}>Sell</button></div>
+ <label>Number of shares<input id="qty" type="number" min="1" step="1" value="1" style="max-width:160px"></label>
+ <p id="tinfo" class="muted"></p>
+ <label><b>Why are you making this trade?</b> (at least 10 words — goes in your journal)<textarea id="why"></textarea></label>
+ <p class="muted">Rules: whole shares only · $${FEE} fee per trade · no more than ${capPct}% of this portfolio in one company${isEtf?" (ETFs are already diversified, so this limit doesn't apply)":""}.</p>
+ <button id="go">Place trade</button>`}</div></div>`;
+ if(stop)return;let side="buy";
+ const maxBuy=()=>{const byCash=Math.max(0,Math.floor((A.cash-FEE)/p));if(isEtf)return byCash;const cap=Math.floor((R.cap*pf.total-(h?h.shares*p:0))/p);return Math.max(0,Math.min(byCash,cap));};
+ const info=()=>{const q=Math.floor(+$("#qty").value||0),cost=q*p;const after=((h?h.shares*p:0)+(side==="buy"?cost:-cost))/pf.total*100;
+  $("#tinfo").textContent=`${side==="buy"?"Total cost":"You receive"}: ${money(side==="buy"?cost+FEE:cost-FEE)} (includes the $${FEE} fee) · After this trade ${c.t} = ${Math.max(0,after).toFixed(1)}% of this portfolio. Max you can buy: ${maxBuy()} shares.`;};
+ $("#bBuy").onclick=()=>{side="buy";$("#bBuy").classList.add("sel");$("#bSell").classList.remove("sel");info();};
+ $("#bSell").onclick=()=>{side="sell";$("#bSell").classList.add("sel");$("#bBuy").classList.remove("sel");info();};
+ $("#qty").oninput=info;info();
+ $("#go").onclick=()=>{const q=Math.floor(+$("#qty").value||0),why=$("#why").value;if(q<1)return toast("Enter at least 1 share.");
+  if(words(why)<10)return toast("Explain your reason in at least 10 words.");
+  if(tradesLeft(k)<=0)return toast("No trades left this week in this portfolio.");
+  if(side==="buy"){if(q*p+FEE>A.cash)return toast(`Not enough cash (remember the $${FEE} fee).`);if(q>maxBuy())return toast(`That would put more than ${capPct}% of this portfolio in one company.`);
+   A.cash-=q*p+FEE;const H=A.holdings[c.t]||(A.holdings[c.t]={shares:0,cost:0,since:today()});H.shares+=q;H.cost+=q*p;}
+  else{if(!h||q>h.shares)return toast("You don't own that many shares.");if(A.cash+q*p<FEE)return toast("Not enough cash to pay the fee.");A.cash+=q*p-FEE;h.cost-=h.cost*(q/h.shares);h.shares-=q;if(!h.shares)delete A.holdings[c.t];}
+  A.fees=(A.fees||0)+FEE;A.tx.push({d:today(),t:c.t,side,shares:q,price:p,fee:FEE,why});save();toast("Trade complete ✓");go("portfolio",k==="lab"?"lab":null);};}
+
+/* ---------- Predictions ---------- */
+async function pPredict(m){const open=S.predictions.filter(p=>!p.refl);
+ m.innerHTML=`<div class="wrap grid g2"><div class="card" style="align-content:start"><h2>🔮 Make a prediction</h2><p class="muted">Which of two companies will do better over the next 2 weeks? You can have up to 3 open predictions.</p>
+ ${open.length>=3?`<p class="fb no">You have 3 open predictions. Wait for one to finish.</p>`:`
+ <div class="grid g2"><label>Company A<select id="pa">${COS.map(c=>`<option value="${c.t}">${c.t} – ${esc(c.n)}</option>`).join("")}</select></label>
+ <label>Company B<select id="pb">${COS.map((c,i)=>`<option value="${c.t}" ${i===1?"selected":""}>${c.t} – ${esc(c.n)}</option>`).join("")}</select></label></div>
+ <label>Which will do better?<select id="pw"><option value="A">Company A</option><option value="B">Company B</option></select></label>
+ <label>Your reasoning (at least 15 words)<textarea id="pr"></textarea></label><button id="pgo" style="margin-top:8px">Save prediction</button>`}</div>
+ <div class="card"><h2>My predictions</h2><div id="plist">${S.predictions.length?"Loading…":'<p class="muted">None yet.</p>'}</div></div></div>`;
+ const pg=$("#pgo");if(pg)pg.onclick=async()=>{const a=$("#pa").value,b=$("#pb").value,r=$("#pr").value;if(a===b)return toast("Pick two different companies.");if(words(r)<15)return toast("Write at least 15 words of reasoning.");
+  const qa=await quote(a),qb=await quote(b);if(!qa||!qb)return toast("Prices aren't available right now. Try again later.");
+  S.predictions.push({id:Date.now(),a,b,pick:$("#pw").value==="A"?a:b,reason:r,d:today(),due:addDays(today(),14),sa:qa.c,sb:qb.c});award("pr-"+S.predictions.length,10);save();render();};
+ if(!S.predictions.length)return;await loadPrices(S.predictions.filter(p=>!p.result).flatMap(p=>[p.a,p.b]));if(page!=="predict")return;
+ S.predictions.forEach(p=>{if(!p.result&&p.due<=today()&&QC[p.a]&&QC[p.b]){const ca=(QC[p.a].c/p.sa-1)*100,cb=(QC[p.b].c/p.sb-1)*100;p.result={ca,cb,win:ca>=cb?p.a:p.b};}});save();
+ $("#plist").innerHTML=S.predictions.slice().reverse().map(p=>`<div class="card" style="margin-bottom:8px;padding:10px"><b>${p.a} vs ${p.b}</b> · you picked <b>${p.pick}</b> <span class="muted">(${p.d})</span>
+  <p class="muted" style="margin:.3em 0">${esc(p.reason)}</p>
+  ${p.result?`<p class="fb ${p.result.win===p.pick?"ok":"no"}">${p.a}: ${pct(p.result.ca)} · ${p.b}: ${pct(p.result.cb)} → ${p.result.win===p.pick?"You were right!":"Not this time — that's how we learn."}</p>
+   ${p.refl?`<p><b>Reflection:</b> ${esc(p.refl)}</p>`:`<label>What happened, and what did you learn? (15+ words)<textarea data-pf="${p.id}"></textarea></label><button class="small" data-ps="${p.id}">Save reflection</button>`}`
+  :`<p class="muted" style="margin:0">Result on ${p.due}. Now: ${p.a} ${QC[p.a]?pct((QC[p.a].c/p.sa-1)*100):"—"} · ${p.b} ${QC[p.b]?pct((QC[p.b].c/p.sb-1)*100):"—"}</p>`}</div>`).join("");
+ document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{const p=S.predictions.find(x=>x.id==b.dataset.ps),t=$(`[data-pf="${p.id}"]`).value;if(words(t)<15)return toast("Write at least 15 words.");p.refl=t;award("pf-"+p.id,15);save();render();});}
+
+/* ---------- Journal ---------- */
+function pJournal(m){const entries=[];
+ SESS.forEach(s=>{const st=S.sessions[s.session_no];if(st&&st.journal)entries.push({d:st.done||"in progress",t:`Session ${s.session_no}: ${s.title}`,x:st.journal});});
+ S.tx.forEach(x=>entries.push({d:x.d,t:`💼 ${x.side==="buy"?"Bought":"Sold"} ${x.shares} ${x.t}`,x:x.why}));
+ (S.lab.tx||[]).forEach(x=>entries.push({d:x.d,t:`⚡ Lab: ${x.side==="buy"?"Bought":"Sold"} ${x.shares} ${x.t}`,x:x.why}));
+ S.notes.forEach(n=>entries.push({d:n.d,t:"My note",x:n.x}));entries.sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+ m.innerHTML=`<div class="wrap grid g2"><div class="card"><h2>📓 My Investment Journal</h2>${entries.length?entries.map(e=>`<div style="border-bottom:1px solid var(--line);padding:.5em 0"><b>${esc(e.t)}</b> <span class="muted">${e.d}</span><p style="margin:.3em 0;white-space:pre-wrap">${esc(e.x)}</p></div>`).join(""):'<p class="muted">Your entries will appear here.</p>'}</div>
+ <div class="card" style="align-content:start"><h3>Add a note</h3><p class="muted">What surprised you? What would you do differently?</p><textarea id="nt"></textarea><button id="ns" style="margin-top:8px">Add to journal</button></div></div>`;
+ $("#ns").onclick=()=>{const x=$("#nt").value;if(words(x)<5)return toast("Write a little more.");S.notes.push({d:today(),x});award("nt-"+S.notes.length,5);save();render();};}
+
+/* ---------- Me ---------- */
+function pMe(m){const P=S.profile;
+ m.innerHTML=`<div class="wrap grid g2"><div class="card"><h2>${P.avatar} My profile</h2>
+ <label>Display name<input id="mn" value="${esc(P.name)}"></label><p><b>Avatar</b></p><div class="avs">${AVATARS.map(a=>`<button class="${P.avatar===a?"sel":""}" data-av="${a}">${a}</button>`).join("")}</div>
+ <p><b>Theme color</b></p><div class="row">${COLORS.map(c=>`<button data-co="${c}" style="background:${c};width:34px;height:34px;padding:0;${P.color===c?"outline:3px solid var(--gold)":""}"></button>`).join("")}</div>
+ <label style="display:block;margin-top:10px">Favorite sector<select id="msec"><option value="">—</option>${[...new Set(COS.map(c=>c.sec))].map(s=>`<option ${P.sector===s?"selected":""}>${esc(s)}</option>`).join("")}</select></label>
+ <label>My investing goal<input id="mg" value="${esc(P.goal)}" placeholder="e.g. Beat the S&P 500 while staying diversified"></label>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="mbig" style="width:auto" ${S.settings.big?"checked":""}> Larger text</label></div>
+ <div class="card"><h2>🏅 Badges</h2><div class="grid g3">${BADGES.map(b=>`<div class="badge ${S.badges[b[0]]?"":"off"}"><div>${b[1]}</div><b>${esc(b[2])}</b><br><span class="muted" style="font-size:.8rem">${esc(b[3])}</span></div>`).join("")}</div>
+ <h3 style="margin-top:12px">Ranks</h3><p class="muted" style="margin:0">${RANKS.map((r,i)=>`${i===rankOf(S.xp)?"<b>":""}${i+1}. ${r} (${RANK_XP[i]} XP)${i===rankOf(S.xp)?"</b>":""}`).join(" · ")}</p></div></div>`;
+ $("#mn").oninput=e=>{P.name=e.target.value;save();renderTop();};$("#mg").oninput=e=>{P.goal=e.target.value;save();};$("#msec").onchange=e=>{P.sector=e.target.value;save();};
+ $("#mbig").onchange=e=>{S.settings.big=e.target.checked;document.body.classList.toggle("big",S.settings.big);save();};
+ document.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{P.avatar=b.dataset.av;save();render();});
+ document.querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>{P.color=b.dataset.co;document.documentElement.style.setProperty("--accent",P.color);save();render();});}
+
+/* ---------- Help ---------- */
+const PAGEHELP={home:"Home shows your portfolio value, today's change, and how you compare to the whole market (the S&P 500). Press Start or Continue to do today's session.",
+ arena:"Challenges are puzzles and games that are not trading. Market Detective uses real stock moves from the past 12 months. Company Showdown compares two real companies with live numbers. Money Math Sprint is 90 seconds of finance math. CEO Challenge lets you run a bike company. Written answers must be real sentences.",
+ learn:"Each session has 7 steps: Review, Lesson cards, Activity, Decide, Quiz, then a Journal (odd sessions) or a Daily Challenge (even sessions), and Reflect. Everything saves by itself — if you sign out, you'll come back to the same spot. One new session opens each class day.",
+ library:"Pick a company to read about it. To buy a company you must research it first: answer 4 questions and choose Yes, Maybe or No.",
+ company:"Read every section, then press Start research. After research you can buy or sell.",research:"Write at least 10 words for each answer in your own words. Use the company page to help. Write 2 full sentences per answer to earn a bonus trade.",
+ portfolio:"You have two portfolios. 💼 Main Portfolio: 8 trades a week plus up to 6 bonus trades from research, max 25% in one company. ⚡ Strategy Lab: $5,000, 10 trades a week, max 40% in one company. Use the buttons at the top to switch. Trades reset every Monday. Every trade costs a $5 fee.",
+ trade:"Choose Main Portfolio or Strategy Lab at the top. Rules: whole shares only, a $5 fee per trade, no more than 25% (Main) or 40% (Lab) in one company. Your trades left this week are shown on the page. Explain every trade — it goes into your journal.",
+ predict:"Pick two companies and predict which will grow more in 2 weeks. When the time is up, see the result and write what you learned. Being wrong is part of learning!",
+ journal:"All your journal writing in one place: session journals, trade reasons and your own notes.",me:"Choose your avatar, color, favorite sector and goal. See your badges and ranks here.",
+ explore:"Explore is always open. Pick a track, then any item. Read, make your choice (or solve the case), take the quick quiz and write your answer. Everything saves by itself, and each finished item earns XP.",
+ xitem:"Work through the steps shown at the top: Read, Decide or Solve, Quiz, Write. In the Time Machine, choose BEFORE you see what happened. In Case Files, guess with as few clues as you can. Your written answer needs the number of words shown.",
+ analyst:"The Analyst Level has harder lessons. Each lesson has 4 parts: Read, Quiz, Boss Question and Journal. Lessons open one after another, and you can do as many as you like. Finish all of Module 1 to unlock the Mystery Company challenge.",
+ alesson:"Read every section and the worked example first. Quiz answers are checked once. For the Boss Question, write your full thinking before you see the model answer, then compare.",
+ mystery:"Match each company to its business using only the clues. Explain every choice in at least 15 words. Clues about margins, debt and inventory are the key.",
+ terminal:"The Company Terminal shows live key numbers from Finnhub, your own price log, and (for some companies) a full history from founding. Answer the analyst questions and write a verdict to file a briefing for +30 XP. Each number has a note explaining what it means."};
+function openHelp(){const d=document.createElement("div");d.className="modal";d.onclick=e=>{if(e.target===d)d.remove();};
+ d.innerHTML=`<div><div class="row"><h2 class="sp">❓ Help</h2><button class="ghost small" id="hx">Close</button></div>
+ <div class="fb ok"><b>This page:</b> ${esc(PAGEHELP[page]||PAGEHELP.home)}</div>
+ <div class="row" style="margin-top:8px"><button class="ghost small" id="hnew">🆕 What's New tour</button><button class="ghost small" id="htut">📚 How-to tutorials</button><button class="ghost small" id="hrules">🎟️ Trading rules tour</button></div>
+ <h3 style="margin-top:14px">📖 Investing dictionary (${GLOSS.length} words)</h3><input id="hs" placeholder="Type a word, like stock or dividend"><div id="hr" style="margin-top:8px"></div>
+ <h3 style="margin-top:14px">Common questions</h3>
+ <p><b>Is this real money?</b> No. It's practice money, but the stock prices are real.</p>
+ <p><b>Why can't I buy a company?</b> You need to research it first, you may have used your trades for this week, you may not have enough cash (remember the $5 fee), or it would be over the limit for one company (25% Main, 40% Lab).</p>
+ <p><b>How do I get more trades?</b> Finish Research Reports with 2 full sentences per answer. Each one earns a bonus trade for your Main Portfolio, up to 6 a week. Trades reset every Monday.</p>
+ <p><b>Why is the next session locked?</b> One new session opens each class day. Use extra time for research and predictions.</p>
+ <p><b>Will I lose my work?</b> No. Everything saves automatically.</p></div>`;
+ document.body.appendChild(d);d.querySelector("#hx").onclick=()=>d.remove();d.querySelector("#hrules").onclick=()=>{d.remove();showRulesTour();};d.querySelector("#hnew").onclick=()=>{d.remove();showWhatsNew();};d.querySelector("#htut").onclick=()=>{d.remove();showTutorials();};
+ const show=()=>{const q=d.querySelector("#hs").value.toLowerCase().trim();const r=(q?GLOSS.filter(g=>g[0].toLowerCase().includes(q)||g[1].toLowerCase().includes(q)):GLOSS.slice(0,6)).slice(0,12);
+  d.querySelector("#hr").innerHTML=r.map(g=>`<p style="margin:.3em 0"><b>${esc(g[0])}</b> — ${esc(g[1])}</p>`).join("")||'<p class="muted">No match.</p>';};
+ d.querySelector("#hs").oninput=show;show();}
+
+/* ---------- New trading rules tour ---------- */
+const TOUR=[
+ {ic:"🚀",h:"You asked, we listened",p:"You said you could have done more today with more trades. That was a fair point. So your trading rules are changing, and you're getting a second portfolio to test your own ideas.",w:["Portfolio","All the investments you own, plus your cash, added together."]},
+ {ic:"🎟️",h:"Your weekly trade budget",p:"Before, you could make 2 trades a day. Now you get <b>8 trades per week</b> in your Main Portfolio, and you can use them on any day you want. Plus, the Strategy Lab gives you 10 more. Your trade counter resets every Monday.",w:["Trade","Buying or selling shares of a company. Buying 10 shares of Apple is one trade."]},
+ {ic:"🔎",h:"Earn bonus trades",p:"Every Research Report you finish earns <b>1 extra trade</b>, up to <b>6 extra each week</b>. To earn it, write at least 2 full sentences for every answer. You can earn one bonus per company each week, so research different companies. Do the work, and you earn more chances to invest.",w:["Research","Learning what a company does, how it makes money, and what could go wrong."]},
+ {ic:"⚡",h:"The Strategy Lab",p:"You now have a second portfolio with <b>$5,000</b> to invest in a bolder style. You can put up to <b>40%</b> of it in one company (your Main Portfolio stays at 25%), and you get <b>10 trades per week</b>. No borrowing money and no crypto. At the end of each unit, you'll compare your two portfolios and figure out which style worked better.",w:["Aggressive investing","Taking bigger risks, hoping for bigger rewards. You can win more, and you can also lose more."]},
+ {ic:"💵",h:"Every trade has a cost",p:"Each trade now costs <b>$5</b>. That sounds small, but it adds up fast: 100 trades would cost $500. Real investors pay hidden costs too, so smart investors make every trade count. Your portfolio page shows how much you've paid. One more change: trades don't earn XP anymore. Research, lessons and journals do.",w:["Fee","Money you pay to make a trade, even if the stock doesn't go up."]},
+ {ic:"🧭",h:"Why we're doing it this way",p:"Some investors trade boldly. Others buy strong companies and hold them for years. Both can win, and both can lose. Instead of being told which way is right, you'll try both and see for yourself.<br><br>One rule everywhere: <b>before every trade, write a sentence explaining why.</b> If you can't explain it, you're not ready yet.",w:["Strategy","Your plan for how you'll invest, and why."]}];
+function showRulesTour(){let i=0;const d=document.createElement("div");d.className="modal";document.body.appendChild(d);
+ const draw=()=>{const s=TOUR[i],last=i===TOUR.length-1;
+  d.innerHTML=`<div style="max-width:560px"><div class="steps" style="display:flex;gap:6px;margin-bottom:14px">${TOUR.map((_,j)=>`<i class="${j<i?"done":j===i?"cur":""}"></i>`).join("")}</div>
+  <div style="font-size:2.6rem">${s.ic}</div><h2>${s.h}</h2><p style="font-size:1.08rem">${s.p}</p>
+  <div class="fb" style="background:#f3ecd8"><b>💡 Word to know: ${esc(s.w[0])}</b><br>${esc(s.w[1])}</div>
+  <div class="row" style="margin-top:16px"><span class="muted sp">${i+1} of ${TOUR.length}</span>${i?`<button class="ghost" id="tb">Back</button>`:""}<button id="tn">${last?"Got it, let's invest!":"Next"}</button></div></div>`;
+  if(i)d.querySelector("#tb").onclick=()=>{i--;draw();};
+  d.querySelector("#tn").onclick=()=>{if(last){d.remove();if(!S.seenRules2){S.seenRules2=today();award("tour-rules2",10);save();}render();}else{i++;draw();}};};
+ draw();}
+
+/* ---------- Class clock ---------- */
+setInterval(()=>{if(!S||!U||!loginAt)return;const t=det();if(!C.CLASS_DAYS.includes(t.wd))return;const [h,mi]=C.CLASS_END.split(":").map(Number),end=h*60+mi;
+ if(t.date!==loginAt.date||loginAt.min>=end)return; // signed in after class — no auto sign-out
+ if(t.min>=end){logout(true);return;}
+ if(t.min>=end-1)banner("1 minute remaining. Please wrap up your session.");
+ else if(t.min>=end-5)banner("Your Investor Academy session will end in 5 minutes. Please finish your work.");},15000);
+
+/* ---------- Teacher ---------- */
+function showTeacherLogin(){$("#app").innerHTML=`<div class="center"><div class="card login"><h1>👨‍🏫 Teacher</h1><label>Teacher password<input id="tp" type="password"></label><br><br><button style="width:100%" id="tgo">Open dashboard</button><p id="tm"></p><p><a href="#" onclick="showLogin();return false" class="muted">◀ Student sign in</a></p></div></div>`;
+ const go2=async()=>{TP=$("#tp").value;try{await teacherLoad();}catch(e){$("#tm").textContent="Wrong password.";$("#tm").className="fb no";}};$("#tgo").onclick=go2;$("#tp").onkeydown=e=>{if(e.key==="Enter")go2();};}
+let TL=[];
+async function teacherLoad(sel){TL=await rpc("ia2_teacher_list",{tp:TP})||[];teacherView(sel);}
+function sumStudent(d){const sess=Object.values(d.sessions||{});const done=sess.filter(x=>x.done).length;const qs=sess.filter(x=>x.quiz&&x.quiz.done);
+ return{done,avg:qs.length?(qs.reduce((t,x)=>t+x.quiz.score,0)/qs.length).toFixed(1):"—",att:(d.attendance||[]).length,xp:d.xp||0,val:d.lastValue||d.cash||0};}
+function teacherView(sel){$("#helpBtn").classList.add("hidden");
+ const st=sel?TL.find(x=>x.username===sel):null;
+ $("#app").innerHTML=`<div id="top"><div class="brand">📈 Investor Academy · Teacher</div><span class="sp"></span><button class="small ghost noprint" style="color:#fff" onclick="window.print()">Print</button><button class="small ghost noprint" style="color:#fff" onclick="teacherLoad()">Refresh</button><button class="small ghost noprint" style="color:#fff" onclick="TP=null;showLogin()">Sign out</button></div><div id="main"><div class="wrap">${st?teacherDetail(st):teacherList()}</div></div>`;
+ if(!st){$("#tadd").onclick=async()=>{const u=$("#tu").value.trim(),p=$("#tpn").value.trim(),n=$("#tn").value.trim();if(!u||!p||!n)return toast("Fill in all three.");
+  await rpc("ia2_teacher_add",{tp:TP,u,p,n});toast("Student saved");teacherLoad();};}
+ else document.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=async()=>{let cmd={type:b.dataset.cmd};
+  if(cmd.type==="cash"){const a=prompt("How much practice cash to add?","1000");if(!a||isNaN(+a))return;cmd.amount=+a;}
+  if(cmd.type==="reset"&&!confirm("Reset this student's Main Portfolio to the starting cash? Lessons and journals are kept."))return;
+  if(cmd.type==="labreset"&&!confirm("Reset this student's Strategy Lab to $5,000? His Main Portfolio is not affected."))return;
+  if(cmd.type==="rmbonus"){cmd.id=b.dataset.id;if(!confirm("Remove this bonus trade?"))return;}
+  await rpc("ia2_teacher_cmd",{tp:TP,u:st.username,cmd});toast("Done — it applies the next time he is online (within a minute if he's signed in).");});}
+function teacherLab(d){const L=d.lab||{holdings:{},tx:[],cash:5000,fees:0},wkS=weekStart(today());
+ const hold=Object.entries(L.holdings||{}).map(([t,h])=>`${t}: ${h.shares} sh (cost ${money(h.cost)})`).join(" · ")||"none";
+ const bon=(d.bonus||[]).slice().reverse();
+ return`<h3>⚡ Strategy Lab</h3><p>Cash: ${money(L.cash||0)} · Trading costs: ${money(L.fees||0)} (Main: ${money(d.fees||0)})</p><p>${esc(hold)}</p>
+ ${(L.tx||[]).map(t=>`<p style="margin:.2em 0">${t.d}: ${t.side} ${t.shares} ${t.t} @ ${money(t.price)} — <i>${esc(t.why)}</i></p>`).join("")||'<p class="muted">No Lab trades yet.</p>'}
+ <h3>🎟️ Bonus trades from research</h3><p class="muted" style="margin:.2em 0">This week: ${bon.filter(b=>b.wk===wkS&&!b.off).length} of ${BONUS_MAX}. Remove one if the report looks rushed (see Research below).</p>
+ ${bon.map(b=>`<p style="margin:.2em 0">${b.d}: ${b.t} ${b.off?'<span class="muted">(removed)</span>':`<button class="small ghost noprint" data-cmd="rmbonus" data-id="${b.id}">Remove</button>`}</p>`).join("")||'<p class="muted">None yet.</p>'}`;}
+
+function teacherList(){return`<h1>Class overview</h1><div class="card"><table><tr><th>Student</th><th>Username / PIN</th><th>Sessions done</th><th>Avg quiz</th><th>Days attended</th><th>Rank</th><th>Portfolio</th><th>Last active</th><th></th></tr>
+ ${TL.map(s=>{const d=s.data||{},x=sumStudent(d);return`<tr><td>${(d.profile||{}).avatar||""} <b>${esc(s.name)}</b></td><td>${esc(s.username)} / ${esc(s.pin)}</td><td>${x.done} / ${SESS.length}</td><td>${x.avg}</td><td>${x.att}</td><td>${RANKS[rankOf(x.xp)]} (${x.xp} XP)</td><td>${money(x.val)}</td><td>${new Date(s.updated_at).toLocaleString()}</td><td><button class="small" onclick="teacherView('${esc(s.username)}')">Open</button></td></tr>`}).join("")||'<tr><td colspan="9" class="muted">No students yet — add one below.</td></tr>'}</table></div>
+ <div class="card noprint" style="margin-top:14px"><h3>Add a student (or change a PIN)</h3><div class="grid g4"><input id="tn" placeholder="Full name"><input id="tu" placeholder="Username (e.g. yosef)"><input id="tpn" placeholder="PIN (e.g. 4821)"><button id="tadd">Save student</button></div></div>`;}
+function teacherDetail(s){const d=s.data||{},x=sumStudent(d);
+ const sessRows=SESS.map(se=>{const st=(d.sessions||{})[se.session_no];if(!st)return"";return`<tr><td>${se.session_no}. ${esc(se.title)}</td><td>${st.done||"step "+(st.step+1)+" of 7"}</td><td>${st.quiz&&st.quiz.done?st.quiz.score+"/"+se.quiz.length:"—"}</td></tr>`;}).join("");
+ const writing=SESS.map(se=>{const st=(d.sessions||{})[se.session_no];if(!st)return"";return`<div style="border-bottom:1px solid var(--line);padding:.5em 0"><b>Session ${se.session_no}: ${esc(se.title)}</b>
+  ${st.review?`<p><i>Review:</i> ${esc(st.review)}</p>`:""}${st.journal?`<p><i>Journal:</i> ${esc(st.journal)}</p>`:""}${(st.refl||[]).filter(Boolean).length?`<p><i>Reflection:</i> ${esc((st.refl||[]).join(" / "))}</p>`:""}</div>`;}).join("");
+ const res=Object.entries(d.research||{}).map(([t,r])=>`<div style="border-bottom:1px solid var(--line);padding:.5em 0"><b>${t}</b> — verdict: ${esc(r.verdict)} (${r.d})<ol style="margin:.3em 0">${r.a.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`).join("")||'<p class="muted">None yet.</p>';
+ const hold=Object.entries(d.holdings||{}).map(([t,h])=>`${t}: ${h.shares} sh (cost ${money(h.cost)})`).join(" · ")||"none";
+ return`<button class="ghost small noprint" onclick="teacherView()">◀ All students</button>
+ <h1 style="margin-top:8px">${(d.profile||{}).avatar||""} ${esc(s.name)} <span class="muted" style="font-size:1rem">${esc((d.profile||{}).goal||"")}</span></h1>
+ <div class="grid g4"><div class="card stat"><span>Sessions done</span><b>${x.done}</b></div><div class="card stat"><span>Average quiz</span><b>${x.avg} / 5</b></div><div class="card stat"><span>Days attended</span><b>${x.att}</b></div><div class="card stat"><span>Rank</span><b style="font-size:1.1rem">${RANKS[rankOf(x.xp)]}</b><span>${x.xp} XP</span></div></div>
+ <div class="card noprint" style="margin-top:12px"><div class="row"><b class="sp">Actions</b><button class="small" data-cmd="cash">Add virtual cash</button><button class="small ghost" data-cmd="unlock">Unlock next session today</button><button class="small ghost" data-cmd="reset" style="color:var(--red)">Reset Main Portfolio</button><button class="small ghost" data-cmd="labreset" style="color:var(--red)">Reset Strategy Lab</button></div></div>
+ <div class="grid g2" style="margin-top:12px"><div class="card"><h3>Sessions & quizzes</h3><table><tr><th>Session</th><th>Finished</th><th>Quiz</th></tr>${sessRows||'<tr><td colspan="3" class="muted">Not started.</td></tr>'}</table></div>
+ <div class="card"><h3>💼 Main Portfolio</h3><p>Value (last seen): <b>${money(x.val)}</b> · Cash: ${money(d.cash||0)}</p><p>${esc(hold)}</p><h3>Trades</h3>${(d.tx||[]).map(t=>`<p style="margin:.2em 0">${t.d}: ${t.side} ${t.shares} ${t.t} @ ${money(t.price)} — <i>${esc(t.why)}</i></p>`).join("")||'<p class="muted">None.</p>'}
+ ${teacherLab(d)}
+ <h3>Predictions</h3>${(d.predictions||[]).map(p=>`<p style="margin:.2em 0">${p.d}: ${p.a} vs ${p.b}, picked ${p.pick}${p.result?` → ${p.result.win===p.pick?"right":"wrong"}`:""}. <i>${esc(p.reason)}</i>${p.refl?` <br>Reflection: ${esc(p.refl)}`:""}</p>`).join("")||'<p class="muted">None.</p>'}
+ <h3>Attendance</h3><p class="muted">${(d.attendance||[]).join(", ")||"—"}</p></div></div>
+ ${teacherAnalyst(d)}${typeof teacherProj==="function"?teacherProj(d):""}${typeof teacherArena==="function"?teacherArena(d):""}${teacherExplore(d)}
+ <div class="card" style="margin-top:12px"><h3>Writing (reviews, journals, reflections)</h3>${writing||'<p class="muted">None yet.</p>'}${(d.notes||[]).map(n=>`<p><i>Note ${n.d}:</i> ${esc(n.x)}</p>`).join("")}</div>
+ <div class="card" style="margin-top:12px"><h3>Research</h3>${res}</div>`;}
+
+showLogin();
+</script>
+</body>
+</html>

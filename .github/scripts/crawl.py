@@ -13,7 +13,10 @@ while q:
         seen[p] = None; print('skip', p, e); continue
     # Netlify serves index.html for unknown paths on some sites; skip those fake hits
     if p != 'index.html' and 'text/html' in ctype and not p.endswith(('.html', '.htm')):
-        seen[p] = None; continue
+        # extensionless link like /teacher -> Netlify serves teacher.html; save it under that name
+        seen[p] = None
+        if '.' not in p.rsplit('/', 1)[-1] and p + '.html' not in seen: q.append(p + '.html')
+        continue
     seen[p] = len(data)
     dest = os.path.join(out, p); os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
     open(dest, 'wb').write(data)
