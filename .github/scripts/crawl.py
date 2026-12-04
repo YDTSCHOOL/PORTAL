@@ -1,7 +1,7 @@
 # Copies a public static site (index.html and every file it references) into a folder.
 import re, sys, os, urllib.request, urllib.parse
 site, out = sys.argv[1].rstrip('/') + '/', sys.argv[2]
-seen, q = {}, ['index.html']
+seen, q = {}, ['index.html'] + sys.argv[3:]   # extra start files can follow the folder name
 pat = re.compile(r'''(?:src|href)\s*=\s*["']([^"'#?]*)|["'`]((?:\.?\.?/)?[A-Za-z0-9_\-/ ()%.]+\.(?:html|js|css|json|png|jpe?g|svg|mp3|wav|ogg|webp|gif|txt|sql|ico|woff2?))["'`]|url\(\s*["']?([^"')]+)''')
 while q:
     p = q.pop(0)
