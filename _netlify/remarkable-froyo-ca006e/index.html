@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Summit: English Language Arts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Summit is a night-only design: the same dark tokens apply in every theme. */
+:root{
+  color-scheme:dark;
+  --night:#070c14; --slate:#0f1926; --ridge:#172536; --line:#2a3c51;
+  --glacier:#9fbccb; --snow:#eaf1f5; --muted:#9db0c0;
+  --gold:#c8a45e; --gold-d:#8f7340; --ok:#7ed3a8; --bad:#ee9a8a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--night:#070c14;--slate:#0f1926;--ridge:#172536;--line:#2a3c51;--glacier:#9fbccb;--snow:#eaf1f5;--muted:#9db0c0;--gold:#c8a45e;--gold-d:#8f7340;--ok:#7ed3a8;--bad:#ee9a8a}
+}
+:root[data-theme="dark"]{--night:#070c14;--slate:#0f1926;--ridge:#172536;--line:#2a3c51;--glacier:#9fbccb;--snow:#eaf1f5;--muted:#9db0c0;--gold:#c8a45e;--gold-d:#8f7340;--ok:#7ed3a8;--bad:#ee9a8a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--night);color:var(--snow);font:400 18px/1.65 'Source Serif 4',Georgia,'Times New Roman',serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.btn,.cond{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:600;letter-spacing:.01em;line-height:1.08;margin:0}
+p{margin:0 0 .9em}
+[hidden]{display:none!important}
+b{font-weight:600}
+#sky,#fx{position:fixed;inset:0;width:100%;height:100%;display:block}
+#sky{z-index:0}
+#fx{z-index:60;pointer-events:none}
+#app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px 36px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#view:focus{outline:none}
+.small{font-size:15px;color:var(--muted)}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.brand{display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;cursor:pointer;text-align:left;padding:0}
+.bname{display:block;font:700 34px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.02em}
+.bsub{display:block;font-size:13px;color:var(--muted);font-style:italic;line-height:1.3}
+.hud{display:flex;align-items:center;gap:10px}
+.nohud .hud{display:none}
+.pts{text-align:right;min-width:112px;margin-right:6px}
+.pts b{display:block;font:700 28px/1 'Barlow Condensed',sans-serif;color:var(--gold)}
+.pts span{font-size:13px;color:var(--muted)}
+.rankbar{height:3px;background:var(--line);margin-top:5px;position:relative}
+.rankbar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .8s ease}
+.ib{width:44px;height:44px;display:grid;place-items:center;background:rgba(15,25,38,.72);border:1px solid var(--line);color:var(--snow);border-radius:3px;cursor:pointer}
+.ib:hover{border-color:var(--glacier)}
+
+/* buttons */
+.btn{font-size:20px;padding:10px 20px;min-height:44px;border-radius:3px;border:1px solid var(--glacier);background:transparent;color:var(--snow);cursor:pointer;transition:background .15s,transform .1s}
+.btn:hover{background:rgba(169,207,226,.13)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#1a1405;font-weight:700}
+.btn.primary:hover{background:#d9b870}
+.btn.sm{font-size:17px;padding:6px 14px;min-height:38px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+
+/* panels */
+.panel{background:rgba(11,20,32,.86);border:1px solid var(--line);border-radius:4px;padding:26px 30px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.panel.key{border-left:3px solid var(--gold)}
+.panel h3{font-size:26px;margin-bottom:10px}
+.panel+.panel{margin-top:18px}
+
+/* welcome */
+.welcome{min-height:62vh;display:flex;align-items:center;padding:30px 0}
+.wl{max-width:660px}
+.wtitle{font-size:clamp(46px,8vw,92px);line-height:.98;font-weight:700;letter-spacing:.005em}
+.wtitle span{display:block}
+.wl1{animation:rise .9s .1s both cubic-bezier(.2,.7,.2,1)}
+.wl2{animation:rise .9s .45s both cubic-bezier(.2,.7,.2,1);color:var(--glacier)}
+.wsub{margin:26px 0;font-size:20px;max-width:56ch;animation:rise .9s .8s both cubic-bezier(.2,.7,.2,1)}
+.nameform{animation:rise .9s 1.1s both cubic-bezier(.2,.7,.2,1)}
+.nameform label{display:block;margin-bottom:8px;color:var(--muted);font-size:16px}
+.nameform .row{display:flex;gap:12px;flex-wrap:wrap}
+input[type=text],input[type=email],input[type=password],textarea{font:inherit;color:var(--snow);background:rgba(7,12,20,.8);border:1px solid var(--line);border-radius:3px;padding:11px 14px}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,textarea:focus{border-color:var(--glacier);outline:none;box-shadow:0 0 0 2px rgba(169,207,226,.25)}
+#nm{flex:1;min-width:200px;font-size:20px}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+/* home */
+.home{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:34px;align-items:start}
+.mapwrap svg{width:100%;height:auto;display:block;max-height:78vh}
+.side{padding-top:10px}
+.greet{color:var(--muted);margin-bottom:6px}
+.camptitle{font-size:clamp(36px,5vw,54px);margin-bottom:10px}
+.tag{font-size:19px;max-width:44ch}
+.meter{height:6px;background:var(--line);margin:20px 0 8px;border-radius:1px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-d),var(--gold));transition:width .8s}
+.stats{display:flex;margin:30px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{flex:1;padding:14px 0;text-align:left}
+.stat+.stat{border-left:1px solid var(--line);padding-left:18px}
+.stat b{display:block;font:700 32px/1.05 'Barlow Condensed',sans-serif;color:var(--gold)}
+.stat span{font-size:14px;color:var(--muted)}
+
+/* map: survey chart */
+.cn{fill:none;stroke:rgba(159,188,203,.13);stroke-width:.7}
+.cnx{fill:none;stroke:rgba(159,188,203,.3);stroke-width:1}
+.tk{stroke:rgba(159,188,203,.45);stroke-width:1}
+.frame{fill:none;stroke:rgba(159,188,203,.5);stroke-width:1}
+.north{fill:none;stroke:rgba(159,188,203,.65);stroke-width:1.2}
+.ntxt{font:600 14px 'Barlow Condensed',sans-serif;fill:#9fbccb;text-anchor:middle}
+.trailbg{fill:none;stroke:rgba(234,241,245,.3);stroke-width:1.4;stroke-dasharray:2 6;stroke-linecap:round}
+.trailfg{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;transition:stroke-dashoffset 1.8s ease}
+.node{cursor:pointer;outline:none}
+.node .core{fill:#0c1722;stroke:#7f95a5;stroke-width:1.5;transition:stroke .2s}
+.node .num{font:600 14px 'Barlow Condensed',sans-serif;fill:var(--snow);text-anchor:middle;dominant-baseline:central}
+.node.locked{cursor:not-allowed}
+.node.locked .core{stroke:#3a4c5f}
+.node.locked .lab,.node.locked .elev{opacity:.45}
+.node.open .core{stroke:var(--glacier)}
+.node.cur .core{stroke:var(--gold);stroke-width:2}
+.node.cur .num{fill:var(--gold)}
+.node.done .core{fill:var(--gold);stroke:var(--gold)}
+.node.placed .core{stroke:#6f8a9a;stroke-dasharray:3 3}
+.node.placed .lab,.node.placed .elev{opacity:.7}
+.node .tick2{fill:none;stroke:#8fa6b4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.node .tick{fill:none;stroke:#14100a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.node .ring{fill:none;stroke:var(--gold);stroke-width:1;opacity:0}
+.node.cur .ring{animation:pulse 3.2s ease-out infinite}
+@keyframes pulse{0%{r:12;opacity:.7}100%{r:27;opacity:0}}
+.node:hover:not(.locked) .core,.node:focus-visible .core{stroke:#fff}
+.lab{font:600 22px 'Barlow Condensed',sans-serif;fill:var(--snow);paint-order:stroke;stroke:#0a1520;stroke-width:4px;stroke-linejoin:round}
+.elev{font:italic 400 14px 'Source Serif 4',serif;fill:var(--muted);paint-order:stroke;stroke:#0a1520;stroke-width:3px;stroke-linejoin:round}
+.mapwrap{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:#0a1520}
+
+/* camp */
+.camphead{display:flex;gap:26px;align-items:center;margin:8px 0 6px;flex-wrap:wrap}
+.camphead h1{font-size:clamp(40px,6vw,64px)}
+.trail{list-style:none;margin:26px 0 0;padding:0;position:relative;max-width:820px}
+.trail::before{content:"";position:absolute;left:15px;top:22px;bottom:22px;width:2px;background:linear-gradient(var(--gold),var(--line))}
+.stop{position:relative;display:grid;grid-template-columns:32px 1fr auto;gap:20px;align-items:center;padding:14px 0}
+.nd{width:32px;height:32px;border-radius:50%;background:var(--night);border:2px solid var(--line);display:grid;place-items:center;position:relative;z-index:1}
+.stop.done .nd{background:var(--gold);border-color:var(--gold)}
+.stop.next .nd{border-color:var(--gold);box-shadow:0 0 0 4px rgba(200,164,94,.18)}
+.stop h3{font-size:26px}
+.stop p{margin:2px 0 0;color:var(--muted);font-size:16px}
+.stop .best{color:var(--gold);margin-top:2px}
+
+/* activities */
+.act{max-width:1040px;margin:0 auto}
+.ahead{display:flex;gap:20px;align-items:center;margin:6px 0 20px;flex-wrap:wrap}
+.ahead h2{font-size:38px}
+.pips{display:flex;gap:6px;margin:0 0 18px;flex-wrap:wrap}
+.p{width:30px;height:5px;background:var(--line);border-radius:1px}
+.p.done{background:var(--gold)}
+.p.cur{background:var(--glacier)}
+.qcount{color:var(--muted);font-size:15px;margin-bottom:8px}
+.sub{font-size:20px;font-style:italic;color:var(--glacier);margin:0 0 14px;max-width:62ch}
+.qtext{font-size:32px;margin-bottom:6px;font-weight:600}
+.opts{display:grid;gap:10px;margin:20px 0 10px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;padding:14px 16px;background:rgba(23,37,54,.75);border:1px solid var(--line);color:var(--snow);border-radius:3px;font:inherit;font-size:18px;line-height:1.45;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--glacier);background:rgba(34,54,76,.9)}
+.ltr{font:700 21px/1.2 'Barlow Condensed',sans-serif;color:var(--gold);min-width:18px}
+.opt.correct{border-color:var(--ok);background:rgba(126,211,168,.14)}
+.opt.wrong{border-color:var(--bad);background:rgba(238,154,138,.12)}
+.opt.dim{opacity:.55}
+.opt.sel{border-color:var(--glacier);background:rgba(34,54,76,.9)}
+.opt[disabled]{cursor:default}
+.fb{min-height:1.7em;margin:10px 0 6px;font-size:17px}
+.fb .ok{color:var(--ok);font-weight:600}
+.fb .no{color:var(--bad);font-weight:600}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.passage{max-height:300px;overflow:auto;font-size:18px;border-left:3px solid var(--gold);padding-left:20px}
+.passage h3{font-size:30px;margin-bottom:10px}
+.passage p{max-width:62ch}
+.copy .word,.word{font:700 38px 'Barlow Condensed',sans-serif;letter-spacing:.03em}
+.word u{text-decoration:none;color:var(--gold);border-bottom:3px solid var(--gold)}
+.lesson p{max-width:64ch}
+.lesson i{color:var(--glacier)}
+
+/* spelling */
+.sentence{font-size:24px;line-height:1.5;margin:18px 0;max-width:30ch}
+.blank{display:inline-block;min-width:4.6em;border-bottom:2px solid var(--gold);transform:translateY(-2px)}
+#spIn{font:600 36px 'Barlow Condensed',sans-serif;letter-spacing:.06em;width:100%;max-width:440px;padding:10px 16px}
+.spkrow{display:flex;gap:12px;flex-wrap:wrap}
+.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.wlist{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 26px}
+.wlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+.wlist .cond{font-size:26px;letter-spacing:.03em}
+
+/* results */
+.res{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center}
+.ring svg{display:block}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--gold);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.3s .2s ease}
+.ring .cnt{font:700 46px 'Barlow Condensed',sans-serif;fill:var(--snow);text-anchor:middle;dominant-baseline:central}
+.res h2{font-size:46px;margin-bottom:8px}
+.review{margin-top:22px}
+.review h3{font-size:24px;margin-bottom:8px}
+.rv{border-top:1px solid var(--line);padding:12px 0}
+.rv .q{font-weight:600}
+.rv .a{color:var(--ok)}
+.seal{width:64px;height:64px;display:block;margin-bottom:10px;fill:none;stroke:var(--gold)}
+.seal .sc{stroke-dasharray:215;stroke-dashoffset:215;animation:draw 1s .1s forwards}
+.seal .sk{stroke-dasharray:46;stroke-dashoffset:46;animation:draw .6s .8s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* writing */
+.wgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+textarea#wTxt{width:100%;min-height:340px;font-size:19px;line-height:1.7;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.chip{border:1px solid var(--line);padding:3px 12px;border-radius:2px;font-size:16px;color:var(--muted)}
+.chip.on{border-color:var(--gold);color:var(--gold)}
+.wstat{display:flex;gap:22px;flex-wrap:wrap;margin:12px 0;font-size:15px;color:var(--muted)}
+.wstat b{color:var(--snow);font-size:19px}
+.chk{display:flex;gap:12px;align-items:flex-start;margin:10px 0;cursor:pointer;font-size:17px;line-height:1.45}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--gold);flex:none}
+
+/* report */
+.tablewrap{overflow-x:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:16px}
+th{font:600 19px 'Barlow Condensed',sans-serif;color:var(--glacier)}
+td.g{color:var(--ok)} td.m{color:var(--gold)} td.l{color:var(--bad)} td.n{color:var(--muted)}
+
+select{font:inherit;color:var(--snow);background:rgba(7,12,20,.85);border:1px solid var(--line);border-radius:3px;padding:9px 12px}
+details.wr{border-top:1px solid var(--line);padding:10px 0}
+details.wr summary{cursor:pointer;font:600 20px 'Barlow Condensed',sans-serif}
+details.wr p{white-space:pre-wrap;max-width:70ch;margin-top:8px}
+.pill{display:inline-block;border:1px solid var(--line);padding:2px 10px;border-radius:2px;font-size:14px;color:var(--muted)}
+.verdict{display:flex;gap:14px;align-items:flex-start;padding:14px 18px;margin:14px 0 6px;border-left:4px solid;border-radius:2px;font-size:18px}
+.verdict svg{flex:none;margin-top:2px}
+.verdict b{display:block;font:600 27px/1.1 'Barlow Condensed',sans-serif}
+.verdict .vb{color:var(--snow);margin-top:4px}
+.verdict.ok{border-color:var(--ok);background:rgba(126,211,168,.12);color:var(--ok)}
+.verdict.no{border-color:var(--bad);background:rgba(238,154,138,.11);color:var(--bad)}
+#spIn.good{border-color:var(--ok);box-shadow:0 0 0 2px rgba(126,211,168,.25)}
+#spIn.bad{border-color:var(--bad);box-shadow:0 0 0 2px rgba(238,154,138,.2)}
+.clue{color:var(--glacier);font-style:italic;font-size:19px;margin:14px 0 0;max-width:46ch}
+.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit;padding:0 0 0 8px}
+/* overlay + dialog */
+.ovl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(4,7,13,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:20px}
+.ovl[hidden]{display:none}
+.ovbox{max-width:480px;text-align:center;background:rgba(11,20,32,.96);border:1px solid var(--gold-d);border-radius:4px;padding:34px 34px 28px;animation:rise .6s both cubic-bezier(.2,.7,.2,1)}
+.ovbox h2{font-size:44px;margin:12px 0 8px}
+.ovact{margin-top:20px}
+dialog{background:#0c1521;color:var(--snow);border:1px solid var(--line);border-radius:4px;padding:26px 30px;width:min(480px,92vw)}
+dialog::backdrop{background:rgba(4,7,13,.75)}
+.dform h2{font-size:34px;margin-bottom:14px}
+.fld{display:block;margin:12px 0;color:var(--muted);font-size:15px}
+.fld input[type=text],.fld input[type=email],.fld input[type=password]{display:block;width:100%;margin-top:4px;color:var(--snow);font-size:17px}
+.fld input[type=range]{display:block;width:100%;accent-color:var(--gold);margin-top:8px}
+.drow{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.foot{margin-top:46px;color:var(--muted);font-size:14px;text-align:center}
+
+@media (min-width:901px){.passage{max-height:calc(100vh - 24px);position:sticky;top:12px}}
+.wgrid .panel+.panel{margin-top:0}
+@media (max-width:900px){
+  .home,.split,.wgrid{grid-template-columns:1fr}
+  .res{grid-template-columns:1fr;gap:18px}
+  .mapwrap svg{max-height:none}
+  .panel{padding:22px 20px}
+  .qtext{font-size:27px}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .bsub{display:none}
+  .pts{min-width:84px}
+  .stop{grid-template-columns:32px 1fr;}
+  .stop .btn{grid-column:2;justify-self:start}
+  .ib{width:40px;height:40px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.seal .sc,.seal .sk{stroke-dashoffset:0}}
+@media print{
+  #sky,#fx,.top,.noprint,.foot{display:none!important}
+  body{background:#fff;color:#000}
+  .panel{background:#fff;border:1px solid #999;color:#000;backdrop-filter:none}
+  th,td{color:#000!important;border-color:#999}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="app">
+  <header class="top nohud" id="top">
+    <button class="brand" data-act="home" aria-label="Back to the mountain map">
+      <svg width="44" height="36" viewBox="0 0 44 36" fill="none" stroke="#c8a45e" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 34 L16 12 L23 22 L30 8 L42 34 Z"/><path d="M30 8 L33.5 15 M16 12 L19 17.5"/><path d="M2 34 H42"/></svg>
+      <span><span class="bname">Summit</span><span class="bsub">English language arts</span></span>
+    </button>
+    <div class="hud">
+      <div class="pts"><b id="ptsNum">0</b><span id="rankName">Trekker</span><div class="rankbar"><i id="rankFill"></i></div></div>
+      <button class="ib" id="sndBtn" data-act="mute" aria-label="Sound on or off"></button>
+      <button class="ib" id="admBtn" data-act="admin" aria-label="Teacher dashboard" hidden></button>
+      <button class="ib" id="repBtn" data-act="report" aria-label="Progress report"></button>
+      <button class="ib" id="setBtn" data-act="settings" aria-label="Settings"></button>
+    </div>
+  </header>
+  <main id="view" tabindex="-1"></main>
+  <footer class="foot">Your progress is saved on this device. <button class="linkbtn" data-act="teacher">Teacher options</button></footer>
+</div>
+<form name="summit-report" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden aria-hidden="true">
+  <input type="hidden" name="form-name" value="summit-report">
+  <input name="bot-field"><input name="subject"><input name="student"><input name="stops"><input name="tamper"><textarea name="report"></textarea>
+</form>
+<dialog id="dlg"></dialog>
+<div class="ovl" id="ovl" hidden></div>
+
+<script>
+"use strict";
+/* ================================================================
+   CONTENT
+   ================================================================ */
+const STOPS=[
+ {k:"spelling",name:"Spelling",desc:"Hear each word, then spell it."},
+ {k:"vocab",name:"Vocabulary",desc:"Work out word meanings from context."},
+ {k:"synant",name:"Synonyms and antonyms",desc:"Match meanings and find opposites."},
+ {k:"conn",name:"Word connections",desc:"Roots, analogies, and how words relate."},
+ {k:"grammar",name:"Grammar",desc:"A short lesson, then practice."},
+ {k:"reading",name:"Reading comprehension",desc:"Read closely, then answer."},
+ {k:"writing",name:"Writing",desc:"Write a piece and check it against your goals."}
+];
+
+const CAMPS=[
+/* ---------------------------------------------------------------- foundation camps */
+{name:"Trailhead",elev:"3,200 ft",tag:"The very start. Short words, clear sentences, and steady footing.",
+ spelling:{rule:"Say the word slowly and write the sounds you hear. A silent e at the end often makes the vowel say its name (rope, hike, stone). Two vowels together can make one sound (trail).",
+  words:[["camp","We set up camp before it got dark."],["tent","The tent kept us dry in the rain."],["rope","He tied the rope to a strong tree."],["hike","Our hike took all morning."],["trail","The trail curved up the hill."],["stone","She picked up a smooth stone from the creek."],["river","The river was cold and fast."],["light","A small light shone in the window."]]},
+ vocab:[
+  ["huge","The mountain looked **huge** next to our small tent.","very big","very small","very old","very cold"],
+  ["tiny","A **tiny** bug crawled across the map.","very small","very loud","very fast","very heavy"],
+  ["quick","Be **quick**. The bus leaves in two minutes.","fast","slow","quiet","late"],
+  ["tired","After the long hike, we were all **tired**.","needing rest","full of energy","very hungry","afraid"],
+  ["brave","The **brave** boy walked into the dark cave first.","not afraid","very tired","very loud","lost"]],
+ synant:[
+  ["syn","big","large","small","dull","cold","Big and large both mean not small."],
+  ["ant","hot","cold","warm","dry","bright","Hot and cold are opposites."],
+  ["syn","quick","fast","slow","late","loud","Quick and fast both mean not slow."],
+  ["ant","up","down","over","high","out","Up and down are opposites."],
+  ["syn","happy","glad","sad","tired","angry","Happy and glad mean nearly the same thing."],
+  ["ant","full","empty","heavy","round","thick","Full and empty are opposites."]],
+ conn:[
+  ["Which word does NOT belong: red, blue, green, chair?","chair","red","blue","green","Red, blue, and green are colors. A chair is not."],
+  ["Day is to night as up is to ___.","down","over","high","Day and night are opposites. Up and down are opposites too."],
+  ["Which word can follow “camp” to make a new word?","fire","rain","dog","Camp plus fire makes campfire."],
+  ["Which word belongs with “jump”?","jumping","jam","just","pump","Jumping comes from the word jump."],
+  ["A pencil, a pen, and a marker are all things you use to ___.","write","eat","sleep","They all make marks on paper."]],
+ grammar:{lesson:"<p>A <b>sentence</b> tells a whole idea. It starts with a capital letter and ends with a period (.), a question mark (?), or an exclamation point (!).</p><p>A <b>noun</b> names a person, a place, or a thing. A <b>verb</b> is an action word, like run, jump, or climb.</p>",
+  items:[
+  ["Which is a complete sentence?","The dog ran home.","ran home","The big dog","Under the tree","A sentence tells who and what happened. Only the first one does both."],
+  ["Which word is a noun? “The boy ran fast.”","boy","ran","fast","the","Boy names a person, so it is a noun."],
+  ["Which sentence is written correctly?","We went to the lake.","we went to the lake","We went to the lake","we Went to the lake.","It starts with a capital letter and ends with a period."],
+  ["Which end mark belongs here? “Can you help me__”","?",".","!",",","This sentence asks a question, so it ends with a question mark."],
+  ["Which word is the action word? “Birds fly over the lake.”","fly","birds","over","lake","Fly shows what the birds do."]]},
+ reading:{title:"The Compass",
+  text:["Marcus packed his bag for the camping trip. He put in a map, a flashlight, and a compass. The compass was old, but it still worked.","On the second day, Marcus walked too far from camp. The trees all looked the same. He took out his compass. The needle pointed north. Marcus remembered that the camp was south. He walked that way and found his friends. “Good thing I brought it,” he said."],
+  qs:[
+  ["What is this story mostly about?","A boy used a compass to find his way back.","A boy lost his bag.","Trees that all look the same.","A broken flashlight.","Marcus got lost and used his compass to find camp."],
+  ["What did Marcus pack?","A map, a flashlight, and a compass","A tent and a boat","Only food and water","A radio and a rope","The story says he put in a map, a flashlight, and a compass."],
+  ["Which way was the camp?","South","North","East","West","Marcus remembered that the camp was south."],
+  ["Why was Marcus glad he brought the compass?","It helped him find his way back.","It was a gift.","It was very heavy.","It was broken.","The compass pointed north, so he knew to walk south."]]},
+ writing:{prompt:"Write about something you like to do outside. Write at least three sentences. Tell what you do, where you do it, and why you like it.",min:20,
+  targets:["huge","tiny","quick","tired","brave"],
+  checks:["Every sentence starts with a capital letter.","Every sentence ends with a period, question mark, or exclamation point.","I wrote about what, where, and why.","I read it out loud once."]}
+},
+{name:"Foothills",elev:"4,300 ft",tag:"Building up. Everyday words, endings, and longer sentences.",
+ spelling:{rule:"Some very common words do not follow the usual rules, so you learn them by heart. Look at the word, say it in parts, cover it, and write it.",
+  words:[["because","We stayed inside because it was raining."],["friend","My friend carried the heavy bag for me."],["people","Many people came to watch the game."],["again","He read the page again to be sure."],["every","We practice every day after school."],["before","Wash your hands before you eat."],["water","Bring plenty of water on the hike."],["thought","I thought the trail was shorter."]]},
+ vocab:[
+  ["gentle","The coach spoke in a **gentle** voice to calm the team.","soft and kind","rough and loud","quick and angry","cold and hard"],
+  ["protect","Helmets **protect** your head.","keep safe","break","hide","wash"],
+  ["unusual","A snowstorm in June is **unusual**.","not common","very cold","expected","pretty"],
+  ["discover","Explorers hoped to **discover** a new path.","find for the first time","forget","build","lose"],
+  ["difficult","The math problem was **difficult**.","hard to do","easy to do","very short","funny"]],
+ synant:[
+  ["syn","gentle","soft","rough","loud","heavy","Gentle and soft both describe a kind, light touch."],
+  ["ant","strong","weak","tough","mighty","huge","Strong and weak are opposites."],
+  ["syn","protect","guard","break","lose","hide","To protect something is to guard it."],
+  ["ant","difficult","easy","hard","long","tall","Difficult and easy are opposites."],
+  ["syn","unusual","strange","common","simple","quiet","Unusual and strange both mean not ordinary."],
+  ["ant","careful","careless","gentle","slow","quiet","Careful and careless are opposites."]],
+ conn:[
+  ["The prefix un- means “not.” What does “unhappy” mean?","not happy","very happy","happy again","happy before","Un- means not, so unhappy means not happy."],
+  ["The prefix re- means “again.” What does “rewrite” mean?","write again","write first","not write","write less","Re- means again."],
+  ["The ending -less means “without.” What does “careless” mean?","without care","full of care","more care","care again","Careless means without care."],
+  ["Cold is to winter as hot is to ___.","summer","fall","rain","night","Winter is the cold season. Summer is the hot season."],
+  ["Which word does NOT belong: hammer, wrench, screwdriver, banana?","banana","hammer","wrench","screwdriver","The first three are tools. A banana is a food."]],
+ grammar:{lesson:"<p>A <b>noun</b> names a person, place, or thing. A <b>verb</b> shows action. An <b>adjective</b> describes a noun: a <i>tall</i> tree.</p><p>Use <b>commas</b> between items in a list. Most nouns add -s to mean more than one. Nouns that end in x, s, ch, or sh add -es.</p>",
+  items:[
+  ["Which word is an adjective? “The cold wind blew.”","cold","wind","blew","the","Cold describes the wind."],
+  ["Which sentence uses commas correctly?","We saw bears, deer, and foxes.","We saw, bears deer and foxes.","We saw bears deer, and, foxes.","We, saw bears, deer and foxes.","Commas separate the items in a list."],
+  ["Choose the plural: one box, two ___","boxes","boxs","boxies","box","Words that end in x add -es."],
+  ["Choose the correct verb: Yesterday we ___ to the lake.","walked","walk","walking","will walk","Yesterday means the action already happened."],
+  ["Which sentence is written correctly?","Where is my jacket?","where is my jacket.","Where is my jacket.","where is my Jacket?","It starts with a capital letter and a question ends with a question mark."]]},
+ reading:{title:"Fixing the Fence",
+  text:["Every fall, Daniel helps his uncle fix the fence around the farm. It is hard work, but Daniel does not mind. His uncle shows him how to hold the hammer and how to measure the boards.","This year, a storm knocked down a long part of the fence. The cows could get out! Daniel and his uncle worked all morning. By lunch, the fence stood straight again.","“You work well,” said his uncle. Daniel smiled. He felt proud of what they had built together."],
+  qs:[
+  ["What is the passage mostly about?","Daniel and his uncle fixing a fence after a storm","How to raise cows","A boy who does not like work","A farm that was sold","The passage follows the two of them repairing the fence."],
+  ["What knocked down part of the fence?","A storm","Some cows","A truck","A flood","The second paragraph says a storm knocked it down."],
+  ["How did Daniel feel at the end?","Proud","Bored","Angry","Scared","He smiled and felt proud of what they built."],
+  ["In the passage, “measure” most nearly means ___.","find the size of","break apart","paint over","carry away","Daniel learns to find how long the boards are."]]},
+ writing:{prompt:"Write about a time you helped someone. Tell what you did and how it felt. Write at least five sentences.",min:35,
+  targets:["gentle","protect","unusual","discover","difficult"],
+  checks:["I used capital letters and end marks correctly.","I told what happened in order.","I told how I felt.","I read it out loud and fixed one mistake."]}
+},
+/* ---------------------------------------------------------------- 1 */
+{name:"Base Camp",elev:"5,400 ft",tag:"Solid footing. Build the habits everything else rests on.",
+ spelling:{rule:"Short vowels stay short before ck, dge, and consonant blends. A silent e at the end of a word makes the vowel before it say its name.",
+  words:[["bridge","The old bridge across the creek was made of heavy timber."],["thick","A thick fog hid the trail from view."],["shelf","He placed the compass on the top shelf."],["crash","We heard the crash of a falling branch."],["stripe","A single white stripe ran down the middle of the flag."],["fence","The fence kept the sheep inside the field."],["simple","The directions were simple, so everyone understood them."],["window","Frost covered the window all morning."]]},
+ vocab:[
+  ["sturdy","The **sturdy** table did not wobble, even when four people leaned on it.","strong and solid","light and thin","bright and colorful","old and broken"],
+  ["scarce","Food was **scarce** in the mountains, so the hikers shared carefully.","hard to find; not enough","easy to cook","very tasty","stored in boxes"],
+  ["rapid","The river’s **rapid** current carried the log downstream in seconds.","very fast","slow and calm","wide and deep","cold and clear"],
+  ["ancient","The **ancient** stone wall had stood for more than two thousand years.","very old","newly built","tall and narrow","hidden from view"],
+  ["damp","The **damp** firewood would not light.","slightly wet","very dry","extremely hot","freshly cut"]],
+ synant:[
+  ["syn","begin","start","finish","pause","hide","Begin and start both mean to get something going."],
+  ["ant","ancient","modern","old","ruined","quiet","Ancient means very old. The opposite is modern."],
+  ["syn","quiet","silent","loud","busy","bright","Quiet and silent both describe a lack of noise."],
+  ["ant","difficult","easy","hard","long","heavy","Difficult means hard to do. The opposite is easy."],
+  ["syn","rapid","swift","slow","steady","narrow","Rapid and swift both mean moving fast."],
+  ["ant","sturdy","fragile","strong","solid","thick","Sturdy means strongly built. The opposite is fragile, or easily broken."]],
+ conn:[
+  ["Which word does NOT belong with the others: hammer, saw, drill, pillow?","pillow","hammer","saw","drill","Hammers, saws, and drills are tools. A pillow is not."],
+  ["Hot is to boiling as cold is to ___.","freezing","mild","cool","damp","Boiling is extremely hot, and freezing is extremely cold."],
+  ["Which word can follow “base” to make a new word?","ball","rain","tent","Base plus ball makes baseball."],
+  ["Which word belongs to the same word family as “walk”?","walking","wall","wink","talk","Walking, walked, and walker all grow from the base word walk."],
+  ["Thunder goes with lightning the way waves go with ___.","ocean","desert","kitchen","Thunder and lightning belong to a storm. Waves belong to the ocean."]],
+ grammar:{lesson:"<p>A complete sentence has two parts: a <b>subject</b> (who or what the sentence is about) and a <b>predicate</b> (what the subject does or is). A group of words missing one of these parts is a <b>fragment</b>.</p><p><b>Nouns</b> name people, places, and things. <b>Verbs</b> show action or being. Every sentence begins with a capital letter and ends with a period, question mark, or exclamation point.</p>",
+  items:[
+  ["Which group of words is a complete sentence?","The hikers climbed the steep hill.","Climbing the steep hill.","The steep hill behind us.","Because the hikers were tired.","Only the first has a subject (the hikers) and a predicate (climbed the steep hill)."],
+  ["Which word is the verb in this sentence? “The guide opened the map.”","opened","guide","map","the","Opened is the action word."],
+  ["Which sentence is written correctly?","We visited Denver in July.","we visited denver in july.","We visited denver in July.","We visited Denver in july.","The first word, the city, and the month all need capital letters."],
+  ["Which end mark belongs here? “Where did you put the rope__”","?",".","!",",","A direct question ends with a question mark."],
+  ["Which word names a place? “The tent stood near the lake.”","lake","tent","stood","near","A lake is a place. A tent is a thing."]]},
+ reading:{title:"The Keeper of Grey Point",
+  text:["For thirty years, Mr. Alvarez kept the lighthouse at Grey Point. Every evening before sunset he climbed the ninety-two steps to the top, polished the great glass lens, and lit the lamp. Ships far out on the lake relied on that beam to find the safe channel between the rocks.","One night in November, a heavy fog rolled in so thick that the lamp seemed to disappear. Mr. Alvarez knew the light alone would not be enough. He rang the fog bell every thirty seconds until dawn, and his arm ached long before morning.","At sunrise, three freighters anchored safely in the bay. The captain of the first ship waved from the deck. Mr. Alvarez, too tired to wave back, simply nodded and went to bed, proud of a night’s work that no one would ever write about."],
+  qs:[
+  ["What is the main idea of the passage?","A lighthouse keeper worked through a foggy night to keep ships safe.","Fog is common on the lake in November.","Lighthouses are no longer needed.","Freighters are larger than most ships.","The passage is about what Mr. Alvarez did to protect the ships."],
+  ["Why did Mr. Alvarez ring the fog bell?","The fog was too thick for the light to be seen clearly.","The lamp had broken.","He wanted to wake the captain.","It was part of a holiday.","The text says the light alone would not be enough in the fog."],
+  ["What can you infer about Mr. Alvarez from the ending?","He took pride in his work even without praise.","He disliked ship captains.","He was angry about the fog.","He planned to quit.","He was proud even though no one would write about his work."],
+  ["In the passage, “relied on” most nearly means ___.","depended on","argued with","waited for","looked away from","The ships needed the beam to find the safe channel, so they depended on it."]]},
+ writing:{prompt:"Describe a place where you feel calm and focused. Write at least five sentences. Use sense details: what you see, hear, and feel.",min:40,
+  targets:["sturdy","ancient","scarce","rapid","damp"],
+  checks:["Every sentence begins with a capital letter and ends with a period, question mark, or exclamation point.","Every sentence has a subject and a predicate. There are no fragments.","I used at least two sense details.","I read my writing out loud once."]}
+},
+/* ---------------------------------------------------------------- 2 */
+{name:"Lower Slopes",elev:"7,200 ft",tag:"Find your pace. Patterns, plurals, and words that describe.",
+ spelling:{rule:"Add -es to words ending in s, x, z, ch, or sh. When a word ends in a consonant plus y, change the y to i and add -es. In short words, double the last consonant before -ing or -ed.",
+  words:[["families","Two families shared one tent during the storm."],["churches","The small town had three old churches."],["stories","At night the guide told stories about the mountain."],["boxes","We packed the supplies into six wooden boxes."],["running","The stream was running faster after the rain."],["stopped","The train stopped at the edge of the canyon."],["planning","They spent a week planning the route."],["studies","He studies the stars every clear night."]]},
+ vocab:[
+  ["reluctant","Jonah was **reluctant** to cross the narrow log, so he tested it twice first.","unwilling or hesitant","excited and eager","angry and loud","tired and slow"],
+  ["abundant","Wild berries were **abundant** along the trail, so we never went hungry.","plentiful","rare","bitter","hidden"],
+  ["fragile","The glass instruments were **fragile**, so they were wrapped in thick blankets.","easily broken","very heavy","very old","brightly colored"],
+  ["hazard","Loose rock is a serious **hazard** for climbers.","a danger","a reward","a guide","a shortcut"],
+  ["vast","A **vast** desert stretched in every direction.","extremely large","very hot","quite narrow","dangerously steep"]],
+ synant:[
+  ["syn","reluctant","unwilling","eager","curious","tired","Reluctant means not wanting to do something, just like unwilling."],
+  ["ant","abundant","scarce","plentiful","heavy","fresh","Abundant means plentiful. The opposite is scarce."],
+  ["syn","vast","enormous","tiny","crowded","flat","Vast and enormous both mean extremely large."],
+  ["syn","hazard","danger","treasure","path","habit","A hazard is a danger."],
+  ["ant","cautious","reckless","careful","quiet","patient","Cautious means careful. The opposite is reckless."],
+  ["syn","fragile","delicate","mighty","bright","loose","Fragile and delicate both describe things that break easily."]],
+ conn:[
+  ["A pilot steers an airplane. A captain steers a ___.","ship","map","storm","crew","Pilot is to airplane as captain is to ship."],
+  ["Which word does NOT belong: gallop, sprint, dash, crawl?","crawl","gallop","sprint","dash","Gallop, sprint, and dash all mean to move fast. Crawl is slow."],
+  ["Which word is a form of the word “create”?","creation","creak","crate","cream","Creation comes directly from create."],
+  ["Which word does NOT belong: granite, marble, limestone, bamboo?","bamboo","granite","marble","limestone","The first three are types of rock. Bamboo is a plant."],
+  ["Which pair of words are opposites?","ascend / descend","climb / rise","steep / sharp","trail / path","To ascend is to go up, and to descend is to go down."]],
+ grammar:{lesson:"<p><b>Adjectives</b> describe nouns: a <i>steep</i> trail. <b>Adverbs</b> describe verbs, adjectives, or other adverbs, and often end in -ly: climbed <i>carefully</i>.</p><p><b>Apostrophes</b> show ownership. One dog: the <i>dog’s</i> bone. Two dogs: the <i>dogs’</i> bones. Never use an apostrophe just to make a plural.</p><p>Use <b>commas</b> to separate three or more items in a series: ropes, boots, and gloves.</p>",
+  items:[
+  ["Choose the correct word: She climbed ___ along the ledge.","carefully","careful","care","carefuller","Climbed is a verb, so it needs an adverb to tell how."],
+  ["Which sentence uses an apostrophe correctly?","The guide’s backpack was heavy.","The guides backpack was heavy.","The guide’s backpacks’ was heavy.","The guide backpack’s was heavy.","One guide owns the backpack, so the apostrophe goes before the s."],
+  ["Which sentence uses commas correctly?","We packed rope, water, and snacks.","We packed, rope water and snacks.","We packed rope water, and, snacks.","We, packed rope, water and snacks.","Commas separate the items in the list."],
+  ["Choose the correct verb: Yesterday the group ___ the first ridge.","crossed","cross","will cross","crossing","Yesterday signals the past tense."],
+  ["Which word describes the noun “lake”? “A frozen lake glittered below.”","frozen","glittered","below","lake","Frozen tells what kind of lake it is."]]},
+ reading:{title:"Cutting the Ice",
+  text:["Before electric refrigerators filled American kitchens, families kept food cold with blocks of ice. That ice did not come from a factory. It came from frozen lakes, and in the northern states, cutting it was a winter job that employed whole towns.","The work began when the ice was about a foot thick. Crews first cleared away the snow, since snow acts like a blanket and slows freezing. Then a horse pulled a sharp plow across the surface, scoring deep lines in a grid. Workers followed with long saws and broke the ice into heavy blocks.","The blocks were guided along a channel of open water to the shore, then hauled up a ramp into an icehouse. Inside, thick layers of sawdust covered the ice. Sawdust was cheap, plentiful near lumber towns, and an excellent insulator. Packed well, the ice could last through the summer, ready to be delivered by wagon to homes and shops."],
+  qs:[
+  ["Which sentence best states the main idea?","Before refrigerators, people harvested lake ice in winter and stored it to use all year.","Horses were the strongest animals on northern farms.","Sawdust was the only way to keep food cold.","Lakes freeze faster when covered in snow.","The whole passage explains how ice was cut, stored, and delivered."],
+  ["Why did workers clear the snow off the ice first?","Snow slows the freezing of the ice below.","Snow made the blocks too heavy to lift.","Snow melts and floods the icehouse.","Horses could not walk on snow.","The passage says snow acts like a blanket and slows freezing."],
+  ["According to the passage, why was sawdust used in icehouses?","It was cheap, easy to get, and insulated the ice.","It made the ice freeze harder.","It was the lightest material available.","It kept the blocks from sliding.","The passage calls sawdust cheap, plentiful, and an excellent insulator."],
+  ["As used in paragraph 2, “scoring” most nearly means ___.","cutting marks into","winning points in","painting lines on","melting holes in","The horse-drawn plow cut deep lines into the ice."]]},
+ writing:{prompt:"Write about a time when something did not go as planned. Tell what happened in order. Write at least eight sentences.",min:70,
+  targets:["reluctant","abundant","fragile","hazard","vast"],
+  checks:["I kept all my verbs in the same tense (past).","I used at least two adverbs, such as quickly or carefully.","I used commas in at least one list.","I showed time order with words like first, next, then, and finally.","I read it aloud and fixed anything that sounded wrong."]}
+},
+/* ---------------------------------------------------------------- 3 */
+{name:"Treeline",elev:"9,800 ft",tag:"Where the trees thin out. Prefixes, suffixes, and sharper sentences.",
+ spelling:{rule:"I before e, except after c, or when it sounds like ay, as in neighbor and weigh. There are exceptions, so learn them as a group.",
+  words:[["receive","Each hiker will receive a map at the gate."],["believe","I believe the weather will clear by noon."],["neighbor","Our neighbor lent us a heavy rope."],["weight","The weight of the pack pressed on his shoulders."],["achieve","It takes patience to achieve a difficult goal."],["ceiling","The cave ceiling dripped with cold water."],["foreign","She heard a foreign language at the train station."],["height","The height of the cliff made him dizzy."]]},
+ vocab:[
+  ["resilient","After each setback, the team proved **resilient** and tried again.","able to recover quickly","easily discouraged","unusually quiet","careless with details"],
+  ["meticulous","The mapmaker was **meticulous**, checking every measurement twice.","extremely careful about details","quick to anger","fond of travel","unsure of the way"],
+  ["dwindle","As the storm continued, our supply of firewood began to **dwindle**.","become smaller in amount","grow larger","catch fire","freeze solid"],
+  ["inevitable","With the river rising, a flood seemed **inevitable**.","certain to happen","easy to prevent","unlikely to occur","hard to see"],
+  ["endure","Explorers had to **endure** weeks of freezing wind.","continue through hardship","avoid completely","enjoy fully","record carefully"]],
+ synant:[
+  ["syn","resilient","tough","fragile","careless","calm","Resilient and tough both describe something that can handle stress."],
+  ["ant","dwindle","increase","shrink","fade","vanish","To dwindle is to shrink. The opposite is to increase."],
+  ["ant","meticulous","careless","careful","precise","thorough","Meticulous means very careful. The opposite is careless."],
+  ["syn","inevitable","unavoidable","unlikely","uncertain","unusual","Inevitable and unavoidable both mean certain to happen."],
+  ["syn","endure","withstand","abandon","forget","admire","To endure hardship is to withstand it."],
+  ["ant","generous","stingy","kind","giving","cheerful","Generous means willing to give. The opposite is stingy."]],
+ conn:[
+  ["The prefix dis- in “disagree” means ___.","not or the opposite of","again","before","too much","Disagree means to not agree."],
+  ["What does the suffix -less mean in “fearless”?","without","full of","more","able to be","Fearless means without fear."],
+  ["Which word means “able to be believed”?","believable","believer","believing","unbelieved","The suffix -able means able to be."],
+  ["All of these describe a person who avoids spending money. Which has the most positive feeling?","thrifty","cheap","stingy","tight","Thrifty sounds like a good quality. The others sound like criticism."],
+  ["Which word is the opposite of “regular”?","irregular","unregular","disregular","misregular","The prefix ir- is used before words that start with r."]],
+ grammar:{lesson:"<p>A <b>compound sentence</b> joins two complete thoughts with a comma and a conjunction: <i>The trail was steep, but the view was worth it.</i></p><p><b>Subject-verb agreement:</b> a singular subject takes a singular verb. Ignore phrases that come between them: <i>The group of hikers is late.</i></p><p><b>Its</b> means belonging to it. <b>It’s</b> means it is. <b>Their</b> shows ownership, <b>there</b> shows place, and <b>they’re</b> means they are.</p>",
+  items:[
+  ["Choose the correct verb: The box of supplies ___ at the camp.","is","are","were","been","The subject is box, which is singular. “Of supplies” does not change that."],
+  ["Which sentence is punctuated correctly?","The wind howled, and the tent shook.","The wind howled and, the tent shook.","The wind howled the tent shook.","The wind howled, the tent shook.","Two complete thoughts need a comma and a conjunction. The last choice is a comma splice."],
+  ["Choose the correct word: The eagle guarded ___ nest.","its","it’s","its’","their","Its shows that the nest belongs to the eagle."],
+  ["Choose the correct word: ___ going to reach the lodge before dark.","They’re","Their","There","Theyre","They’re means they are."],
+  ["Which sentence avoids an unclear pronoun?","Sam gave Leo the map, and Leo thanked Sam.","Sam gave Leo the map, and he thanked him.","Sam told Leo he was late.","Sam saw Leo when he arrived.","In the other choices, readers cannot tell who “he” is."]]},
+ reading:{title:"Where the Trees Stop",
+  text:["Hike high enough up almost any mountain and you will notice something odd. The forest thins. The trees grow shorter, twisted and bent, until they disappear altogether. Scientists call this boundary the treeline.","Treeline is not a wall. It is the point where conditions become too harsh for upright trees to survive. Three factors work together. First, the growing season is short. At high elevation the air stays cold for most of the year, so trees have little time to produce new growth. Second, strong winds strip moisture from needles and branches faster than frozen roots can replace it. Third, thin soil holds little water and few nutrients. The height of the treeline depends on location. Near the equator it can be above 13,000 feet, while in the far north it may sit near sea level.","Above treeline, life does not end. Low shrubs, mosses, and tiny flowering plants hug the ground, sheltered from the wind by the rocks around them. Their small size is not a weakness but a strategy. A plant that stays low avoids the worst of the wind and is warmed by heat stored in the ground."],
+  qs:[
+  ["Which sentence best states the main idea?","The treeline is where harsh conditions stop upright trees, though other plants survive above it.","Mountains are always colder than forests.","Mosses grow faster than trees.","Treeline is found at the same height everywhere.","The passage explains what treeline is and why trees stop there."],
+  ["Which is NOT given as a reason trees stop growing at treeline?","Too much rainfall washes away the soil.","Strong winds dry out needles and branches.","The growing season is short.","The soil is thin.","The passage names a short season, wind, and thin soil. Rainfall is never mentioned."],
+  ["The author calls small size “a strategy.” What does this mean?","Staying low helps these plants survive the conditions.","The plants decide to stay small on purpose.","Small plants grow faster than tall ones.","Small plants are afraid of the wind.","Low plants avoid the wind and stay warmer, so being small helps them survive."],
+  ["The word “harsh” in paragraph 2 most nearly means ___.","severe or difficult","gentle","colorful","familiar","Conditions that are too harsh for trees are severe conditions."],
+  ["Which detail best supports the claim that treeline varies by location?","Near the equator it can be above 13,000 feet, while in the far north it may sit near sea level.","Low shrubs and mosses hug the ground.","Strong winds strip moisture from needles.","The soil holds few nutrients.","Only the first detail compares treeline heights in different places."]]},
+ writing:{prompt:"Explain a challenge you have overcome and what it taught you. Write one well-organized paragraph: a topic sentence, three supporting details, and a concluding sentence.",min:90,
+  targets:["resilient","meticulous","endure","inevitable","dwindle"],
+  checks:["My first sentence states the main point (a topic sentence).","I gave at least three details or examples.","My last sentence wraps up the idea.","I checked there, their, and they’re, and its and it’s.","I joined at least one pair of sentences with a comma and a conjunction (and, but, or so)."]}
+},
+/* ---------------------------------------------------------------- 4 */
+{name:"The Ridge",elev:"12,100 ft",tag:"Narrow and steady. Roots, clauses, and careful reading.",
+ spelling:{rule:"Many tough words hide a surprise letter. Break the word into syllables and say each one clearly: sep-a-rate, nec-es-sar-y, def-i-nite-ly.",
+  words:[["separate","Keep the wet clothes separate from the dry ones."],["necessary","Warm gloves are necessary at this altitude."],["definitely","It will definitely snow before we reach the pass."],["occasion","The first ascent was a proud occasion for the whole town."],["embarrass","He did not want to embarrass his friend in front of the group."],["rhythm","The hikers fell into the steady rhythm of the climb."],["privilege","It was a privilege to learn from an experienced guide."],["government","The government maintained the road through the pass."]]},
+ vocab:[
+  ["tenacious","The **tenacious** climber refused to quit, even after two failed attempts.","stubbornly determined","easily distracted","physically weak","very talkative"],
+  ["scrutinize","Before signing, he took time to **scrutinize** every line of the contract.","examine closely","skim quickly","ignore completely","copy neatly"],
+  ["ambiguous","The sign was **ambiguous**. It could mean turn left or stay on the path.","unclear; open to more than one meaning","very large","freshly painted","clearly written"],
+  ["candid","I appreciate your **candid** answer, even though it was hard to hear.","honest and direct","polite but vague","quick and careless","loud and angry"],
+  ["formidable","The north face was a **formidable** challenge, even for experts.","difficult to deal with; intimidating","pleasantly easy","brief and simple","oddly familiar"]],
+ synant:[
+  ["syn","candid","honest","secretive","gentle","hurried","Candid means honest and direct."],
+  ["syn","formidable","daunting","trivial","pleasant","ordinary","Formidable and daunting both mean intimidating."],
+  ["ant","ambiguous","clear","vague","puzzling","mixed","Ambiguous means unclear. The opposite is clear."],
+  ["syn","scrutinize","inspect","ignore","forget","enjoy","To scrutinize something is to inspect it closely."],
+  ["ant","tenacious","yielding","determined","stubborn","steady","Tenacious means refusing to give up. A yielding person gives way."],
+  ["ant","benevolent (kind and well-meaning)","malicious","generous","gentle","wealthy","Benevolent means wishing to do good. Malicious means wishing to cause harm."]],
+ conn:[
+  ["The Latin root spect means “to look.” Which word means “to look at carefully”?","inspect","reject","protect","collect","Inspect combines in- and spect, to look into something."],
+  ["The Greek root chron means “time.” What does “chronological order” mean?","arranged in the order events happened","arranged from largest to smallest","arranged alphabetically","arranged by importance","Chronological order follows time."],
+  ["Which word does NOT come from the root port, meaning “to carry”?","portion","transport","portable","import","Portion comes from a different root meaning part or share."],
+  ["Whisper is to shout as drizzle is to ___.","downpour","puddle","cloud","umbrella","A shout is a much stronger whisper, and a downpour is a much stronger drizzle."],
+  ["The prefix mal- means “bad.” Which word means “to work badly”?","malfunction","maximize","manual","magnify","To malfunction is to function badly."]],
+ grammar:{lesson:"<p>An <b>independent clause</b> can stand alone as a sentence. A <b>dependent clause</b> cannot. It begins with a word like <i>because, although, when,</i> or <i>if</i>.</p><p>A <b>semicolon</b> joins two closely related independent clauses: <i>The pass was closed; we turned back.</i></p><p><b>Pronouns</b> must agree with the words they replace: <i>Neither of the boys forgot his jacket.</i> Use <b>who</b> for subjects and <b>whom</b> for objects.</p>",
+  items:[
+  ["Which group of words is a dependent clause?","although the storm was weakening","the storm was weakening","the storm weakened quickly","storms weaken","The word although makes the clause unable to stand alone."],
+  ["Which sentence uses a semicolon correctly?","The summit was close; we pushed on.","The summit was; close we pushed on.","Although the summit was close; we pushed on.","The summit was close; and we pushed on.","A semicolon joins two complete sentences."],
+  ["Choose the correct pronoun: Neither of the boys forgot ___ jacket.","his","their","them","they’re","Neither is singular, so the singular pronoun his agrees with it."],
+  ["Choose the correct word: ___ did the guide choose to lead the team?","Whom","Who","Whose","Which","The guide chose him. Him is an object, so whom is correct."],
+  ["Which sentence is in the active voice?","The guide led the team across the glacier.","The team was led across the glacier by the guide.","The glacier was crossed by the team.","Across the glacier the team was led.","In active voice, the subject performs the action."]]},
+ reading:{title:"The Last Switchback",
+  text:["Daniel stopped on the trail and stared up at the mountain. The ridge looked no closer than it had two hours ago. His legs burned, his pack dragged at his shoulders, and a quiet voice in his head kept repeating the same suggestion: turn around.","Mr. Hartman, the guide, noticed but said nothing at first. He simply pointed to a lone pine bent sideways on the slope ahead. “See that tree? Walk to it. Nothing else. Forget the summit.”","Daniel walked. When he reached the pine, Mr. Hartman pointed again, this time to a boulder streaked with orange moss. Then a stream crossing. Then a fallen log. Each goal was small enough to feel possible, and each one pulled him a little farther up the mountain.","Near sunset, Daniel realized the trail had stopped climbing. He stood on the ridge, wind pushing at his jacket, the whole valley glowing gold below him. He turned to thank the guide, but Mr. Hartman only shrugged. “You did the climbing,” he said. “I just kept the mountain small.”"],
+  qs:[
+  ["Which theme is best supported by the passage?","Big goals become manageable when broken into small steps.","Guides always know the best trail.","Mountains look closer than they really are.","Quitting is sometimes the wisest choice.","Every small goal moved Daniel closer to the top."],
+  ["What does the quiet voice in Daniel’s head represent?","His own doubt and wish to give up","A warning from the guide","A sound from the mountain","A memory of a past hike","The voice suggests turning around, which shows his doubt."],
+  ["What does Mr. Hartman mean by “I just kept the mountain small”?","He helped Daniel focus on small goals instead of the whole climb.","He carried part of Daniel’s pack.","He chose an easier trail.","He lowered the height of the climb.","This is a metaphor. The mountain did not shrink. Daniel’s focus did."],
+  ["Which words best describe the mood at the end?","triumphant and peaceful","tense and fearful","bitter and gloomy","confused and rushed","The golden valley and the quiet thanks create a peaceful, proud mood."],
+  ["The word “lone” in paragraph 2 most nearly means ___.","solitary","tall","ancient","broken","A lone pine is a pine standing by itself."]]},
+ writing:{prompt:"Should a person always finish what they start? Take a position and defend it. Include a clear claim, two reasons, one example, and one fair counterargument.",min:120,
+  targets:["tenacious","candid","ambiguous","scrutinize","formidable"],
+  checks:["My claim is clear in the first two sentences.","I gave two reasons that support my claim.","I included a real example.","I answered one opposing viewpoint fairly.","I used a semicolon or a dependent clause (although, because, when) at least once."]}
+},
+/* ---------------------------------------------------------------- 5 */
+{name:"Ice Wall",elev:"14,000 ft",tag:"Precision climbing. Formal writing and tighter arguments.",
+ spelling:{rule:"If you can remove the ending and still have a word (comfort becomes comfortable), the ending is usually -able. Some tricky words double a consonant: accommodate, committee, recommend, occurrence.",
+  words:[["responsible","Every climber is responsible for checking his own gear."],["accessible","The lodge is accessible only by a narrow trail."],["reliable","A reliable compass is worth more than a heavy coat."],["irresistible","The smell of fresh bread was irresistible after the long hike."],["accommodate","The cabin can accommodate twelve people."],["committee","A committee of volunteers planned the trip."],["recommend","I recommend leaving before sunrise."],["occurrence","A rockslide is a rare occurrence on this slope."]]},
+ vocab:[
+  ["ephemeral","The morning frost was **ephemeral**. It vanished as soon as the sun rose.","lasting a very short time","extremely cold","dangerously slippery","bright and sparkling"],
+  ["pragmatic","A **pragmatic** leader chooses the plan that works, not the one that looks impressive.","practical and realistic","careless and impulsive","cheerful and trusting","stubborn and proud"],
+  ["eloquent","The coach gave an **eloquent** speech that moved the whole team.","clearly and persuasively expressed","long and confusing","very quiet","rushed and nervous"],
+  ["skeptical","The engineer was **skeptical** of the claim and asked for proof.","doubtful; not easily convinced","excited and curious","angry and offended","confident and proud"],
+  ["substantiate","You must **substantiate** your argument with evidence from the text.","support with proof","weaken with doubt","repeat many times","shorten for clarity"]],
+ synant:[
+  ["ant","ephemeral","permanent","brief","fleeting","delicate","Ephemeral means short-lived. The opposite is permanent."],
+  ["syn","pragmatic","practical","idealistic","dramatic","careless","Pragmatic and practical both describe sensible, realistic choices."],
+  ["syn","eloquent","articulate","clumsy","hesitant","loud","Eloquent and articulate both mean expressing ideas clearly and well."],
+  ["ant","skeptical","trusting","doubtful","curious","cautious","Skeptical means doubtful. The opposite is trusting."],
+  ["syn","substantiate","verify","invent","ignore","hide","To substantiate a claim is to back it up and verify it."],
+  ["ant","obscure (as in “an obscure poet”)","famous","hidden","unclear","ancient","Here, obscure means little known. The opposite is famous."]],
+ conn:[
+  ["A thermometer measures temperature. A compass measures ___.","direction","needles","mountains","maps","Thermometer is to temperature as compass is to direction."],
+  ["What does the idiom “hit the nail on the head” mean?","to describe exactly what is true","to do a job carelessly","to injure yourself while building","to work very fast","The idiom means to be exactly right."],
+  ["Which word is the best choice for a formal essay?","children","kids","youngsters","little guys","Children is the most formal and neutral word."],
+  ["A euphemism softens a harsh idea. Which phrase is a euphemism for “died”?","passed away","gave up","fell down","went away","Passed away is a gentler way to say died."],
+  ["Which pair shows a cause and its effect?","heavy rain / flooded roads","mountain / valley","pen / paper","hat / scarf","Heavy rain caused the roads to flood."]],
+ grammar:{lesson:"<p><b>Parallel structure</b> uses the same grammatical form for items in a list: <i>She likes hiking, camping, and fishing.</i></p><p><b>Verbals</b> look like verbs but act as other parts of speech. A <b>gerund</b> acts as a noun (<i>Climbing is hard</i>). A <b>participle</b> acts as an adjective (the <i>frozen</i> lake).</p><p><b>Affect</b> is usually a verb (the storm will affect us). <b>Effect</b> is usually a noun (the effect of the storm). Use a <b>colon</b> after a complete sentence to introduce a list or an explanation.</p>",
+  items:[
+  ["Which sentence uses parallel structure?","The coach asked us to stretch, to hydrate, and to rest.","The coach asked us to stretch, hydrating, and rest.","The coach asked us stretching, to hydrate, and rest.","The coach asked us to stretch, drink water, and resting.","Only the first keeps the same form for all three items."],
+  ["Choose the correct word: The cold will ___ how fast we can travel.","affect","effect","effected","affecting","Will affect uses affect as a verb."],
+  ["Which word is a gerund in this sentence? “Swimming across the lake builds strength.”","Swimming","across","builds","strength","Swimming is a verb form acting as the subject, a noun."],
+  ["Which sentence uses a colon correctly?","Pack three essentials: water, a map, and a jacket.","Pack: three essentials water, a map, and a jacket.","Pack three essentials, water: a map, and a jacket.","Pack three: essentials water, a map, and a jacket.","A colon follows a complete sentence and introduces the list."],
+  ["Which sentence contains a dangling modifier?","Running down the trail, the backpack bounced against his back.","Running down the trail, he felt the backpack bounce against his back.","He felt the backpack bounce as he ran down the trail.","While he ran down the trail, the backpack bounced against his back.","In the first sentence, it sounds as if the backpack was running."]]},
+ reading:{title:"The Wright Way to Fail",
+  text:["Failure has a bad reputation. We hide it, apologize for it, and hope no one remembers it. Yet some of history’s most important achievements were built almost entirely from failures.","Consider Wilbur and Orville Wright. Before their first powered flight in 1903, the brothers did not simply build a machine and hope for the best. They studied the work of earlier glider pioneers and discovered that the published data on wing shapes was unreliable. So in 1901 they built a small wind tunnel and tested more than two hundred wing designs. Most of those designs performed poorly. Each poor result, however, eliminated a bad option and pointed toward a better one.","The Wrights’ approach reveals something that comfortable success cannot. A victory tells you that something worked; it rarely tells you why. A failure, examined honestly, shows exactly where the reasoning broke down. People who treat mistakes as data improve faster than people who treat them as embarrassments.","This does not mean failure is pleasant, or that every setback teaches a lesson automatically. Learning requires effort: asking what went wrong, changing one thing, and trying again. But those who avoid risk to avoid failure also avoid the only road that leads somewhere new."],
+  qs:[
+  ["What is the author’s central claim?","Examined honestly, failure can teach more than easy success.","The Wright brothers never failed.","Failure is always pleasant if you try.","Risk should be avoided until success is certain.","Paragraph 3 states the claim most directly: failure examined honestly shows where thinking went wrong."],
+  ["Which detail best supports the author’s claim?","The Wrights tested more than two hundred wing designs, and poor results eliminated bad options.","The Wrights’ first powered flight happened in 1903.","The brothers studied earlier glider pioneers.","Failure has a bad reputation.","Only the first shows failure producing useful knowledge."],
+  ["Which words best describe the author’s tone?","thoughtful and encouraging","sarcastic and bitter","neutral and uninterested","angry and accusing","The author explains and encourages without attacking anyone."],
+  ["Why does the author include paragraph 4?","To admit that learning from failure takes effort and is not automatic","To contradict the claim in paragraph 3","To describe the Wrights’ wind tunnel","To argue that risk should be avoided","Paragraph 4 adds a fair limit to the claim, which makes the argument stronger."],
+  ["As used in paragraph 2, “unreliable” most nearly means ___.","not trustworthy","very old","hard to read","recently published","The Wrights could not depend on the data, so it was not trustworthy."]]},
+ writing:{prompt:"Do you agree with the author that failure can be a better teacher than success? Write an argument of at least 150 words. Use at least one piece of evidence from the passage and one example from your own experience or from history.",min:150,
+  targets:["pragmatic","skeptical","substantiate","eloquent","ephemeral"],
+  checks:["I stated my position clearly.","I used evidence from the passage and explained it.","I included a personal or historical example.","I used parallel structure in at least one list.","I proofread for affect and effect, and its and it’s."]}
+},
+/* ---------------------------------------------------------------- 6 */
+{name:"Summit",elev:"14,505 ft",tag:"The view from the top. Nuance, style, and your own voice.",
+ spelling:{rule:"Long words become manageable in chunks. Say the word slowly, divide it into syllables, and notice the surprising letters before you write it.",
+  words:[["conscientious","A conscientious guide checks the ropes twice."],["entrepreneur","The entrepreneur opened a small shop at the base of the mountain."],["bureaucracy","Getting the climbing permit meant pushing through a slow bureaucracy."],["surveillance","Rangers used cameras for surveillance of the high passes."],["miscellaneous","The bag held miscellaneous items: a whistle, tape, and a spare lace."],["questionnaire","Each member completed a questionnaire before the trip."],["pronunciation","The guide corrected my pronunciation of the village’s name."],["acquaintance","He was an acquaintance from the climbing club, not a close friend."]]},
+ vocab:[
+  ["ubiquitous","Dust was **ubiquitous** in the old workshop. It covered every shelf, tool, and window.","present everywhere","dangerous to touch","slowly disappearing","valuable and rare"],
+  ["paradox","It is a **paradox** that you can feel most alone in a crowded city.","a situation that seems contradictory but may be true","a mistake in judgment","a long and difficult journey","a simple explanation"],
+  ["nuance","A good translator captures every **nuance**, not just the basic meaning of the words.","a subtle difference in meaning","a loud warning","an obvious mistake","a lengthy summary"],
+  ["reticent","He was **reticent** about his achievements and rarely spoke of them.","reluctant to speak openly","proud and boastful","confused and uncertain","friendly and talkative"],
+  ["magnanimous","The champion was **magnanimous** in victory, praising his opponent’s skill.","generous and forgiving, especially toward a rival","boastful and proud","quiet and shy","surprised and relieved"]],
+ synant:[
+  ["syn","ubiquitous","widespread","rare","ancient","fragile","Ubiquitous means found everywhere, just like widespread."],
+  ["syn","reticent","reserved","outspoken","careless","eager","Reticent and reserved both describe someone who holds back."],
+  ["ant","magnanimous","petty","generous","noble","gracious","Magnanimous means generous in spirit. The opposite is petty."],
+  ["syn","nuance","subtlety","exaggeration","outline","summary","A nuance is a subtlety, a small but meaningful difference."],
+  ["ant","arduous","effortless","exhausting","demanding","lengthy","Arduous means requiring great effort. The opposite is effortless."],
+  ["ant","lucid","confusing","clear","simple","bright","Lucid means clear and easy to understand. The opposite is confusing."]],
+ conn:[
+  ["“The classroom was a zoo” is an example of a ___.","metaphor","simile","alliteration","onomatopoeia","It compares the classroom to a zoo directly, without using like or as."],
+  ["Which phrase is an oxymoron?","deafening silence","silent night","quiet room","loud noise","An oxymoron joins two contradictory words, such as deafening and silence."],
+  ["Aristotle named three kinds of appeals. An appeal to the speaker’s credibility is called ___.","ethos","pathos","logos","mythos","Ethos appeals to credibility. Pathos appeals to emotion. Logos appeals to logic."],
+  ["Which word means “stubborn” but sounds more positive?","determined","obstinate","pig-headed","rigid","Determined suggests admirable persistence. The others sound like criticism."],
+  ["Prologue is to epilogue as introduction is to ___.","conclusion","title","index","preface","A prologue opens a story and an epilogue closes it, as an introduction opens an essay and a conclusion closes it."],
+  ["Which sentence contains an allusion?","Facing the giant exam, he felt like David before Goliath.","The exam was very hard.","He studied for hours.","The test was on Friday.","An allusion refers to a well-known story. Here it refers to David and Goliath."]],
+ grammar:{lesson:"<p>Strong writers vary their sentences and cut clutter. <b>Conjunctive adverbs</b> (however, therefore, moreover) follow a semicolon and take a comma: <i>The route was long; however, the view justified it.</i></p><p>Revise for <b>concision</b>: <i>due to the fact that</i> becomes <i>because</i>. Use the objective case for objects: <i>between you and me</i>.</p><p>A <b>run-on</b> joins complete thoughts with no punctuation, and a <b>comma splice</b> joins them with only a comma.</p>",
+  items:[
+  ["Which sentence is punctuated correctly?","The pass was blocked; therefore, we camped early.","The pass was blocked, therefore, we camped early.","The pass was blocked therefore we camped early.","The pass was blocked; therefore we, camped early.","A semicolon comes before the conjunctive adverb, and a comma follows it."],
+  ["Which revision of “Due to the fact that it was raining, the game was postponed” is the most concise?","Because it was raining, the game was postponed.","The game was postponed due to the fact of rain falling.","It was raining, and the game, because of that, was postponed.","Owing to the fact it rained, the game was postponed.","Because replaces the five-word phrase."],
+  ["Choose the correct pronoun: The decision was left to Eli and ___.","me","I","myself","mine","The pronoun is the object of the preposition to, so the objective case is correct."],
+  ["Which sentence is a comma splice?","The trail was icy, we turned back.","The trail was icy, so we turned back.","The trail was icy; we turned back.","Because the trail was icy, we turned back.","Two complete sentences are joined by only a comma."],
+  ["Which sentence combines “The guide was experienced. The guide was calm. The guide led us through the storm” best?","The experienced, calm guide led us through the storm.","The guide was experienced and the guide was calm and led us through the storm.","The guide was experienced, calm, the guide led us.","Experienced the guide, calm, led through the storm.","The first version is smooth, correct, and free of repetition."]]},
+ reading:{title:"The Surveyor",
+  text:["Every morning for forty years, Ephraim Voss carried the same brass theodolite up the same hillside. The instrument was scratched and dull, but its lenses were flawless, and he handled it the way other men handle sleeping infants.","“Why measure it again?” asked his apprentice, Nate, one cold dawn. “The mountain is the mountain. It has not grown since yesterday.”","Voss did not look up from the eyepiece. “The mountain does not change,” he said. “But the air does, and the light, and my own hands. A measurement is only a conversation between you and the world. If you stop listening, you start guessing.”","Nate rolled his eyes and wrote down the numbers. For weeks he copied figures into the ledger, certain that the old man was chasing a ghost. Then one morning the readings shifted by a margin so small that Nate nearly missed it. Voss was already smiling. “There,” he whispered. “Did you hear it?”","Over the following days, the old man traced the drift to a hairline movement in the rock, a slow slide that no one had suspected. The village below the slope was warned in time. When the first stones finally tumbled in spring, the houses were empty.","Nate never again asked why anyone would measure the same thing twice. Years later, when he carried the brass instrument up the hill himself, he understood that patience was not the opposite of progress. It was the quiet machinery that made progress possible."],
+  qs:[
+  ["Which theme is developed most fully in the passage?","Careful, patient attention can reveal what others overlook.","Old tools are more reliable than new ones.","Apprentices should never question their teachers.","Mountains are more dangerous than they appear.","Voss’s patience caught a danger no one else had noticed."],
+  ["The author writes that Voss handled the instrument “the way other men handle sleeping infants.” What does this comparison show?","He treated it with great care and respect.","He believed the instrument was alive.","He was afraid of breaking it.","He rarely used it.","This simile shows gentleness and care."],
+  ["Which statement best describes how Nate changes?","He moves from impatience and doubt to understanding and respect.","He moves from fear to confidence.","He moves from loyalty to anger.","He moves from curiosity to boredom.","At first Nate rolls his eyes. At the end he carries the instrument himself and understands its value."],
+  ["What does Voss mean by “A measurement is only a conversation between you and the world”?","Measuring well means paying close attention to changing conditions.","Measurements should be shared aloud.","The world answers questions with words.","Measurements are never accurate.","Voss says air, light, and his own hands change, so he must keep listening carefully."],
+  ["Which words best describe the tone of the final paragraph?","reflective and appreciative","humorous and carefree","fearful and urgent","critical and resentful","Nate looks back and understands the value of patience."],
+  ["As used in paragraph 4, “margin” most nearly means ___.","amount of difference","edge of a page","profit","border","The readings shifted by a very small amount."]]},
+ writing:{prompt:"Write a speech of about 200 words to younger students about what it takes to reach a difficult goal. Use at least one metaphor, one rhetorical question, and a strong closing line.",min:180,
+  targets:["tenacious","nuance","paradox","magnanimous","ubiquitous"],
+  checks:["I used at least one metaphor.","I asked at least one rhetorical question.","I varied my sentence length and sentence openings.","I used a semicolon or a colon correctly.","I read the speech aloud and cut wordy phrases.","My final line is memorable."]}
+}
+];
+
+const RANKS=[[0,"Trekker"],[150,"Scout"],[400,"Climber"],[800,"Guide"],[1300,"Mountaineer"],[1800,"Summiteer"]];
+
+/* ================================================================
+   HELPERS + STATE
+   ================================================================ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>s.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const LET="ABCD";
+const CLUES={"bridge": "a structure that carries a road or path over water", "thick": "wide from one side to the other; not thin", "shelf": "a flat board fixed to a wall for holding things", "crash": "a loud sound, or a violent collision", "stripe": "a long, narrow band of color", "fence": "a barrier that surrounds a yard or field", "simple": "easy to understand; not complicated", "window": "a glass opening in a wall", "families": "groups of parents and children (more than one)", "churches": "buildings where people gather to worship (more than one)", "stories": "tales that are told or written (more than one)", "boxes": "containers with flat sides (more than one)", "running": "moving fast on foot, or flowing", "stopped": "came to a halt", "planning": "deciding ahead of time how to do something", "studies": "learns about something carefully", "receive": "to get something that is given or sent", "believe": "to accept that something is true", "neighbor": "someone who lives next door or nearby", "weight": "how heavy something is", "achieve": "to reach a goal through effort", "ceiling": "the surface above your head inside a room", "foreign": "from another country", "height": "how tall something is", "separate": "apart; not joined together", "necessary": "needed; required", "definitely": "without any doubt", "occasion": "a special event or moment", "embarrass": "to make someone feel awkward or ashamed", "rhythm": "a regular pattern of beats or movement", "privilege": "a special honor or advantage", "government": "the group that runs a country or state", "responsible": "in charge of something; accountable", "accessible": "able to be reached or entered", "reliable": "can be trusted to work or to be right", "irresistible": "too tempting to say no to", "accommodate": "to have enough room for", "committee": "a small group chosen to handle a task", "recommend": "to suggest as a good choice", "occurrence": "something that happens; an event", "conscientious": "careful and thorough", "entrepreneur": "a person who starts a business", "bureaucracy": "a system of strict rules and official procedures", "surveillance": "close watching of a person or place", "miscellaneous": "made up of many different kinds", "questionnaire": "a printed set of questions that gathers information", "pronunciation": "the way a word is spoken", "acquaintance": "a person you know slightly, not a close friend"};
+Object.assign(CLUES,{"camp": "a place outdoors where people stay in tents", "tent": "a shelter made of cloth", "rope": "a thick, strong cord", "hike": "a long walk in nature", "trail": "a path through the woods or hills", "stone": "a small piece of rock", "river": "a large stream of flowing water", "light": "what lets you see; the opposite of dark", "because": "for the reason that", "friend": "a person you like and trust", "people": "men, women, and children", "again": "one more time", "every": "each one of a group", "before": "earlier than; ahead of", "water": "the clear liquid in lakes and rivers", "thought": "had an idea in your mind (past of think)"});
+const clueHTML=w=>CLUES[w]?'<p class="clue">Clue: '+esc(CLUES[w])+'.</p>':'';
+const audioToggle=()=>'<label class="chk" style="margin:12px 0 0"><input type="checkbox" id="spAuto"'+(S.settings.autoSpeak?' checked':'')+'><span>Play the audio automatically (optional)</span></label>';
+const VI={ok:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',no:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const verdict=(ok,title,body)=>'<div class="verdict '+(ok?'ok':'no')+'" role="status">'+(ok?VI.ok:VI.no)+'<div><b>'+title+'</b>'+(body?'<div class="vb">'+body+'</div>':'')+'</div></div>';
+
+const KEY="summit_ela_v1";
+const NET=!window.claude;
+const defaults=()=>({name:"",points:0,done:{},writing:{},streak:{n:0,last:""},
+  placement:{done:false,start:0,at:0,assigned:0},sessions:[],
+  starts:{},skips:{},rep:{day:"",n:0},tamper:false,
+  settings:{muted:false,sfx:true,ambience:true,volume:0.7,autoSpeak:true,unlockAll:false,retakes:false,sessionMin:30,maxPerDay:1,reportTo:""}});
+let S=load();
+function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+function sigOf(o){return cyrb53(JSON.stringify([o.name,o.points,o.done,o.writing,o.placement])+"smt-7f3a91");}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r),d=defaults(),m={...d,...o,settings:{...d.settings,...(o.settings||{})}};if(o.sig&&o.sig!==sigOf(m))m.tamper=true;return m;}}catch(e){}return defaults();}
+function save(){try{S.sig=sigOf(S);localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}schedulePush();}
+
+
+/* ================================================================
+   SYNC: shares each student's progress with the teacher dashboard
+   ================================================================ */
+const Sync={db:null,user:null,uid:null,admin:false,ready:false,timer:0,last:""};
+function snapshotDoc(){
+  const done=Object.entries(S.done).map(([key,v])=>{const [ci,k]=key.split(".");return {ci:+ci,k,best:v.best,tries:v.tries,passed:!!v.passed,at:v.at||0};});
+  const writing=Object.entries(S.writing).map(([ci,v])=>({ci:+ci,words:v.words||0,submitted:!!v.submitted,text:(v.text||"").slice(0,5000)}));
+  return {uid:Sync.uid,name:S.name,tamper:!!S.tamper,sessions:(S.sessions||[]).slice(-20),points:S.points,rank:RANKS[rankIdx()][1],start:S.placement.start,placed:!!S.placement.done,streak:S.streak.n,current:currentCamp(),cleared:CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0),done,writing,updated:Date.now()};
+}
+function schedulePush(){
+  if(!Sync.ready||!S.name)return;
+  clearTimeout(Sync.timer);
+  Sync.timer=setTimeout(async()=>{
+    const d=snapshotDoc(),j=JSON.stringify({...d,updated:0});
+    if(j===Sync.last)return;Sync.last=j;
+    try{await Sync.db.doc("progress/"+Sync.uid).set(d);}catch(e){Sync.last="";}
+  },2500);
+}
+async function syncInit(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);
+    if(!db||!user)return;
+    const uid=await user.id();if(!uid)return;
+    Sync.db=db;Sync.user=user;Sync.uid=uid;
+    try{Sync.admin=!!(await user.canEdit());}catch(e){}
+    Sync.ready=true;$("#admBtn").hidden=!Sync.admin;
+    db.doc("assign/"+uid).onSnapshot(snap=>{
+      if(!snap.exists)return;const a=snap.data();
+      if(a&&typeof a.start==="number"&&(a.at||0)>(S.placement.assigned||0)){
+        S.placement={done:true,start:Math.max(0,Math.min(CAMPS.length-1,a.start)),at:Date.now(),assigned:a.at};save();
+        if(V.name!=="act")render();
+      }
+    },()=>{});
+    db.doc("config/session").onSnapshot(snap=>{
+      if(!snap.exists)return;const c=snap.data()||{};
+      Sess.minutes=Math.max(0,+c.minutes||0);if(c.email)S.settings.reportTo=c.email;save();sessStart();
+    },()=>{});
+    schedulePush();
+  }catch(e){}
+}
+
+const ICON={
+ sound:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+ mute:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+ bars:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>',
+ people:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.8c1.8.7 3 2.4 3 5.2"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 12.5 L10.5 17 L18 7.5" fill="none" stroke="#14100a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+$("#admBtn").innerHTML=ICON.people;$("#repBtn").innerHTML=ICON.bars; $("#setBtn").innerHTML=ICON.gear;
+
+/* ---------- progress logic ---------- */
+const stopKey=(ci,k)=>ci+"."+k;
+const stopDone=(ci,k)=>!!S.done[stopKey(ci,k)];
+const campDoneCount=ci=>STOPS.filter(s=>stopDone(ci,s.k)).length;
+const campComplete=ci=>campDoneCount(ci)===STOPS.length;
+const campPassed=ci=>campComplete(ci)||!!S.skips[ci]||ci<S.placement.start;
+const campSkipped=ci=>!campComplete(ci)&&(ci<S.placement.start||!!S.skips[ci])&&!S.settings.unlockAll;
+const campUnlocked=ci=>S.settings.unlockAll||ci===0||ci<=S.placement.start||campPassed(ci-1);
+function maxUnlocked(){let m=0;for(let i=0;i<CAMPS.length;i++)if(campUnlocked(i))m=i;return m;}
+function currentCamp(){for(let i=S.placement.start;i<CAMPS.length;i++)if(campUnlocked(i)&&!campPassed(i))return i;for(let i=0;i<CAMPS.length;i++)if(campUnlocked(i)&&!campPassed(i))return i;return CAMPS.length-1;}
+function nextStop(ci){return STOPS.find(s=>!stopDone(ci,s.k))||null;}
+function rankIdx(p=S.points){let r=0;RANKS.forEach((x,i)=>{if(p>=x[0])r=i;});return r;}
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
+const yesterday=()=>{const d=new Date(Date.now()-864e5);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();};
+
+function record(ci,k,score){
+  const key=stopKey(ci,k), prev=S.done[key]||{best:0,passed:false,tries:0};
+  const wasCamp=campComplete(ci), oldRank=rankIdx();
+  const passed=k==="writing"?score>=1:score>=0.7;
+  const max=k==="writing"?40:20;
+  let gain=Math.max(0,Math.round(score*max)-Math.round(prev.best*max));
+  const first=passed&&!prev.passed;
+  if(first)gain+=10;
+  Sess.events.push({ci,k,pct:Math.round(score*100)});
+  S.done[key]={best:Math.max(prev.best,score),last:score,passed:prev.passed||passed,tries:prev.tries+1,at:Date.now()};
+  const campDone=!wasCamp&&campComplete(ci);
+  let promoted=false,demoted=false,avg=0;
+  if(campDone){
+    gain+=50;
+    const qs=STOPS.filter(x=>x.k!=="writing").map(x=>S.done[stopKey(ci,x.k)].best);avg=qs.reduce((a,b)=>a+b,0)/qs.length;
+    if(avg>=0.9&&ci+1<CAMPS.length&&!campComplete(ci+1)&&!S.skips[ci+1]){S.skips[ci+1]=true;promoted=true;}
+    else if(avg<0.55&&ci>0&&!campComplete(ci-1)&&(ci-1<S.placement.start||S.skips[ci-1])){S.placement.start=ci-1;delete S.skips[ci-1];demoted=true;}
+  }
+  S.points+=gain;
+  if(S.streak.last!==today()){S.streak.n=(S.streak.last===yesterday())?S.streak.n+1:1;S.streak.last=today();}
+  save();
+  return {gain,first,passed,campDone,promoted,demoted,avg,rankUp:rankIdx()>oldRank};
+}
+
+/* ================================================================
+   SOUND
+   ================================================================ */
+const Snd=(()=>{
+  let ctx=null,master,sfx,amb,verbSend,wetA,white,noise,ambOn=false,ambTimer=0,ambNodes=[];
+  const semi=n=>Math.pow(2,n/12);
+  function ir(sec,decay){const len=Math.floor(ctx.sampleRate*sec),b=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay);}return b;}
+  function ensure(){
+    if(ctx){if(ctx.state==="suspended")ctx.resume();return true;}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    try{ctx=new AC();}catch(e){return false;}
+    master=ctx.createGain();master.gain.value=S.settings.volume*0.22;
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=4;
+    master.connect(comp);comp.connect(ctx.destination);
+    sfx=ctx.createGain();sfx.connect(master);
+    amb=ctx.createGain();amb.gain.value=0;amb.connect(master);
+    const cv=ctx.createConvolver();cv.buffer=ir(2.8,2.3);
+    verbSend=ctx.createGain();verbSend.connect(cv);
+    wetA=ctx.createGain();wetA.gain.value=0;wetA.connect(cv);
+    const vo=ctx.createGain();vo.gain.value=0.55;cv.connect(vo);vo.connect(master);
+    white=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+    const wd=white.getChannelData(0);for(let i=0;i<wd.length;i++)wd[i]=Math.random()*2-1;
+    noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);
+    const d=noise.getChannelData(0);let last=0;
+    for(let i=0;i<d.length;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*12;}
+    apply();return true;
+  }
+  function apply(){
+    if(!ctx)return;
+    master.gain.setTargetAtTime(S.settings.volume*0.22,ctx.currentTime,0.05);
+    const on=S.settings.sfx&&!S.settings.muted?1:0;
+    sfx.gain.setTargetAtTime(on,ctx.currentTime,0.05);
+    verbSend.gain.setTargetAtTime(on,ctx.currentTime,0.05);
+  }
+  const live=()=>ensure()&&!S.settings.muted&&S.settings.sfx;
+  function tone(f,t,dur,vel,o={}){
+    const bus=o.bus||sfx,out=ctx.createGain(),lp=ctx.createBiquadFilter();
+    lp.type="lowpass";lp.frequency.value=Math.min(9000,f*8);lp.Q.value=0.3;lp.connect(out);
+    [[1,1],[2,.42],[3,.2],[4,.11],[5,.06],[6,.03]].forEach(([m,a],i)=>{
+      const os=ctx.createOscillator(),g=ctx.createGain();
+      os.type="sine";os.frequency.value=f*m*(1+(i?(Math.random()-.5)*0.0012:0));
+      g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(1+i*0.6));
+      os.connect(g);g.connect(lp);os.start(t);os.stop(t+dur+0.1);
+    });
+    out.gain.setValueAtTime(0,t);out.gain.linearRampToValueAtTime(vel,t+0.006);out.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    out.connect(bus);
+    const s=ctx.createGain();s.gain.value=o.wet==null?0.5:o.wet;out.connect(s);s.connect(bus===amb?wetA:verbSend);
+    // hammer
+    const hn=ctx.createBufferSource();hn.buffer=white;const hb=ctx.createBiquadFilter();hb.type="bandpass";hb.frequency.value=Math.min(6000,f*3);hb.Q.value=1.2;
+    const hg=ctx.createGain();hg.gain.setValueAtTime(vel*0.5,t);hg.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    hn.connect(hb);hb.connect(hg);hg.connect(bus);hn.start(t,Math.random()*1.5,0.06);
+  }
+  function bell(f,t,dur,vel){
+    [[1,1],[2.76,.5],[5.4,.22],[8.93,.1]].forEach(([m,a])=>{
+      const os=ctx.createOscillator(),g=ctx.createGain();os.type="sine";os.frequency.value=f*m;
+      g.gain.setValueAtTime(vel*a,t);g.gain.exponentialRampToValueAtTime(0.0001,t+dur/(1+m*0.25));
+      os.connect(g);g.connect(sfx);const s=ctx.createGain();s.gain.value=0.7;g.connect(s);s.connect(verbSend);os.start(t);os.stop(t+dur+0.1);
+    });
+  }
+  function horn(f,t,dur,vel){
+    const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=1.2;
+    lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(1500,t+0.35);lp.frequency.linearRampToValueAtTime(700,t+dur);
+    const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vel,t+0.22);g.gain.setValueAtTime(vel,t+dur-0.4);g.gain.linearRampToValueAtTime(0,t+dur);
+    [-6,6].forEach(c=>{const os=ctx.createOscillator();os.type="sawtooth";os.frequency.value=f;os.detune.value=c;os.connect(lp);os.start(t);os.stop(t+dur+0.1);});
+    lp.connect(g);g.connect(sfx);const s=ctx.createGain();s.gain.value=0.8;g.connect(s);s.connect(verbSend);
+  }
+  function tick(vol,fr){
+    const t=ctx.currentTime,n=ctx.createBufferSource();n.buffer=white;
+    const b=ctx.createBiquadFilter();b.type="bandpass";b.frequency.value=fr;b.Q.value=2;
+    const g=ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    n.connect(b);b.connect(g);g.connect(sfx);n.start(t,Math.random()*1.5,0.07);
+  }
+  const PENT=[0,2,4,7,9];
+  return {
+    ensure,apply,
+    click(){if(!live())return;tick(1.4,2200);},
+    key(){if(!live())return;tick(0.6,1700+Math.random()*1500);},
+    correct(n=1){
+      if(!live())return;const t=ctx.currentTime+0.01,k=PENT[Math.min(4,(n-1)%5)],b=523.25*semi(k);
+      tone(b,t,1.5,0.2);tone(b*semi(4),t+0.09,1.5,0.19);tone(b*semi(7),t+0.18,2.0,0.2);bell(b*2*semi(7),t+0.18,2.0,0.06);
+    },
+    wrong(){
+      if(!live())return;const t=ctx.currentTime+0.01;
+      tone(196,t,0.7,0.16,{wet:0.25});tone(185,t+0.13,0.9,0.14,{wet:0.25});
+    },
+    flag(){
+      if(!live())return;const t=ctx.currentTime+0.02;
+      tone(98,t,1.2,0.28,{wet:0.3});
+      [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,t+0.14+i*0.11,1.8,0.18));
+      bell(1568,t+0.6,2.4,0.08);
+    },
+    fanfare(){
+      if(!live())return;const t=ctx.currentTime+0.05;
+      const ch=[[261.63,329.63,392,523.25],[349.23,440,523.25,698.46],[392,493.88,587.33,783.99],[523.25,659.25,783.99,1046.5]];
+      ch.forEach((c,i)=>{const ti=t+i*0.62,dur=i===3?3.2:0.9;c.forEach(f=>horn(f,ti,dur,0.045));});
+      [523.25,659.25,783.99,1046.5,1318.5,1568].forEach((f,i)=>tone(f,t+1.9+i*0.1,2.2,0.15));
+      bell(2093,t+2.6,3,0.07);
+    },
+    startAmb(){
+      return;
+      amb.gain.cancelScheduledValues(ctx.currentTime);amb.gain.setTargetAtTime(0.9,ctx.currentTime,1.6);wetA.gain.setTargetAtTime(1,ctx.currentTime,0.5);
+      const src=ctx.createBufferSource();src.buffer=noise;src.loop=true;
+      const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=420;bp.Q.value=0.7;
+      const wg=ctx.createGain();wg.gain.value=0.5;
+      const l1=ctx.createOscillator();l1.frequency.value=0.07;const g1=ctx.createGain();g1.gain.value=170;l1.connect(g1);g1.connect(bp.frequency);
+      const l2=ctx.createOscillator();l2.frequency.value=0.13;const g2=ctx.createGain();g2.gain.value=0.22;l2.connect(g2);g2.connect(wg.gain);
+      src.connect(bp);bp.connect(wg);wg.connect(amb);
+      ambNodes=[src,l1,l2];[src,l1,l2].forEach(n=>n.start());
+      [110,164.81,220].forEach((f,i)=>{
+        const os=ctx.createOscillator();os.type="sine";os.frequency.value=f;
+        const g=ctx.createGain();g.gain.value=0.03;
+        const lf=ctx.createOscillator();lf.frequency.value=0.05+i*0.021;const lg=ctx.createGain();lg.gain.value=0.012;lf.connect(lg);lg.connect(g.gain);
+        os.connect(g);g.connect(amb);os.start();lf.start();ambNodes.push(os,lf);
+      });
+      const scale=[220,261.63,293.66,329.63,392,440,523.25];
+      const next=()=>{
+        if(!ambOn)return;
+        tone(scale[Math.floor(Math.random()*scale.length)],ctx.currentTime+0.05,4.2,0.07,{bus:amb,wet:1.2});
+        ambTimer=setTimeout(next,3800+Math.random()*6500);
+      };
+      ambTimer=setTimeout(next,2500);
+    },
+    stopAmb(){
+      if(!ctx||!ambOn)return;ambOn=false;clearTimeout(ambTimer);
+      amb.gain.setTargetAtTime(0,ctx.currentTime,0.5);wetA.gain.setTargetAtTime(0,ctx.currentTime,0.5);
+      const ns=ambNodes;ambNodes=[];setTimeout(()=>ns.forEach(n=>{try{n.stop();}catch(e){}}),2500);
+    }
+  };
+})();
+
+/* ---------- speech ---------- */
+const Say={
+  ok:"speechSynthesis" in window,voice:null,token:0,cancelAt:0,
+  pick(){if(!this.ok)return;const vs=speechSynthesis.getVoices();
+    this.voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/(Google US|Samantha|Aaron|Daniel|Alex|Microsoft (Guy|Aria|David|Mark|Jenny))/i.test(v.name))||vs.find(v=>/^en/i.test(v.lang))||null;},
+  /* queue every utterance at once, inside the tap that asked for it, so browsers keep allowing sound */
+  play(list){
+    if(!this.ok||S.settings.muted)return;
+    this.token++;
+    const q=()=>{
+      Say.started=false;clearTimeout(Say.chk);
+      list.forEach(([t,r],i)=>{try{
+        const u=new SpeechSynthesisUtterance(t);if(!this.voice)this.pick();if(this.voice)u.voice=this.voice;u.lang="en-US";u.rate=r||0.92;u.volume=1;
+        u.onstart=()=>{Say.started=true;Say.failed=false;};
+        u.onerror=e=>{const c=e&&e.error;if(c!=="canceled"&&c!=="interrupted"){Say.failed=true;Say.refresh();}};
+        speechSynthesis.speak(u);
+      }catch(e){Say.failed=true;}});
+      Say.chk=setTimeout(()=>{if(!Say.started){Say.failed=true;Say.refresh();}},2500);
+    };
+    let busy=false;try{busy=speechSynthesis.speaking||speechSynthesis.pending;}catch(e){}
+    if(busy||Date.now()-this.cancelAt<250){try{speechSynthesis.cancel();}catch(e){}setTimeout(q,80);}else q();
+  },
+  refresh(){const n=$("#spNote"),b=$("#flashBtn");if(n)n.textContent=this.ok?"The voice did not start on this computer. You can still spell from the sentence, or use the button below.":"This browser cannot speak words aloud.";if(b)b.hidden=false;},
+  speak(text,rate){this.play([[text,rate||0.92]]);return Promise.resolve();},
+  sentences(t){return (t.match(/[^.!?]+[.!?]+["”’]*\s*|[^.!?]+$/g)||[t]).map(x=>x.trim()).filter(Boolean);},
+  stop(){this.token++;this.cancelAt=Date.now();if(this.ok)try{speechSynthesis.cancel();}catch(e){}}
+};
+if(Say.ok){try{speechSynthesis.onvoiceschanged=()=>Say.pick();}catch(e){}}
+
+/* ================================================================
+   SKY + EFFECTS
+   ================================================================ */
+const Sky=(()=>{
+  const c=$("#sky"),g=c.getContext("2d");
+  let W=0,H=0,stars=[],flakes=[],lay=[],last=0,alt=0,altT=0,px=0,pxT=0,shoot=null,nextShoot=7000,raf=0;
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const AUR=[[72,224,178],[88,150,255],[176,112,255]];
+  function resize(){
+    const dpr=Math.min(window.devicePixelRatio||1,2);
+    W=window.innerWidth;H=window.innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);
+    const r=rng(7);
+    stars=Array.from({length:Math.round(W*H/9000)},()=>({x:r()*W,y:r()*H*0.72,s:r()*1.4+.3,p:r()*6.28,v:.6+r()*1.6}));
+    flakes=Array.from({length:Math.max(30,Math.round(W/24))},()=>({x:Math.random()*W,y:Math.random()*H,z:Math.random(),p:Math.random()*6.28}));
+    const defs=[{base:.70,amp:.17,rough:.52,col:["#18293a","#0e1b28"],hl:"rgba(180,205,222,.26)",par:.015,seed:11},
+                {base:.80,amp:.15,rough:.55,col:["#101e2b","#09131c"],hl:"rgba(165,195,215,.15)",par:.04,seed:23},
+                {base:.92,amp:.12,rough:.58,col:["#0a131b","#05090e"],hl:"rgba(150,185,205,.08)",par:.09,seed:37}];
+    lay=defs.map(d=>{
+      const rr=rng(d.seed),ph=Array.from({length:6},()=>rr()*6.28),N=160,pts=[];
+      for(let i=0;i<=N;i++){const x=i/N;let a=d.amp*H,f=1.3,v=0;for(let o=0;o<5;o++){v+=a*(1-Math.abs(Math.sin(x*f*Math.PI+ph[o])));a*=d.rough;f*=2.05;}pts.push(v);}
+      return {...d,pts,N};
+    });
+    if(reduce.matches)draw(0);
+  }
+  function draw(ts){
+    const t=ts||0,dt=Math.min(50,t-last||16);last=t;
+    alt+=(altT-alt)*0.02;px+=(pxT-px)*0.05;
+    const gr=g.createLinearGradient(0,0,0,H);
+    gr.addColorStop(0,"#03060b");gr.addColorStop(.5,"#09141f");gr.addColorStop(.85,"#13293a");gr.addColorStop(1,"#1a3344");
+    g.fillStyle=gr;g.fillRect(0,0,W,H);
+    const hg=g.createRadialGradient(W*.55,H*.8,0,W*.55,H*.8,W*.75);
+    hg.addColorStop(0,"rgba(130,160,178,.16)");hg.addColorStop(1,"rgba(130,160,178,0)");
+    g.fillStyle=hg;g.fillRect(0,H*.25,W,H*.75);
+    const mx=W*.84,my=H*.15,mr=Math.max(20,H*.03);
+    const mg=g.createRadialGradient(mx,my,mr*.3,mx,my,mr*6);mg.addColorStop(0,"rgba(190,210,225,.15)");mg.addColorStop(1,"rgba(190,210,225,0)");
+    g.fillStyle=mg;g.fillRect(mx-mr*6,my-mr*6,mr*12,mr*12);
+    g.fillStyle="#dfe8ef";g.beginPath();g.arc(mx,my,mr*.34,0,6.283);g.fill();
+    const sa=0.32+alt*0.07;g.fillStyle="#dfe9f3";
+    for(const s of stars){g.globalAlpha=sa*(.6+.4*Math.sin(t*.0008*s.v+s.p));g.fillRect(s.x,s.y,s.s*.8,s.s*.8);}
+    g.globalAlpha=1;
+    lay.forEach((L,li)=>{
+      const off=alt*H*0.011*(li+1),shift=-px*L.par*W;
+      g.beginPath();g.moveTo(-W*.2+shift,H+10);
+      for(let i=0;i<=L.N;i++)g.lineTo(-W*.2+i/L.N*W*1.4+shift,L.base*H-L.pts[i]+off);
+      g.lineTo(W*1.2+shift,H+10);g.closePath();
+      const gg=g.createLinearGradient(0,H*.4,0,H);gg.addColorStop(0,L.col[0]);gg.addColorStop(1,L.col[1]);g.fillStyle=gg;g.fill();
+      g.strokeStyle=L.hl;g.lineWidth=1;g.beginPath();
+      for(let i=0;i<=L.N;i++){const x=-W*.2+i/L.N*W*1.4+shift,y=L.base*H-L.pts[i]+off;if(i===0)g.moveTo(x,y);else g.lineTo(x,y);}
+      g.stroke();
+      if(li<2){const hy=L.base*H-L.amp*H*.55+off,mist=g.createLinearGradient(0,hy,0,hy+H*.24);mist.addColorStop(0,"rgba(140,170,190,0)");mist.addColorStop(1,"rgba(140,170,190,.075)");g.fillStyle=mist;g.fillRect(0,hy,W,H*.24);}
+    });
+    for(let k=0;k<2;k++){
+      const fx=((t*(.006+k*.004)+k*W*.5)%(W*1.8))-W*.4,fy=H*(.74+k*.08);
+      g.save();g.translate(fx,fy);g.scale(1,.16);
+      const fg=g.createRadialGradient(0,0,0,0,0,W*.45);fg.addColorStop(0,"rgba(150,175,195,.10)");fg.addColorStop(1,"rgba(150,175,195,0)");
+      g.fillStyle=fg;g.beginPath();g.arc(0,0,W*.45,0,6.283);g.fill();g.restore();
+    }
+    g.fillStyle="#fff";
+    for(const f of flakes){
+      if(!reduce.matches){f.y+=(.2+f.z*.7)*dt/16;f.x+=(Math.sin(t*.0006+f.p)*.3+.12*f.z)*dt/16;if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}if(f.x>W+5)f.x=-5;}
+      g.globalAlpha=.18+f.z*.38;g.beginPath();g.arc(f.x,f.y,.5+f.z*1.2,0,6.283);g.fill();
+    }
+    g.globalAlpha=1;
+  }
+  function loop(ts){draw(ts);raf=requestAnimationFrame(loop);}
+  function start(){if(reduce.matches){draw(0);return;}if(!raf)raf=requestAnimationFrame(loop);}
+  function stop(){cancelAnimationFrame(raf);raf=0;}
+  window.addEventListener("resize",resize);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else start();});
+  window.addEventListener("pointermove",e=>{pxT=(e.clientX/Math.max(W,1)-.5)*2;},{passive:true});
+  resize();start();
+  return {setAlt(n){altT=n;if(reduce.matches){alt=n;draw(0);}}};
+})();
+
+const FX=(()=>{
+  const c=$("#fx"),g=c.getContext("2d");let W=0,H=0,ps=[],raf=0;
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
+  function size(){const d=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0);}
+  function tick(){
+    g.clearRect(0,0,W,H);ps=ps.filter(p=>p.l>0);
+    ps.forEach(p=>{p.vy+=.05;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.l-=.009;g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,6.283);g.fill();});
+    g.globalAlpha=1;
+    if(ps.length)raf=requestAnimationFrame(tick);else{raf=0;g.clearRect(0,0,W,H);}
+  }
+  return {burst(x,y,n=80){
+    if(reduce.matches)return;size();const cols=["#c8a45e","#e6d6ab","#cfe2ec"],cnt=Math.round(n*.4);
+    for(let i=0;i<cnt;i++){const a=Math.random()*6.283,v=1+Math.random()*4;ps.push({x:x+(Math.random()-.5)*60,y:y+(Math.random()-.5)*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2.2,l:1,s:.7+Math.random()*1.5,c:cols[i%cols.length]});}
+    if(!raf)raf=requestAnimationFrame(tick);
+  }};
+})();
+
+/* ================================================================
+   VIEWS
+   ================================================================ */
+let V={name:"home"},A=null;
+const view=$("#view");
+
+function hud(){
+  $("#top").classList.toggle("nohud",!S.name);
+  $("#ptsNum").textContent=S.points.toLocaleString();
+  const r=rankIdx(),nx=RANKS[r+1];
+  $("#rankName").textContent=RANKS[r][1];
+  $("#rankFill").style.width=Math.round((nx?(S.points-RANKS[r][0])/(nx[0]-RANKS[r][0]):1)*100)+"%";
+  $("#sndBtn").innerHTML=S.settings.muted?ICON.mute:ICON.sound;
+  $("#sndBtn").setAttribute("aria-pressed",String(!S.settings.muted));
+}
+function render(){
+  hud();
+  if(!S.name){viewWelcome();return;}
+  if(!S.placement.done&&V.name!=="place"&&V.name!=="admin")V={name:"place"};
+  Sky.setAlt(maxUnlocked());
+  if(V.name==="home")viewHome();
+  else if(V.name==="camp")viewCamp(V.ci);
+  else if(V.name==="act")viewAct();
+  else if(V.name==="report")viewReport();
+  else if(V.name==="place")viewPlace();
+  else if(V.name==="admin")viewAdmin();
+}
+function go(name,p={}){Say.stop();V={name,...p};render();window.scrollTo({top:0});view.focus({preventScroll:true});}
+
+function badge(ci,sz=120){
+  return '<svg class="badge" viewBox="0 0 120 120" width="'+sz+'" height="'+sz+'" aria-hidden="true" fill="none" stroke="#c8a45e"><circle cx="60" cy="60" r="56" stroke-width="1.6"/><circle cx="60" cy="60" r="50" stroke-width=".7" opacity=".7"/><g stroke-width=".8" opacity=".5"><ellipse cx="62" cy="58" rx="40" ry="34"/><ellipse cx="62" cy="58" rx="30" ry="25"/><ellipse cx="61" cy="58" rx="20" ry="16"/><ellipse cx="61" cy="58" rx="10" ry="8"/></g><text x="60" y="71" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-size="38" font-weight="600" fill="#c8a45e" stroke="none">'+(ci+1)+'</text></svg>';
+}
+
+/* ---------- welcome ---------- */
+function viewWelcome(){
+  view.innerHTML='<section class="welcome"><div class="wl"><h1 class="wtitle"><span class="wl1">Reach the summit</span><span class="wl2">one word at a time.</span></h1>'+
+  '<p class="wsub">Eight camps, from the very first steps to the view at the top. At every camp you will spell, build vocabulary, explore how words connect, sharpen your grammar, read closely, and write. Begin at the bottom and climb as far as your skill takes you.</p>'+
+  '<form id="nameForm" class="nameform"><label for="nm">What should we call you?</label><div class="row"><input type="text" id="nm" maxlength="24" autocomplete="given-name" required><button class="btn primary" type="submit">Begin the climb</button></div></form>'+
+  '<p class="small" style="margin-top:16px">Turn your sound up. There is music, a voice for spelling, and a little wind.</p></div></section>';
+  $("#nameForm").addEventListener("submit",e=>{
+    e.preventDefault();const v=$("#nm").value.trim();if(!v)return;
+    S.name=v;save();sessStart();Snd.ensure();Snd.click();Snd.startAmb();Snd.flag();V={name:"home"};render();window.scrollTo({top:0});
+  });
+}
+
+/* ---------- map ---------- */
+const NODES=[[110,718],[290,668],[345,620],[222,505],[320,455],[440,395],[360,285],[412,112]];
+const SIDE=["r","r","r","l","r","r","r","l"];
+const WAY=[[110,718],[200,694],[290,668],[345,620],[268,560],[222,505],[320,455],[440,395],[392,340],[360,285],[424,206],[412,112]];
+function spline(P){
+  let d="M"+P[0][0]+" "+P[0][1];
+  for(let i=0;i<P.length-1;i++){
+    const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||P[i+1];
+    d+=" C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+" "+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+","+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+" "+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+","+p2[0]+" "+p2[1];
+  }
+  return d;
+}
+const TRAIL=spline(WAY);
+let CONT=null;
+function contours(){
+  if(CONT)return CONT;
+  const mb=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const r=mb(41),lat=(sp)=>{const nx=Math.ceil(640/sp)+2,ny=Math.ceil(760/sp)+2,a=[];for(let j=0;j<ny;j++){a.push([]);for(let i=0;i<nx;i++)a[j].push(r());}return {sp,a};};
+  const L1=lat(48),L2=lat(22),sm=t=>t*t*(3-2*t);
+  const nz=(L,x,y)=>{const fx=x/L.sp,fy=y/L.sp,i=Math.floor(fx),j=Math.floor(fy),u=sm(fx-i),v=sm(fy-j),a=L.a;return (a[j][i]*(1-u)+a[j][i+1]*u)*(1-v)+(a[j+1][i]*(1-u)+a[j+1][i+1]*u)*v;};
+  const G=(x,y,cx,cy,sx,sy,a)=>a*Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+  const h=(x,y)=>G(x,y,410,110,150,260,1)+G(x,y,230,430,110,130,.5)+G(x,y,560,330,90,140,.45)+G(x,y,90,590,100,110,.35)+G(x,y,330,560,120,90,.3)+nz(L1,x,y)*.07+nz(L2,x,y)*.025+(1-y/760)*.12;
+  const ST=10,CW=64,CH=76,V=[];
+  for(let j=0;j<=CH;j++){V.push([]);for(let i=0;i<=CW;i++)V[j].push(h(i*ST,j*ST));}
+  let minor="",major="";
+  for(let li=0;li<24;li++){
+    const lv=.08+li*.06,big=li%5===0;let out="";
+    for(let j=0;j<CH;j++)for(let i=0;i<CW;i++){
+      const tl=V[j][i],tr=V[j][i+1],br=V[j+1][i+1],bl=V[j+1][i],x0=i*ST,y0=j*ST;
+      const c=(tl>lv?8:0)+(tr>lv?4:0)+(br>lv?2:0)+(bl>lv?1:0);
+      if(c===0||c===15)continue;
+      const T=()=>[x0+ST*(lv-tl)/(tr-tl),y0],R=()=>[x0+ST,y0+ST*(lv-tr)/(br-tr)],B=()=>[x0+ST*(lv-bl)/(br-bl),y0+ST],Lf=()=>[x0,y0+ST*(lv-tl)/(bl-tl)];
+      const seg=(a,b)=>{out+="M"+a[0].toFixed(1)+" "+a[1].toFixed(1)+"L"+b[0].toFixed(1)+" "+b[1].toFixed(1);};
+      switch(c){
+        case 1:case 14:seg(Lf(),B());break;
+        case 2:case 13:seg(B(),R());break;
+        case 3:case 12:seg(Lf(),R());break;
+        case 4:case 11:seg(T(),R());break;
+        case 5:seg(T(),R());seg(Lf(),B());break;
+        case 6:case 9:seg(T(),B());break;
+        case 7:case 8:seg(T(),Lf());break;
+        case 10:seg(T(),Lf());seg(B(),R());break;
+      }
+    }
+    if(big)major+=out;else minor+=out;
+  }
+  CONT={minor,major};return CONT;
+}
+function mapSVG(){
+  const cur=currentCamp(),C=contours();
+  let s='<svg viewBox="0 0 640 760" role="group" aria-label="Contour map with eight camps"><defs><linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14263a"/><stop offset="1" stop-color="#0a1520"/></linearGradient><radialGradient id="relief" cx=".64" cy=".16" r=".7"><stop offset="0" stop-color="#9fbccb" stop-opacity=".16"/><stop offset="1" stop-color="#9fbccb" stop-opacity="0"/></radialGradient></defs>'+
+   '<rect width="640" height="760" fill="url(#paper)"/><rect width="640" height="760" fill="url(#relief)"/><path class="cn" d="'+C.minor+'"/><path class="cnx" d="'+C.major+'"/>';
+  for(let x=40;x<640;x+=40)s+='<path class="tk" d="M'+x+' 8v7M'+x+' 752v-7"/>';
+  for(let y=40;y<760;y+=40)s+='<path class="tk" d="M8 '+y+'h7M632 '+y+'h-7"/>';
+  s+='<rect class="frame" x="8" y="8" width="624" height="744"/><g transform="translate(40,66)"><path class="north" d="M0 16V-12M-5 -5L0 -12L5 -5"/><text class="ntxt" y="-18">N</text></g>'+
+   '<path class="trailbg" d="'+TRAIL+'"/><path class="trailfg" id="trailFg" d="'+TRAIL+'"/>';
+  NODES.forEach((n,i)=>{
+    const cc=CAMPS[i],unl=campUnlocked(i),done=campComplete(i),skp=campSkipped(i);
+    const st=done?"done":skp?"placed":!unl?"locked":i===cur?"cur":"open";
+    const status=done?"complete":skp?"placed out":!unl?"locked":i===cur?"current":"open";
+    const side=SIDE[i]==="r"?1:-1,anchor=side>0?"start":"end";
+    s+='<g class="node '+st+'" data-act="camp" data-camp="'+i+'" tabindex="0" role="button" aria-label="Camp '+(i+1)+', '+cc.name+', '+status+'" transform="translate('+n[0]+','+n[1]+')"><circle class="ring" r="12"/><circle class="core" r="12"/>';
+    if(st==="done")s+='<path class="tick" d="M-5 .5L-1.5 4L5.5 -4"/>';
+    else if(st==="placed")s+='<path class="tick2" d="M-5 .5L-1.5 4L5.5 -4"/>';
+    else if(st==="locked")s+='<g fill="none" stroke="#7f93a5" stroke-width="1.4"><rect x="-4" y="-1" width="8" height="6" rx="1" fill="#7f93a5" stroke="none"/><path d="M-2.5 -1V-3a2.5 2.5 0 0 1 5 0V-1"/></g>';
+    else s+='<text class="num">'+(i+1)+'</text>';
+    s+='<text class="lab" x="'+(side*22)+'" y="-1" text-anchor="'+anchor+'">'+cc.name+'</text><text class="elev" x="'+(side*22)+'" y="15" text-anchor="'+anchor+'">'+cc.elev+'</text></g>';
+  });
+  return s+'</svg>';
+}
+function layoutTrail(){
+  const fg=$("#trailFg");if(!fg||!fg.getTotalLength)return;
+  const L=fg.getTotalLength(),idx=Math.min(maxUnlocked(),NODES.length-1),n=NODES[idx];
+  let best=0,bd=1e9;
+  for(let l=0;l<=L;l+=3){const p=fg.getPointAtLength(l),d=(p.x-n[0])**2+(p.y-n[1])**2;if(d<bd){bd=d;best=l;}}
+  fg.style.strokeDasharray=L;fg.style.strokeDashoffset=L;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{fg.style.strokeDashoffset=L-best;}));
+}
+
+/* ---------- home ---------- */
+function viewHome(){
+  const cur=currentCamp(),c=CAMPS[cur],done=campDoneCount(cur);
+  const flags=CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0),r=rankIdx(),nx=RANKS[r+1];
+  const allDone=CAMPS.every((_,i)=>campPassed(i));
+  view.innerHTML='<div class="home"><section class="mapwrap">'+mapSVG()+'</section><aside class="side">'+
+   '<p class="greet">Good to see you, '+esc(S.name)+'.</p>'+
+   '<h1 class="camptitle">'+(allDone?'You reached the summit':'Camp '+(cur+1)+': '+c.name)+'</h1>'+
+   '<p class="tag">'+(allDone?'Every stop on every camp is complete. Your teacher can see your results.':c.tag)+'</p>'+
+   '<div class="meter" role="img" aria-label="'+done+' of 7 stops complete"><i style="width:'+Math.round(done/7*100)+'%"></i></div>'+
+   '<p class="small">'+done+' of 7 stops complete at this camp</p>'+
+   '<div class="btnrow"><button class="btn primary" data-act="continue">'+(done?'Continue climbing':'Begin this camp')+'</button><button class="btn" data-act="camp" data-camp="'+cur+'">See the camp</button></div>'+
+   '<div class="stats"><div class="stat"><b>'+S.points.toLocaleString()+'</b><span>points</span></div><div class="stat"><b>'+S.streak.n+'</b><span>day streak</span></div><div class="stat"><b>'+flags+'</b><span>of '+(CAMPS.length*STOPS.length)+' stops complete</span></div></div>'+
+   '<p class="small">'+(nx?(nx[0]-S.points)+' points to reach '+nx[1]+'.':'You hold the highest rank, Summiteer.')+'</p>'+
+   (S.placement.start>0?'<p class="small">Your level check started you at Camp '+(S.placement.start+1)+'.</p>':'')+'</aside></div>';
+  layoutTrail();
+}
+
+/* ---------- camp ---------- */
+function viewCamp(ci){
+  const c=CAMPS[ci];
+  if(!campUnlocked(ci)){
+    view.innerHTML='<section class="act"><div class="panel key"><h2>'+c.name+' is locked</h2><p>Finish all seven stops at '+CAMPS[ci-1].name+' to open this camp.</p><div class="btnrow"><button class="btn primary" data-act="home">Back to the map</button></div></div></section>';return;
+  }
+  const done=campDoneCount(ci),nx=nextStop(ci),skipped=campSkipped(ci);
+  let list="";
+  STOPS.forEach(s=>{
+    const key=stopKey(ci,s.k),rec=S.done[key],d=!!rec,isNext=!skipped&&nx&&nx.k===s.k,can=!skipped&&!d&&(isNext||S.settings.unlockAll);
+    list+='<li class="stop '+(d?'done ':'')+(isNext?'next':'')+'"><span class="nd">'+(d?ICON.flag:'')+'</span><div><h3>'+s.name+'</h3><p>'+s.desc+'</p>'+
+      (rec?'<p class="best">'+(s.k==="writing"?'Submitted':'Score: '+Math.round(rec.best*100)+'%')+'</p>':'')+'</div>'+
+      (can?'<button class="btn '+(isNext?'primary':'')+'" data-act="stop" data-camp="'+ci+'" data-stop="'+s.k+'">'+(S.starts[key]?'Continue':'Begin')+'</button>':'<span class="pill">'+(d?'Complete':skipped?'Placed out':'Up next')+'</span>')+'</li>';
+  });
+  view.innerHTML='<section class="act"><button class="btn sm" data-act="home">Back to the map</button>'+
+   '<div class="camphead"><div>'+badge(ci,104)+'</div><div><p class="small" style="margin:0">Camp '+(ci+1)+' of '+CAMPS.length+' at '+c.elev+'</p><h1>'+c.name+'</h1><p class="tag" style="margin-top:8px">'+c.tag+'</p></div></div>'+
+   '<div class="meter" style="max-width:820px"><i style="width:'+Math.round(done/7*100)+'%"></i></div><p class="small">'+done+' of 7 stops complete. Take the stops in order. Each one is taken once, so give it your best effort.</p>'+
+   (campComplete(ci)?'<p class="small">This camp is complete.</p>':skipped?'<p class="small">Your level check placed you past this camp.</p>':'')+
+   '<ol class="trail">'+list+'</ol></section>';
+}
+
+/* ---------- activity dispatcher ---------- */
+function startStop(ci,k){
+  const key=stopKey(ci,k),nx=nextStop(ci),skipped=campSkipped(ci);
+  if(!campUnlocked(ci)||skipped)return;
+  if(S.done[key]&&!S.settings.retakes)return;
+  if(!S.settings.unlockAll&&nx&&nx.k!==k)return;
+  S.starts[key]=(S.starts[key]||0)+1;save();
+  Say.stop();Snd.click();
+  if(k==="spelling")return startSpelling(ci);
+  if(k==="writing")return startWriting(ci);
+  startQuiz(ci,k);
+}
+function viewAct(){
+  if(!A){go("home");return;}
+  if(A.kind==="quiz")viewQuiz();else if(A.kind==="spelling")viewSpell();else if(A.kind==="writing")viewWrite();
+}
+function head(){
+  const s=STOPS.find(x=>x.k===A.k),back=(A.phase==="intro"||A.phase==="study"||A.kind==="writing");
+  return '<div class="ahead">'+(back?'<button class="btn sm" data-act="camp" data-camp="'+A.ci+'">Back to camp</button>':'')+'<div><h2>'+s.name+'</h2><p class="small" style="margin:0">Camp '+(A.ci+1)+', '+CAMPS[A.ci].name+'</p></div></div>';
+}
+
+/* ---------- quiz ---------- */
+const mkq=(q,sub,ok,wrong,why)=>{const opts=shuffle([ok,...wrong]);return {q,sub,ok,opts,ans:opts.indexOf(ok),why};};
+function buildItems(ci,k){
+  const c=CAMPS[ci];
+  if(k==="vocab")return c.vocab.map(v=>mkq("What does <b>"+v[0]+"</b> mean as it is used here?",fmt(v[1]),v[2],[v[3],v[4],v[5]],"<b>"+v[0]+"</b> means “"+v[2]+".”"));
+  if(k==="synant")return c.synant.map(v=>mkq("Which word is "+(v[0]==="syn"?"a synonym":"an antonym")+" of <b>"+v[1]+"</b>?","",v[2],[v[3],v[4],v[5]],v[6]));
+  const rows=k==="conn"?c.conn:k==="grammar"?c.grammar.items:c.reading.qs;
+  return rows.map(v=>{const wr=v.slice(2,v.length-1);return mkq(v[0],"",v[1],wr,v[v.length-1]);});
+}
+function startQuiz(ci,k){
+  A={kind:"quiz",ci,k,phase:"intro",i:0,score:0,streak:0,locked:false,missed:[],items:buildItems(ci,k)};
+  go("act");
+}
+function introHTML(){
+  const c=CAMPS[A.ci];let body="";
+  if(A.k==="vocab")body='<h3>Use the clues</h3><p>Each sentence gives clues about a word’s meaning. Look at the words around it, then choose the best definition.</p>';
+  else if(A.k==="synant")body='<h3>Same or opposite</h3><p>A <b>synonym</b> means nearly the same thing. An <b>antonym</b> means the opposite. Pay attention to which one each question asks for.</p>';
+  else if(A.k==="conn")body='<h3>How words connect</h3><p>Words are linked by roots, prefixes, categories, and comparisons. Look for the relationship, then choose the answer that fits.</p>';
+  else if(A.k==="grammar")body='<h3>Quick lesson</h3><div class="lesson">'+c.grammar.lesson+'</div>';
+  else body='<h3>'+c.reading.title+'</h3><div class="lesson">'+c.reading.text.map(p=>'<p>'+p+'</p>').join("")+'</div><div class="btnrow" style="margin-top:0"><button class="btn sm" data-act="hearPassage">Listen to the passage</button><button class="btn sm" data-act="stopSay">Stop</button></div>';
+  return '<div class="panel key">'+body+'<div class="btnrow"><button class="btn primary" data-act="qstart">'+(A.k==="reading"?'I’m ready for the questions':'Start')+'</button></div></div>';
+}
+function qHTML(){
+  const it=A.items[A.i],c=CAMPS[A.ci];
+  const pips=A.items.map((_,i)=>'<i class="p '+(i<A.i?'done':i===A.i?'cur':'')+'"></i>').join("");
+  const q='<div class="panel key"><p class="qcount">Question '+(A.i+1)+' of '+A.items.length+(A.i?', '+A.score+' correct so far':'')+'</p><div class="pips">'+pips+'</div>'+
+   (it.sub?'<p class="sub">'+it.sub+'</p>':'')+'<h3 class="qtext">'+it.q+'</h3><div class="opts" role="group" aria-label="Answer choices">'+
+   it.opts.map((o,i)=>'<button class="opt" data-act="answer" data-i="'+i+'"><span class="ltr">'+LET[i]+'</span><span>'+o+'</span></button>').join("")+
+   '</div><div class="fb" aria-live="polite"></div><div class="btnrow" style="margin-top:6px"><button class="btn primary" id="nextBtn" data-act="qnext" hidden>'+(A.i===A.items.length-1?'See results':'Next question')+'</button></div></div>';
+  if(A.k==="reading")return '<div class="split"><aside class="passage"><h3>'+c.reading.title+'</h3>'+c.reading.text.map(p=>'<p>'+p+'</p>').join("")+'</aside>'+q+'</div>';
+  return q;
+}
+function viewQuiz(){
+  const body=A.phase==="intro"?introHTML():A.phase==="q"?qHTML():doneHTML();
+  view.innerHTML='<section class="act">'+head()+body+'</section>';
+  if(A.phase==="done")animRing();
+}
+function answer(i){
+  if(A.locked)return;const it=A.items[A.i];A.locked=true;const ok=i===it.ans;
+  if(ok){A.score++;A.streak++;Snd.correct(A.streak);}else{A.streak=0;Snd.wrong();A.missed.push({title:it.q,body:'<span class="a">Correct answer: '+it.ok+'</span><br>'+it.why});}
+  $$(".opt").forEach((b,j)=>{b.disabled=true;b.classList.add(j===it.ans?"correct":j===i?"wrong":"dim");});
+  $(".fb").innerHTML=verdict(ok,ok?"Correct":"Not quite",ok?it.why:"The correct answer is <b>"+it.ok+"</b>. "+it.why);
+  const nb=$("#nextBtn");nb.hidden=false;nb.focus();
+}
+function qnext(){
+  Snd.click();A.locked=false;
+  if(A.i<A.items.length-1){A.i++;viewQuiz();window.scrollTo({top:0});}
+  else finish(A.ci,A.k,A.score/A.items.length);
+}
+
+/* ---------- results ---------- */
+function finish(ci,k,score){
+  const out=record(ci,k,score);LASTOUT=out;A.phase="done";A.fscore=score;A.out=out;hud();
+  Sky.setAlt(maxUnlocked());
+  if(A.kind==="spelling")viewSpell();else viewQuiz();
+  window.scrollTo({top:0});
+  if(out.first){Snd.flag();setTimeout(()=>FX.burst(window.innerWidth/2,window.innerHeight*.35,90),500);}
+  else if(out.passed)Snd.correct(3);
+  else Snd.wrong();
+  if(out.campDone)setTimeout(()=>campOverlay(ci,out.rankUp),1400);
+  else if(out.rankUp)setTimeout(()=>rankOverlay(),1400);
+}
+function doneHTML(){
+  const sc=A.fscore,o=A.out,pct=Math.round(sc*100),R=62,C=2*Math.PI*R,nx=nextStop(A.ci);
+  const title=o.passed?"Stop cleared.":"Stop complete.";
+  const msg=o.passed?"You passed this stop.":"You scored "+pct+"%. Read the explanations below. You will meet these skills again as you climb, and your teacher can see this result.";
+  const flag=o.passed?'<svg class="seal" viewBox="0 0 80 80" aria-hidden="true"><circle class="sc" cx="40" cy="40" r="34" stroke-width="1.6"/><circle cx="40" cy="40" r="28" stroke-width=".7" opacity=".6"/><path class="sk" d="M26 41l10 10l19-21" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':'';
+  const rev=A.missed.length?'<div class="review"><h3>Review what you missed</h3>'+A.missed.map(m=>'<div class="rv"><div class="q">'+m.title+'</div><div>'+m.body+'</div></div>').join("")+'</div>':'';
+  return '<div class="panel key"><div class="res"><div class="ring"><svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Score '+pct+' percent"><circle class="trk" cx="80" cy="80" r="'+R+'" fill="none" stroke-width="10"/><circle class="val" id="ringVal" cx="80" cy="80" r="'+R+'" fill="none" stroke-width="10" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"/><text class="cnt" x="80" y="80">'+pct+'%</text></svg></div>'+
+   '<div>'+flag+'<h2>'+title+'</h2><p>'+msg+'</p><p class="small">'+(o.gain?'+'+o.gain+' points earned.':'No new points this time.')+'</p></div></div>'+rev+
+   '<div class="btnrow"><button class="btn primary" data-act="continue">Continue</button></div></div>';
+}
+function animRing(){const rv=$("#ringVal");if(!rv)return;const C=2*Math.PI*62;requestAnimationFrame(()=>requestAnimationFrame(()=>{rv.style.strokeDashoffset=C*(1-A.fscore);}));}
+
+/* ---------- spelling ---------- */
+function startSpelling(ci){
+  A={kind:"spelling",k:"spelling",ci,phase:"study",i:0,att:0,mode:"try",streak:0,res:[],missed:[],words:shuffle(CAMPS[ci].spelling.words)};
+  go("act");
+}
+const mask=(s,w)=>esc(s).replace(new RegExp("\\b"+w+"\\b","i"),'<span class="blank"></span>');
+function viewSpell(){
+  let body="";
+  if(A.phase==="study"){
+    const sp=CAMPS[A.ci].spelling;
+    body='<div class="panel key"><h3>Study the pattern</h3><p>'+esc(sp.rule)+'</p><p class="small">Tap a word to hear it. When you are ready, the dictation begins: you will hear each word and a sentence, then type the spelling.</p>'+
+     '<ul class="wlist">'+sp.words.map(w=>'<li><span class="cond">'+w[0]+'</span><button class="btn sm" data-act="hearWord" data-w="'+w[0]+'" aria-label="Hear '+w[0]+'">Hear</button></li>').join("")+'</ul>'+
+     '<div class="btnrow"><button class="btn primary" data-act="spstart">Begin dictation</button></div></div>';
+  }else if(A.phase==="dict"){
+    const w=A.words[A.i],pips=A.words.map((_,i)=>'<i class="p '+(i<A.i?'done':i===A.i?'cur':'')+'"></i>').join("");
+    body='<div class="panel key"><p class="qcount">Word '+(A.i+1)+' of '+A.words.length+(A.i?', '+A.res.filter(r=>r.r>0).length+' correct so far':'')+'</p><div class="pips">'+pips+'</div>'+
+     '<div class="spkrow"><button class="btn" data-act="hearWord" data-w="'+w[0]+'">Hear the word</button><button class="btn" data-act="hearSent">Hear it in a sentence</button></div>'+audioToggle()+clueHTML(w[0])+'<p class="sentence">'+mask(w[1],w[0])+'</p>'+
+     '<input type="text" id="spIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type the word you heard">'+
+     '<div class="fb" id="spFb" aria-live="polite"></div>'+
+     '<div class="btnrow" style="margin-top:6px"><button class="btn primary" id="spGo" data-act="spcheck">Check spelling</button></div>'+
+     '<p class="small" style="margin-top:14px">'+(Say.ok?'No sound? Tap the Hear buttons, raise the computer’s volume, and check that the sound button at the top is on.':'This browser cannot speak words aloud. Use the sentence and the first-letter hint.')+'</p><p class="small" id="spNote"></p><div class="btnrow"><button class="btn sm" id="flashBtn" data-act="flash" hidden>Show the word for 3 seconds</button></div></div>';
+  }else body=doneHTML();
+  view.innerHTML='<section class="act">'+head()+body+'</section>';
+  if(A.phase==="done")animRing();
+  if(A.phase==="dict"){
+    const inp=$("#spIn");inp.focus();
+    inp.addEventListener("input",()=>{Snd.key();inp.classList.remove("bad");});
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();spAction();}});
+    if(S.settings.autoSpeak)dictate();
+    if(!Say.ok||Say.failed)Say.refresh();
+  }
+}
+function dictate(){const w=A.words[A.i];Say.play([[w[0],0.8],[w[1],0.92],[w[0],0.8]]);}
+function spFb(html){$("#spFb").innerHTML=html;}
+function diff(right,typed){let t="";for(let i=0;i<right.length;i++){t+=right[i]===typed[i]?esc(right[i]):"<u>"+esc(right[i])+"</u>";}return t;}
+function spAction(){
+  const w=A.words[A.i],inp=$("#spIn"),v=inp.value.trim().toLowerCase(),go_=$("#spGo");
+  if(A.mode==="next"){
+    Snd.click();A.i++;A.att=0;A.mode="try";
+    if(A.i>=A.words.length){const sc=A.res.reduce((a,r)=>a+r.r,0)/A.words.length;finish(A.ci,"spelling",sc);}
+    else{viewSpell();window.scrollTo({top:0});}
+    return;
+  }
+  if(!v){spFb('<span class="no">Type the word first.</span>');return;}
+  const nextLabel=A.i===A.words.length-1?"See results":"Next word";
+  if(A.mode==="try"){
+    if(v===w[0]){
+      A.streak++;Snd.correct(A.streak);A.res.push({r:A.att===0?1:.5});A.mode="next";inp.disabled=true;
+      inp.classList.add("good");spFb(verdict(true,"Correct",A.att===0?"First try.":"Good recovery."));go_.textContent=nextLabel;go_.focus();
+    }else{
+      A.att++;A.streak=0;Snd.wrong();inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");
+      if(A.att===1){
+        inp.classList.add("bad");spFb(verdict(false,"Not quite","Try once more. The word has "+w[0].length+" letters and starts with “"+esc(w[0][0])+"”."));inp.select();
+      }else{
+        A.res.push({r:0});A.missed.push({title:"You typed “"+esc(v)+"”",body:'<span class="a">Correct spelling: '+esc(w[0])+'</span>'});A.mode="copy";
+        inp.classList.add("bad");spFb(verdict(false,"Not quite. Here is the correct spelling",'<span class="word">'+diff(w[0],v)+'</span><br>Type it correctly to move on.'));inp.value="";inp.focus();
+        if(S.settings.autoSpeak)Say.speak(w[0],0.75);
+      }
+    }
+  }else if(A.mode==="copy"){
+    if(v===w[0]){Snd.correct(1);A.mode="next";inp.disabled=true;inp.classList.remove("bad");inp.classList.add("good");spFb(verdict(true,"That’s it","Now you have seen it written correctly."));go_.textContent=nextLabel;go_.focus();}
+    else{Snd.wrong();inp.classList.remove("shake");void inp.offsetWidth;inp.classList.add("shake");spFb(verdict(false,"Not yet",'Compare each letter with the correct spelling: <span class="word">'+esc(w[0])+'</span>'));}
+  }
+}
+
+/* ---------- writing ---------- */
+function startWriting(ci){A={kind:"writing",k:"writing",ci,checks:[]};go("act");}
+const wordCount=t=>(t.trim().match(/[A-Za-z’'-]+/g)||[]).length;
+function viewWrite(){
+  const w=CAMPS[A.ci].writing,saved=S.writing[A.ci]||{text:"",submitted:false};
+  view.innerHTML='<section class="act">'+head()+'<div class="wgrid"><div class="panel key"><h3>Your assignment</h3><p>'+esc(w.prompt)+'</p>'+
+   '<textarea id="wTxt" aria-label="Write here" spellcheck="true"'+(saved.submitted&&!S.settings.retakes?' readonly':'')+' placeholder="Start writing here. Your work saves automatically.">'+esc(saved.text)+'</textarea>'+
+   '<div class="wstat"><span><b id="sWords">0</b> words, goal '+w.min+'</span><span><b id="sSent">0</b> sentences</span><span><b id="sAvg">0</b> words per sentence</span></div>'+
+   '<div class="meter"><i id="sBar" style="width:0"></i></div>'+
+   '<div class="btnrow"><button class="btn sm" data-act="wRead">Read it back to me</button><button class="btn sm" data-act="stopSay">Stop</button><button class="btn sm" data-act="wCopy">Copy my writing</button></div></div>'+
+   '<div class="panel"><h3>Power words</h3><p class="small">Try to use two or more of these. Different endings count.</p><div class="chips" id="chips">'+w.targets.map(t=>'<span class="chip" data-w="'+t+'">'+t+'</span>').join("")+'</div>'+
+   '<h3>Check your work</h3>'+w.checks.map((c,i)=>'<label class="chk"><input type="checkbox" data-chk="'+i+'"'+(saved.submitted?' checked disabled':'')+'><span>'+esc(c)+'</span></label>').join("")+
+   '<div class="fb" id="wFb" aria-live="polite"></div><div class="btnrow">'+(saved.submitted&&!S.settings.retakes?'<button class="btn primary" data-act="continue">Continue</button>':'<button class="btn primary" id="wSub" data-act="wSubmit">Submit to camp</button>')+'</div></div></div></section>';
+  const ta=$("#wTxt");
+  const upd=()=>{
+    const t=ta.value,wc=wordCount(t),sn=(t.match(/[^.!?]+[.!?]+/g)||[]).length||(wc?1:0);
+    $("#sWords").textContent=wc;$("#sSent").textContent=sn;$("#sAvg").textContent=sn?Math.round(wc/sn):0;
+    $("#sBar").style.width=Math.min(100,Math.round(wc/w.min*100))+"%";
+    const low=t.toLowerCase();
+    $$(".chip").forEach(ch=>ch.classList.toggle("on",new RegExp("\\b"+ch.dataset.w+"(s|es|ed|d|ing|ly|ness)?\\b").test(low)));
+    S.writing[A.ci]={text:t,words:wc,submitted:(S.writing[A.ci]||{}).submitted||false};save();
+  };
+  ta.addEventListener("input",upd);upd();
+}
+function wSubmit(){
+  const w=CAMPS[A.ci].writing,ta=$("#wTxt"),wc=wordCount(ta.value),all=$$("[data-chk]").every(x=>x.checked),fb=$("#wFb");
+  if(wc<w.min){fb.innerHTML='<span class="no">Keep going.</span> You need at least '+w.min+' words. You have '+wc+'.';Snd.wrong();return;}
+  if(!all){fb.innerHTML='<span class="no">Check your work first.</span> Tick every box once your writing meets it.';Snd.wrong();return;}
+  S.writing[A.ci]={text:ta.value,words:wc,submitted:true,at:Date.now()};
+  const out=record(A.ci,"writing",1);LASTOUT=out;hud();Sky.setAlt(maxUnlocked());
+  fb.innerHTML='<span class="ok">Submitted.</span> '+(out.gain?'+'+out.gain+' points earned.':'Your writing is saved.')+' It is locked now, and your teacher can read it.';
+  ta.readOnly=true;$$("[data-chk]").forEach(x=>x.disabled=true);
+  const sb=$("#wSub");sb.textContent="Continue";sb.dataset.act="continue";sb.removeAttribute("id");
+  if(out.first){Snd.flag();FX.burst(window.innerWidth/2,window.innerHeight*.4,90);}else Snd.correct(3);
+  if(out.campDone)setTimeout(()=>campOverlay(A.ci,out.rankUp),1400);
+  else if(out.rankUp)setTimeout(()=>rankOverlay(),1400);
+}
+
+/* ---------- overlays ---------- */
+function overlay(html,after,second){
+  const o=$("#ovl");o.innerHTML='<div class="ovbox" role="dialog" aria-modal="true">'+html+'<div class="btnrow" style="justify-content:center"><button class="btn primary" id="ovGo">Continue</button>'+(second?'<button class="btn" id="ovTwo">'+second.label+'</button>':'')+'</div></div>';
+  o.hidden=false;const b=$("#ovGo");b.focus();
+  const close=()=>{Snd.click();o.hidden=true;o.innerHTML="";};
+  b.onclick=()=>{close();if(after)after();};
+  if(second)$("#ovTwo").onclick=()=>{close();second.fn();};
+}
+let LASTOUT=null;
+function campOverlay(ci,alsoRank){
+  Snd.fanfare();FX.burst(window.innerWidth/2,window.innerHeight*.4,160);
+  const last=ci===CAMPS.length-1,o=LASTOUT||{};
+  const note=o.promoted?'<p>You scored '+Math.round(o.avg*100)+'% across this camp, so the next camp is skipped. You move up to '+CAMPS[Math.min(ci+2,CAMPS.length-1)].name+'.</p>':o.demoted?'<p>This camp was a stretch ('+Math.round(o.avg*100)+'%). Next you will build skills at '+CAMPS[ci-1].name+', then climb on.</p>':'';
+  overlay(badge(ci,150)+'<h2>'+(last?'You reached the summit':CAMPS[ci].name+' complete')+'</h2><p>'+(last?'Every camp is behind you. Look at how far you climbed.':'You finished every stop here.'+(note?'':' '+CAMPS[ci+1].name+' is now open.'))+'</p>'+note+'<p class="small">+50 camp bonus</p>',()=>{if(alsoRank)setTimeout(rankOverlay,300);else go("home");},null);
+}
+function rankOverlay(){
+  Snd.flag();FX.burst(window.innerWidth/2,window.innerHeight*.4,100);
+  overlay('<h2>New rank</h2><p class="cond" style="font-size:54px;color:var(--gold)">'+RANKS[rankIdx()][1]+'</p><p>'+S.points.toLocaleString()+' points and climbing.</p>');
+}
+
+/* ---------- report ---------- */
+function pctClass(p){return p>=.85?"g":p>=.7?"m":"l";}
+function reportText(){
+  const d=new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"});
+  const cleared=CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0),weak=[],restart=[];
+  let t="Summit progress report\nStudent: "+S.name+"\nDate: "+d+"\nPoints: "+S.points+" ("+RANKS[rankIdx()][1]+")\nStops complete: "+cleared+" of 56\nDay streak: "+S.streak.n+"\n";
+  if(S.tamper)t+="NOTE: this device's saved progress was changed outside the program.\n";
+  t+="\n";
+  CAMPS.forEach((c,ci)=>{
+    t+="Camp "+(ci+1)+", "+c.name+": "+campDoneCount(ci)+" of 7 stops complete"+(ci<S.placement.start?" (placed out by level check)":S.skips[ci]?" (skipped: scored 90%+ on the camp before)":"")+"\n";
+    STOPS.forEach(s=>{const k=stopKey(ci,s.k),r=S.done[k];
+      t+="  "+s.name+": "+(r?(s.k==="writing"?"submitted ("+((S.writing[ci]||{}).words||0)+" words)":Math.round(r.best*100)+"%"):"not started")+"\n";
+      if(r&&s.k!=="writing"&&r.best<0.7)weak.push("Camp "+(ci+1)+" "+s.name+" ("+Math.round(r.best*100)+"%)");
+      if((S.starts[k]||0)>1)restart.push("Camp "+(ci+1)+" "+s.name+" (started "+S.starts[k]+" times)");});
+    t+="\n";
+  });
+  if(weak.length)t+="Needs attention (below 70%):\n  "+weak.join("\n  ")+"\n\n";
+  if(restart.length)t+="Restarted before finishing:\n  "+restart.join("\n  ")+"\n\n";
+  return t;
+}
+function viewReport(){
+  const head_='<tr><th>Camp</th>'+STOPS.map(s=>'<th>'+({spelling:"Spelling",vocab:"Vocabulary",synant:"Syn / ant",conn:"Connections",grammar:"Grammar",reading:"Reading",writing:"Writing"})[s.k]+'</th>').join("")+'</tr>';
+  const rows=CAMPS.map((c,ci)=>'<tr><td><b>'+(ci+1)+'. '+c.name+'</b></td>'+STOPS.map(s=>{
+    const r=S.done[stopKey(ci,s.k)];
+    if(!r)return '<td class="n">Not started</td>';
+    if(s.k==="writing")return '<td class="g">Submitted, '+((S.writing[ci]||{}).words||0)+' words</td>';
+    return '<td class="'+pctClass(r.best)+'">'+Math.round(r.best*100)+'%'+(r.passed?'':' (needs 70%)')+'</td>';
+  }).join("")+'</tr>').join("");
+  const flags=CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0);
+  view.innerHTML='<section class="act"><button class="btn sm noprint" data-act="home">Back to the map</button><div class="panel key" style="margin-top:14px"><h2 style="font-size:44px">Progress report</h2>'+
+   '<p>'+esc(S.name)+', rank '+RANKS[rankIdx()][1]+', '+S.points.toLocaleString()+' points, '+flags+' of '+(CAMPS.length*STOPS.length)+' stops cleared, '+S.streak.n+' day streak.</p>'+
+   '<div class="tablewrap"><table><thead>'+head_+'</thead><tbody>'+rows+'</tbody></table></div>'+
+   '<div class="btnrow noprint"><button class="btn primary" data-act="copyReport">Copy report</button><button class="btn" data-act="emailReport">Email report</button><button class="btn" data-act="print">Print</button></div><div class="fb noprint" id="repFb" aria-live="polite"></div></div></section>';
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(()=>true).catch(()=>fallbackCopy(t));
+  return Promise.resolve(fallbackCopy(t));
+}
+function fallbackCopy(t){try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const ok=document.execCommand("copy");ta.remove();return ok;}catch(e){return false;}}
+
+
+/* ---------- level check (automatic placement) ---------- */
+function startPlacement(){A={kind:"place",phase:"intro",ci:0,step:0,hit:0,asked:0,items:[],locked:false};V={name:"place"};render();window.scrollTo({top:0});}
+function placeBuild(ci){
+  const c=CAMPS[ci],sp=shuffle(c.spelling.words)[0],v=shuffle(c.vocab)[0],gr=shuffle(c.grammar.items)[0];
+  return [{type:"sp",w:sp},
+    Object.assign({type:"mc"},mkq("What does <b>"+v[0]+"</b> mean as it is used here?",fmt(v[1]),v[2],[v[3],v[4],v[5]],"")),
+    Object.assign({type:"mc"},mkq(gr[0],"",gr[1],gr.slice(2,gr.length-1),""))];
+}
+function viewPlace(){
+  if(!A||A.kind!=="place")A={kind:"place",phase:"intro",ci:0,step:0,hit:0,asked:0,items:[],locked:false};
+  let body="";
+  if(A.phase==="intro"){
+    body='<div class="panel key"><h3>Find your starting camp</h3><p>This short level check places you at the right camp automatically. It adapts as you go. Each camp asks three questions, and the check stops when the questions become a real challenge. You start there.</p><p class="small">You will see right away whether each answer is correct, and there is no penalty for missing questions. Camps below your starting point are marked complete.</p>'+
+      '<div class="btnrow"><button class="btn primary" data-act="pbegin">Begin the level check</button>'+(S.placement.done?'<button class="btn" data-act="home">Cancel</button>':'')+'</div></div>';
+  }else if(A.phase==="q"){
+    const it=A.items[A.step];
+    if(it.type==="sp"){
+      body='<div class="panel key"><p class="qcount">Question '+A.asked+'</p><div class="spkrow"><button class="btn" data-act="hearWord" data-w="'+it.w[0]+'">Hear the word</button><button class="btn" data-act="hearSent">Hear it in a sentence</button></div>'+audioToggle()+clueHTML(it.w[0])+'<p class="sentence">'+mask(it.w[1],it.w[0])+'</p>'+
+        '<input type="text" id="spIn" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Type the word you heard"><div class="fb" id="spFb" aria-live="polite"></div><div class="btnrow" style="margin-top:6px"><button class="btn primary" id="pGo" data-act="pcheck">Record answer</button></div></div>';
+    }else{
+      body='<div class="panel key"><p class="qcount">Question '+A.asked+'</p>'+(it.sub?'<p class="sub">'+it.sub+'</p>':'')+'<h3 class="qtext">'+it.q+'</h3><div class="opts">'+it.opts.map((o,i)=>'<button class="opt" data-act="pans" data-i="'+i+'"><span class="ltr">'+LET[i]+'</span><span>'+o+'</span></button>').join("")+'</div><div class="fb" id="pFb" aria-live="polite"></div><div class="btnrow"><button class="btn primary" id="pGo" data-act="pnext" hidden>Next</button></div></div>';
+    }
+  }else{
+    const c=CAMPS[A.start];
+    body='<div class="panel key"><div class="res"><div>'+badge(A.start,120)+'</div><div><h2>Start at '+c.name+'</h2><p>'+(A.start===0?'You will build your foundation from the first camp. Every camp above it opens as you complete the one before.':'Camp '+(A.start+1)+' fits your skills right now. The camps below it are marked complete, and the camps above open as you finish each one.')+'</p></div></div><div class="btnrow"><button class="btn primary" data-act="pdone">Begin at '+c.name+'</button></div></div>';
+  }
+  view.innerHTML='<section class="act"><div class="ahead"><div><h2>Level check</h2></div></div>'+body+'</section>';
+  const inp=$("#spIn");
+  if(inp){inp.focus();inp.addEventListener("input",()=>{Snd.key();inp.classList.remove("bad");});inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();pcheck();}});if(S.settings.autoSpeak){const w0=A.items[A.step].w;Say.play([[w0[0],0.8],[w0[1],0.92],[w0[0],0.8]]);}}
+}
+function pbegin(){Snd.click();A.phase="q";A.ci=0;A.step=0;A.hit=0;A.asked=1;A.items=placeBuild(0);A.locked=false;viewPlace();window.scrollTo({top:0});}
+function pans(i){if(A.locked)return;A.locked=true;const it=A.items[A.step],ok=i===it.ans;if(ok){A.hit++;Snd.correct(A.hit);}else Snd.wrong();$$(".opt").forEach((b,j)=>{b.disabled=true;b.classList.add(j===it.ans?"correct":j===i?"wrong":"dim");});$("#pFb").innerHTML=verdict(ok,ok?"Correct":"Not quite",ok?"":"The correct answer is <b>"+it.ok+"</b>.");$("#pGo").hidden=false;$("#pGo").focus();}
+function pcheck(){
+  if(A.locked){pnext();return;}
+  const v=$("#spIn").value.trim().toLowerCase();if(!v){$("#spFb").innerHTML='<span class="no">Type the word first.</span>';return;}
+  A.locked=true;const rw=A.items[A.step].w[0],ok=v===rw;if(ok){A.hit++;Snd.correct(A.hit);}else Snd.wrong();$("#spIn").disabled=true;$("#spIn").classList.add(ok?"good":"bad");$("#spFb").innerHTML=verdict(ok,ok?"Correct":"Not quite",ok?"":'The correct spelling is <span class="word">'+esc(rw)+'</span>.');$("#pGo").textContent="Next";$("#pGo").focus();
+}
+function pnext(){
+  Snd.click();Say.stop();A.locked=false;A.step++;
+  if(A.step<3){A.asked++;viewPlace();window.scrollTo({top:0});return;}
+  if(A.hit>=2&&A.ci<CAMPS.length-1){A.ci++;A.step=0;A.hit=0;A.asked++;A.items=placeBuild(A.ci);viewPlace();window.scrollTo({top:0});return;}
+  const start=A.hit>=2?A.ci:A.ci;
+  S.placement={done:true,start,at:Date.now(),assigned:S.placement.assigned||0};save();
+  A.phase="done";A.start=start;Snd.flag();hud();Sky.setAlt(maxUnlocked());viewPlace();window.scrollTo({top:0});
+}
+
+
+
+/* ---------- reports by form (Netlify) ---------- */
+const Rep={lastN:0};
+function canSend(){return (S.rep&&S.rep.day===today()?S.rep.n:0)<(+S.settings.maxPerDay||1);}
+function fullReport(reason){
+  let t="Reason: "+reason+"\n"+reportText();
+  const rec=Object.entries(S.writing).filter(([ci,w])=>w.submitted&&w.at&&Date.now()-w.at<864e5).map(([ci,w])=>"Camp "+(+ci+1)+" writing ("+w.words+" words):\n"+(w.text||"").slice(0,2000));
+  if(rec.length)t+="Writing submitted in the last day\n"+rec.join("\n\n")+"\n";
+  return t;
+}
+function reportBody(reason){
+  const cleared=CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0);
+  return new URLSearchParams({"form-name":"summit-report","bot-field":"",subject:"Summit report: "+S.name+", Camp "+(currentCamp()+1)+", "+cleared+" of 56 stops",student:S.name,stops:String(cleared),tamper:S.tamper?"yes":"no",report:fullReport(reason)}).toString();
+}
+const outGet=()=>{try{return JSON.parse(localStorage.getItem("summit_outbox")||"[]");}catch(e){return [];}};
+const outSet=a=>{try{localStorage.setItem("summit_outbox",JSON.stringify(a.slice(-10)));}catch(e){}};
+const POSTH={"Content-Type":"application/x-www-form-urlencoded"};
+async function flushOutbox(){
+  if(!NET)return;const q=outGet();if(!q.length||(navigator.onLine===false))return;const left=[];
+  for(const b of q){try{const r=await fetch("/",{method:"POST",headers:POSTH,body:b});if(!r.ok)left.push(b);}catch(e){left.push(b);}}
+  outSet(left);
+}
+async function sendReport(reason,beacon,force){
+  if(!NET||!S.name)return false;
+  if(!force&&!canSend())return false;
+  const body=reportBody(reason);
+  if(S.rep.day!==today())S.rep={day:today(),n:0};
+  S.rep.n++;Rep.lastN=Sess.events.length;save();
+  if(beacon&&navigator.sendBeacon){try{if(navigator.sendBeacon("/",new Blob([body],{type:POSTH["Content-Type"]})))return true;}catch(e){}}
+  try{const r=await fetch("/",{method:"POST",headers:POSTH,body});if(r.ok)return true;}catch(e){}
+  outSet(outGet().concat(body));return false;
+}
+window.addEventListener("pagehide",()=>{if(NET&&S.name&&Sess.events.length>Rep.lastN&&canSend())sendReport("student closed the program",true);});
+
+/* ---------- timed session reports ---------- */
+const Sess={start:Date.now(),events:[],pts0:S.points,minutes:NET?(+S.settings.sessionMin||0):0,timer:0};
+function sessStart(){Sess.start=Date.now();Sess.events=[];Sess.pts0=S.points;clearTimeout(Sess.timer);if(Sess.minutes>0&&S.name)Sess.timer=setTimeout(sessEnd,Sess.minutes*60000);}
+function sessText(r){
+  let t="Summit session report\nStudent: "+S.name+"\nDate: "+new Date(r.at).toLocaleString()+"\nSession length: "+r.minutes+" minutes\nPoints earned: "+r.points+"\nStops finished: "+r.stops+"\n";
+  r.events.forEach(e=>{t+="  Camp "+(e.ci+1)+", "+STOPS.find(x=>x.k===e.k).name+": "+(e.k==="writing"?"submitted":e.pct+"%")+"\n";});
+  return t+"\nOverall: "+S.points+" points, "+RANKS[rankIdx()][1]+", now at Camp "+(r.camp)+"\n";
+}
+async function sessEnd(){
+  if(!S.name)return;
+  if(NET){
+    if(Sess.events.length===0){sessStart();return;}
+    const rec={at:Date.now(),minutes:Math.max(1,Math.round((Date.now()-Sess.start)/60000)),points:S.points-Sess.pts0,stops:Sess.events.length,events:Sess.events.slice(0,30),camp:currentCamp()+1};
+    S.sessions=(S.sessions||[]).concat(rec).slice(-20);save();
+    const ok=await sendReport("session time reached");
+    Snd.flag();
+    overlay('<h2>Session report sent</h2><p>'+rec.minutes+' minutes, '+rec.stops+' stops finished, '+rec.points+' points earned.</p><p class="small">'+(ok?'Your teacher has your report. You can keep going.':'Your work is saved. You can keep going.')+'</p>');
+    sessStart();return;
+  }
+  const rec={at:Date.now(),minutes:Math.max(1,Math.round((Date.now()-Sess.start)/60000)),points:S.points-Sess.pts0,stops:Sess.events.length,events:Sess.events.slice(0,30),camp:currentCamp()+1};
+  S.sessions=(S.sessions||[]).concat(rec).slice(-20);save();
+  const text=sessText(rec),to=S.settings.reportTo||"";
+  const draft=()=>{const a=document.createElement("a");a.href="mailto:"+encodeURIComponent(to).replace(/%40/g,"@")+"?subject="+encodeURIComponent("Summit session report: "+S.name)+"&body="+encodeURIComponent(text);document.body.appendChild(a);a.click();a.remove();};
+  if(to)draft();
+  Snd.flag();
+  overlay('<h2>Session complete</h2><p>'+rec.minutes+' minutes, '+rec.stops+' stops finished, '+rec.points+' points earned.</p><p class="small">'+(to?'Your session report was sent to your teacher’s email draft. If your mail app did not open, use the button below.':'Your session was recorded for your teacher.')+'</p>',null,to?{label:"Open the email draft",fn:draft}:null);
+  sessStart();
+}
+
+/* ---------- teacher dashboard ---------- */
+const ADM={rows:[],unsub:null,sel:null,err:"",msg:""};
+const ago=ts=>{if(!ts)return "never";const m=Math.round((Date.now()-ts)/60000);if(m<2)return "just now";if(m<60)return m+" min ago";const h=Math.round(m/60);if(h<24)return h+" hr ago";const d=Math.round(h/24);return d+(d===1?" day ago":" days ago");};
+function viewAdmin(){
+  if(!Sync.admin){go("home");return;}
+  if(!ADM.unsub){
+    try{ADM.unsub=Sync.db.collection("progress").onSnapshot(snap=>{ADM.rows=snap.docs.map(d=>Object.assign({id:d.id},d.data()));if(V.name==="admin")drawAdmin();},e=>{ADM.err=(e&&e.message)||"Could not load progress.";if(V.name==="admin")drawAdmin();});}
+    catch(e){ADM.err="Could not load progress.";}
+  }
+  drawAdmin();
+}
+const stopRec=(r,ci,k)=>(r.done||[]).find(d=>d.ci===ci&&d.k===k);
+function studentText(r){
+  let t="Summit progress report\nStudent: "+r.name+"\nRank: "+r.rank+", "+r.points+" points\nStops cleared: "+r.cleared+" of 56\nLast active: "+ago(r.updated)+"\n\n";
+  CAMPS.forEach((c,ci)=>{
+    const n=STOPS.filter(st=>{const d=stopRec(r,ci,st.k);return d&&d.passed;}).length;
+    t+="Camp "+(ci+1)+", "+c.name+": "+n+" of 7 stops\n";
+    STOPS.forEach(st=>{const d=stopRec(r,ci,st.k);t+="  "+st.name+": "+(d?(st.k==="writing"?"submitted":Math.round(d.best*100)+"% best, "+d.tries+(d.tries===1?" try":" tries")):"not started")+"\n";});
+    t+="\n";
+  });
+  return t;
+}
+function classText(){
+  let t="Summit class summary\n\n";
+  ADM.rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name))).forEach(r=>{t+=r.name+": Camp "+((r.current||0)+1)+", "+r.cleared+" of 56 stops cleared, "+r.points+" points, "+r.rank+", last active "+ago(r.updated)+"\n";});
+  return t;
+}
+function classCSV(){
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const head=["Student","Rank","Points","Streak","Current camp","Stops cleared","Last active"];
+  CAMPS.forEach((c,ci)=>STOPS.forEach(st=>head.push("C"+(ci+1)+" "+st.name)));
+  const rows=ADM.rows.map(r=>{const a=[r.name,r.rank,r.points,r.streak,(r.current||0)+1,r.cleared,r.updated?new Date(r.updated).toISOString():""];
+    CAMPS.forEach((c,ci)=>STOPS.forEach(st=>{const d=stopRec(r,ci,st.k);a.push(d?(st.k==="writing"?"submitted":Math.round(d.best*100)+"%"):"");}));return a.map(q).join(",");});
+  return [head.map(q).join(","),...rows].join("\n");
+}
+function drawAdmin(){
+  if(ADM.sel){const r=ADM.rows.find(x=>x.id===ADM.sel);if(r){drawStudent(r);return;}ADM.sel=null;}
+  const rows=ADM.rows.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const tr=rows.map(r=>'<tr><td><b>'+esc(r.name||"Unnamed")+'</b>'+(r.tamper?' <span class="pill">modified</span>':'')+'</td><td>'+esc(r.rank||"")+'</td><td>'+(r.points||0)+'</td><td>Camp '+((r.current||0)+1)+'</td><td>'+(r.cleared||0)+' of 56</td><td>'+(r.streak||0)+'</td><td>'+ago(r.updated)+'</td><td><button class="btn sm" data-act="admOpen" data-id="'+esc(r.id)+'">Open</button></td></tr>').join("");
+  view.innerHTML='<section class="act"><button class="btn sm" data-act="home">Back to the map</button><div class="panel key" style="margin-top:14px"><h2 style="font-size:44px">Teacher dashboard</h2><p>'+(ADM.err?'<span class="no">'+esc(ADM.err)+'</span>':rows.length?rows.length+' student'+(rows.length===1?'':'s')+' tracked. Updates appear live.':'No students yet. Share this page with your students as Contributors. Their progress appears here after they begin.')+'</p>'+
+   (rows.length?'<div class="tablewrap"><table><thead><tr><th>Student</th><th>Rank</th><th>Points</th><th>Now at</th><th>Cleared</th><th>Streak</th><th>Last active</th><th></th></tr></thead><tbody>'+tr+'</tbody></table></div>':'')+
+   '<h3 style="margin-top:26px">Automatic session reports</h3><p class="small">After this many minutes of work, each student’s device opens an email draft with their session report and records the session here. Set 0 to turn it off.</p>'+
+   '<div class="btnrow" style="margin-top:6px"><label class="fld" style="margin:0">Minutes<input type="text" id="admMin" inputmode="numeric" value="'+(Sess.minutes||0)+'" style="width:90px"></label><label class="fld" style="margin:0;flex:1;min-width:220px">Send reports to<input type="email" id="admMail" value="'+esc(S.settings.reportTo||"")+'" placeholder="you@example.com"></label><button class="btn" data-act="admSession" style="align-self:end">Save</button></div>'+
+   '<div class="btnrow"><button class="btn primary" data-act="admEmailClass">Email class summary</button><button class="btn" data-act="admCopyClass">Copy summary</button><button class="btn" data-act="admCsv">Download spreadsheet (CSV)</button></div><div class="fb" id="admFb" aria-live="polite">'+esc(ADM.msg)+'</div></div></section>';
+}
+function drawStudent(r){
+  const camps=CAMPS.map((c,ci)=>'<tr><td><b>'+(ci+1)+'. '+c.name+'</b></td>'+STOPS.map(st=>{const d=stopRec(r,ci,st.k);if(!d)return '<td class="n">Not started</td>';if(st.k==="writing")return '<td class="g">Submitted</td>';return '<td class="'+pctClass(d.best)+'">'+Math.round(d.best*100)+'%'+(d.passed?'':' (needs 70%)')+'</td>';}).join("")+'</tr>').join("");
+  const heads=["Spelling","Vocabulary","Syn / ant","Connections","Grammar","Reading","Writing"].map(h=>'<th>'+h+'</th>').join("");
+  const wr=(r.writing||[]).filter(w=>w.text).sort((a,b)=>a.ci-b.ci).map(w=>'<details class="wr"><summary>Camp '+(w.ci+1)+' writing, '+w.words+' words'+(w.submitted?', submitted':', draft')+'</summary><p>'+esc(w.text)+'</p></details>').join("");
+  const opts=CAMPS.map((c,i)=>'<option value="'+i+'"'+(i===(r.start||0)?' selected':'')+'>Camp '+(i+1)+': '+c.name+'</option>').join("");
+  view.innerHTML='<section class="act"><button class="btn sm" data-act="admBack">All students</button><div class="panel key" style="margin-top:14px"><h2 style="font-size:44px">'+esc(r.name||"Unnamed")+'</h2><p>'+esc(r.rank||"")+', '+(r.points||0)+' points, '+(r.cleared||0)+' of 56 stops cleared, '+(r.streak||0)+' day streak. Last active '+ago(r.updated)+'.</p>'+
+   '<div class="tablewrap"><table><thead><tr><th>Camp</th>'+heads+'</tr></thead><tbody>'+camps+'</tbody></table></div>'+
+   '<h3 style="margin-top:26px">Starting camp</h3><p class="small">Set where this student begins. Earlier camps stay open for review.</p><div class="btnrow" style="margin-top:6px"><select id="admStart" aria-label="Starting camp">'+opts+'</select><button class="btn" data-act="admAssign" data-id="'+esc(r.id)+'">Apply</button></div>'+
+   ((r.sessions&&r.sessions.length)?'<h3 style="margin-top:26px">Sessions</h3><div class="tablewrap"><table><thead><tr><th>When</th><th>Minutes</th><th>Stops finished</th><th>Points</th></tr></thead><tbody>'+r.sessions.slice().reverse().map(x=>'<tr><td>'+esc(new Date(x.at).toLocaleString())+'</td><td>'+x.minutes+'</td><td>'+x.stops+'</td><td>'+x.points+'</td></tr>').join("")+'</tbody></table></div>':'')+
+   (wr?'<h3 style="margin-top:26px">Writing</h3>'+wr:'')+
+   '<div class="btnrow"><button class="btn primary" data-act="admEmailStu" data-id="'+esc(r.id)+'">Email this report</button><button class="btn" data-act="admCopyStu" data-id="'+esc(r.id)+'">Copy report</button></div><div class="fb" id="admFb" aria-live="polite">'+esc(ADM.msg)+'</div></div></section>';
+}
+function mailto(subject,body){const to=S.settings.reportTo||"";window.location.href="mailto:"+encodeURIComponent(to).replace(/%40/g,"@")+"?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body);}
+function admMsg(m){ADM.msg=m;const f=$("#admFb");if(f)f.textContent=m;}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const d=$("#dlg"),st=S.settings;
+  d.innerHTML='<form method="dialog" class="dform"><h2>Settings</h2>'+
+  '<label class="chk"><input type="checkbox" id="sSfx"'+(st.sfx?' checked':'')+'><span>Sound effects</span></label>'+
+  '<label class="chk"><input type="checkbox" id="sSay"'+(st.autoSpeak?' checked':'')+'><span>Speak spelling words automatically</span></label>'+
+  '<label class="fld">Volume<input type="range" id="sVol" min="0" max="1" step="0.05" value="'+st.volume+'"></label>'+
+  '<div class="btnrow" style="margin:8px 0 0"><button class="btn sm" id="sTest" type="button">Test the voice</button></div><p class="small" id="sTestOut"></p>'+
+  '<div class="drow"><button class="btn sm" id="sTeach" type="button">Teacher options</button><button class="btn primary" value="close">Done</button></div></form>';
+  if(d.showModal)d.showModal();else d.setAttribute("open","");
+  $("#sTest").addEventListener("click",()=>{Say.failed=false;Say.play([["Summit voice test.",0.9]]);$("#sTestOut").textContent="Listening...";setTimeout(()=>{const n=Say.ok?speechSynthesis.getVoices().length:0;$("#sTestOut").textContent=Say.started?"The voice works.":(Say.ok?"No voice started. Voices found: "+n+". This computer or browser may have speech turned off.":"This browser has no speech feature.");},2800);});
+  $("#sSfx").addEventListener("change",e=>{S.settings.sfx=e.target.checked;save();Snd.apply();});
+  $("#sSay").addEventListener("change",e=>{S.settings.autoSpeak=e.target.checked;save();});
+  $("#sVol").addEventListener("input",e=>{S.settings.volume=+e.target.value;save();Snd.apply();});
+  $("#sTeach").addEventListener("click",()=>openTeacher());
+  d.addEventListener("close",()=>{hud();},{once:true});
+}
+const ADMIN_PIN="4827";
+function openTeacher(){
+  const d=$("#dlg");
+  if(Sync.admin){drawTeacher();return;}
+  d.innerHTML='<form method="dialog" class="dform"><h2>Teacher options</h2><p class="small">Enter the teacher PIN.</p><label class="fld">PIN<input type="password" id="pinIn" inputmode="numeric" autocomplete="off" maxlength="12"></label><div class="fb" id="pinFb" aria-live="polite"></div><div class="drow"><button class="btn" value="close">Cancel</button><button class="btn primary" id="pinGo" type="button">Open</button></div></form>';
+  if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","");}
+  const inp=$("#pinIn");inp.focus();
+  const go_=()=>{
+    const until=+localStorage.getItem("summit_lock")||0;
+    if(Date.now()<until){$("#pinFb").innerHTML='<span class="no">Too many attempts. Try again in a few minutes.</span>';return;}
+    if(inp.value===ADMIN_PIN){try{localStorage.removeItem("summit_tries");}catch(e){}drawTeacher();return;}
+    let n=(+localStorage.getItem("summit_tries")||0)+1;
+    try{localStorage.setItem("summit_tries",n);if(n>=5){localStorage.setItem("summit_lock",Date.now()+10*60000);localStorage.setItem("summit_tries",0);}}catch(e){}
+    $("#pinFb").innerHTML='<span class="no">That PIN is not right.</span>';inp.value="";inp.focus();
+  };
+  $("#pinGo").addEventListener("click",go_);
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();go_();}});
+}
+function drawTeacher(){
+  const d=$("#dlg"),st=S.settings;
+  d.innerHTML='<form method="dialog" class="dform"><h2>Teacher options</h2><p class="small">'+esc(S.name||"No student yet")+', '+S.points+' points, '+CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0)+' of 56 stops complete.'+(S.tamper?' This device’s saved progress was changed outside the program.':'')+'</p>'+
+  (NET?'<p class="small">Reports are emailed to the address set in your Netlify form notifications.</p>':'')+
+  '<label class="chk"><input type="checkbox" id="tUnl"'+(st.unlockAll?' checked':'')+'><span>Open all camps and stops</span></label>'+
+  '<label class="chk"><input type="checkbox" id="tRet"'+(st.retakes?' checked':'')+'><span>Allow retakes</span></label>'+
+  '<label class="fld">Minutes of work before a report is sent<input type="text" id="tMin" inputmode="numeric" value="'+st.sessionMin+'"></label>'+
+  '<label class="fld">Reports per day, at most<input type="text" id="tMax" inputmode="numeric" value="'+st.maxPerDay+'"></label>'+
+  '<label class="fld">Starting camp<select id="tStart">'+CAMPS.map((c,i)=>'<option value="'+i+'"'+(i===S.placement.start?' selected':'')+'>Camp '+(i+1)+': '+c.name+'</option>').join("")+'</select></label>'+
+  '<div class="btnrow" style="margin:8px 0 0"><button class="btn sm" id="tSend" type="button">'+(NET?'Send a report now':'Email report')+'</button><button class="btn sm" id="tCopy" type="button">Copy report</button><button class="btn sm" id="tPlace" type="button">Retake level check</button></div><p class="small" id="tOut"></p>'+
+  '<div class="drow"><button class="btn" id="tReset" type="button">Reset all progress</button><button class="btn primary" value="close">Done</button></div></form>';
+  if(!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","");}
+  const out=m=>{$("#tOut").textContent=m;};
+  $("#tUnl").addEventListener("change",e=>{S.settings.unlockAll=e.target.checked;save();});
+  $("#tRet").addEventListener("change",e=>{S.settings.retakes=e.target.checked;save();});
+  $("#tMin").addEventListener("change",e=>{S.settings.sessionMin=Math.max(0,Math.min(240,parseInt(e.target.value,10)||0));if(NET){Sess.minutes=S.settings.sessionMin;sessStart();}save();out("Saved.");});
+  $("#tMax").addEventListener("change",e=>{S.settings.maxPerDay=Math.max(1,Math.min(5,parseInt(e.target.value,10)||1));save();out("Saved.");});
+  $("#tStart").addEventListener("change",e=>{S.placement={done:true,start:+e.target.value,at:Date.now(),assigned:S.placement.assigned||0};S.skips={};save();out("Starting camp set to Camp "+(+e.target.value+1)+".");});
+  $("#tSend").addEventListener("click",()=>{if(NET){sendReport("sent by teacher",false,true).then(ok=>out(ok?"Report sent.":"Could not send. It will retry when the computer is online."));}else{mailto("Summit progress report: "+S.name,reportText());}});
+  $("#tCopy").addEventListener("click",()=>{copyText(fullReport("copied by teacher")).then(ok=>out(ok?"Report copied.":"Could not copy."));});
+  $("#tPlace").addEventListener("click",()=>{$("#dlg").close();startPlacement();});
+  let armed=0;
+  $("#tReset").addEventListener("click",e=>{
+    if(!armed){armed=1;e.target.textContent="Tap again to erase everything";setTimeout(()=>{armed=0;if(e.target.isConnected)e.target.textContent="Reset all progress";},4000);return;}
+    const keep=S.settings;S=defaults();S.settings={...S.settings,...keep};save();$("#dlg").close();V={name:"home"};render();
+  });
+  d.addEventListener("close",()=>{if(S.name){V={name:V.name==="place"?"place":"home"};}render();},{once:true});
+}
+
+/* ================================================================
+   EVENTS
+   ================================================================ */
+document.addEventListener("pointerdown",function first(){
+  Snd.ensure();Snd.startAmb();
+  document.removeEventListener("pointerdown",first);
+},{once:true});
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const a=t.dataset.act;
+  if(a==="home"){Snd.click();go("home");}
+  else if(a==="camp"){const ci=+t.dataset.camp;if(!campUnlocked(ci)){Snd.wrong();return;}Snd.click();go("camp",{ci});}
+  else if(a==="stop")startStop(+t.dataset.camp,t.dataset.stop);
+  else if(a==="continue"){const ci=currentCamp(),nx=nextStop(ci);if(nx)startStop(ci,nx.k);else go("camp",{ci});}
+  else if(a==="mute"){S.settings.muted=!S.settings.muted;save();Snd.ensure();Snd.apply();if(S.settings.muted){Say.stop();Snd.stopAmb();}else{Snd.startAmb();Snd.click();}hud();}
+  else if(a==="report"){Snd.click();go("report");}
+  else if(a==="settings"){Snd.click();openSettings();}
+  else if(a==="teacher"){Snd.click();openTeacher();}
+  else if(a==="qstart"){Snd.click();Say.stop();A.phase="q";viewQuiz();window.scrollTo({top:0});}
+  else if(a==="answer")answer(+t.dataset.i);
+  else if(a==="qnext")qnext();
+  else if(a==="hearPassage"){Say.play(Say.sentences(CAMPS[A.ci].reading.text.join(" ")).map(x=>[x,0.95]));}
+  else if(a==="stopSay")Say.stop();
+  else if(a==="hearWord"){Say.play([[t.dataset.w,0.8]]);}
+  else if(a==="hearSent"){const w=A.kind==="place"?A.items[A.step].w:A.words[A.i];Say.play([[w[1],0.92]]);}
+  else if(a==="spstart"){Snd.click();A.phase="dict";viewSpell();window.scrollTo({top:0});}
+  else if(a==="spcheck")spAction();
+  else if(a==="wSubmit")wSubmit();
+  else if(a==="wRead"){const v=$("#wTxt").value.trim();if(v){Say.play(Say.sentences(v).map(x=>[x,0.95]));}}
+  else if(a==="wCopy"){copyText($("#wTxt").value).then(ok=>{$("#wFb").innerHTML=ok?'<span class="ok">Copied to your clipboard.</span>':'<span class="no">Could not copy. Select the text and copy it by hand.</span>';});}
+  else if(a==="copyReport"){copyText(reportText()).then(ok=>{$("#repFb").innerHTML=ok?'<span class="ok">Report copied. Paste it into an email or document.</span>':'<span class="no">Could not copy. Use Print instead.</span>';});}
+  else if(a==="emailReport"){const to=S.settings.reportTo||"";window.location.href="mailto:"+encodeURIComponent(to).replace(/%40/g,"@")+"?subject="+encodeURIComponent("Summit progress report: "+S.name)+"&body="+encodeURIComponent(reportText());}
+  else if(a==="print")window.print();
+  else if(a==="flash"){const w=A.words[A.i][0];spFb('<span class="word">'+esc(w)+'</span>');clearTimeout(A.ft);A.ft=setTimeout(()=>{if($("#spFb")&&A.mode==="try")spFb("");},3000);}
+  else if(a==="replace"){Snd.click();startPlacement();}
+  else if(a==="pbegin")pbegin();
+  else if(a==="pskip"){Snd.click();S.placement={done:true,start:0,at:Date.now(),assigned:S.placement.assigned||0};save();go("home");}
+  else if(a==="pans")pans(+t.dataset.i);
+  else if(a==="pcheck")pcheck();
+  else if(a==="pnext")pnext();
+  else if(a==="pdone"){Snd.click();go("home");}
+  else if(a==="admin"){Snd.click();ADM.sel=null;ADM.msg="";go("admin");}
+  else if(a==="admOpen"){Snd.click();ADM.sel=t.dataset.id;ADM.msg="";drawAdmin();window.scrollTo({top:0});}
+  else if(a==="admBack"){Snd.click();ADM.sel=null;ADM.msg="";drawAdmin();}
+  else if(a==="admAssign"){const n=+$("#admStart").value;Sync.db.doc("assign/"+t.dataset.id).set({start:n,at:Date.now(),by:Sync.uid}).then(()=>admMsg("Starting camp set to Camp "+(n+1)+". It applies the next time the student opens Summit.")).catch(()=>admMsg("Could not save. Check that you have editor access."));}
+  else if(a==="admSession"){const n=Math.max(0,Math.min(240,parseInt($("#admMin").value,10)||0)),em=$("#admMail").value.trim();Sync.db.doc("config/session").set({minutes:n,email:em,at:Date.now()}).then(()=>{S.settings.reportTo=em||S.settings.reportTo;save();admMsg(n?"Saved. Students will get a report after "+n+" minutes of work.":"Saved. Automatic session reports are off.");}).catch(()=>admMsg("Could not save. Check that you have editor access."));}
+  else if(a==="admEmailClass")mailto("Summit class summary",classText());
+  else if(a==="admCopyClass")copyText(classText()).then(ok=>admMsg(ok?"Summary copied.":"Could not copy."));
+  else if(a==="admEmailStu"){const r=ADM.rows.find(x=>x.id===t.dataset.id);if(r)mailto("Summit progress report: "+r.name,studentText(r));}
+  else if(a==="admCopyStu"){const r=ADM.rows.find(x=>x.id===t.dataset.id);if(r)copyText(studentText(r)).then(ok=>admMsg(ok?"Report copied.":"Could not copy."));}
+  else if(a==="admCsv"){window.claude.use("downloads").then(d=>{if(!d){copyText(classCSV()).then(ok=>admMsg(ok?"Downloads are unavailable here, so the spreadsheet data was copied instead.":"Could not export."));return;}return d.save({filename:"summit-progress.csv",data:classCSV()}).then(()=>admMsg("Saved.")).catch(()=>admMsg("Save cancelled."));}).catch(()=>admMsg("Could not export."));}
+});
+document.addEventListener("keydown",e=>{
+  const t=e.target;
+  if((e.key==="Enter"||e.key===" ")&&t.matches&&t.matches("g.node[data-act]")){e.preventDefault();t.dispatchEvent(new MouseEvent("click",{bubbles:true}));return;}
+  if(V.name==="act"&&A&&A.kind==="quiz"&&A.phase==="q"&&!A.locked&&/^[1-4]$/.test(e.key)&&!(t.matches&&t.matches("input,textarea"))){
+    const b=$$(".opt")[+e.key-1];if(b)b.click();
+  }
+});
+
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="spAuto"){S.settings.autoSpeak=e.target.checked;save();if(!e.target.checked)Say.stop();}});
+render();
+syncInit();
+if(NET){flushOutbox();if(S.name)sessStart();}
+</script>
+</body>
+</html>

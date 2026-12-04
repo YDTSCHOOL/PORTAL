@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Learning Hub</title><meta name="theme-color" content="#070B14"><link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{color-scheme:dark;--bg:#070B14;--panel:#0C1322;--line:rgba(232,237,245,.10);--line2:rgba(214,176,102,.38);--text:#E8EDF5;--mut:#98A6BF;--dim:#66758F;--gold:#D6B066;
+--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased;
+background:radial-gradient(1100px 620px at 82% -12%,rgba(214,176,102,.09),transparent 62%),radial-gradient(900px 600px at -10% 105%,rgba(76,110,170,.10),transparent 60%),var(--bg);padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:880px;margin:0 auto;padding:44px 24px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.top b{color:var(--gold);font-weight:700}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(2.1rem,6.2vw,3.5rem);line-height:1.08;letter-spacing:-.01em;margin:44px 0 14px;max-width:21ch}
+h1 em{font-style:italic;color:var(--gold);font-weight:400}
+.lede{color:var(--mut);font-size:1.06rem;max-width:52ch;margin:0 0 44px}
+.rule{height:1px;background:linear-gradient(90deg,var(--line2),transparent 70%);margin:0 0 6px}
+a.row{display:grid;grid-template-columns:64px 1fr auto;gap:22px;align-items:center;padding:28px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;transition:background .18s,padding .18s}
+a.row:hover,a.row:focus-visible{background:linear-gradient(90deg,rgba(214,176,102,.07),transparent 80%);padding-left:16px;outline:none}
+a.row:focus-visible{box-shadow:inset 2px 0 0 var(--gold)}
+.mark{width:56px;height:56px;border:1px solid var(--line2);border-radius:14px;display:grid;place-items:center;background:rgba(214,176,102,.04)}
+.mark svg{width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.num{font-family:var(--serif);font-size:.8rem;color:var(--gold);letter-spacing:.16em}
+h2{font-family:var(--serif);font-weight:500;font-size:1.65rem;margin:2px 0 4px;letter-spacing:-.005em}
+.row p{margin:0;color:var(--mut);font-size:.98rem;max-width:56ch}
+.go{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:600;white-space:nowrap;transition:color .18s}
+a.row:hover .go{color:var(--gold)}
+.note{margin-top:34px;color:var(--dim);font-size:.86rem;line-height:1.6;max-width:62ch;border-left:1px solid var(--line2);padding-left:14px}
+@media(max-width:560px){.wrap{padding:28px 18px}a.row{grid-template-columns:48px 1fr;gap:16px}.go{display:none}.mark{width:46px;height:46px}.mark svg{width:26px}h1{margin-top:30px}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><span>Learning Hub</span><span id="verbar"><b>Version 8</b> &middot; 20 Oct 2026</span></div>
+<h1>Focused work in <em>mathematics, language,</em> and music.</h1>
+<p class="lede">Three programs, each built around close attention and your own judgment. Choose one to begin; your place is kept between sessions.</p>
+<div class="rule"></div>
+<a class="row" href="math/"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 22c3-9 5-9 7 0s4 9 7 0 4-9 6-4 2 6 6 4"/><path d="M3 27h26" opacity=".45"/></svg></div><div><div class="num">01</div><h2>Shlomo&rsquo;s Studio</h2><p>Seventh-grade mathematics taught through rhythm, ratio, and composition.</p></div><span class="go">Open &rarr;</span></a>
+<a class="row" href="english/"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3v26M3 16h26"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z"/><circle cx="16" cy="16" r="12.5" opacity=".4"/></svg></div><div><div class="num">02</div><h2>Vault of Words</h2><p>Close reading, vocabulary, grammar, and writing, through a serialized mystery.</p></div><span class="go">Open &rarr;</span></a>
+<a class="row" href="music/"><div class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M3 9h26M3 13.5h26M3 18h26M3 22.5h26M3 27h26" opacity=".38"/><path d="M12 25V8l11-2v16"/><circle cx="9.5" cy="25.2" r="2.8"/><circle cx="20.5" cy="22.2" r="2.8"/></svg></div><div><div class="num">03</div><h2>Nigun Lab</h2><p>Theory, ear training, and a full workshop for composing and arranging.</p></div><span class="go">Open &rarr;</span></a>
+<div class="note">Progress is saved on this device, in this browser. Please use the same device and browser each time, and avoid private or incognito windows.</div>
+</div></body></html>

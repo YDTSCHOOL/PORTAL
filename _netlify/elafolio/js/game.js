@@ -1,0 +1,129 @@
+// Folio game layer: the shop catalog, power-ups, levels, endless badge tiers, and daily challenges.
+// Used by both the student program and the teacher view.
+(function () {
+  'use strict';
+  const F = window.Folio;
+  const G = window.FolioGame = {};
+  const CFG = (window.FOLIO_CONFIG && window.FOLIO_CONFIG.GAME) || {};
+  G.PU_PER_MISSION = CFG.powerupsPerMission != null ? CFG.powerupsPerMission : 3;
+  G.CHALLENGE_COINS = CFG.challengeCoins != null ? CFG.challengeCoins : 15;
+  G.BOSS_HP = 12;
+
+  // ---------- the shop ----------
+  // cat: power (used up when he uses it), avatar, theme, title, town (extra things for his town).
+  // lvl: the level he needs before he can buy it. Prices are in coins.
+  G.POWER = {
+    hint:   { icon: '\u{1F4A1}', name: 'Hint Scroll',    price: 20, desc: 'Shows a hint before you answer. In Letter Lab it places the first letter for you.', where: 'Reading questions, spelling, words, and grammar' },
+    fifty:  { icon: '✂️', name: 'Fifty-Fifty',  price: 35, desc: 'Takes away two wrong answers.', where: 'Questions with 3 or more choices' },
+    second: { icon: '\u{1F504}', name: 'Second Chance',   price: 25, desc: 'Gives you a second try on a True or False question.', where: 'True or False' },
+    shield: { icon: '\u{1F6E1}️', name: 'Streak Shield', price: 30, desc: 'Your next miss will not break your streak.', where: 'Use it at the start of any round' },
+    double: { icon: '\u{1F4B0}', name: 'Double Coins',    price: 60, desc: 'Every coin in the next round counts twice.', where: 'Use it at the start of any round with questions' },
+    freeze: { icon: '❄️', name: 'Time Freeze',  price: 25, desc: 'Adds 15 seconds to the clock.', where: 'Lightning Round and Boss Battle' }
+  };
+  const item = (cat, id, icon, name, price, lvl, extra) => Object.assign({ cat, id, icon, name, price, lvl: lvl || 1 }, extra || {});
+  G.CATALOG = [
+    ...Object.keys(G.POWER).map(id => item('power', id, G.POWER[id].icon, G.POWER[id].name, G.POWER[id].price, 1, { desc: G.POWER[id].desc })),
+    // avatars: shown next to his name and level
+    item('avatar', 'av-owl', '\u{1F989}', 'Owl', 80), item('avatar', 'av-fox', '\u{1F98A}', 'Fox', 80), item('avatar', 'av-turtle', '\u{1F422}', 'Turtle', 80),
+    item('avatar', 'av-panda', '\u{1F43C}', 'Panda', 120, 3), item('avatar', 'av-penguin', '\u{1F427}', 'Penguin', 120, 3), item('avatar', 'av-bear', '\u{1F43B}', 'Bear', 150, 5),
+    item('avatar', 'av-lion', '\u{1F981}', 'Lion', 200, 8), item('avatar', 'av-tiger', '\u{1F42F}', 'Tiger', 200, 8), item('avatar', 'av-eagle', '\u{1F985}', 'Eagle', 300, 12),
+    item('avatar', 'av-dolphin', '\u{1F42C}', 'Dolphin', 300, 12), item('avatar', 'av-shark', '\u{1F988}', 'Shark', 400, 16), item('avatar', 'av-race', '\u{1F3CE}️', 'Race Car', 500, 18),
+    item('avatar', 'av-rocket', '\u{1F680}', 'Rocket', 700, 21), item('avatar', 'av-crown', '\u{1F451}', 'Crown', 1000, 25),
+    // themes: change the colors of the whole program
+    item('theme', 'th-ocean', '\u{1F30A}', 'Ocean', 300, 4, { desc: 'Cool blue water colors.', sw: ['#0B1E2D', '#4FD1FF'] }),
+    item('theme', 'th-forest', '\u{1F332}', 'Forest', 300, 6, { desc: 'Deep green woods.', sw: ['#0F1E17', '#8BE36B'] }),
+    item('theme', 'th-sunset', '\u{1F305}', 'Sunset', 450, 10, { desc: 'Warm orange and plum.', sw: ['#24121F', '#FF8A5B'] }),
+    item('theme', 'th-space', '\u{1F30C}', 'Outer Space', 600, 14, { desc: 'Purple night sky with stars.', sw: ['#07061A', '#B69CFF'] }),
+    item('theme', 'th-gold', '\u{1F3C6}', 'Champion Gold', 1200, 22, { desc: 'Black and gold, for champions.', sw: ['#17130A', '#FFD54A'] }),
+    // titles: shown under his name
+    item('title', 'ti-reader', '\u{1F4D8}', 'Bookworm', 100, 2), item('title', 'ti-hunter', '\u{1F3F9}', 'Word Hunter', 150, 4),
+    item('title', 'ti-speller', '\u{1F524}', 'Spelling Champ', 200, 7), item('title', 'ti-scout', '\u{1F9ED}', 'Story Scout', 200, 7),
+    item('title', 'ti-guard', '\u{1F6E1}️', 'Grammar Guard', 300, 11), item('title', 'ti-captain', '⚓', 'Story Captain', 350, 13),
+    item('title', 'ti-knight', '⚔️', 'Lexicon Knight', 500, 17), item('title', 'ti-editor', '\u{1F58B}️', 'Master Editor', 800, 21),
+    item('title', 'ti-legend', '\u{1F451}', 'Legend of Letters', 1500, 26),
+    // town extras: he chooses these and they appear in his town (x, y = spot in the town picture, s = size)
+    item('town', 'tw-tent', '⛺', 'Campsite', 150, 2, { x: 3, y: 3, s: .7 }), item('town', 'tw-boat', '⛵', 'Sailboat', 200, 4, { x: 57, y: 47, s: .7 }),
+    item('town', 'tw-giraffe', '\u{1F992}', 'Giraffe', 250, 6, { x: 74, y: 3, s: .75 }), item('town', 'tw-elephant', '\u{1F418}', 'Elephant', 250, 6, { x: 42, y: 3, s: .8 }),
+    item('town', 'tw-carousel', '\u{1F3A0}', 'Carousel', 350, 9, { x: 26, y: 46, s: .9 }), item('town', 'tw-island', '\u{1F3DD}️', 'Island', 400, 11, { x: 62, y: 46, s: 1.0 }),
+    item('town', 'tw-volcano', '\u{1F30B}', 'Volcano', 500, 14, { x: 3, y: 46, s: 1.4 }), item('town', 'tw-moon', '\u{1F319}', 'Moon', 500, 15, { x: 80, y: 78, s: .8 }),
+    item('town', 'tw-satellite', '\u{1F6F0}️', 'Satellite', 600, 17, { x: 46, y: 86, s: .7 }), item('town', 'tw-fireworks', '\u{1F386}', 'Fireworks', 700, 19, { x: 24, y: 70, s: 1.0 }),
+    item('town', 'tw-trophy', '\u{1F3C6}', 'Golden Trophy', 1000, 23, { x: 50, y: 15, s: .9 })
+  ];
+  G.byId = id => G.CATALOG.find(x => x.id === id);
+  G.CATS = [['power', '⚡ Power-ups'], ['avatar', '\u{1F9D1} Avatars'], ['theme', '\u{1F3A8} Themes'], ['title', '\u{1F3F7}️ Titles'], ['town', '\u{1F3D8}️ Town']];
+
+  // Make sure a saved shop has every part we need.
+  G.norm = shop => {
+    const s = Object.assign({}, shop || {});
+    s.spent = Number(s.spent) || 0;
+    s.inv = Object.assign({}, s.inv || {});
+    s.own = Array.isArray(s.own) ? s.own.slice() : [];
+    s.equip = Object.assign({}, s.equip || {});
+    s.stats = Object.assign({ bought: 0, used: 0, challenges: 0, bosses: 0, chests: 0 }, s.stats || {});
+    s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];
+    return s;
+  };
+  G.earned = results => F.coins(results);
+  G.balance = (results, shop) => Math.max(0, G.earned(results) - G.norm(shop).spent);
+  G.puCount = shop => Object.values(G.norm(shop).inv).reduce((t, n) => t + (n || 0), 0);
+  G.randomPower = () => { const ids = Object.keys(G.POWER); return ids[Math.floor(Math.random() * ids.length)]; };
+
+  // ---------- levels: every coin he ever earned counts, spending never lowers it ----------
+  // Level L needs 100 + 10*(L-1) more coins than the level before.
+  G.level = earned => {
+    let lv = 1, need = 100, at = 0;
+    while (earned >= at + need) { at += need; lv++; need = 100 + 10 * (lv - 1); }
+    return { lv, at, need, into: earned - at, pct: Math.round(100 * (earned - at) / need) };
+  };
+
+  // ---------- badges that never run out ----------
+  G.TIERS = [['Bronze', '#CD8A4E'], ['Silver', '#C9D2E3'], ['Gold', '#FFCC4D'], ['Platinum', '#7FE7DC'], ['Diamond', '#9FC3FF']];
+  G.tierName = k => k <= G.TIERS.length ? G.TIERS[k - 1][0] : 'Legend ' + (k - G.TIERS.length);
+  G.tierColor = k => k <= 0 ? '#3A456E' : k <= G.TIERS.length ? G.TIERS[k - 1][1] : '#FF8FD0';
+  const days = rs => new Set(rs.map(r => String(r.completed_at || '').slice(0, 10)).filter(Boolean)).size;
+  const weeks = rs => { const set = new Set(rs.map(r => r.lesson_num)); let n = 0; for (let w = 1; w <= F.WEEKS; w++) if ([1, 2, 3, 4].every(d => set.has((w - 1) * 4 + d))) n++; return n; };
+  // steps: the first goals, then +step for every tier after that, forever.
+  G.TRACKS = [
+    { id: 'lessons', icon: '\u{1F4DA}', name: 'Bookworm', unit: 'lessons finished', steps: [1, 5, 10, 20, 30, 45, 60, 75, 90, 105], step: 15, val: (rs) => rs.length },
+    { id: 'perfect', icon: '\u{1F4AF}', name: 'Perfectionist', unit: 'perfect 100s', steps: [1, 3, 5, 8, 12, 16, 20], step: 5, val: rs => rs.filter(r => r.score >= 100).length },
+    { id: 'sharp', icon: '\u{1F3AF}', name: 'Sharpshooter', unit: 'lessons scored 90+', steps: [1, 5, 10, 15, 25, 35], step: 10, val: rs => rs.filter(r => r.score >= 90).length },
+    { id: 'coins', icon: '\u{1FA99}', name: 'Coin Collector', unit: 'coins earned', steps: [250, 500, 1000, 1500, 2000, 3000], step: 1000, val: rs => F.coins(rs) },
+    { id: 'reader', icon: '\u{1F4D6}', name: 'Super Reader', unit: 'perfect Reading sections', steps: [1, 3, 6, 10, 15, 20], step: 10, val: rs => rs.filter(r => F.isV2(r) && r.comp >= 35).length },
+    { id: 'speller', icon: '\u{1F524}', name: 'Spelling Star', unit: 'perfect Words sections', steps: [1, 3, 6, 10, 15, 20], step: 10, val: rs => rs.filter(r => F.isV2(r) && r.spell >= 35).length },
+    { id: 'grammar', icon: '\u{1F6E0}️', name: 'Grammar Pro', unit: 'perfect Grammar sections', steps: [1, 3, 6, 10, 15, 20], step: 10, val: rs => rs.filter(r => F.isV2(r) && r.gram >= 30).length },
+    { id: 'weeks', icon: '\u{1F5D3}️', name: 'Week Warrior', unit: 'full weeks', steps: [1, 2, 4, 6, 9, 12, 16, 20, 25, 30], step: 5, val: rs => weeks(rs) },
+    { id: 'days', icon: '\u{1F525}', name: 'Keep Showing Up', unit: 'days with a finished lesson', steps: [3, 7, 14, 21, 30, 45], step: 15, val: rs => days(rs) },
+    { id: 'chal', icon: '\u{1F3AF}', name: 'Challenger', unit: 'daily challenges won', steps: [1, 3, 6, 10, 15, 20], step: 10, val: (rs, sh) => sh.stats.challenges },
+    { id: 'boss', icon: '⚔️', name: 'Boss Slayer', unit: 'bosses beaten', steps: [1, 2, 4, 6, 9, 12], step: 4, val: (rs, sh) => sh.stats.bosses },
+    { id: 'shop', icon: '\u{1F6D2}', name: 'Big Spender', unit: 'things bought in the shop', steps: [1, 5, 10, 20, 30, 45], step: 15, val: (rs, sh) => sh.stats.bought }
+  ];
+  G.goalFor = (t, k) => k <= t.steps.length ? t.steps[k - 1] : t.steps[t.steps.length - 1] + t.step * (k - t.steps.length);
+  G.trackState = (t, rs, shop) => {
+    const v = t.val(rs || [], G.norm(shop));
+    let tier = 0; while (v >= G.goalFor(t, tier + 1)) tier++;
+    const prev = tier ? G.goalFor(t, tier) : 0, next = G.goalFor(t, tier + 1);
+    return { t, v, tier, next, pct: Math.max(0, Math.min(100, Math.round(100 * (v - prev) / (next - prev)))) };
+  };
+  G.allTracks = (rs, shop) => G.TRACKS.map(t => G.trackState(t, rs, shop));
+  G.tiersTotal = (rs, shop) => G.allTracks(rs, shop).reduce((n, x) => n + x.tier, 0);
+  G.medalHTML = (x, small) => `<span class="medal ${small ? 'sm' : ''} ${x.tier ? 'on' : ''}" style="--mc:${G.tierColor(x.tier)}" title="${F.esc(x.t.name)}: ${x.tier ? G.tierName(x.tier) : 'not yet'}">${x.t.icon}${x.tier ? `<i>${x.tier > G.TIERS.length ? '★' : x.tier}</i>` : ''}</span>`;
+
+  // ---------- daily challenges (one per mission, the same one every time for that mission) ----------
+  const secLog = (st, re) => (st.log || []).filter(x => re.test(x.name));
+  const perfectRound = (st, re) => { const l = secLog(st, re); return l.length > 0 && l.every(x => x.p > 0 && x.e >= x.p); };
+  G.CHALLENGES = [
+    { id: 'streak8', text: 'Get 8 right in a row', test: st => (st.best || 0) >= 8 },
+    { id: 'score90', text: 'Score 90 or more on this mission', test: (st, total) => total >= 90 },
+    { id: 'gram', text: 'Get every Grammar Fix-It item right on the first try', test: st => perfectRound(st, /Grammar/) },
+    { id: 'spell', text: 'Perfect spelling round (no second tries)', test: st => perfectRound(st, /Letter Lab|Spot the Speller/) },
+    { id: 'trail', text: 'Perfect Question Trail', test: st => perfectRound(st, /Question Trail/) },
+    { id: 'nopu', text: 'Finish the mission without using any power-ups', test: st => !(st.pu && st.pu.used && st.pu.used.length) },
+    { id: 'bolt', text: 'Earn 12 or more coins in the last round', test: st => { const l = secLog(st, /Lightning|Final Review|Boss/); return l.length > 0 && l[l.length - 1].e >= 12; } },
+    { id: 'stars', text: 'Get 3 stars on every question round', test: st => { const l = (st.log || []).filter(x => !/Reading|Lightning|Final Review|Boss/.test(x.name)); return l.length > 0 && l.every(x => x.p && x.e / x.p >= 0.9); } }
+  ];
+  G.challengeFor = n => {
+    let h = 2166136261; const s = 'chal' + n;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return G.CHALLENGES[h % G.CHALLENGES.length];
+  };
+})();
