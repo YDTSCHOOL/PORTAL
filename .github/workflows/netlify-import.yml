@@ -13,7 +13,7 @@ jobs:
       - name: Download each Netlify site
         run: |
           while read -r name; do
-            [ -z "$name" ] && continue
+            case "$name" in ""|\#*) continue;; esac
             rm -rf "_netlify/$name"
             python3 .github/scripts/crawl.py "https://$name.netlify.app" "_netlify/$name" || echo "FAILED $name"
           done < .github/netlify-sites.txt

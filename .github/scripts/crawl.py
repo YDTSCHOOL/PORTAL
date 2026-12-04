@@ -2,7 +2,7 @@
 import re, sys, os, urllib.request, urllib.parse
 site, out = sys.argv[1].rstrip('/') + '/', sys.argv[2]
 seen, q = {}, ['index.html']
-pat = re.compile(r'''(?:src|href)\s*=\s*["']([^"'#?]+)|["'`]((?:\.?\.?/)?[A-Za-z0-9_\-/ ()%.]+\.(?:html|js|css|json|png|jpe?g|svg|mp3|wav|ogg|webp|gif|txt|sql|ico|woff2?))["'`]|url\(\s*["']?([^"')]+)''')
+pat = re.compile(r'''(?:src|href)\s*=\s*["']([^"'#?]*)|["'`]((?:\.?\.?/)?[A-Za-z0-9_\-/ ()%.]+\.(?:html|js|css|json|png|jpe?g|svg|mp3|wav|ogg|webp|gif|txt|sql|ico|woff2?))["'`]|url\(\s*["']?([^"')]+)''')
 while q:
     p = q.pop(0)
     if p in seen: continue
@@ -29,6 +29,6 @@ while q:
                 if s == '..':
                     if parts: parts.pop()
                 elif s not in ('.', ''): parts.append(s)
-            full = '/'.join(parts)
+            full = '/'.join(parts) + ('/index.html' if u.endswith('/') and parts else '')
             if full and full not in seen: q.append(full)
 print(site, sum(1 for v in seen.values() if v), 'files')
