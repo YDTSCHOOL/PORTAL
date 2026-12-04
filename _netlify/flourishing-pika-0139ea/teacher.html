@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#070B14"><title>Teacher · Learning Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#070B14;--panel:#0C1322;--line:rgba(232,237,245,.12);--line2:rgba(214,176,102,.38);--text:#E8EDF5;--mut:#98A6BF;--dim:#66758F;--gold:#D6B066;--bad:#F2A0A0;--ok:#9AD7A8;--serif:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:"Inter","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased;background:radial-gradient(1000px 600px at 85% -10%,rgba(214,176,102,.08),transparent 62%),var(--bg);padding:env(safe-area-inset-top) 0 40px}
+.wrap{max-width:940px;margin:0 auto;padding:28px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.top a,.top button{color:var(--mut);text-decoration:none;background:none;border:0;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+h1{font-family:var(--serif);font-weight:500;font-size:2rem;margin:22px 0 4px}h2{font-family:var(--serif);font-weight:500;font-size:1.3rem;margin:0 0 10px}
+p{color:var(--mut);margin:0 0 14px}
+.card{border:1px solid var(--line);border-radius:16px;background:rgba(12,19,34,.8);padding:20px;margin:16px 0}
+label{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600;margin:12px 0 5px}
+input{font:inherit;color:var(--text);background:#0A101D;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;max-width:340px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+button.b{font:inherit;font-weight:600;color:var(--text);background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer}
+button.b:hover{border-color:var(--line2)}button.b.gold{background:var(--gold);color:#171208;border-color:var(--gold)}button.b.sm{padding:5px 10px;font-size:.85rem}button.b.del{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.msg{min-height:1.3em;margin-top:10px}.bad{color:var(--bad)}.ok{color:var(--ok)}.gold{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}td small{display:block;color:var(--dim)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.pin{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.5rem;letter-spacing:.2em;color:var(--gold)}
+.stat{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:6px}.stat div{min-width:130px}.stat b{display:block;font-family:var(--serif);font-weight:500;font-size:1.5rem}.stat span{font-size:.78rem;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+@media(max-width:640px){th.h{display:none}table,tbody,tr,td{display:block}tr{border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:4px 2px}}
+</style></head><body><div class="wrap">
+<div class="top"><span>Learning Hub &middot; Teacher</span><span><a href="/">Programs</a> &nbsp; <button id="so" hidden>Lock</button></span></div>
+<div id="app"></div>
+</div>
+<script src="/config.js"></script><script src="/cloud.js"></script>
+<script>
+(function(){
+var H=window.HubCloud,app=document.getElementById("app"),TPW="hub-tpw";
+function h(tag,attrs,kids){var e=document.createElement(tag);if(attrs)Object.keys(attrs).forEach(function(k){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else if(k.slice(0,2)==="on")e[k]=attrs[k];else e.setAttribute(k,attrs[k])});(kids||[]).forEach(function(c){if(c==null)return;e.appendChild(typeof c==="string"?document.createTextNode(c):c)});return e}
+function clear(){while(app.firstChild)app.removeChild(app.firstChild)}
+function ago(t){if(!t)return "never";var s=Math.max(0,(Date.now()-Date.parse(t))/1000);if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" hr ago";var d=Math.round(s/86400);return d+(d===1?" day ago":" days ago")}
+var NAMES={studio:"Math studio",vault:"Vault of Words",lab:"Nigun Lab"};
+function randPin(){var a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+(a[0]%900000))}
+function pw(){try{return sessionStorage.getItem(TPW)||""}catch(e){return ""}}
+function setPw(v){try{sessionStorage.setItem(TPW,v)}catch(e){}}
+function needs(r){return r&&!r.ok}
+function errText(r){var e=r&&r.error;return e==="denied"?"That password isn\u2019t right (or the account is locked for ten minutes after several wrong tries).":e==="taken"?"That sign-in name is already used. Pick another.":e==="bad_username"?"Sign-in names use letters, numbers, dots, dashes (2 to 30 characters).":e==="bad_pin"?"The PIN must be 4 to 12 characters.":e==="bad_name"?"Please type the student\u2019s name.":e==="too_short"?"Use at least 6 characters.":e==="offline"?"Can\u2019t reach the saving service. Check the internet connection.":"Something went wrong ("+(e||"unknown")+")."}
+function download(name,obj){var b=new Blob([JSON.stringify(obj,null,1)],{type:"application/json"}),a=h("a",{href:URL.createObjectURL(b),download:name});document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(a.href)},500)}
+
+if(!H||!H.on){app.appendChild(h("div",{class:"card"},[h("h2",{text:"Saving is not set up yet"}),h("p",{text:"The programs work and save on each computer. To keep every student\u2019s progress in an account, follow SETUP-CLOUD.txt, then paste the two values into config.js and upload the folder again."})]));return}
+
+function viewSetup(){
+  clear();var m=h("div",{class:"msg",role:"status"}),a=h("input",{type:"password",autocomplete:"new-password",id:"a"}),b=h("input",{type:"password",autocomplete:"new-password",id:"b"});
+  app.appendChild(h("h1",{text:"Create your teacher password"}));app.appendChild(h("p",{text:"This password opens this page. Students cannot use it. Choose something long that you will remember."}));
+  app.appendChild(h("div",{class:"card"},[h("label",{for:"a",text:"New password"}),a,h("label",{for:"b",text:"Type it again"}),b,h("div",{class:"row",style:"margin-top:16px"},[h("button",{class:"b gold",text:"Save password",onclick:function(){
+    if(a.value.length<8){m.className="msg bad";m.textContent="Please use at least 8 characters.";return}if(a.value!==b.value){m.className="msg bad";m.textContent="The two passwords are different.";return}
+    H.rpc("hub_teacher_setup",{p_pw:a.value}).then(function(r){if(r&&r.ok){setPw(a.value);viewDash()}else{m.className="msg bad";m.textContent=errText(r)}})}})]),m]));
+}
+function viewLogin(){
+  clear();var m=h("div",{class:"msg",role:"status"}),a=h("input",{type:"password",autocomplete:"current-password",id:"tp"});
+  function go(){H.rpc("hub_teacher_check",{p_pw:a.value}).then(function(r){if(r&&r.ok){setPw(a.value);viewDash()}else{m.className="msg bad";m.textContent=(r&&r.error==="offline")?errText(r):"That password isn\u2019t right. After 8 wrong tries it locks for ten minutes."}})}
+  a.addEventListener("keydown",function(e){if(e.key==="Enter")go()});
+  app.appendChild(h("h1",{text:"Teacher sign-in"}));app.appendChild(h("div",{class:"card"},[h("label",{for:"tp",text:"Teacher password"}),a,h("div",{class:"row",style:"margin-top:16px"},[h("button",{class:"b gold",text:"Open",onclick:go})]),m]));a.focus();
+}
+function summary(prog,data){
+  var o=[];if(!data){return o}
+  if(prog==="vault"){var done=data.prog&&data.prog.done?Object.keys(data.prog.done).length:0;o.push([done,"missions finished"]);if(data.prog&&typeof data.prog.xp==="number")o.push([data.prog.xp,"points earned"])}
+  else{var n=0,areas=0;Object.keys(data).forEach(function(k){var v=data[k];if(Array.isArray(v)){n+=v.filter(Boolean).length;areas++}else if(v&&typeof v==="object"&&k!=="meta"&&k!=="set"){areas++}});o.push([areas,"areas with saved work"])}
+  return o;
+}
+function viewStudent(st,box){
+  while(box.firstChild)box.removeChild(box.firstChild);box.appendChild(h("p",{text:"Loading\u2026"}));
+  var P=Object.keys(NAMES);Promise.all(P.map(function(p){return H.rpc("hub_teacher_get",{p_pw:pw(),p_sid:st.sid,p_program:p})})).then(function(rs){
+    while(box.firstChild)box.removeChild(box.firstChild);
+    P.forEach(function(p,i){var r=rs[i],d=r&&r.ok?r.data:null,col=h("div",{class:"card",style:"margin:10px 0"});col.appendChild(h("h2",{text:NAMES[p]}));
+      if(!d){col.appendChild(h("p",{text:"Nothing saved yet."}))}else{col.appendChild(h("p",{text:"Last saved "+ago(r.updated)+"."}));var s=h("div",{class:"stat"});summary(p,d).forEach(function(x){s.appendChild(h("div",null,[h("b",{text:String(x[0])}),h("span",{text:x[1]})]))});col.appendChild(s)}
+      box.appendChild(col)});
+  });
+}
+function viewDash(){
+  clear();document.getElementById("so").hidden=false;document.getElementById("so").onclick=function(){setPw("");document.getElementById("so").hidden=true;viewLogin()};
+  var msg=h("div",{class:"msg",role:"status"}),list=h("div"),detail=h("div");
+  function say(t,cls){msg.className="msg "+(cls||"");msg.textContent=t}
+  function load(){H.rpc("hub_teacher_list",{p_pw:pw()}).then(function(r){if(needs(r)){if(r.error==="denied"){setPw("");viewLogin()}else say(errText(r),"bad");return}draw(r.students||[])})}
+  function draw(sts){
+    while(list.firstChild)list.removeChild(list.firstChild);
+    if(!sts.length){list.appendChild(h("p",{text:"No students yet. Add the first one above."}));return}
+    var tb=h("tbody");sts.forEach(function(st){
+      var pr=Object.keys(NAMES).filter(function(p){return st.programs&&st.programs[p]}).map(function(p){return NAMES[p]+" ("+ago(st.programs[p].updated)+")"});
+      var acts=h("div",{class:"acts"},[
+        h("button",{class:"b sm",text:"View progress",onclick:function(){viewStudent(st,detail);detail.scrollIntoView({behavior:"smooth"})}}),
+        h("button",{class:"b sm",text:"New PIN",onclick:function(){var pin=randPin();H.rpc("hub_teacher_reset_pin",{p_pw:pw(),p_sid:st.sid,p_pin:pin}).then(function(r){if(r&&r.ok){showPin(st.name,pin,"New PIN for ");load()}else say(errText(r),"bad")})}}),
+        st.locked?h("button",{class:"b sm",text:"Unlock",onclick:function(){H.rpc("hub_teacher_unlock",{p_pw:pw(),p_sid:st.sid}).then(function(r){say(r&&r.ok?st.name+" can try again.":errText(r),r&&r.ok?"ok":"bad");load()})}}):null,
+        h("button",{class:"b sm del",text:"Remove",onclick:function(){if(confirm("Remove "+st.name+" and all of their saved progress? This cannot be undone."))H.rpc("hub_teacher_delete",{p_pw:pw(),p_sid:st.sid}).then(function(r){say(r&&r.ok?st.name+" was removed.":errText(r),r&&r.ok?"ok":"bad");load()})}})]);
+      tb.appendChild(h("tr",null,[h("td",null,[h("b",{text:st.name}),h("small",{text:"sign-in name: "+st.username})]),h("td",{text:"Last sign-in: "+ago(st.last_login)+(st.locked?"  (locked)":"")}),h("td",{text:pr.length?pr.join(", "):"No saved work yet"}),h("td",null,[acts])]))});
+    list.appendChild(h("table",null,[h("thead",null,[h("tr",null,[h("th",{class:"h",text:"Student"}),h("th",{class:"h",text:"Sign-in"}),h("th",{class:"h",text:"Saved work"}),h("th",{class:"h",text:""})])]),tb]));
+  }
+  var pinBox=h("div");function showPin(name,pin,lead){while(pinBox.firstChild)pinBox.removeChild(pinBox.firstChild);pinBox.appendChild(h("div",{class:"card",style:"border-color:var(--line2)"},[h("p",{text:(lead||"PIN for ")+name+". Write it down now. It cannot be shown again."}),h("div",{class:"pin",text:pin})]))}
+  var nm=h("input",{id:"nm",placeholder:"First name",maxlength:"40"}),un=h("input",{id:"un",placeholder:"sign-in name",maxlength:"30",autocapitalize:"none",spellcheck:"false"}),pn=h("input",{id:"pn",value:randPin(),maxlength:"12"});
+  nm.addEventListener("input",function(){if(!un.dataset.touched)un.value=nm.value.toLowerCase().replace(/[^a-z0-9._-]+/g,"")});un.addEventListener("input",function(){un.dataset.touched="1"});
+  var add=h("div",{class:"card"},[h("h2",{text:"Add a student"}),h("div",{class:"row"},[h("div",null,[h("label",{for:"nm",text:"Name shown to the student"}),nm]),h("div",null,[h("label",{for:"un",text:"Sign-in name"}),un]),h("div",null,[h("label",{for:"pn",text:"PIN (4 to 12 characters)"}),pn]),h("button",{class:"b gold",text:"Add student",onclick:function(){
+    var pin=pn.value;H.rpc("hub_teacher_create",{p_pw:pw(),p_username:un.value,p_name:nm.value,p_pin:pin}).then(function(r){if(r&&r.ok){showPin(nm.value.trim(),pin);nm.value="";un.value="";delete un.dataset.touched;pn.value=randPin();say("Student added.","ok");load()}else say(errText(r),"bad")})}})])]);
+  var tools=h("div",{class:"card"},[h("h2",{text:"Tools"}),h("div",{class:"row"},[
+    h("button",{class:"b",text:"Download everyone\u2019s progress (backup)",onclick:function(){H.rpc("hub_teacher_export",{p_pw:pw()}).then(function(r){if(r&&r.ok){download("learning-hub-progress-"+new Date().toISOString().slice(0,10)+".json",r);say("Backup downloaded.","ok")}else say(errText(r),"bad")})}}),
+    h("button",{class:"b",text:"Change my password",onclick:function(){var n=prompt("New teacher password (at least 8 characters):");if(!n)return;if(n.length<8){say("Please use at least 8 characters.","bad");return}H.rpc("hub_teacher_change_password",{p_pw:pw(),p_new:n}).then(function(r){if(r&&r.ok){setPw(n);say("Password changed.","ok")}else say(errText(r),"bad")})}})])]);
+  app.appendChild(h("h1",{text:"Your students"}));app.appendChild(h("p",{text:"Create a sign-in for each student. They use it on the sign-in page, and their progress follows them from computer to computer."}));
+  app.appendChild(msg);app.appendChild(add);app.appendChild(pinBox);app.appendChild(h("div",{class:"card"},[h("h2",{text:"Students"}),list]));app.appendChild(detail);app.appendChild(tools);load();
+}
+H.rpc("hub_status",{}).then(function(r){
+  if(!r||!r.ok){app.appendChild(h("div",{class:"card"},[h("h2",{text:"Can\u2019t reach the saving service"}),h("p",{text:"Check the internet connection. If it keeps happening, the two values in config.js may be wrong, or the free database may be paused (open your Supabase project and restore it)."})]));return}
+  if(!r.configured)viewSetup();else if(pw())H.rpc("hub_teacher_check",{p_pw:pw()}).then(function(c){if(c&&c.ok)viewDash();else{setPw("");viewLogin()}});else viewLogin();
+});
+})();
+</script></body></html>
