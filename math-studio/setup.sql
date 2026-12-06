@@ -335,5 +335,5 @@ grant execute on function public.ms_api(jsonb) to anon, authenticated;
 grant execute on function public.ms_report_due(text) to anon, authenticated;
 grant execute on function public.ms_report_done(text,text) to anon, authenticated;
 
--- The secret for the daily email job. Copy the value shown into GitHub (see SETUP.txt).
-select cron_secret as "copy this into GitHub as MS_CRON_SECRET" from public.ms_config where id = 1;
+-- The secret for the daily email job (see SETUP.txt).
+select cron_secret as ms_cron_secret from public.ms_config where id = 1;
