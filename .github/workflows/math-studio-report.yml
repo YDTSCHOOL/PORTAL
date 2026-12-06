@@ -1,0 +1,49 @@
+name: Math Studio daily email
+
+# Every hour, asks the SCHOOL database whether today's Math Studio report is due
+# (the teacher page sets the hour and the address). If it is, emails it from Gmail.
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the report if it is due
+        env:
+          SUPA: https://belathxxgwayxdmiqvpd.supabase.co
+          KEY: ${{ secrets.SCHOOL_KEY }}
+          SECRET: ${{ secrets.MS_CRON_SECRET }}
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        shell: python
+        run: |
+          import json, os, smtplib, urllib.request
+          from email.message import EmailMessage
+          env = os.environ
+          if not (env.get("KEY") and env.get("SECRET") and env.get("GMAIL_USER") and env.get("GMAIL_APP_PASSWORD")):
+              print("Email is not set up yet (a GitHub secret is missing). Nothing sent."); raise SystemExit(0)
+          def rpc(fn, args):
+              req = urllib.request.Request(env["SUPA"] + "/rest/v1/rpc/" + fn, data=json.dumps(args).encode(),
+                  headers={"apikey": env["KEY"], "Content-Type": "application/json"}, method="POST")
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.load(r)
+          due = rpc("ms_report_due", {"p_secret": env["SECRET"]})
+          if not due.get("ok"):
+              raise SystemExit("The database refused the secret. Check MS_CRON_SECRET.")
+          if not due.get("due"):
+              print("Not due right now."); raise SystemExit(0)
+          msg = EmailMessage()
+          msg["Subject"] = due["title"]; msg["From"] = "Math Studio <" + env["GMAIL_USER"] + ">"; msg["To"] = due["to"]
+          msg.set_content(due["text"] + "\nMore detail on the Math Studio teacher page.\n")
+          try:
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as s:
+                  s.login(env["GMAIL_USER"], env["GMAIL_APP_PASSWORD"].replace(" ", ""))
+                  s.send_message(msg)
+          except Exception as e:
+              rpc("ms_report_done", {"p_secret": env["SECRET"], "p_error": "Gmail refused the email: " + str(e)[:300]})
+              raise
+          rpc("ms_report_done", {"p_secret": env["SECRET"]})
+          print("Sent to", due["to"])

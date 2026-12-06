@@ -1,0 +1,19 @@
+MATH STUDIO (moved from Netlify to GitHub Pages, December 2026)
+
+Student page:  https://ydtschool.github.io/PORTAL/math-studio/
+Teacher page:  https://ydtschool.github.io/PORTAL/math-studio/admin.html
+               (sign in with the school portal's teacher password)
+
+Saving: the SCHOOL Supabase project (tables and functions starting with ms_), set up by setup.sql.
+
+DAILY EMAIL
+GitHub checks every hour (.github/workflows/math-studio-report.yml). When it is past the hour chosen on the
+teacher page and today's report hasn't gone out, it emails the report from Gmail.
+It needs three secrets in GitHub: repository PORTAL > Settings > Secrets and variables > Actions > New repository secret
+  MS_CRON_SECRET      the value shown at the bottom when setup.sql was run
+                      (or run:  select cron_secret from ms_config;  in the Supabase SQL Editor)
+  GMAIL_USER          the Gmail address the email comes from
+  GMAIL_APP_PASSWORD  a Gmail app password for that address (Google Account > Security > 2-Step Verification >
+                      App passwords). Not the normal Gmail password.
+(SCHOOL_KEY is already there; the keep-alive job uses it too.)
+To test: Actions tab > Math Studio daily email > Run workflow (after pressing "Send today's email again" on the teacher page).
