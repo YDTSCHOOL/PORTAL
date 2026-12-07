@@ -141,8 +141,8 @@ const today = ()=>det().date;
 function addDays(d,n){const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
 
 /* ---------- Supabase ---------- */
-async function rpc(fn,args){
-  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:C.SUPABASE_KEY},C.SUPABASE_KEY.startsWith("sb_")?{}:{Authorization:"Bearer "+C.SUPABASE_KEY}),body:JSON.stringify(args),keepalive:true});
+async function rpc(fn,args){let __b;
+  const r=await fetch(`${C.SUPABASE_URL}/rest/v1/rpc/${fn}`,{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:C.SUPABASE_KEY},C.SUPABASE_KEY.startsWith("sb_")?{}:{Authorization:"Bearer "+C.SUPABASE_KEY}),body:(__b=JSON.stringify(args)),keepalive:__b.length<60000});
   if(!r.ok){const t=await r.text();throw new Error(t||r.status);} const t=await r.text(); return t?JSON.parse(t):null;
 }
 const connected = ()=>C.SUPABASE_URL.startsWith("http");
@@ -155,7 +155,7 @@ function rankOf(xp){let i=0;RANK_XP.forEach((t,k)=>{if(xp>=t)i=k});return i;}
 let saveT=null,saving=false;
 function save(){if(!S||!U)return;S.savedAt=Date.now();try{localStorage.setItem("ia2_"+U.u,JSON.stringify(S))}catch(e){}
  clearTimeout(saveT);saveT=setTimeout(flush,1200);ind("Saving…");}
-async function flush(){if(!S||!U||!connected())return;clearTimeout(saveT);try{const r=await rpc("ia2_save",{u:U.u,p:U.p,d:S});ind("Saved ✓");if(r&&r.cmds&&r.cmds.length){applyCmds(r.cmds);save();render();}}catch(e){ind("Offline – will retry");saveT=setTimeout(flush,8000);}}
+async function flush(){if(!S||!U||!connected())return;clearTimeout(saveT);try{const r=await rpc("ia2_save",{u:U.u,p:U.p,d:S});ind("Saved ✓");if(r&&r.cmds&&r.cmds.length){applyCmds(r.cmds);save();render();}return true;}catch(e){ind("Offline – will retry");saveT=setTimeout(flush,8000);return false;}}
 function ind(t){const e=$("#saveInd");if(e)e.textContent=t;}
 function applyCmds(cmds){(cmds||[]).forEach(c=>{
  if(c.type==="cash"){S.cash+=+c.amount;S.deposits+=+c.amount;toast(`Your teacher added ${money(+c.amount)} practice cash`);}
@@ -250,7 +250,7 @@ function renderTop(){$("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#" class="${
  $("#who").innerHTML=`<span class="av">${S.profile.avatar}</span><div><div><b>${esc(S.profile.name)}</b> · 🔥${streak()}</div><div class="rk" style="font-size:.78rem;color:#cfd8cf">Lv ${r+1} ${RANKS[r]} · ${S.xp} XP</div></div><div class="xpbar"><i style="width:${Math.round(pr*100)}%"></i></div><span id="saveInd"></span><button class="small ghost" style="color:#f3eedf" onclick="logout()">Sign out</button>`;}
 function render(){if(!S)return;checkBadges();renderTop();const m=$("#main");
  ({home:pHome,learn:pLearn,library:pLibrary,company:pCompany,research:pResearch,portfolio:pPortfolio,trade:pTrade,predict:pPredict,journal:pJournal,me:pMe,analyst:pAnalyst,alesson:pALesson,mystery:pMystery,terminal:pTerminal,explore:pExplore,xitem:pXItem,arena:pArena}[page]||pHome)(m);}
-async function logout(goodbye){await flush();try{localStorage.removeItem("ia2_"+U.u)}catch(e){}const wd=det().wd;S=null;U=null;banner("");
+async function logout(goodbye){let ok=false;for(let i=0;i<3&&!ok;i++)ok=await flush();clearTimeout(saveT);if(ok){try{localStorage.removeItem("ia2_"+U.u)}catch(e){}}const wd=det().wd;S=null;U=null;banner("");
  if(goodbye){$("#helpBtn").classList.add("hidden");const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
   $("#app").innerHTML=`<div class="center"><div class="card login" style="max-width:520px;text-align:center"><div style="font-size:3rem">🏆</div><h1>Great work today!</h1><p style="font-size:1.15rem">${wd===4?"See you next week.":"See you tomorrow."}<br>Time for your next class.</p><div class="fb ok">💡 ${esc(tip)}</div></div></div>`;}
  else showLogin();}
