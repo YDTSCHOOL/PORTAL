@@ -88,6 +88,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     <select id="fprog" aria-label="Program"><option value="">All programs</option></select>
     <select id="fstu" aria-label="Student"><option value="">All students</option></select>
     <select id="fdays" aria-label="Days shown"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+    <label class="live" style="cursor:pointer"><input type="checkbox" id="ftest" checked> Hide test accounts</label>
     <button class="btn" id="out">Sign out</button>
   </header>
 
@@ -140,6 +141,7 @@ function ago(t){
 }
 function clock(t){var d=new Date(t);return d.toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}
 function mins(m){m=m||0; if(m<60)return m+" min"; return Math.floor(m/60)+" hr "+(m%60)+" min"}
+function isTest(n){return /\btest\b/i.test(n||"")}
 function isOnline(r){return r.last && (Date.now()-new Date(r.last).getTime()) < 180000}
 
 function showLogin(msg){$("app").classList.add("hidden");$("login").classList.remove("hidden");$("lerr").textContent=msg||"";$("pw").focus()}
@@ -163,7 +165,7 @@ function status(ok){
 }
 
 function allRows(){
-  return (data.rows||[]).filter(function(r){return r.program!=="Portal"}).concat(hubRows);
+  var hide=$("ftest").checked; return (data.rows||[]).filter(function(r){return r.program!=="Portal"}).concat(hubRows).filter(function(r){return !(hide&&isTest(r.student))});
 }
 function fillFilters(rows){
   var progs={}, stus={};
@@ -221,16 +223,18 @@ function render(){
   $("rowsNote").textContent=show.length+" "+(show.length===1?"row":"rows");
 
   // feed
-  var feed=(data.feed||[]).filter(function(e){return (!fp||e.program===fp)&&(!fs||e.student===fs)});
+  var hide=$("ftest").checked; var feed=(data.feed||[]).filter(function(e){return (!fp||e.program===fp)&&(!fs||e.student===fs)&&!(hide&&isTest(e.student))});
   $("feed").innerHTML=feed.length?feed.map(function(e){
     return '<div class="ev"><div class="t">'+clock(e.at)+' · '+ago(e.at)+'</div><b class="who" style="display:inline" data-stu="'+esc(e.student)+'">'+esc(e.student)+'</b> '+esc(e.what)+'<span class="tag">'+esc(e.program)+'</span></div>'}).join("")
     :'<div class="empty">No activity in this time.</div>';
 }
 
-function saveFilters(){try{localStorage.setItem("dash.filters",JSON.stringify({fprog:$("fprog").value,fstu:$("fstu").value,fdays:$("fdays").value}))}catch(e){}}
+function saveFilters(){try{localStorage.setItem("dash.filters",JSON.stringify({fprog:$("fprog").value,fstu:$("fstu").value,fdays:$("fdays").value,ftest:$("ftest").checked}))}catch(e){}}
 if(saved.fdays)$("fdays").value=saved.fdays;
+if(saved.ftest===false)$("ftest").checked=false;
 $("fprog").addEventListener("change",function(){saveFilters();render()});
 $("fstu").addEventListener("change",function(){saveFilters();render()});
+$("ftest").addEventListener("change",function(){saveFilters();render()});
 $("fdays").addEventListener("change",function(){saveFilters();load()});
 document.addEventListener("click",function(e){
   var t=e.target.closest("[data-stu]"); if(!t||!data)return;
