@@ -2,6 +2,7 @@
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds read-only functions that start with dash_. They read every program's saved data; they change nothing.
 -- Only the portal's teacher password opens it.
+-- Run investor-academy/dashboard-log.sql first (it creates ia2_log).
 
 set search_path = public, extensions;
 
@@ -47,7 +48,7 @@ language sql stable security definer set search_path = public, extensions as $$
   select 'Folio', st.display_name, r.completed_at, 'finished lesson ' || r.lesson_num || coalesce(' (score ' || r.score || ')', '')
   from ela_results r join ela_students st on st.id = r.student_id where r.completed_at >= p_since
   union all
-  select 'Investor Academy', coalesce(i.display_name, i.username), i.updated_at, null from ia2_students i where i.updated_at >= p_since
+  select 'Investor Academy', coalesce(i.display_name, i.username), g.at, g.what from ia2_log g join ia2_students i on i.username = g.username where g.at >= p_since
   union all
   select 'Passage West', k.student_name, k.at,
     case k.event when 'in' then 'signed in' when 'out' then 'signed out' when 'level' then 'finished a level' || coalesce(' (' || k.detail || ')','')
