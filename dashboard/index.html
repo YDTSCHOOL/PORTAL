@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f1; --card:#ffffff; --ink:#1b2422; --muted:#66706c; --line:#e3e6e1;
+  --accent:#1f6f54; --accent-soft:#e3f1ea; --live:#16a34a; --warn:#b45309; --bar:#2f8a68; --bar-empty:#e9ece8;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#111614; --card:#1a201e; --ink:#e7ece9; --muted:#9aa6a1; --line:#2a3330;
+    --accent:#5cc49a; --accent-soft:#1f3a30; --live:#4ade80; --warn:#f59e0b; --bar:#4fb98d; --bar-empty:#26302c; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+header h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:-.01em}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 var(--live);animation:pulse 2s infinite}
+.dot.off{background:var(--muted);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(22,163,74,.5)}70%{box-shadow:0 0 0 8px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.grow{flex:1}
+select,.btn{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile b{display:block;font-size:1.7rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:.85rem}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.now h2{font-size:.9rem;margin:0 6px 0 0;color:var(--muted);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);border-radius:999px;padding:4px 10px;font-size:.88rem;cursor:pointer;border:0}
+.chip .dot{width:7px;height:7px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card h2{font-size:1rem;margin:0;padding:12px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.card h2 small{color:var(--muted);font-weight:500;font-size:.82rem}
+table{width:100%;border-collapse:collapse}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.group td{background:var(--bg);font-weight:700;font-size:.85rem;padding:7px 12px}
+tr.group a{color:var(--muted);font-weight:500;margin-left:8px;font-size:.8rem}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.who{display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer}
+.who .dot{width:8px;height:8px}
+.muted{color:var(--muted)}
+.spark{display:flex;align-items:flex-end;gap:2px;height:24px}
+.spark i{display:block;width:6px;border-radius:2px;background:var(--bar);min-height:2px}
+.spark i.z{background:var(--bar-empty)}
+.feed{max-height:70vh;overflow:auto}
+.ev{padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
+.ev:last-child{border-bottom:0}
+.ev .t{color:var(--muted);font-size:.78rem}
+.ev b{font-weight:600}
+.tag{display:inline-block;font-size:.72rem;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:4px;color:var(--muted)}
+.empty{padding:18px 14px;color:var(--muted)}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.login h1{margin:0 0 6px;font-size:1.3rem}
+.login input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--bg)}
+.err{color:#c2410c;font-size:.9rem;min-height:1.2em}
+.note{font-size:.8rem;color:var(--muted);margin-top:14px}
+.hidden{display:none}
+@media (max-width:980px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.feed{max-height:none}}
+@media (max-width:640px){.hide-s{display:none}td,th{padding:8px}}
+</style>
+</head>
+<body>
+<div id="login" class="login hidden">
+  <h1>School Dashboard</h1>
+  <div class="muted">Sign in with the portal's teacher password.</div>
+  <form id="lf"><input type="password" id="pw" autocomplete="current-password" placeholder="Teacher password" required>
+  <div class="err" id="lerr"></div>
+  <button class="btn primary" style="width:100%" type="submit">Sign in</button></form>
+</div>
+
+<div id="app" class="wrap hidden">
+  <header>
+    <h1>School Dashboard</h1>
+    <span class="live"><span class="dot" id="ldot"></span><span id="lstat">Loading…</span></span>
+    <span class="grow"></span>
+    <select id="fprog" aria-label="Program"><option value="">All programs</option></select>
+    <select id="fstu" aria-label="Student"><option value="">All students</option></select>
+    <select id="fdays" aria-label="Days shown"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+    <button class="btn" id="out">Sign out</button>
+  </header>
+
+  <div class="tiles">
+    <div class="tile"><b id="tOn">0</b><span>on right now</span></div>
+    <div class="tile"><b id="tToday">0</b><span>students active today</span></div>
+    <div class="tile"><b id="tMin">0</b><span>minutes of work today</span></div>
+    <div class="tile"><b id="tWeek">0</b><span>minutes in the last 7 days</span></div>
+  </div>
+
+  <div class="now" id="now"></div>
+
+  <div class="cols">
+    <div class="card">
+      <h2>Students and progress <small id="rowsNote"></small></h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Student</th><th>Where they are</th><th>Today</th><th class="hide-s">Last 7 days</th><th class="hide-s" id="sparkHead">Last 14 days</th><th>Last on</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <h2>What's happening <small>newest first</small></h2>
+      <div class="feed" id="feed"></div>
+    </div>
+  </div>
+  <p class="note">Updates by itself every 15 seconds. "Today" and "Last 7 days" are minutes of work. Most programs don't time students, so those are worked out from the gaps between their actions (gaps over 10 minutes don't count). Math Studio, The Workshop and Lock &amp; Launch time students themselves. A green dot means the student did something in the last 3 minutes. Pit Crew saves in Cloudflare, so it isn't shown here.</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var SUPA="https://belathxxgwayxdmiqvpd.supabase.co", KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+var HUB="https://gqqspqcebmvzkavjqmxc.supabase.co", HUBKEY="sb_publishable_TX9x_Go8OxVNGCxQ6INs4g_LiElQbJm";
+var REFRESH=15000, PW_KEY="dash.pw";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var pw=null, data=null, hubRows=[], lastOk=0, timer=null, busy=false;
+try{pw=sessionStorage.getItem(PW_KEY)}catch(e){}
+try{var saved=JSON.parse(localStorage.getItem("dash.filters")||"{}");}catch(e){saved={}}
+
+function rpc(base,key,fn,args){
+  return fetch(base+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify(args)})
+    .then(function(r){return r.json()});
+}
+function ago(t){
+  if(!t)return "never";
+  var s=Math.max(0,(Date.now()-new Date(t).getTime())/1000);
+  if(s<60)return "just now"; var m=Math.round(s/60); if(m<60)return m+" min ago";
+  var h=Math.round(m/60); if(h<24)return h+" hr ago"; var d=Math.round(h/24); return d===1?"yesterday":d+" days ago";
+}
+function clock(t){var d=new Date(t);return d.toLocaleString([], {weekday:"short",hour:"numeric",minute:"2-digit"})}
+function mins(m){m=m||0; if(m<60)return m+" min"; return Math.floor(m/60)+" hr "+(m%60)+" min"}
+function isOnline(r){return r.last && (Date.now()-new Date(r.last).getTime()) < 180000}
+
+function showLogin(msg){$("app").classList.add("hidden");$("login").classList.remove("hidden");$("lerr").textContent=msg||"";$("pw").focus()}
+function showApp(){$("login").classList.add("hidden");$("app").classList.remove("hidden")}
+
+function load(){
+  if(busy||!pw)return; busy=true;
+  var days=+$("fdays").value||14;
+  rpc(SUPA,KEY,"dash_overview",{p_pass:pw,p_days:days}).then(function(d){
+    if(!d||!d.ok){ busy=false; if(d&&d.error){ try{sessionStorage.removeItem(PW_KEY)}catch(e){} pw=null; showLogin(d.error); } else status(false); return; }
+    data=d; lastOk=Date.now(); showApp();
+    return rpc(HUB,HUBKEY,"hub_dash",{p_key:d.hubKey}).then(function(h){
+      hubRows=(h&&h.ok&&h.rows)?h.rows.map(function(r){return Object.assign({today:null,week:null,days:null},r)}):[];
+    },function(){hubRows=[]}).then(function(){busy=false;render();status(true)});
+  },function(){busy=false;status(false)});
+}
+function status(ok){
+  $("ldot").classList.toggle("off",!ok);
+  $("lstat").textContent= ok ? "Live, updated "+new Date(lastOk).toLocaleTimeString([], {hour:"numeric",minute:"2-digit",second:"2-digit"})
+    : (lastOk? "Can't reach the database. Showing what came in at "+new Date(lastOk).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "Can't reach the database. Check the internet connection.");
+}
+
+function allRows(){
+  return (data.rows||[]).filter(function(r){return r.program!=="Portal"}).concat(hubRows);
+}
+function fillFilters(rows){
+  var progs={}, stus={};
+  rows.forEach(function(r){progs[r.program]=1;stus[r.student]=1});
+  [["fprog",progs,"All programs"],["fstu",stus,"All students"]].forEach(function(x){
+    var sel=$(x[0]), cur=sel.value||saved[x[0]]||"", names=Object.keys(x[1]).sort();
+    if(cur&&names.indexOf(cur)<0)names.push(cur);
+    var html='<option value="">'+x[2]+'</option>'+names.map(function(n){return '<option'+(n===cur?' selected':'')+'>'+esc(n)+'</option>'}).join("");
+    if(sel.innerHTML!==html)sel.innerHTML=html;
+  });
+}
+
+function render(){
+  var rows=allRows(); fillFilters(rows);
+  var fp=$("fprog").value, fs=$("fstu").value, days=+$("fdays").value||14;
+  var show=rows.filter(function(r){return (!fp||r.program===fp)&&(!fs||r.student===fs)});
+
+  // tiles (over what is shown)
+  var on={}, today={}, tmin=0, wmin=0;
+  show.forEach(function(r){ if(isOnline(r))on[r.student]=1; if(r.today>0)today[r.student]=1; tmin+=r.today||0; wmin+=r.week||0;
+    if(r.today==null&&r.last&&new Date(r.last).toDateString()===new Date().toDateString())today[r.student]=1; });
+  $("tOn").textContent=Object.keys(on).length; $("tToday").textContent=Object.keys(today).length;
+  $("tMin").textContent=tmin; $("tWeek").textContent=wmin;
+
+  // on right now
+  var live=show.filter(isOnline).sort(function(a,b){return new Date(b.last)-new Date(a.last)});
+  $("now").innerHTML='<h2>On right now</h2>'+(live.length?live.map(function(r){
+    return '<button class="chip" data-stu="'+esc(r.student)+'"><span class="dot"></span><b>'+esc(r.student)+'</b> in '+esc(r.program)+' <span class="muted">· '+ago(r.last)+'</span></button>'}).join("")
+    :'<span class="muted">Nobody is working in a program right now.</span>');
+
+  // table, grouped by program unless one program is chosen
+  $("sparkHead").textContent="Last "+days+" days";
+  var groups={}; show.forEach(function(r){(groups[r.program]=groups[r.program]||[]).push(r)});
+  var gnames=Object.keys(groups).sort(function(a,b){
+    var la=Math.max.apply(null,groups[a].map(function(r){return r.last?new Date(r.last).getTime():0}));
+    var lb=Math.max.apply(null,groups[b].map(function(r){return r.last?new Date(r.last).getTime():0}));
+    return lb-la;});
+  var urls={}; (data.programs||[]).forEach(function(p){urls[p.name]=p.url});
+  var html=gnames.map(function(g){
+    var head=fp?"":'<tr class="group"><td colspan="6">'+esc(g)+(urls[g]?'<a href="'+esc(urls[g])+'" target="_blank" rel="noopener">open</a>':'')+'</td></tr>';
+    return head+groups[g].sort(function(a,b){return new Date(b.last||0)-new Date(a.last||0)}).map(function(r){
+      var spark="";
+      if(r.days){var mx=Math.max.apply(null,r.days.concat([10]));
+        spark='<div class="spark" title="Minutes per day, oldest to today">'+r.days.map(function(v){return '<i class="'+(v?"":"z")+'" style="height:'+(v?Math.max(3,Math.round(24*v/mx)):2)+'px" title="'+v+' min"></i>'}).join("")+'</div>';}
+      else spark='<span class="muted">not timed</span>';
+      return '<tr><td><span class="who" data-stu="'+esc(r.student)+'">'+(isOnline(r)?'<span class="dot"></span>':'')+esc(r.student)+'</span>'+(fp?'':'')+'</td>'+
+        '<td>'+(r.progress?esc(r.progress):'<span class="muted">'+(r.last?'–':'not started')+'</span>')+(fp&&!fs?'':'')+'</td>'+
+        '<td class="num">'+(r.today==null?'<span class="muted">–</span>':(r.today?mins(r.today):'<span class="muted">0</span>'))+'</td>'+
+        '<td class="num hide-s">'+(r.week==null?'<span class="muted">–</span>':mins(r.week))+'</td>'+
+        '<td class="hide-s">'+spark+'</td>'+
+        '<td class="num" title="'+(r.last?esc(new Date(r.last).toLocaleString()):"")+'">'+ago(r.last)+'</td></tr>';
+    }).join("");
+  }).join("");
+  $("rows").innerHTML=html||'<tr><td colspan="6" class="empty">Nothing to show for this choice.</td></tr>';
+  $("rowsNote").textContent=show.length+" "+(show.length===1?"row":"rows");
+
+  // feed
+  var feed=(data.feed||[]).filter(function(e){return (!fp||e.program===fp)&&(!fs||e.student===fs)});
+  $("feed").innerHTML=feed.length?feed.map(function(e){
+    return '<div class="ev"><div class="t">'+clock(e.at)+' · '+ago(e.at)+'</div><b class="who" style="display:inline" data-stu="'+esc(e.student)+'">'+esc(e.student)+'</b> '+esc(e.what)+'<span class="tag">'+esc(e.program)+'</span></div>'}).join("")
+    :'<div class="empty">No activity in this time.</div>';
+}
+
+function saveFilters(){try{localStorage.setItem("dash.filters",JSON.stringify({fprog:$("fprog").value,fstu:$("fstu").value,fdays:$("fdays").value}))}catch(e){}}
+if(saved.fdays)$("fdays").value=saved.fdays;
+$("fprog").addEventListener("change",function(){saveFilters();render()});
+$("fstu").addEventListener("change",function(){saveFilters();render()});
+$("fdays").addEventListener("change",function(){saveFilters();load()});
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-stu]"); if(!t||!data)return;
+  var s=t.getAttribute("data-stu"); $("fstu").value=($("fstu").value===s?"":s); saveFilters(); render();
+});
+$("out").addEventListener("click",function(){try{sessionStorage.removeItem(PW_KEY)}catch(e){} pw=null; data=null; showLogin("")});
+$("lf").addEventListener("submit",function(e){e.preventDefault(); pw=$("pw").value; try{sessionStorage.setItem(PW_KEY,pw)}catch(e){} $("pw").value=""; $("lerr").textContent="Checking…"; load()});
+
+// keep it live; also refresh the "x min ago" labels between loads
+setInterval(function(){ if(document.visibilityState==="visible") load(); }, REFRESH);
+setInterval(function(){ if(data){ render(); status(Date.now()-lastOk < REFRESH*3); } }, 30000);
+document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") load(); });
+if(pw) load(); else showLogin("");
+})();
+</script>
+</body>
+</html>
