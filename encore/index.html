@@ -157,7 +157,17 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#1d2440 0,transparent
 .newtag{font-size:13px;font-weight:700;background:var(--amber);color:var(--amber-ink);border-radius:20px;padding:2px 10px;vertical-align:middle;margin-left:6px}
 .newlist{margin:4px 0 10px;padding-left:20px;line-height:1.5}
 .mkind{flex-wrap:wrap}
-.msgbtn{white-space:nowrap}
+.msgbtn{white-space:nowrap;position:relative}
+.mbadge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3b3b;color:#fff;font:800 13px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--bg,#111)}
+.mbadge[hidden]{display:none}
+.mlist{text-align:left;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:10px 0;padding-right:4px}
+.mitem{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2)}
+.mitem .mhd{font-size:13px;opacity:.75;margin-bottom:4px}
+.mitem .mme{white-space:pre-wrap}
+.mitem .mrep{margin-top:8px;border-left:4px solid #3ee07a;background:rgba(62,224,122,.1);border-radius:8px;padding:8px 10px;white-space:pre-wrap}
+.mitem .mrep.fresh{border-left-color:#ffd23f;background:rgba(255,210,63,.14)}
+.mitem .mwait{margin-top:6px;font-size:14px;opacity:.7;font-style:italic}
+.treply{width:100%;min-width:180px;font:inherit;font-size:14px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit}
 @media (max-width:700px){.msgbtn .mtx{display:none}}
 .dsteer{width:min(100%,calc((100vh - 230px)*16/9));margin:0 auto}
 .dsteer button.nitro{background:linear-gradient(180deg,#1b6fd6,#1f4f9a);color:#eaf6ff;border-color:#2f6fd6}
@@ -575,7 +585,7 @@ body[data-mode="teacher"] .tview{display:block}
   <div class="stat" id="cashPill" title="Cash"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="var(--amber)"/><text x="11" y="15.5" text-anchor="middle" font-size="13" font-weight="700" fill="var(--amber-ink)" font-family="Barlow,sans-serif">$</text></svg><strong class="num" id="cash">$0</strong></div>
   <div class="stat" title="Company level"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="var(--amber)"/></svg><div class="xp"><strong id="lvl" style="font-size:15px;line-height:1">Level 1</strong><div class="bar"><i id="xpbar" style="width:0"></i></div></div></div>
   <div class="stat" title="Days in a row"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="var(--flame)"/></svg><strong id="days">0</strong></div>
-  <nav class="menu"><span class="saving" id="saving" aria-live="polite"></span><span class="clockwarn" id="clockWarn" hidden></span><button class="ghost msgbtn" id="bMsg" title="Message your teacher" aria-label="Message your teacher">✉<span class="mtx"> Message teacher</span></button><button class="ghost" id="bHelp">How to play</button><button class="ghost" id="bOut">Sign out</button></nav>
+  <nav class="menu"><span class="saving" id="saving" aria-live="polite"></span><span class="clockwarn" id="clockWarn" hidden></span><button class="ghost msgbtn" id="bMsg" title="Messages with your teacher" aria-label="Messages with your teacher">✉<span class="mtx"> Messages</span><span class="mbadge" id="mBadge" hidden>0</span></button><button class="ghost" id="bHelp">How to play</button><button class="ghost" id="bOut">Sign out</button></nav>
 </header>
 <main id="view"></main>
 <section class="gate" id="gate">
@@ -729,7 +739,7 @@ async function signIn(){
   $('#inGo').disabled = true; $('#inGo').textContent = 'Signing in…';
   try{
     const r = await rpc('stage_login', {p_name:n, p_pin:p});
-    if (r.ok){ TOKEN = r.token; NAME = r.name; $('#inPin').value = ''; poke(); await fetchCfg(); startGame(r.state); }
+    if (r.ok){ TOKEN = r.token; NAME = r.name; $('#inPin').value = ''; poke(); await fetchCfg(); startGame(r.state); INBOX = {on:null, unread:0, msgs:[]}; setBadge(0); setTimeout(() => checkInbox(true), 1500); }
     else if (r.error === 'closed'){ await fetchLock(); LOCK.on = true; setClosedView(); }
     else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.'}[r.error] || 'Sign-in didn’t work. Ask your teacher.';
   }catch(e){ $('#inErr').textContent = 'Can’t reach the school server. Check the Wi-Fi and try again.'; }
@@ -738,7 +748,7 @@ async function signIn(){
 async function signOut(quiet){
   const tok = TOKEN;
   if (tok && !DEMO){ try{ await flush(); await rpc('stage_signout', {p_token:tok}, true); }catch(e){} }
-  TOKEN = null; NAME = ''; S = null; dirty = false; pendingEv = []; setSaving('');
+  TOKEN = null; NAME = ''; S = null; dirty = false; pendingEv = []; setSaving(''); INBOX = {on:null, unread:0, msgs:[]}; setBadge(0);
   if (S === null && vid) vStop();
   if (DEMO){ DEMO = false; history.replaceState(null, '', location.pathname); }
   $('#inName').value = ''; showGate();
@@ -1788,7 +1798,7 @@ const SND = (() => {
   };
 })();
 const KART = (() => {
-  const SEG = 200, RW = 1400, CAMH = 900, DRAW = 160, KW = 380, PZ = CAMH*0.84;
+  const SEG = 200, RW = 1700, CAMH = 900, DRAW = 160, KW = 380, PZ = CAMH*0.84;
   const MAXS = SEG*50;
   let DEPTH = 0.84;
   let cv = null, c = null, W = 800, H = 450, raf = 0, last = 0, t = 0;
@@ -2202,17 +2212,24 @@ const KART = (() => {
       if (P.wheT > .6 && !P.wheScored){ addStunt(P.wheT >= 3 ? 'MAX WHEELIE' : 'WHEELIE', 10 + P.wheT*10); P.wheScored = true; }
       P.wheelie = Math.max(0, P.wheelie - dt*5); if (P.wheelie === 0){ P.wheT = 0; P.wheScored = false; }
     }
-    const dx = dt*2.3*Math.max(.3, sp)*grip;
-    const ps = segAt(wrap(P.dist));
-    if (drifting){ P.x += (steer*.5 + P.drift*.32)*dx; P.x -= dx*sp*ps.curve*(assist ? .19 : .3)*(T.slip || 1)/grip*.5; }
-    else { P.x += steer*dx; P.x -= dx*sp*ps.curve*(assist ? .19 : .3)*(T.slip || 1)/grip; }
+    // steering tuned to match Lock & Launch: quick even at low speed, a gentle pull in the curves
+    // (always weaker than the steering, so every turn can be held), and the kart eases back toward
+    // the middle of the road when he lets go of the arrows
+    const dx = dt*2.2*Math.min(1, sp + .25)*Math.sqrt(grip);
+    const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .24 : .32)*Math.min(1.25, T.slip || 1)/Math.sqrt(grip);
+    const pull = Math.sign(pullRaw)*Math.min(Math.abs(pullRaw), dx*(assist ? .55 : .7));   // even the sharpest bend can be held
+    if (drifting){ P.x += (steer*.5 + P.drift*.32)*dx; P.x -= pull*.5; }
+    else {
+      P.x += steer*dx; P.x -= pull;
+      if (!steer) P.x -= P.x*dt*.45;
+    }
     P.lean += ((drifting ? P.drift*1.2 : steer) - P.lean)*Math.min(1, dt*7);
     P.yaw += ((drifting ? P.drift*.38 : 0) - P.yaw)*Math.min(1, dt*8);
     P.roll += (Math.max(-.06, Math.min(.06, -ps.curve*Math.min(1, sp)*.011)) - P.roll)*Math.min(1, dt*2.5);
     if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; SND.blip(180, .45, 'sawtooth', .05); }
     P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
     const off = Math.abs(P.x) > 1;
-    let want = gas ? top : 0; if (off) want = Math.min(want, top*(assist ? .5 : .38)); if (P.boost > 0) want = top*1.38;
+    let want = gas ? top : 0; if (off) want = Math.min(want, top*(assist ? .6 : .48)); if (P.boost > 0) want = top*1.38;
     const rate = want > P.speed ? (P.boost > 0 ? top*1.2 : top/2.1) : brake ? top*1.1 : drifting ? top/9 : top/3.2;
     P.speed = want > P.speed ? Math.min(want, P.speed + rate*dt) : Math.max(want, P.speed - rate*dt);
     P.rumble = Math.abs(P.x) > .96 && Math.abs(P.x) < 1.18 && P.speed > top*.2;
@@ -2884,6 +2901,42 @@ function megaClick(b){
   return false;
 }
 
+/* ===== Message Center: his messages and the teacher's answers ===== */
+let INBOX = {on:null, unread:0, msgs:[]};
+function setBadge(n){ const b = $('#mBadge'); if (!b) return; b.textContent = n > 9 ? '9+' : String(n); b.hidden = !(n > 0); }
+async function checkInbox(announce){
+  if (!TOKEN || DEMO) return;
+  try{
+    const r = await rpc('stage_my_messages', {p_token:TOKEN});
+    if (!r || !r.ok) return;
+    const before = INBOX.unread; INBOX = {on:true, unread:+r.unread || 0, msgs:r.msgs || []}; setBadge(INBOX.unread);
+    if (announce && INBOX.unread > before) toast('✉ Your teacher answered your message! Click <b>Messages</b> to read it.');
+  }catch(e){ if (INBOX.on === null) INBOX.on = false; }
+}
+setInterval(() => { if (TOKEN && !DEMO) checkInbox(true); }, 90000);
+async function openInbox(){
+  if (!S) return toast('Sign in first.');
+  const sh = S.shift; if (sh && sh.phase === 'drive' && !msgHold){ msgHold = true; KART.hold(true); }
+  if (DEMO) return msgTeacher();
+  showModal(`<h2 class="disp" style="font-size:32px">Message Center</h2><p class="muted" style="margin:0">Loading your messages…</p>`);
+  await checkInbox(false);
+  if (!$('#modal').classList.contains('on')) return;
+  if (!INBOX.on){ return msgTeacher(); }   // server part not set up yet: go straight to writing
+  const when = t => { try{ return new Date(t).toLocaleString([], {weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}); }catch(e){ return ''; } };
+  const items = INBOX.msgs.map(m => `<div class="mitem">
+      <div class="mhd"><b>You</b> · ${esc(m.kind || '')} · ${esc(when(m.created_at))}</div>
+      <div class="mme">${esc(m.body || '')}</div>
+      ${m.reply ? `<div class="mrep ${m.fresh ? 'fresh' : ''}"><div class="mhd"><b>${m.fresh ? '★ NEW · ' : ''}Your teacher</b> · ${esc(when(m.replied_at))}</div>${esc(m.reply)}</div>`
+               : `<div class="mwait">Waiting for your teacher to answer…</div>`}
+    </div>`).join('');
+  showModal(`<h2 class="disp" style="font-size:32px">Message Center</h2>
+    <p class="muted" style="margin:0">Your messages to your teacher, and his answers.</p>
+    <div class="mlist">${items || '<p class="muted">No messages yet. Write one below!</p>'}</div>
+    <div class="acts"><button class="btn line" id="mcX">Close</button><button class="btn big" id="mcNew">✉ New message</button></div>`);
+  $('#mcX').onclick = closeModal; $('#mcNew').onclick = () => msgTeacher();
+  if (INBOX.unread > 0){ INBOX.unread = 0; setBadge(0); try{ await rpc('stage_seen_replies', {p_token:TOKEN}); }catch(e){} }
+}
+
 /* ===== message the teacher (by email, like Compound) ===== */
 let msgHold = false;
 const MSG_KINDS = ['Something isn’t working', 'Idea for the game', 'Math question', 'Other'];
@@ -2894,7 +2947,7 @@ function msgTeacher(){
   if (sh && sh.phase === 'drive'){ msgHold = true; KART.hold(true); }
   let kind = MSG_KINDS[0];
   showModal(`<h2 class="disp" style="font-size:32px">Message your teacher</h2>
-    <p class="muted" style="margin-top:0">Something not working? An idea to make the game better? A question about the math? Your teacher gets this as an email.</p>
+    <p class="muted" style="margin-top:0">Something not working? An idea to make the game better? A question about the math? Your teacher gets this as an email, and his answer shows up in your Message Center (the ✉ button).</p>
     <div class="seg mkind" role="group" aria-label="What kind of message">${MSG_KINDS.map((k, i) => `<button data-mk="${i}" aria-pressed="${i === 0}"><b>${k}</b></button>`).join('')}</div>
     <textarea id="mTxt" rows="5" maxlength="1500" placeholder="Tell your teacher what happened, or what you want…" style="width:100%;margin-top:10px;font:inherit;font-size:17px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:inherit"></textarea>
     <p class="muted" style="font-size:14px;margin:6px 0 0">Your teacher will also see where you are: <b>${esc(where)}</b>.</p>
@@ -2912,7 +2965,7 @@ function msgTeacher(){
     let done = false;
     try{
       const r = await rpc('stage_send_message', {p_token:TOKEN, p_kind:kind, p_where:where, p_message:txt, p_context:ctx});
-      if (r && r.ok){ done = true; toast(r.emailed ? 'Sent! Your teacher got your message.' : 'Sent! Your teacher will see it in the teacher view.'); }
+      if (r && r.ok){ done = true; checkInbox(false); toast(r.emailed ? 'Sent! Your teacher got your message.' : 'Sent! Your teacher will see it in the teacher view.'); }
       else if (r && r.error === 'limit'){ $('#mSend').textContent = 'Daily limit reached'; const f = $('#mFb'); f.className = 'fb on soft'; f.textContent = 'You’ve sent a lot of messages today. Tell your teacher in person.'; return; }
     }catch(e){}
     if (!done){ pendingEv.push({e:'message', d:`MESSAGE TO TEACHER (${kind}) at ${where}: ${txt}`.slice(0, 400)}); save(); flush(); toast('Sent! Your teacher will see it in the teacher view.'); }
@@ -3957,7 +4010,7 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.0';
+const APEX_VER = '4.1';
 function whatsNew(){
   showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Apex Karts ${APEX_VER}</p><h2 class="disp" style="font-size:34px">New in Apex Karts!</h2></div></div>
     <ul class="newlist">
@@ -3967,7 +4020,7 @@ function whatsNew(){
       <li><b>Better graphics and engine sound</b> (turn sound on with the button above the track).</li>
       <li><b>Mega shop:</b> 1,000 new things to buy for your kart and driver.</li>
       <li><b>Same math all race:</b> every pit stop in a race is the same kind of problem.</li>
-      <li><b>Message teacher:</b> the ✉ button at the top sends your teacher a message.</li>
+      <li><b>Messages:</b> the ✉ button at the top lets you write to your teacher and read his answers. A red number means he answered.</li>
     </ul>
     <div class="acts"><button class="btn big" id="bNew">Let’s race</button></div>`);
   $('#bNew').onclick = closeModal;
@@ -4036,7 +4089,7 @@ document.addEventListener('click', e => {
   if (b.dataset.lesson) return playLesson(b.dataset.lesson, () => renderHub());
 });
 $('#bHelp').onclick = () => S && helpScreen();
-$('#bMsg').onclick = () => msgTeacher();
+$('#bMsg').onclick = () => openInbox();
 $('#bOut').onclick = () => signOut();
 $('#ytClose').onclick = closeYT;
 $('#inGo').onclick = signIn;
@@ -4102,7 +4155,11 @@ async function loadTeacher(){
       <div class="tcard" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
-        <table class="tbl"><tr><th>When</th><th>Student</th><th>Kind</th><th>Where</th><th>Message</th></tr>${(msgs.msgs || []).map(m => `<tr><td style="white-space:nowrap">${fmtWhen(m.created_at)}</td><td>${esc(m.name || '')}</td><td>${esc(m.kind || '')}</td><td>${esc(m.where_text || '')}</td><td>${esc(m.body || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="small">No messages yet.</td></tr>'}</table>`}</div>
+        ${msgs.msgs && msgs.msgs.length && msgs.msgs[0].id === undefined ? `<div class="notice">To answer students here, run the new <b>messages.sql</b> once more in the Supabase SQL Editor.</div>` : `<p class="small" style="margin:0 0 8px">Type an answer and click <b>Send</b>. He sees it in his <b>Message Center</b> (the ✉ button) with a red number on it. Replying to the email itself won’t reach him.</p>`}
+        <table class="tbl"><tr><th>When</th><th>Student</th><th>Kind</th><th>Where</th><th>Message</th><th style="min-width:240px">Your answer</th></tr>${(msgs.msgs || []).map(m => `<tr><td style="white-space:nowrap">${fmtWhen(m.created_at)}</td><td>${esc(m.name || '')}</td><td>${esc(m.kind || '')}</td><td>${esc(m.where_text || '')}</td><td>${esc(m.body || '')}</td>
+          <td>${m.id === undefined ? '' : `<textarea class="treply" rows="2" maxlength="1500" data-rtxt="${m.id}" placeholder="Type your answer…">${esc(m.reply || '')}</textarea>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="btn" data-rsend="${m.id}" style="padding:4px 12px;font-size:14px">${m.reply ? 'Update' : 'Send'}</button>
+            <span class="small">${m.reply ? (m.reply_seen_at ? `✓ He read it ${fmtWhen(m.reply_seen_at)}` : `Sent ${fmtWhen(m.replied_at)} · not read yet`) : ''}</span></div>`}</td></tr>`).join('') || '<tr><td colspan="6" class="small">No messages yet.</td></tr>'}</table>`}</div>
       <div class="tcard"><b>Activity log</b>
         <table class="tbl tlog" style="margin-top:6px"><tr><th>When</th><th>Student</th><th>What happened</th></tr>
         ${res.log.map(l => `<tr><td style="white-space:nowrap">${fmtWhen(l.at)}</td><td>${esc(l.name || '')}</td><td>${esc(l.detail || l.event)}</td></tr>`).join('') || '<tr><td colspan="3" class="small">Nothing yet.</td></tr>'}</table></div>
@@ -4119,6 +4176,14 @@ async function loadTeacher(){
     const sid = b.dataset.cfgsave, c = readCfg(sid);
     try{ const r = await rpc('stage_admin_set_cfg', {p_pass:TPASS, p_student:sid, p_cfg:c}); toast(r.ok ? 'Saved. It takes effect the next time he signs in.' : 'Couldn’t save. Check the password.'); }
     catch(e){ toast('Couldn’t reach the school server.'); }
+  });
+  $$('[data-rsend]').forEach(b => b.onclick = async () => {
+    const id = +b.dataset.rsend, t = $(`[data-rtxt="${id}"]`).value.trim();
+    if (!t && !confirm('Clear your answer to this message?')) return;
+    b.disabled = true; b.textContent = 'Sending…';
+    try{ const r = await rpc('stage_admin_reply', {p_pass:TPASS, p_id:id, p_reply:t}); toast(r.ok ? (t ? 'Sent. He’ll see it in his Message Center.' : 'Answer cleared.') : 'Couldn’t send. Check the password.'); if (r.ok) return loadTeacher(); }
+    catch(e){ toast('Couldn’t reach the school server. Did you run the new messages.sql?'); }
+    b.disabled = false; b.textContent = 'Send';
   });
   $('#tRefresh').onclick = loadTeacher;
   $('#tClose').onclick = () => { TPASS = ''; showGate(); };
