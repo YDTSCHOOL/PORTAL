@@ -202,9 +202,9 @@ input:focus{border-color:var(--blue);outline:none}
           <div class="grid3">
             <div class="field"><label for="fsFirst">First name</label>
               <input type="text" id="fsFirst" autocomplete="off" required></div>
-            <div class="field"><label for="fsLast">Last name</label>
+            <div class="field"><label for="fsLast">Last name <span style="font-weight:400;opacity:.7">(optional)</span></label>
               <input type="text" id="fsLast" autocomplete="off">
-              <p class="hint">The student signs in with first and last name.</p></div>
+              <p class="hint">Optional. The student signs in with exactly the name you type here.</p></div>
             <div class="field"><label for="fsPin">4-digit code</label>
               <input type="text" id="fsPin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off">
               <p class="hint" id="fsPinHint">Required.</p></div>
@@ -522,7 +522,6 @@ $("studentForm").addEventListener("submit", async function(e){
   var first = $("fsFirst").value.trim(), last = $("fsLast").value.trim();
   var nm = (first + " " + last).trim().replace(/\s+/g, " ");
   if (!first) { say("Type the first name."); return; }
-  if (!editingStudent && !last) { say("Type the last name."); return; }
   if (!editingStudent && !pin) { say("Type a 4-digit code."); return; }
   if (pin && !/^\d{4}$/.test(pin)) { say("The code must be exactly 4 digits."); return; }
   var progs = Array.prototype.map.call($("fsChecks").querySelectorAll("input:checked"), function(c){ return c.value; });
