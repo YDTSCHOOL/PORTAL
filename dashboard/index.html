@@ -66,7 +66,28 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .login input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--bg)}
 .err{color:#c2410c;font-size:.9rem;min-height:1.2em}
 .note{font-size:.8rem;color:var(--muted);margin-top:14px}
-.hidden{display:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:7px 12px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.mg{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
+.plist button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 14px;cursor:pointer}
+.plist button:last-child{border-bottom:0}
+.plist button[aria-current=true]{background:var(--accent-soft);font-weight:700}
+.plist .n{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.pbody{padding:14px}
+.addf{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:10px;align-items:end;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.addf label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.addf input,.pwbox input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.addf .pin{letter-spacing:.3em;font-variant-numeric:tabular-nums}
+.say{min-height:1.4em;margin:0 0 10px;font-weight:600}
+.say.ok{color:var(--accent)} .say.bad{color:#c2410c}
+.slist td .btn{padding:5px 10px;font-size:.85rem}
+.btn.rm{color:#b42318;border-color:#e7b4ae}
+.pwbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+.pwbox input{max-width:240px}
+.help{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+@media (max-width:760px){.mg{grid-template-columns:1fr}.addf{grid-template-columns:1fr 1fr}.addf .go{grid-column:1/-1}}
+.hidden{display:none !important}
 @media (max-width:980px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.feed{max-height:none}}
 @media (max-width:640px){.hide-s{display:none}td,th{padding:8px}}
 </style>
@@ -83,15 +104,19 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="app" class="wrap hidden">
   <header>
     <h1>School Dashboard</h1>
+    <div class="seg" role="group" aria-label="View"><button id="vProg" aria-pressed="true">Progress</button><button id="vStu" aria-pressed="false">Add / remove students</button></div>
     <span class="live"><span class="dot" id="ldot"></span><span id="lstat">Loading…</span></span>
     <span class="grow"></span>
+    <span id="progFilters" style="display:contents">
     <select id="fprog" aria-label="Program"><option value="">All programs</option></select>
     <select id="fstu" aria-label="Student"><option value="">All students</option></select>
     <select id="fdays" aria-label="Days shown"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
     <label class="live" style="cursor:pointer"><input type="checkbox" id="ftest" checked> Hide test accounts</label>
+    </span>
     <button class="btn" id="out">Sign out</button>
   </header>
 
+  <div id="progView">
   <div class="tiles">
     <div class="tile"><b id="tOn">0</b><span>on right now</span></div>
     <div class="tile"><b id="tToday">0</b><span>students active today</span></div>
@@ -115,6 +140,14 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </div>
   <p class="note">Updates by itself every 15 seconds. "Today" and "Last 7 days" are minutes of work. Most programs don't time students, so those are worked out from the gaps between their actions (gaps over 10 minutes don't count). Math Studio, The Workshop and Lock &amp; Launch time students themselves. A green dot means the student did something in the last 3 minutes. Pit Crew saves in Cloudflare, so it isn't shown here.</p>
+  </div>
+
+  <div id="stuView" class="hidden">
+    <div class="mg">
+      <nav class="card plist" aria-label="Programs"><h2>Programs</h2><div id="plist"><div class="empty">Loading…</div></div></nav>
+      <section class="card" id="pcard"></section>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -152,7 +185,7 @@ function load(){
   var days=+$("fdays").value||14;
   rpc(SUPA,KEY,"dash_overview",{p_pass:pw,p_days:days}).then(function(d){
     if(!d||!d.ok){ busy=false; if(d&&d.error){ try{sessionStorage.removeItem(PW_KEY)}catch(e){} pw=null; showLogin(d.error); } else status(false); return; }
-    data=d; lastOk=Date.now(); showApp();
+    var first=!data; data=d; lastOk=Date.now(); showApp(); if(first&&!$("stuView").classList.contains("hidden"))loadM();
     return rpc(HUB,HUBKEY,"hub_dash",{p_key:d.hubKey}).then(function(h){
       hubRows=(h&&h.ok&&h.rows)?h.rows.map(function(r){return Object.assign({today:null,week:null,days:null},r)}):[];
     },function(){hubRows=[]}).then(function(){busy=false;render();status(true)});
@@ -240,13 +273,159 @@ document.addEventListener("click",function(e){
   var t=e.target.closest("[data-stu]"); if(!t||!data)return;
   var s=t.getAttribute("data-stu"); $("fstu").value=($("fstu").value===s?"":s); saveFilters(); render();
 });
-$("out").addEventListener("click",function(){try{sessionStorage.removeItem(PW_KEY)}catch(e){} pw=null; data=null; showLogin("")});
+$("out").addEventListener("click",function(){try{sessionStorage.removeItem(PW_KEY);sessionStorage.removeItem("dash.pw.hub");sessionStorage.removeItem("dash.pw.pitcrew")}catch(e){} M.progs=null; M.ext={}; pw=null; data=null; showLogin("")});
 $("lf").addEventListener("submit",function(e){e.preventDefault(); pw=$("pw").value; try{sessionStorage.setItem(PW_KEY,pw)}catch(e){} $("pw").value=""; $("lerr").textContent="Checking…"; load()});
 
 // keep it live; also refresh the "x min ago" labels between loads
 setInterval(function(){ if(document.visibilityState==="visible") load(); }, REFRESH);
 setInterval(function(){ if(data){ render(); status(Date.now()-lastOk < REFRESH*3); } }, 30000);
 document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible") load(); });
+
+/* ================= Add / remove students ================= */
+var PIT="https://pitcrew.rabbiweingarden.workers.dev";
+var EXT={hub:{label:"Learning Hub",sub:"Music Math, English and Music Lab share one student list."},pitcrew:{label:"Pit Crew"}};
+var M={progs:null,sel:null,ext:{},msg:"",ok:true,busy:false};
+try{M.sel=localStorage.getItem("dash.mprog")}catch(e){}
+function call(fn,args){
+  return fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+    .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+      if(!r.ok){var m=(j&&(j.message||j.hint))||("Server error "+r.status);
+        if(/could not find the function|schema cache/i.test(m))m="The Students page isn't set up yet. Run dashboard/students-setup.sql in Supabase (see the directions).";
+        throw new Error(m)}
+      return j})},function(){throw new Error("Can't reach the database. Check the internet connection.")});
+}
+function extPw(k){try{return sessionStorage.getItem("dash.pw."+k)||pw}catch(e){return pw}}
+function setExtPw(k,v){try{sessionStorage.setItem("dash.pw."+k,v)}catch(e){}}
+function hubCall(fn,args){
+  return fetch(HUB+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:HUBKEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
+    .then(function(r){return r.json()}).catch(function(){return {ok:false,error:"offline"}});
+}
+function pitCall(body){
+  return fetch(PIT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({app:"pitcrew"},body))})
+    .then(function(r){return r.json()}).catch(function(){return {ok:false,net:true,error:"Can't reach Pit Crew's save service."}});
+}
+function loginName(n){var x=String(n||"").toLowerCase().replace(/[^a-z0-9]/g,"");while(x.length<3)x+="1";return x}
+
+// students of Learning Hub / Pit Crew, read from their own services
+function loadExt(k){
+  var e=M.ext[k]={state:"loading",students:[]};
+  var p=extPw(k);
+  var done=function(list){e.state="ok";e.students=list;drawM()};
+  var deny=function(msg){e.state="pw";e.err=msg||"";drawM()};
+  if(k==="hub"){
+    return hubCall("hub_teacher_list",{p_pw:p}).then(function(r){
+      if(r&&r.ok)return done((r.students||[]).map(function(s){return {id:s.sid,name:s.name||s.username,login:s.username}}));
+      if(r&&r.error==="denied")return deny(p===pw?"":"That password didn't work.");
+      e.state="err";e.err=(r&&r.error==="offline")?"Can't reach Learning Hub.":"Learning Hub said: "+((r&&(r.error||r.message))||"error");drawM();
+    });
+  }
+  return pitCall({action:"list",code:p}).then(function(r){
+    if(r&&r.ok)return done((r.users||[]).map(function(u){return {id:u.user,name:u.display||u.user,login:u.user}}));
+    if(r&&r.net){e.state="err";e.err=r.error;drawM();return}
+    deny(p===pw?"":(r&&r.error)||"That code didn't work.");
+  });
+}
+
+function loadM(){
+  if(!pw)return;
+  return call("dash_students",{p_pass:pw}).then(function(d){
+    M.progs=(d&&d.programs)||[]; M.err=null;
+    M.progs.forEach(function(p){if(p.kind==="external"&&!M.ext[p.key])loadExt(p.key)});
+    drawM();
+  },function(e){M.progs=null;M.err=e.message;drawM()});
+}
+function studentsOf(p){ if(p.kind!=="external")return p.students||[]; var e=M.ext[p.key];return (e&&e.students)||[] }
+function allNames(){
+  var n={}; (M.progs||[]).forEach(function(p){studentsOf(p).forEach(function(s){if(!/\btest\b/i.test(s.name))n[s.name]=1})});
+  return Object.keys(n).sort(function(a,b){return a.localeCompare(b)});
+}
+function drawM(){
+  var pl=$("plist"), pc=$("pcard");
+  if(M.err){pl.innerHTML='<div class="empty">'+esc(M.err)+'</div>';pc.innerHTML="";return}
+  if(!M.progs){pl.innerHTML='<div class="empty">Loading…</div>';return}
+  var progs=M.progs.slice().sort(function(a,b){return a.label.localeCompare(b.label)});
+  if(!M.sel||!progs.some(function(p){return p.key===M.sel}))M.sel=progs.length?progs[0].key:null;
+  pl.innerHTML=progs.map(function(p){
+    var e=M.ext[p.key], n=p.kind==="external"?(e&&e.state==="ok"?e.students.length:"–"):(p.students||[]).length;
+    return '<button data-mprog="'+esc(p.key)+'" aria-current="'+(p.key===M.sel)+'"><span>'+esc(p.label)+'</span><span class="n">'+n+'</span></button>'}).join("");
+  var p=progs.filter(function(x){return x.key===M.sel})[0]; if(!p){pc.innerHTML="";return}
+  var e=M.ext[p.key], list=studentsOf(p), h='<h2>'+esc(p.label)+' <small>'+list.length+' '+(list.length===1?"student":"students")+'</small></h2><div class="pbody">';
+  if(EXT[p.key]&&EXT[p.key].sub)h+='<p class="help" style="margin:0 0 10px">'+esc(EXT[p.key].sub)+'</p>';
+  if(p.kind==="external"&&e&&e.state==="pw"){
+    h+='<form class="pwbox" id="extpw"><span>'+esc(p.label)+' has its own teacher password. Type it once:</span><input type="password" id="extpwi" autocomplete="off" required><button class="btn primary" type="submit">Open</button>'+(e.err?'<span class="say bad" style="margin:0">'+esc(e.err)+'</span>':'')+'</form>';
+    pc.innerHTML=h+'</div>'; var i=$("extpwi"); if(i)i.focus(); return;
+  }
+  h+='<form class="addf" id="addf" autocomplete="off"><div><label for="an">Student’s name</label><input id="an" list="names" required maxlength="40" placeholder="First and last name"></div>'+
+     '<div><label for="ap">4-number code</label><input id="ap" class="pin" inputmode="numeric" maxlength="4" placeholder="1234"></div>'+
+     '<button class="btn primary go" type="submit"'+(M.busy?' disabled':'')+'>Add to '+esc(p.label)+'</button></form>'+
+     '<datalist id="names">'+allNames().map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>';
+  h+='<p class="say '+(M.ok?"ok":"bad")+'" id="msay" role="status">'+esc(M.msg)+'</p>';
+  if(p.error)h+='<p class="say bad">Couldn’t read this list: '+esc(p.error)+'</p>';
+  if(p.kind==="external"&&e&&e.state==="loading")h+='<div class="empty">Loading…</div>';
+  else if(p.kind==="external"&&e&&e.state==="err")h+='<p class="say bad">'+esc(e.err)+'</p>';
+  else if(!list.length)h+='<div class="empty">No students in '+esc(p.label)+' yet.</div>';
+  else h+='<table class="slist"><thead><tr><th>Student</th><th>Signs in with</th><th></th></tr></thead><tbody>'+list.map(function(s){
+      return '<tr><td><b>'+esc(s.name)+'</b></td><td class="muted">'+(s.login?esc(s.login):'his name')+' + his code</td>'+
+        '<td style="text-align:right"><button class="btn rm" data-rm="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Remove</button></td></tr>'}).join("")+'</tbody></table>';
+  h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). Removing deletes his saved work in this program only.</p>';
+  pc.innerHTML=h+'</div>';
+}
+function say(m,ok){M.msg=m;M.ok=ok;var el=$("msay");if(el){el.textContent=m;el.className="say "+(ok?"ok":"bad")}}
+
+function addStudent(p,name,pin){
+  if(p.kind!=="external")return call("dash_student_add",{p_pass:pw,p_program:p.key,p_name:name,p_pin:pin}).then(function(r){return r.message});
+  if(!/^\d{4}$/.test(pin))return Promise.reject(new Error("The code must be exactly 4 numbers."));
+  var login=loginName(name), link=function(){return call("dash_student_add",{p_pass:pw,p_program:p.key,p_name:name,p_pin:pin}).catch(function(){})};
+  if(p.key==="hub")return hubCall("hub_teacher_create",{p_pw:extPw("hub"),p_username:login,p_name:name,p_pin:pin}).then(function(r){
+    if(!r||!r.ok)throw new Error("Learning Hub said: "+((r&&(r.message||r.error))||"it didn't work"));
+    return link().then(function(){return name+' is added to Learning Hub. He signs in with "'+login+'" and the code '+pin+'.'})});
+  return pitCall({action:"create",code:extPw("pitcrew"),user:login,pass:pin}).then(function(r){
+    if(!r||!r.ok)throw new Error("Pit Crew said: "+((r&&r.error)||"it didn't work"));
+    return link().then(function(){return name+' is added to Pit Crew. He signs in with "'+login+'" and the password '+pin+'.'})});
+}
+function removeStudent(p,id,name){
+  if(p.kind!=="external")return call("dash_student_remove",{p_pass:pw,p_program:p.key,p_id:id});
+  var unlink=function(){return call("dash_student_remove",{p_pass:pw,p_program:p.key,p_id:name}).catch(function(){})};
+  if(p.key==="hub")return hubCall("hub_teacher_delete",{p_pw:extPw("hub"),p_sid:id}).then(function(r){
+    if(!r||!r.ok)throw new Error("Learning Hub said: "+((r&&(r.message||r.error))||"it didn't work"));return unlink()});
+  return pitCall({action:"remove",code:extPw("pitcrew"),user:id}).then(function(r){
+    if(!r||!r.ok)throw new Error("Pit Crew said: "+((r&&r.error)||"it didn't work"));return unlink()});
+}
+function curProg(){return (M.progs||[]).filter(function(x){return x.key===M.sel})[0]}
+function refreshAfter(p){var w=p.kind==="external"?loadExt(p.key):null;return Promise.resolve(w).then(loadM)}
+
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-mprog]");
+  if(b){M.sel=b.getAttribute("data-mprog");M.msg="";try{localStorage.setItem("dash.mprog",M.sel)}catch(e){}drawM();return}
+  var r=ev.target.closest("[data-rm]"); if(!r)return;
+  var p=curProg(), nm=r.getAttribute("data-nm"); if(!p)return;
+  if(!confirm("Remove "+nm+" from "+p.label+"?\n\nHis saved work in "+p.label+" will be deleted. This can't be undone."))return;
+  r.disabled=true;
+  removeStudent(p,r.getAttribute("data-rm"),nm).then(function(){say(nm+" is removed from "+p.label+".",true);return refreshAfter(p)},
+    function(e){r.disabled=false;say(e.message,false)});
+});
+document.addEventListener("submit",function(ev){
+  if(ev.target.id==="extpw"){ev.preventDefault();var p=curProg();setExtPw(p.key,$("extpwi").value);loadExt(p.key);return}
+  if(ev.target.id!=="addf")return; ev.preventDefault();
+  var p=curProg(), name=$("an").value.trim().replace(/\s+/g," "), pin=$("ap").value.trim();
+  if(!p||!name)return;
+  M.busy=true; say("Adding…",true); ev.target.querySelector("button").disabled=true;
+  addStudent(p,name,pin).then(function(m){M.busy=false;say(m,true);return refreshAfter(p)},
+    function(e){M.busy=false;var bt=document.querySelector("#addf button");if(bt)bt.disabled=false;say(e.message,false)});
+});
+document.addEventListener("input",function(ev){if(ev.target.id==="ap")ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,4)});
+
+function setView(v){
+  var stu=v==="stu";
+  $("vProg").setAttribute("aria-pressed",String(!stu)); $("vStu").setAttribute("aria-pressed",String(stu));
+  $("progView").classList.toggle("hidden",stu); $("stuView").classList.toggle("hidden",!stu);
+  $("progFilters").classList.toggle("hidden",stu);
+  try{localStorage.setItem("dash.view",v)}catch(e){}
+  if(stu&&pw){M.msg="";loadM()}
+}
+$("vProg").addEventListener("click",function(){setView("prog")});
+$("vStu").addEventListener("click",function(){setView("stu")});
+try{if(localStorage.getItem("dash.view")==="stu")setView("stu")}catch(e){}
 if(pw) load(); else showLogin("");
 })();
 </script>

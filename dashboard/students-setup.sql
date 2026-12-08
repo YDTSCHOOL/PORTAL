@@ -1,0 +1,592 @@
+-- PRINCIPAL DASHBOARD: add and remove students in every program (version 1.0, Dec 2026).
+-- Paste this whole file into Supabase (SCHOOL project) > SQL Editor > New query, then press Run.
+-- Safe to run again. Adds functions that start with dash_ and _dm_. It does not change any program's
+-- own functions or delete anything when it runs. It only adds and removes students when you use the
+-- dashboard's Students page, and every change needs the portal's teacher password.
+--
+-- How each program keeps its students:
+--   * Compound, Margin, Apex Racer, Gizmo, Sketchbook, Passage West, Winter, Schoolhouse use the PORTAL's
+--     student list (name + 4-digit code). Adding = put the student on the portal list and tick the program.
+--     Removing = untick the program and delete that program's saved work for the student.
+--   * The Workshop and Lock & Launch share their own list (schema sp). Folio, Investor Academy and
+--     Math Studio each have their own list. Adding makes an account there with the same 4-digit code,
+--     checks that the new account can really sign in, and also puts the student on the portal with that
+--     program ticked (so the one portal bookmark works). Removing deletes the account and its saved work.
+--   * Learning Hub and Pit Crew are saved outside this project; the dashboard page talks to them itself
+--     and only uses this file to tick their buttons on the portal.
+
+set search_path = public, extensions;
+create extension if not exists pgcrypto with schema extensions;
+
+------------------------------------------------------------------------------------------------
+-- 1. The programs
+------------------------------------------------------------------------------------------------
+create or replace function public._dm_programs()
+returns table(key text, label text, kind text, src text, url_like text, name_like text)
+language sql immutable as $$
+  values
+    ('workshop',         'The Workshop',     'sp',       'workshop',      '%/workshop%',         '%workshop%'),
+    ('lockandlaunch',    'Lock & Launch',    'sp',       'lockandlaunch', '%lockandlaunch%',     'lock%launch%'),
+    ('compound',         'Compound',         'portal',   'finance_',      '%/compound%',         'compound%'),
+    ('margin',           'Margin',           'portal',   'margin_',       '%/margin%',           'margin%'),
+    ('encore',           'Apex Racer',       'portal',   'stage_',        '%/encore%',           'apex%'),
+    ('gizmo',            'Gizmo Lab',        'portal',   'gizmo_',        '%/gizmo%',            'gizmo%'),
+    ('sketchbook',       'Sketchbook Math',  'portal',   'sketchbook_',   '%sketchbook%',        'sketchbook%'),
+    ('passage-west',     'Passage West',     'portal',   'kirsten_',      '%passage-west%',      'passage west%'),
+    ('winter',           'Winter',           'portal',   'winter_',       '%winter%',            'winter%'),
+    ('schoolhouse',      'Schoolhouse Days', 'portal',   'schoolhouse_',  '%schoolhouse%',       'schoolhouse%'),
+    ('folio',            'Folio',            'ela',      'ela_',          '%/folio%',            'folio%'),
+    ('investor-academy', 'Investor Academy', 'ia2',      'ia2_',          '%investor-academy%',  'investor%'),
+    ('math-studio',      'Math Studio',      'ms',       'ms_',           '%math-studio%',       'math studio%'),
+    ('hub',              'Learning Hub',     'external', null,            '%/hub/%',             '%learning hub%'),
+    ('pitcrew',          'Pit Crew',         'external', null,            '%pitcrew%',           'pit crew%')
+$$;
+
+------------------------------------------------------------------------------------------------
+-- 2. Helpers (not callable from a web page)
+------------------------------------------------------------------------------------------------
+create or replace function public._dm_norm(t text) returns text language sql immutable as $$
+  select lower(regexp_replace(trim(replace(coalesce(t, ''), '.', '')), '\s+', ' ', 'g'))
+$$;
+
+create or replace function public._dm_tbl(s text, t text) returns boolean language sql stable as $$
+  select exists (select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = s and c.relname = t and c.relkind in ('r','p'))
+$$;
+
+create or replace function public._dm_col(s text, t text, col text) returns boolean language sql stable as $$
+  select exists (select 1 from pg_attribute a join pg_class c on c.oid = a.attrelid
+                 join pg_namespace n on n.oid = c.relnamespace
+                 where n.nspname = s and c.relname = t and a.attname = col and a.attnum > 0 and not a.attisdropped)
+$$;
+
+-- tables in schema s whose name starts with pfx and that have column col
+create or replace function public._dm_tables(s text, pfx text, col text) returns setof text language sql stable as $$
+  select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = s and c.relkind in ('r','p') and left(c.relname, length(coalesce(pfx,''))) = coalesce(pfx,'')
+     and public._dm_col(s, c.relname, col)
+   order by c.relname
+$$;
+
+-- portal buttons (portal_programs ids) for a program
+create or replace function public._dm_pids(k text) returns uuid[]
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(array_agg(distinct p.id), '{}'::uuid[])
+    from public.portal_programs p join public._dm_programs() r on r.key = k
+   where p.url ilike r.url_like or p.name ilike r.name_like
+$$;
+
+-- is the program set up in this database?
+create or replace function public._dm_installed(k text) returns boolean
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare r record;
+begin
+  select * into r from public._dm_programs() p where p.key = k;
+  if not found then return false; end if;
+  return case r.kind
+    when 'sp'       then public._dm_tbl('sp', 'students')
+    when 'portal'   then exists (select 1 from public._dm_tables('public', r.src, 'student_id'))
+    when 'ela'      then public._dm_tbl('public', 'ela_students')
+    when 'ia2'      then public._dm_tbl('public', 'ia2_students')
+    when 'ms'       then public._dm_tbl('public', 'ms_students')
+    else true end;
+end $$;
+
+-- sign-in names for programs that have their own list: letters and numbers only
+create or replace function public._dm_login_base(nm text) returns text language sql immutable as $$
+  select case when length(x) >= 3 then x else rpad(x, 3, '1') end
+    from (select lower(regexp_replace(coalesce(nm, ''), '[^A-Za-z0-9]', '', 'g')) as x) y
+$$;
+
+-- Insert one row, filling any required column that has no default with an empty value.
+create or replace function public._dm_insert(s text, t text, v jsonb, ret text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare a record; cols text := ''; vals text := ''; expr text; r text;
+begin
+  for a in
+    select att.attname::text as nm, format_type(att.atttypid, att.atttypmod) as ty, att.attnotnull as nn,
+           (att.atthasdef or att.attidentity <> '' or att.attgenerated <> '') as hasdef
+      from pg_attribute att
+     where att.attrelid = format('%I.%I', s, t)::regclass and att.attnum > 0 and not att.attisdropped
+     order by att.attnum
+  loop
+    if v ? a.nm then
+      if a.ty in ('jsonb','json') then expr := format('($1->%L)::%s', a.nm, a.ty);
+      else expr := format('($1->>%L)::%s', a.nm, a.ty); end if;
+    elsif a.nn and not a.hasdef then
+      expr := case
+        when a.ty = 'uuid' then 'gen_random_uuid()'
+        when a.ty in ('jsonb','json') then
+          quote_literal(case when a.nm ~ '(cmds|list|items|results|events|log)$' then '[]' else '{}' end) || '::' || a.ty
+        when a.ty like '%[]' then quote_literal('{}') || '::' || a.ty
+        when a.ty in ('integer','bigint','smallint','real','double precision') or a.ty like 'numeric%' then '0'
+        when a.ty = 'boolean' then 'false'
+        when a.ty like 'timestamp%' then 'now()'
+        when a.ty = 'date' then 'current_date'
+        else quote_literal('') || '::' || a.ty end;
+    else
+      continue;
+    end if;
+    cols := cols || case when cols = '' then '' else ', ' end || quote_ident(a.nm);
+    vals := vals || case when vals = '' then '' else ', ' end || expr;
+  end loop;
+  execute format('insert into %I.%I (%s) values (%s) returning %s', s, t, cols, vals,
+                 case when ret is null then 'null::text' else quote_ident(ret) || '::text' end)
+    into r using v;
+  return r;
+end $$;
+
+-- Delete a student's rows from a list of tables (several passes, so linked tables can go in any order).
+-- If prog is given, only rows of that program (tables without a program column are skipped).
+create or replace function public._dm_purge(s text, tabs text[], col text, val text, prog text default null)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare t text; todo text[] := coalesce(tabs, '{}'); again text[]; i int;
+begin
+  for i in 1..6 loop
+    again := '{}';
+    foreach t in array todo loop
+      if prog is not null and not public._dm_col(s, t, 'program') then continue; end if;
+      begin
+        if prog is null then
+          execute format('delete from %I.%I where %I::text = $1', s, t, col) using val;
+        else
+          execute format('delete from %I.%I where %I::text = $1 and program = $2', s, t, col) using val, prog;
+        end if;
+      exception when foreign_key_violation then
+        again := again || t;
+      end;
+    end loop;
+    exit when cardinality(again) = 0;
+    todo := again;
+  end loop;
+  if cardinality(again) > 0 then
+    raise exception 'Could not delete the saved work in: %', array_to_string(again, ', ');
+  end if;
+end $$;
+
+-- Call a program's own sign-in to prove a new account works. Returns true/false.
+create or replace function public._dm_try_login(k text, kind text, login text, pin text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+declare txt text; j jsonb;
+begin
+  begin
+    if kind = 'sp' then
+      execute 'select public.sch_student_login(p_username => $1, p_pin => $2, p_program => $3)::text' into txt using login, pin, k;
+    elsif kind = 'ela' then
+      execute 'select public.ela_sign_in(p_username => $1, p_pin => $2, p_device => $3)::text' into txt using login, pin, 'dashboard check';
+    elsif kind = 'ia2' then
+      execute 'select public.ia2_login(u => $1, p => $2)::text' into txt using login, pin;
+    else
+      return true;
+    end if;
+  exception when others then
+    return false;
+  end;
+  begin j := txt::jsonb; exception when others then return txt is not null; end;
+  if jsonb_typeof(j) = 'object' and j ? 'ok' then return coalesce((j->>'ok')::boolean, false); end if;
+  return j is not null;
+end $$;
+
+create or replace function public._dm_sp_result(k text, login text, pin text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare txt text;
+begin
+  begin
+    execute 'select public.sch_student_login(p_username => $1, p_pin => $2, p_program => $3)::text' into txt using login, pin, k;
+    return coalesce(txt::jsonb->>'error', case when (txt::jsonb->>'ok')::boolean then 'ok' end, 'unknown');
+  exception when others then return 'error';
+  end;
+end $$;
+
+-- How The Workshop / Lock & Launch record who is in which program
+create or replace function public._dm_sp_enroll_table() returns text language sql stable as $$
+  select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
+   where n.nspname = 'sp' and c.relkind in ('r','p')
+     and c.relname not in ('students','progress','sessions','events')
+     and public._dm_col('sp', c.relname, 'student_id') and public._dm_col('sp', c.relname, 'program')
+   order by (c.relname like '%enrol%') desc, c.relname limit 1
+$$;
+create or replace function public._dm_sp_enroll_col() returns text language sql stable as $$
+  select a.attname::text from pg_attribute a
+   where a.attrelid = to_regclass('sp.students') and a.attnum > 0 and not a.attisdropped
+     and a.atttypid in ('text[]'::regtype, 'varchar[]'::regtype)
+   order by (a.attname ilike '%program%') desc, (a.attname ilike '%enrol%') desc, a.attnum limit 1
+$$;
+
+-- which pin column a table has and how it stores pins
+create or replace function public._dm_pin_col(s text, t text) returns text language sql stable as $$
+  select case when public._dm_col(s, t, 'pin_hash') then 'pin_hash' when public._dm_col(s, t, 'pin') then 'pin' end
+$$;
+create or replace function public._dm_pin_value(how text, pin text, login text) returns text language sql volatile as $$
+  select case how
+    when 'bf'     then crypt(pin, gen_salt('bf'))
+    when 'plain'  then pin
+    when 'sha256' then encode(digest(pin, 'sha256'), 'hex') end
+$$;
+
+-- put a student on the portal list (if he isn't on it) and tick the program's buttons
+create or replace function public._dm_portal_link(k text, nm text, pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid uuid; pids uuid[] := public._dm_pids(k); made boolean := false; had boolean := false;
+begin
+  select id into sid from public.portal_students where public._dm_norm(name) = public._dm_norm(nm) limit 1;
+  if sid is null then
+    if pin is null then return jsonb_build_object('id', null, 'made', false, 'had', false, 'buttons', cardinality(pids)); end if;
+    sid := gen_random_uuid(); made := true;
+    insert into public.portal_students(id, name, pin_hash, programs, fails)
+      values (sid, nm, crypt(pin, gen_salt('bf')), pids, 0);
+  else
+    select coalesce(programs, '{}'::uuid[]) && pids into had from public.portal_students where id = sid;
+    update public.portal_students
+       set programs = array(select distinct x from unnest(coalesce(programs, '{}'::uuid[]) || pids) x)
+     where id = sid;
+  end if;
+  return jsonb_build_object('id', sid, 'made', made, 'had', had, 'buttons', cardinality(pids));
+end $$;
+
+create or replace function public._dm_portal_unlink(k text, nm text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare pids uuid[] := public._dm_pids(k);
+begin
+  update public.portal_students
+     set programs = array(select x from unnest(coalesce(programs, '{}'::uuid[])) x where not (x = any(pids)))
+   where public._dm_norm(name) = public._dm_norm(nm);
+end $$;
+
+create or replace function public._dm_admin(p_pass text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if p_pass is null or not public._portal_is_admin(p_pass) then
+    raise exception 'That is not the teacher password.';
+  end if;
+end $$;
+
+------------------------------------------------------------------------------------------------
+-- 3. The list: every program and the students in it
+------------------------------------------------------------------------------------------------
+create or replace function public._dm_list(k text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare r record; q text; et text; ec text; pids uuid[]; t text; res jsonb;
+begin
+  select * into r from public._dm_programs() p where p.key = k;
+  if r.kind = 'portal' then
+    pids := public._dm_pids(k);
+    q := 'select s.id::text as id, s.name as name from public.portal_students s where coalesce(s.programs, ''{}''::uuid[]) && $1';
+    for t in select * from public._dm_tables('public', r.src, 'student_id') loop
+      if t ~ '(progress|students)$' then
+        q := q || format(' or s.id::text in (select student_id::text from public.%I)', t);
+      end if;
+    end loop;
+    execute format('select coalesce(jsonb_agg(jsonb_build_object(''id'', id, ''name'', name, ''login'', null) order by lower(name)), ''[]''::jsonb) from (%s) x', q)
+      into res using pids;
+  elsif r.kind = 'sp' then
+    et := public._dm_sp_enroll_table(); ec := public._dm_sp_enroll_col();
+    q := 'select s.id::text as id, coalesce(nullif(s.display_name, ''''), s.username) as name, s.username as login from sp.students s where false';
+    if et is not null then q := q || format(' or exists (select 1 from sp.%I e where e.student_id::text = s.id::text and e.program = $1)', et); end if;
+    if ec is not null then q := q || format(' or $1 = any(s.%I)', ec); end if;
+    if public._dm_tbl('sp', 'progress') then q := q || ' or exists (select 1 from sp.progress p where p.student_id::text = s.id::text and p.program = $1)'; end if;
+    execute format('select coalesce(jsonb_agg(jsonb_build_object(''id'', id, ''name'', name, ''login'', login) order by lower(name)), ''[]''::jsonb) from (%s) x', q)
+      into res using k;
+  elsif r.kind = 'ela' then
+    select coalesce(jsonb_agg(jsonb_build_object('id', id::text, 'name', coalesce(display_name, username), 'login', username)
+           order by lower(coalesce(display_name, username))), '[]'::jsonb) into res from public.ela_students;
+  elsif r.kind = 'ia2' then
+    select coalesce(jsonb_agg(jsonb_build_object('id', username, 'name', coalesce(nullif(display_name, ''), username), 'login', username)
+           order by lower(coalesce(nullif(display_name, ''), username))), '[]'::jsonb) into res from public.ia2_students;
+  elsif r.kind = 'ms' then
+    select coalesce(jsonb_agg(jsonb_build_object('id', username, 'name', name, 'login', username) order by lower(name)), '[]'::jsonb)
+      into res from public.ms_students;
+  end if;
+  return coalesce(res, '[]'::jsonb);
+end $$;
+
+create or replace function public.dash_students(p_pass text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; out jsonb := '[]'::jsonb; lst jsonb; err text;
+begin
+  perform public._dm_admin(p_pass);
+  for r in select * from public._dm_programs() loop
+    if r.kind = 'external' then
+      out := out || jsonb_build_array(jsonb_build_object('key', r.key, 'label', r.label, 'kind', r.kind, 'buttons', cardinality(public._dm_pids(r.key))));
+      continue;
+    end if;
+    if not public._dm_installed(r.key) then continue; end if;
+    err := null; lst := '[]'::jsonb;
+    begin lst := public._dm_list(r.key); exception when others then err := sqlerrm; end;
+    out := out || jsonb_build_array(jsonb_build_object('key', r.key, 'label', r.label, 'kind', r.kind,
+             'students', lst, 'error', err, 'buttons', cardinality(public._dm_pids(r.key))));
+  end loop;
+  return jsonb_build_object('ok', true, 'programs', out);
+end $$;
+
+------------------------------------------------------------------------------------------------
+-- 4. Add a student to one program
+------------------------------------------------------------------------------------------------
+create or replace function public.dash_student_add(p_pass text, p_program text, p_name text, p_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  r record; nm text; pin text; link jsonb; sid text; login text; et text; ec text; pc text; how text;
+  logins text[]; hows text[]; ok boolean := false; base text; i int; v jsonb; res text; note text := '';
+begin
+  perform public._dm_admin(p_pass);
+  select * into r from public._dm_programs() p where p.key = p_program;
+  if not found then raise exception 'Unknown program.'; end if;
+  nm := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g');
+  pin := nullif(trim(coalesce(p_pin, '')), '');
+  if nm = '' then raise exception 'Type the student''s name.'; end if;
+  if length(nm) > 40 then raise exception 'That name is too long.'; end if;
+  if pin is not null and pin !~ '^[0-9]{4}$' then raise exception 'The code must be exactly 4 numbers.'; end if;
+
+  ------------------------------------------------ portal programs and Learning Hub / Pit Crew buttons
+  if r.kind in ('portal', 'external') then
+    if pin is null and not exists (select 1 from public.portal_students where public._dm_norm(name) = public._dm_norm(nm)) then
+      raise exception 'Type a 4-number code for %.', nm;
+    end if;
+    link := public._dm_portal_link(r.key, nm, pin);
+    if r.kind = 'external' then return jsonb_build_object('ok', true, 'portal', link); end if;
+    if (link->>'had')::boolean then
+      return jsonb_build_object('ok', true, 'message', nm || ' is already in ' || r.label || '.');
+    end if;
+    note := case when (link->>'made')::boolean
+                 then nm || ' is added to ' || r.label || '. He signs in with his name and the code ' || pin || '.'
+                 else nm || ' is added to ' || r.label || '. He already had a code, so he keeps using his same code.' end;
+    if (link->>'buttons')::int = 0 then
+      note := note || ' (' || r.label || ' has no button on the portal yet, so he opens it from its own link.)';
+    end if;
+    return jsonb_build_object('ok', true, 'message', note);
+  end if;
+
+  if not public._dm_installed(r.key) then raise exception '% is not set up in the database.', r.label; end if;
+
+  ------------------------------------------------ The Workshop / Lock & Launch
+  if r.kind = 'sp' then
+    et := public._dm_sp_enroll_table(); ec := public._dm_sp_enroll_col(); pc := public._dm_pin_col('sp', 'students');
+    select s.id::text, s.username into sid, login from sp.students s
+     where lower(s.username) = lower(nm) or public._dm_norm(s.display_name) = public._dm_norm(nm)
+        or lower(s.username) = public._dm_login_base(nm) limit 1;
+    if sid is not null then
+      -- he already has an account (in the other one of the two programs): add this program to it
+      if et is not null then
+        execute format('insert into sp.%I (student_id, program) select s.id, $2 from sp.students s where s.id::text = $1
+                        and not exists (select 1 from sp.%I e where e.student_id::text = $1 and e.program = $2)', et, et)
+          using sid, r.key;
+      end if;
+      if ec is not null then
+        execute format('update sp.students set %I = array_append(coalesce(%I, ''{}''), $2) where id::text = $1 and not ($2 = any(coalesce(%I, ''{}'')))', ec, ec, ec)
+          using sid, r.key;
+      end if;
+      if et is null and ec is null and public._dm_tbl('sp', 'progress') then
+        perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.key, 'data', '{}'::jsonb), null)
+          where not exists (select 1 from sp.progress p where p.student_id::text = sid and p.program = r.key);
+      end if;
+      perform public._dm_portal_link(r.key, nm, pin);
+      return jsonb_build_object('ok', true, 'message', nm || ' is added to ' || r.label || '. He already had an account, so he signs in the same way as before, with his same code.');
+    end if;
+    if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
+    if pc is null then raise exception 'Could not find where The Workshop keeps codes.'; end if;
+    logins := array[lower(nm), public._dm_login_base(nm), lower(replace(nm, ' ', '_')), lower(replace(nm, ' ', '.'))];
+    hows := case when pc = 'pin_hash' then array['bf', 'sha256', 'plain'] else array['plain', 'bf', 'sha256'] end;
+    <<outer>>
+    foreach login in array logins loop
+      if exists (select 1 from sp.students s where lower(s.username) = login) then continue; end if;
+      foreach how in array hows loop
+        begin
+          v := jsonb_build_object('username', login, 'display_name', nm, pc, public._dm_pin_value(how, pin, login));
+          if public._dm_col('sp', 'students', 'name') then v := v || jsonb_build_object('name', nm); end if;
+          if ec is not null then v := v || jsonb_build_object(ec, '{' || r.key || '}'); end if;
+          sid := public._dm_insert('sp', 'students', v, 'id');
+          if et is not null then
+            perform public._dm_insert('sp', et, jsonb_build_object('student_id', sid, 'program', r.key), null);
+          end if;
+          res := public._dm_sp_result(r.key, nm, pin);
+          if res = 'not_enrolled' and public._dm_tbl('sp', 'progress') then
+            perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.key, 'data', '{}'::jsonb), null);
+            res := public._dm_sp_result(r.key, nm, pin);
+          end if;
+          if res <> 'ok' then raise exception 'retry'; end if;
+          ok := true;
+        exception when others then
+          if sqlerrm <> 'retry' then note := sqlerrm; end if;
+        end;
+        exit outer when ok;
+      end loop;
+    end loop;
+    if not ok then
+      raise exception 'Could not make a working % account for % (%). Nothing was changed.', r.label, nm, coalesce(nullif(note, ''), 'the sign-in check failed');
+    end if;
+    -- remove the test sign-in
+    perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t in ('sessions', 'events')), 'student_id', sid);
+    perform public._dm_portal_link(r.key, nm, pin);
+    return jsonb_build_object('ok', true, 'login', nm,
+      'message', nm || ' is added to ' || r.label || '. He signs in with his name, ' || nm || ', and the code ' || pin || '.');
+  end if;
+
+  ------------------------------------------------ Folio / Investor Academy
+  if r.kind in ('ela', 'ia2') then
+    if r.kind = 'ela' then
+      if exists (select 1 from public.ela_students where public._dm_norm(display_name) = public._dm_norm(nm)) then
+        raise exception '% is already in Folio.', nm; end if;
+    else
+      if exists (select 1 from public.ia2_students where public._dm_norm(coalesce(display_name, username)) = public._dm_norm(nm)) then
+        raise exception '% is already in Investor Academy.', nm; end if;
+    end if;
+    if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
+    base := public._dm_login_base(nm); login := null;
+    for i in 1..30 loop
+      login := base || case when i = 1 then '' else i::text end;
+      if r.kind = 'ela' then exit when not exists (select 1 from public.ela_students where lower(username) = login);
+      else exit when not exists (select 1 from public.ia2_students where lower(username) = login); end if;
+    end loop;
+    pc := public._dm_pin_col('public', r.src || 'students');
+    if pc is null then raise exception 'Could not find where % keeps codes.', r.label; end if;
+    hows := case when pc = 'pin_hash' then array['bf', 'sha256', 'plain'] else array['plain', 'bf', 'sha256'] end;
+    foreach how in array hows loop
+      begin
+        v := jsonb_build_object('username', login, 'display_name', nm, pc, public._dm_pin_value(how, pin, login));
+        if r.kind = 'ela' then
+          if public._dm_col('public', 'ela_students', 'current_lesson') then v := v || '{"current_lesson": 1}'; end if;
+          if public._dm_col('public', 'ela_students', 'total_score') then v := v || '{"total_score": 0}'; end if;
+          sid := public._dm_insert('public', 'ela_students', v, 'id');
+        else
+          if public._dm_col('public', 'ia2_students', 'teacher_cmds') then v := v || '{"teacher_cmds": []}'; end if;
+          if public._dm_col('public', 'ia2_students', 'data') then v := v || '{"data": {}}'; end if;
+          sid := public._dm_insert('public', 'ia2_students', v, 'username');
+        end if;
+        if not public._dm_try_login(r.key, r.kind, login, pin) then raise exception 'retry'; end if;
+        ok := true;
+      exception when others then
+        if sqlerrm <> 'retry' then note := sqlerrm; end if;
+      end;
+      exit when ok;
+    end loop;
+    if not ok then
+      raise exception 'Could not make a working % account for % (%). Nothing was changed.', r.label, nm, coalesce(nullif(note, ''), 'the sign-in check failed');
+    end if;
+    -- remove the test sign-in
+    if r.kind = 'ela' then
+      perform public._dm_purge('public', array(select t from public._dm_tables('public', 'ela_', 'student_id') t where t <> 'ela_students'), 'student_id', sid);
+    else
+      perform public._dm_purge('public', array(select t from public._dm_tables('public', 'ia2_', 'username') t where t <> 'ia2_students'), 'username', sid);
+    end if;
+    perform public._dm_portal_link(r.key, nm, pin);
+    return jsonb_build_object('ok', true, 'login', login,
+      'message', nm || ' is added to ' || r.label || '. He signs in with "' || login || '" and the code ' || pin || '.');
+  end if;
+
+  ------------------------------------------------ Math Studio
+  if r.kind = 'ms' then
+    if exists (select 1 from public.ms_students where public._dm_norm(name) = public._dm_norm(nm)) then
+      raise exception '% is already in Math Studio.', nm; end if;
+    if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
+    base := lower(regexp_replace(nm, '[^A-Za-z0-9]', '', 'g'));
+    if base = '' then raise exception 'Type a name with letters.'; end if;
+    for i in 1..30 loop
+      login := base || case when i = 1 then '' else i::text end;
+      exit when not exists (select 1 from public.ms_students where username = login);
+    end loop;
+    insert into public.ms_students(username, name, pin_hash) values (login, nm, crypt(pin, gen_salt('bf')));
+    perform public._dm_portal_link(r.key, nm, pin);
+    return jsonb_build_object('ok', true, 'login', login,
+      'message', nm || ' is added to Math Studio. He signs in with "' || login || '" and the code ' || pin || '.');
+  end if;
+
+  raise exception 'Unknown program.';
+end $$;
+
+------------------------------------------------------------------------------------------------
+-- 5. Remove a student from one program (deletes his saved work in that program)
+------------------------------------------------------------------------------------------------
+create or replace function public.dash_student_remove(p_pass text, p_program text, p_id text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; nm text; et text; ec text; still boolean := false;
+begin
+  perform public._dm_admin(p_pass);
+  select * into r from public._dm_programs() p where p.key = p_program;
+  if not found then raise exception 'Unknown program.'; end if;
+  if coalesce(p_id, '') = '' then raise exception 'Choose a student.'; end if;
+
+  if r.kind = 'external' then           -- p_id is the student's name; only untick the portal buttons
+    perform public._dm_portal_unlink(r.key, p_id);
+    return jsonb_build_object('ok', true);
+  end if;
+
+  if r.kind = 'portal' then
+    select name into nm from public.portal_students where id::text = p_id;
+    if nm is null then raise exception 'That student is not on the list.'; end if;
+    update public.portal_students
+       set programs = array(select x from unnest(coalesce(programs, '{}'::uuid[])) x where not (x = any(public._dm_pids(r.key))))
+     where id::text = p_id;
+    perform public._dm_purge('public', array(select * from public._dm_tables('public', r.src, 'student_id')), 'student_id', p_id);
+    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '.');
+  end if;
+
+  if r.kind = 'sp' then
+    select coalesce(nullif(display_name, ''), username) into nm from sp.students where id::text = p_id;
+    if nm is null then raise exception 'That student is not on the list.'; end if;
+    et := public._dm_sp_enroll_table(); ec := public._dm_sp_enroll_col();
+    if et is not null then
+      execute format('delete from sp.%I where student_id::text = $1 and program = $2', et) using p_id, r.key;
+      execute format('select exists (select 1 from sp.%I where student_id::text = $1)', et) into still using p_id;
+    end if;
+    if ec is not null then
+      execute format('update sp.students set %I = array_remove(%I, $2) where id::text = $1', ec, ec) using p_id, r.key;
+      execute format('select coalesce(cardinality(%I), 0) > 0 from sp.students where id::text = $1', ec) into still using p_id;
+    end if;
+    perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id, r.key);
+    if not still and public._dm_tbl('sp', 'progress') then
+      select exists (select 1 from sp.progress where student_id::text = p_id) into still;
+    end if;
+    if not still then   -- in neither program any more: delete the account
+      perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id);
+      delete from sp.students where id::text = p_id;
+    end if;
+    perform public._dm_portal_unlink(r.key, nm);
+    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '.');
+  end if;
+
+  if r.kind = 'ela' then
+    select coalesce(display_name, username) into nm from public.ela_students where id::text = p_id;
+    if nm is null then raise exception 'That student is not on the list.'; end if;
+    perform public._dm_purge('public', array(select t from public._dm_tables('public', 'ela_', 'student_id') t where t <> 'ela_students'), 'student_id', p_id);
+    delete from public.ela_students where id::text = p_id;
+  elsif r.kind = 'ia2' then
+    select coalesce(nullif(display_name, ''), username) into nm from public.ia2_students where username = p_id;
+    if nm is null then raise exception 'That student is not on the list.'; end if;
+    perform public._dm_purge('public', array(select t from public._dm_tables('public', 'ia2_', 'username') t where t <> 'ia2_students'), 'username', p_id);
+    delete from public.ia2_students where username = p_id;
+  elsif r.kind = 'ms' then
+    select name into nm from public.ms_students where username = p_id;
+    if nm is null then raise exception 'That student is not on the list.'; end if;
+    delete from public.ms_days where username = p_id;
+    delete from public.ms_events where username = p_id;
+    delete from public.ms_sessions where username = p_id;
+    delete from public.ms_students where username = p_id;
+  end if;
+  perform public._dm_portal_unlink(r.key, nm);
+  return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '.');
+end $$;
+
+------------------------------------------------------------------------------------------------
+-- 6. Who may call what
+------------------------------------------------------------------------------------------------
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = 'public' and (p.proname like '\_dm\_%' or p.proname like 'dash\_student%') loop
+    execute format('revoke all on function %s from public, anon, authenticated', f.sig);
+  end loop;
+end $$;
+grant execute on function public.dash_students(text) to anon, authenticated;
+grant execute on function public.dash_student_add(text, text, text, text) to anon, authenticated;
+grant execute on function public.dash_student_remove(text, text, text) to anon, authenticated;
+
+------------------------------------------------------------------------------------------------
+-- 7. What was found (a small table appears below when you press Run)
+------------------------------------------------------------------------------------------------
+select p.label as program,
+       case when p.kind = 'external' then 'managed by the dashboard page'
+            when public._dm_installed(p.key) then 'ready' else 'not in this database (skipped)' end as status,
+       cardinality(public._dm_pids(p.key)) as portal_buttons,
+       case when p.kind = 'sp' then 'program list: ' || coalesce('sp.' || public._dm_sp_enroll_table(), 'sp.students.' || public._dm_sp_enroll_col(), 'saved work only')
+            when p.kind <> 'external' and public._dm_installed(p.key) then
+              (select jsonb_array_length(public._dm_list(p.key))::text || ' students now') end as note
+  from public._dm_programs() p;
