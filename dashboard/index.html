@@ -366,8 +366,8 @@ function drawM(){
   else if(!list.length)h+='<div class="empty">No students in '+esc(p.label)+' yet.</div>';
   else h+='<table class="slist"><thead><tr><th>Student</th><th>Signs in with</th><th></th></tr></thead><tbody>'+list.map(function(s){
       return '<tr><td><b>'+esc(s.name)+'</b></td><td class="muted">'+(s.login?esc(s.login):'his name')+' + his code</td>'+
-        '<td style="text-align:right"><button class="btn rm" data-rm="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Remove</button></td></tr>'}).join("")+'</tbody></table>';
-  h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). Removing deletes his saved work in this program only.</p>';
+        '<td style="text-align:right;white-space:nowrap"><button class="btn" data-code="'+esc(s.name)+'">New code</button> <button class="btn rm" data-rm="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Remove</button></td></tr>'}).join("")+'</tbody></table>';
+  h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). <b>New code</b> changes his code in every program and on the portal at once. Removing deletes his saved work in this program only.</p>';
   pc.innerHTML=h+'</div>';
 }
 function say(m,ok){M.msg=m;M.ok=ok;var el=$("msay");if(el){el.textContent=m;el.className="say "+(ok?"ok":"bad")}}
@@ -397,6 +397,27 @@ function refreshAfter(p){var w=p.kind==="external"?loadExt(p.key):null;return Pr
 document.addEventListener("click",function(ev){
   var b=ev.target.closest("[data-mprog]");
   if(b){M.sel=b.getAttribute("data-mprog");M.msg="";try{localStorage.setItem("dash.mprog",M.sel)}catch(e){}drawM();return}
+  var c=ev.target.closest("[data-code]");
+  if(c){
+    var cn=c.getAttribute("data-code"), np=prompt("New 4-number code for "+cn+".\nIt changes in every program he's in, and on the portal.");
+    if(np==null)return; np=np.trim();
+    if(!/^\d{4}$/.test(np)){say("The code must be exactly 4 numbers.",false);return}
+    say("Changing "+cn+"'s code everywhere…",true);
+    call("dash_set_code",{p_pass:pw,p_name:cn,p_pin:np}).then(function(r){
+      var done=(r.done||[]).slice(), failed=(r.failed||[]).slice(), jobs=[];
+      ["hub","pitcrew"].forEach(function(k){var e=M.ext[k]; if(!e||e.state!=="ok")return;
+        var n=cn.toLowerCase().replace(/\s+/g," ").trim(), l=loginName(cn);
+        var st=e.students.filter(function(x){return String(x.name).toLowerCase().replace(/\s+/g," ").trim()===n||x.login===l})[0]; if(!st)return;
+        jobs.push((k==="hub"?hubCall("hub_teacher_reset_pin",{p_pw:extPw("hub"),p_sid:st.id,p_pin:np}):pitCall({action:"setpass",code:extPw("pitcrew"),user:st.id,pass:np}))
+          .then(function(x){(x&&x.ok?done:failed).push(EXT[k].label)}));
+      });
+      return Promise.all(jobs).then(function(){
+        if(!done.length&&!failed.length){say(cn+" wasn't found anywhere to change.",false);return}
+        say("New code "+np+" for "+cn+" works in: "+done.join(", ")+"."+(failed.length?" Couldn't change it in: "+failed.join(", ")+".":""),!failed.length);
+      });
+    },function(e){say(e.message,false)});
+    return;
+  }
   var r=ev.target.closest("[data-rm]"); if(!r)return;
   var p=curProg(), nm=r.getAttribute("data-nm"); if(!p)return;
   if(!confirm("Remove "+nm+" from "+p.label+"?\n\nHis saved work in "+p.label+" will be deleted. This can't be undone."))return;

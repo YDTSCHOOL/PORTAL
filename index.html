@@ -192,7 +192,7 @@ input:focus{border-color:var(--blue);outline:none}
         <button class="tab" role="tab" data-tab="programs" aria-selected="false">Programs</button>
         <button class="tab" role="tab" data-tab="log" aria-selected="false">Sign-ins</button>
       </div>
-      <p class="msg" id="adminMsg" role="status"></p>
+      <p class="msg" id="adminMsg" role="status" style="white-space:pre-line"></p>
 
       <!-- Students tab -->
       <div id="tabStudents">
@@ -254,6 +254,9 @@ input:focus{border-color:var(--blue);outline:none}
 var SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";
 var SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
 var IDLE_SECONDS = 90;   // the program list signs out by itself after this long
+/* Learning Hub and Pit Crew keep their students outside SCHOOL */
+var HUB_URL = "https://gqqspqcebmvzkavjqmxc.supabase.co", HUB_KEY = "sb_publishable_TX9x_Go8OxVNGCxQ6INs4g_LiElQbJm";
+var PIT_URL = "https://pitcrew.rabbiweingarden.workers.dev";
 
 /* ---------- helpers ---------- */
 function $(id){ return document.getElementById(id); }
@@ -433,6 +436,7 @@ function say(text, good){ var m = $("adminMsg"); m.textContent = text; m.classNa
 
 async function loadAdmin(){
   data = await rpc("portal_admin_data", { p_pass: adminPass });
+  if (pmap === undefined) { try { pmap = await rpc("dash_portal_map", { p_pass: adminPass }); } catch (e) { pmap = null; } }
   renderStudents(); renderPrograms(); renderLog();
 }
 
@@ -445,6 +449,126 @@ document.querySelectorAll(".tab").forEach(function(t){
     say("");
   };
 });
+
+
+/* ---------- keep every program in step with the portal ---------- */
+var pmap;           // [{pid, key, kind, label}] from dash_portal_map; null = students-setup.sql not run yet
+var extPass = {};
+function loginName(n){ var x = String(n || "").toLowerCase().replace(/[^a-z0-9]/g, ""); while (x.length < 3) x += "1"; return x; }
+function normName(n){ return String(n || "").toLowerCase().replace(/\./g, "").replace(/\s+/g, " ").trim(); }
+function mapFor(pids){
+  var seen = {}, out = [];
+  (pmap || []).forEach(function(m){ if (pids.indexOf(m.pid) >= 0 && !seen[m.key]) { seen[m.key] = 1; out.push(m); } });
+  return out;
+}
+async function hubRpc(fn, args){
+  try { var r = await fetch(HUB_URL + "/rest/v1/rpc/" + fn, { method: "POST",
+          headers: { apikey: HUB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args) });
+        return await r.json(); }
+  catch (e) { return { ok: false, error: "offline" }; }
+}
+async function pitApi(body){
+  try { var r = await fetch(PIT_URL, { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(Object.assign({ app: "pitcrew" }, body)) });
+        return await r.json(); }
+  catch (e) { return { ok: false, net: true, error: "Can't reach Pit Crew." }; }
+}
+// run fn(password) for Learning Hub / Pit Crew; asks for that program's own teacher password if the portal one doesn't work
+async function ext(k, label, fn){
+  var pw = extPass[k] || adminPass, r = await fn(pw);
+  if (r && r.denied) {
+    var v = prompt(label + " has its own teacher password. Type it (you only need to do this once):");
+    if (!v) return { ok: false, error: "skipped, no " + label + " password" };
+    r = await fn(v);
+    if (r && r.denied) return { ok: false, error: "that " + label + " password didn't work" };
+    pw = v;
+  }
+  if (r && r.ok) extPass[k] = pw;
+  return r;
+}
+function extList(k, pw){
+  if (k === "hub") return hubRpc("hub_teacher_list", { p_pw: pw }).then(function(r){
+    if (r && r.ok) return { ok: true, list: (r.students || []).map(function(s){ return { id: s.sid, name: s.name, login: s.username }; }) };
+    return r && r.error === "denied" ? { denied: true } : { ok: false, error: (r && r.error) || "error" }; });
+  return pitApi({ action: "list", code: pw }).then(function(r){
+    if (r && r.ok) return { ok: true, list: (r.users || []).map(function(u){ return { id: u.user, name: u.display || u.user, login: u.user }; }) };
+    return r && !r.net ? { denied: true } : { ok: false, error: (r && r.error) || "error" }; });
+}
+function extFindIn(list, name){
+  var n = normName(name), l = loginName(name);
+  return (list || []).filter(function(s){ return normName(s.name) === n || s.login === l; })[0];
+}
+async function extDo(m, what, name, pin){
+  var r = await ext(m.key, m.label, async function(pw){
+    var L = await extList(m.key, pw); if (!L.ok) return L;
+    var st = extFindIn(L.list, name), x;
+    if (what === "add") {
+      if (st) return { ok: true, msg: name + " already had a " + m.label + " account." };
+      if (!/^\d{4}$/.test(pin || "")) return { ok: false, error: "type his code and save again to set him up there" };
+      x = m.key === "hub" ? await hubRpc("hub_teacher_create", { p_pw: pw, p_username: loginName(name), p_name: name, p_pin: pin })
+                          : await pitApi({ action: "create", code: pw, user: loginName(name), pass: pin });
+      return x && x.ok ? { ok: true, msg: name + " is added to " + m.label + '. He signs in with "' + loginName(name) + '" and the code ' + pin + "." }
+                       : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
+    }
+    if (!st) return { ok: true, msg: "" };
+    if (what === "remove") {
+      x = m.key === "hub" ? await hubRpc("hub_teacher_delete", { p_pw: pw, p_sid: st.id }) : await pitApi({ action: "remove", code: pw, user: st.id });
+      return x && x.ok ? { ok: true, msg: name + " is removed from " + m.label + "." } : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
+    }
+    x = m.key === "hub" ? await hubRpc("hub_teacher_reset_pin", { p_pw: pw, p_sid: st.id, p_pin: pin }) : await pitApi({ action: "setpass", code: pw, user: st.id, pass: pin });
+    return x && x.ok ? { ok: true, msg: "", done: m.label } : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
+  });
+  if (!r || !r.ok) return { line: "Problem in " + m.label + ": " + ((r && r.error) || "it didn't work") + "." };
+  return { line: r.msg || "", done: r.done };
+}
+// after the portal list changed: set the student up in newly ticked programs, take him out of unticked ones
+async function syncPrograms(name, pin, prevPids, newPids, oldName){
+  var lines = [];
+  if (!pmap) return lines;
+  var before = mapFor(prevPids), after = mapFor(newPids);
+  var has = function(arr, k){ return arr.some(function(m){ return m.key === k; }); };
+  var added = after.filter(function(m){ return !has(before, m.key); }), removed = before.filter(function(m){ return !has(after, m.key); });
+  for (var i = 0; i < removed.length; i++) {
+    var m = removed[i];
+    try {
+      if (m.kind === "external") { var e1 = await extDo(m, "remove", oldName || name); if (e1.line) lines.push(e1.line); }
+      else if (m.kind !== "portal") { var r1 = await rpc("dash_student_remove_by_name", { p_pass: adminPass, p_program: m.key, p_name: oldName || name, p_all: false }); if (r1 && r1.found) lines.push(r1.message); }
+    } catch (err) { lines.push("Problem in " + m.label + ": " + err.message); }
+  }
+  // with a code typed, also finish any ticked program where he isn't set up yet
+  var todo = pin ? after : added;
+  for (var j = 0; j < todo.length; j++) {
+    var a = todo[j], fresh = has(added, a.key);
+    try {
+      if (a.kind === "external") { var e2 = await extDo(a, "add", name, pin); if (e2.line && (fresh || !/already had/.test(e2.line))) lines.push(e2.line); }
+      else if (a.kind !== "portal") {
+        var r2 = await rpc("dash_student_add", { p_pass: adminPass, p_program: a.key, p_name: name, p_pin: pin || null });
+        if (fresh || !/already had/.test(r2.message)) lines.push(r2.message);
+      }
+    } catch (err) {
+      if (!fresh && /already in/.test(err.message)) continue;
+      lines.push("Problem in " + a.label + ": " + (/4-number code/.test(err.message) ? "to set him up there, type his code in the code box and save again." : err.message));
+    }
+  }
+  return lines;
+}
+// a new code: portal + every program he's in
+async function setCodeEverywhere(name, pin, pids){
+  var lines = [], done = [], failed = [];
+  if (!pmap) return lines;
+  try {
+    var r = await rpc("dash_set_code", { p_pass: adminPass, p_name: name, p_pin: pin });
+    done = (r.done || []).filter(function(x){ return x !== "the portal"; }); failed = r.failed || [];
+  } catch (err) { lines.push("Problem: " + err.message); }
+  var exts = mapFor(pids).filter(function(m){ return m.kind === "external"; });
+  for (var i = 0; i < exts.length; i++) {
+    var e = await extDo(exts[i], "code", name, pin);
+    if (e.done) done.push(e.done); else if (e.line) failed.push(e.line.replace(/^Problem in /, ""));
+  }
+  if (done.length) lines.push("The new code also works in: " + done.join(", ") + ".");
+  if (failed.length) lines.push("Problem: couldn't change it in: " + failed.join("; ") + ".");
+  return lines;
+}
 
 function progName(id){ var p = data.programs.find(function(x){ return x.id === id; }); return p ? (p.icon + " " + p.name) : null; }
 
@@ -505,13 +629,39 @@ $("studentList").addEventListener("click", async function(e){
     var p = prompt("New 4-digit code for " + s3.name + ":");
     if (p == null) return;
     if (!/^\d{4}$/.test(p.trim())) { say("The code must be exactly 4 digits."); return; }
-    try { await rpc("portal_save_student", { p_pass: adminPass, p_id: s3.id, p_name: s3.name, p_pin: p.trim(), p_programs: s3.programs || [] }); await loadAdmin(); say("New code saved for " + s3.name + ".", true); }
+    try {
+      await rpc("portal_save_student", { p_pass: adminPass, p_id: s3.id, p_name: s3.name, p_pin: p.trim(), p_programs: s3.programs || [] });
+      say("Saving the new code in every program…", true);
+      var cl = await setCodeEverywhere(s3.name, p.trim(), s3.programs || []);
+      await loadAdmin(); say(["New code saved for " + s3.name + "."].concat(cl).join("\n"), !cl.some(function(l){ return /^Problem/.test(l); }));
+    }
     catch (err) { say(err.message); }
   }
   if (del) {
     var s2 = data.students.find(function(x){ return x.id === del.dataset.delS; });
-    if (!confirm("Remove " + s2.name + "? They will not be able to sign in to the portal or Sketchbook. Their saved work inside each program stays.")) return;
-    try { await rpc("portal_delete_student", { p_pass: adminPass, p_id: s2.id }); await loadAdmin(); clearStudentForm(); say(s2.name + " removed.", true); }
+    if (!confirm("Remove " + s2.name + " from the portal AND from every program?\n\nAll of his saved work in every program will be deleted. This can't be undone.")) return;
+    try {
+      say("Removing " + s2.name + " from every program…", true);
+      var lines = [], seen = {};
+      if (pmap) {
+        for (var i = 0; i < pmap.length; i++) {
+          var m = pmap[i]; if (seen[m.key]) continue; seen[m.key] = 1;
+          try {
+            if (m.kind === "external") {
+              if ((s2.programs || []).some(function(id){ return mapFor([id]).some(function(x){ return x.key === m.key; }); })) {
+                var e = await extDo(m, "remove", s2.name); if (e.line) lines.push(e.line);
+              }
+            } else {
+              await rpc("dash_student_remove_by_name", { p_pass: adminPass, p_program: m.key, p_name: s2.name, p_all: true });
+            }
+          } catch (err) { lines.push("Problem in " + m.label + ": " + err.message); }
+        }
+      }
+      await rpc("portal_delete_student", { p_pass: adminPass, p_id: s2.id });
+      await loadAdmin(); clearStudentForm();
+      var probs = lines.filter(function(l){ return /^Problem/.test(l); });
+      say([s2.name + " is removed from the portal" + (probs.length ? "." : " and every program.")].concat(probs).join("\n"), !probs.length);
+    }
     catch (err) { say(err.message); }
   }
 });
@@ -525,11 +675,29 @@ $("studentForm").addEventListener("submit", async function(e){
   if (!editingStudent && !pin) { say("Type a 4-digit code."); return; }
   if (pin && !/^\d{4}$/.test(pin)) { say("The code must be exactly 4 digits."); return; }
   var progs = Array.prototype.map.call($("fsChecks").querySelectorAll("input:checked"), function(c){ return c.value; });
+  var old = editingStudent ? data.students.find(function(x){ return x.id === editingStudent; }) : null;
+  var prev = old ? (old.programs || []) : [];
+  if (pmap) {
+    var gone = mapFor(prev).filter(function(m){ return m.kind !== "portal" && !mapFor(progs).some(function(x){ return x.key === m.key; }); });
+    if (gone.length && !confirm("Unticking " + gone.map(function(m){ return m.label; }).join(", ") + " removes " + nm +
+        "'s account there and deletes his saved work in it. This can't be undone.\n\nContinue?")) return;
+  }
   $("fsSave").disabled = true;
   try {
     await rpc("portal_save_student", { p_pass: adminPass, p_id: editingStudent, p_name: nm,
                                        p_pin: pin || null, p_programs: progs });
-    await loadAdmin(); clearStudentForm(); say(nm + " saved.", true); $("fsFirst").focus();
+    var lines = [nm + " saved."];
+    if (pmap) {
+      say("Setting up " + nm + " in his programs…", true);
+      var who = old ? old.name : nm;
+      if (old && normName(old.name) !== normName(nm))
+        lines.push("Note: the new name changes only the portal. In programs with their own sign-in he keeps his old name.");
+      if (old && pin) lines = lines.concat(await setCodeEverywhere(who, pin, prev));
+      lines = lines.concat(await syncPrograms(nm, pin || null, prev, progs, who));
+    } else {
+      lines.push("(To set students up inside every program too, run dashboard/students-setup.sql in Supabase.)");
+    }
+    await loadAdmin(); clearStudentForm(); say(lines.join("\n"), !lines.some(function(l){ return /^Problem/.test(l); })); $("fsFirst").focus();
   } catch (err) { say(err.message); }
   finally { $("fsSave").disabled = false; }
 });

@@ -1,4 +1,5 @@
--- PRINCIPAL DASHBOARD: add and remove students in every program (version 1.0, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.1, Dec 2026).
+-- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
 -- Paste this whole file into Supabase (SCHOOL project) > SQL Editor > New query, then press Run.
 -- Safe to run again. Adds functions that start with dash_ and _dm_. It does not change any program's
 -- own functions or delete anything when it runs. It only adds and removes students when you use the
@@ -567,17 +568,163 @@ begin
 end $$;
 
 ------------------------------------------------------------------------------------------------
+-- 5b. Used by the portal's Teacher page, so it does the same as the dashboard
+------------------------------------------------------------------------------------------------
+-- which program each portal button belongs to
+create or replace function public.dash_portal_map(p_pass text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform public._dm_admin(p_pass);
+  return (select coalesce(jsonb_agg(jsonb_build_object('pid', p.id, 'key', r.key, 'kind', r.kind, 'label', r.label)), '[]'::jsonb)
+            from public.portal_programs p join public._dm_programs() r on (p.url ilike r.url_like or p.name ilike r.name_like)
+           where r.kind = 'external' or public._dm_installed(r.key));
+end $$;
+
+-- a student's id inside one program, found by his name
+create or replace function public._dm_find(k text, nm text) returns text
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare r record; x text;
+begin
+  select * into r from public._dm_programs() p where p.key = k;
+  if not found or not public._dm_installed(k) then return null; end if;
+  if r.kind = 'portal' then
+    select id::text into x from public.portal_students where public._dm_norm(name) = public._dm_norm(nm) limit 1;
+  elsif r.kind = 'sp' then
+    select id::text into x from sp.students
+     where public._dm_norm(display_name) = public._dm_norm(nm) or lower(username) = lower(nm) limit 1;
+  elsif r.kind = 'ela' then
+    select id::text into x from public.ela_students where public._dm_norm(coalesce(display_name, username)) = public._dm_norm(nm) limit 1;
+  elsif r.kind = 'ia2' then
+    select username into x from public.ia2_students where public._dm_norm(coalesce(nullif(display_name, ''), username)) = public._dm_norm(nm) limit 1;
+  elsif r.kind = 'ms' then
+    select username into x from public.ms_students where public._dm_norm(name) = public._dm_norm(nm) limit 1;
+  end if;
+  return x;
+end $$;
+
+-- Take a student out of one program by name.
+-- p_all = false (a box was unticked on the portal): programs with their own list lose his account and work;
+--   portal-list programs keep his work (unticking already took the button away).
+-- p_all = true ("Remove student" on the portal): his work is deleted everywhere.
+create or replace function public.dash_student_remove_by_name(p_pass text, p_program text, p_name text, p_all boolean default false)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare r record; x text;
+begin
+  perform public._dm_admin(p_pass);
+  select * into r from public._dm_programs() p where p.key = p_program;
+  if not found or r.kind = 'external' then return jsonb_build_object('ok', true, 'found', false); end if;
+  if r.kind = 'portal' and not p_all then return jsonb_build_object('ok', true, 'found', false); end if;
+  x := public._dm_find(p_program, p_name);
+  if x is null then return jsonb_build_object('ok', true, 'found', false); end if;
+  if r.kind = 'portal' then
+    perform public._dm_purge('public', array(select * from public._dm_tables('public', r.src, 'student_id')), 'student_id', x);
+    return jsonb_build_object('ok', true, 'found', true);
+  end if;
+  return public.dash_student_remove(p_pass, p_program, x) || jsonb_build_object('found', true);
+end $$;
+
+-- remember which rows a student already has, so a sign-in check can be undone afterwards
+create or replace function public._dm_snap(s text, tabs text[], col text, val text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t text; j jsonb; out jsonb := '{}';
+begin
+  foreach t in array coalesce(tabs, '{}') loop
+    if public._dm_tbl(s, t) and public._dm_col(s, t, col) then
+      execute format('select coalesce(jsonb_agg(ctid::text), ''[]'') from %I.%I where %I::text = $1', s, t, col) into j using val;
+      out := out || jsonb_build_object(t, j);
+    end if;
+  end loop;
+  return out;
+end $$;
+create or replace function public._dm_unsnap(s text, snap jsonb, col text, val text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare t text; i int;
+begin
+  for i in 1..3 loop
+    for t in select jsonb_object_keys(snap) loop
+      begin
+        execute format('delete from %I.%I where %I::text = $1 and not (ctid::text = any(array(select jsonb_array_elements_text($2))))', s, t, col)
+          using val, snap->t;
+      exception when foreign_key_violation then null;
+      end;
+    end loop;
+  end loop;
+end $$;
+
+-- New 4-digit code for a student on the portal AND in every program that has its own list.
+create or replace function public.dash_set_code(p_pass text, p_name text, p_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; x text; pc text; tbl text; sch text; keycol text; cur text; how text; lg text; ok boolean; snap jsonb; stabs text[];
+        done text[] := '{}'; bad text[] := '{}'; res text;
+begin
+  perform public._dm_admin(p_pass);
+  if coalesce(p_pin, '') !~ '^[0-9]{4}$' then raise exception 'The code must be exactly 4 numbers.'; end if;
+  update public.portal_students set pin_hash = crypt(p_pin, gen_salt('bf')), fails = 0, locked_until = null
+   where public._dm_norm(name) = public._dm_norm(p_name);
+  if found then done := done || 'the portal'::text; end if;
+  for r in select * from public._dm_programs() p where p.kind in ('sp', 'ela', 'ia2', 'ms') loop
+    if r.kind = 'sp' and r.key = 'lockandlaunch' then continue; end if;   -- same list as The Workshop
+    x := public._dm_find(r.key, p_name);
+    if x is null then continue; end if;
+    sch := case when r.kind = 'sp' then 'sp' else 'public' end;
+    tbl := case r.kind when 'sp' then 'students' else r.src || 'students' end;
+    keycol := case when r.kind in ('ia2', 'ms') then 'username' else 'id' end;
+    pc := public._dm_pin_col(sch, tbl);
+    if pc is null then bad := bad || r.label; continue; end if;
+    execute format('select %I::text from %I.%I where %I::text = $1', pc, sch, tbl, keycol) into cur using x;
+    how := case when cur like '$2%' then 'bf' when cur ~ '^[0-9a-f]{64}$' then 'sha256'
+                when r.kind = 'ms' then 'bf' else 'plain' end;
+    ok := false;
+    stabs := case r.kind when 'sp' then array['events', 'sessions']
+                         when 'ela' then array(select t from public._dm_tables('public', 'ela_', 'student_id') t where t not in ('ela_students', 'ela_results'))
+                         when 'ia2' then array(select t from public._dm_tables('public', 'ia2_', 'username') t where t <> 'ia2_students')
+                         else '{}'::text[] end;
+    snap := public._dm_snap(sch, stabs, case when r.kind = 'ia2' then 'username' else 'student_id' end, x);
+    begin
+      execute format('update %I.%I set %I = $2 where %I::text = $1', sch, tbl, pc, keycol) using x, public._dm_pin_value(how, p_pin, null);
+      if r.kind = 'sp' then
+        select username into lg from sp.students where id::text = x;
+        res := public._dm_sp_result('workshop', lg, p_pin);
+        if res in ('bad_login', 'error', 'unknown', 'locked') then
+          res := public._dm_sp_result('lockandlaunch', lg, p_pin);
+        end if;
+        if res in ('bad_login', 'error', 'unknown', 'locked') then raise exception 'retry'; end if;
+      elsif r.kind in ('ela', 'ia2') then
+        select username into lg from (select username from public.ela_students where r.kind = 'ela' and id::text = x
+                                      union all select x where r.kind = 'ia2') q;
+        if not public._dm_try_login(r.key, r.kind, lg, p_pin) then raise exception 'retry'; end if;
+      end if;
+      ok := true;
+    exception when others then ok := false;
+    end;
+    perform public._dm_unsnap(sch, snap, case when r.kind = 'ia2' then 'username' else 'student_id' end, x);
+    if ok then
+      done := done || case when r.kind = 'sp' then 'The Workshop / Lock & Launch' else r.label end;
+      if r.kind = 'ms' then
+        update public.ms_students set fails = 0, locked_until = null where username = x;
+      end if;
+    else
+      bad := bad || case when r.kind = 'sp' then 'The Workshop / Lock & Launch' else r.label end;
+    end if;
+  end loop;
+  return jsonb_build_object('ok', true, 'done', to_jsonb(done), 'failed', to_jsonb(bad));
+end $$;
+
+------------------------------------------------------------------------------------------------
 -- 6. Who may call what
 ------------------------------------------------------------------------------------------------
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and (p.proname like '\_dm\_%' or p.proname like 'dash\_student%') loop
+            where n.nspname = 'public' and (p.proname like '\_dm\_%' or p.proname like 'dash\_student%' or p.proname in ('dash_portal_map', 'dash_set_code')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
   end loop;
 end $$;
 grant execute on function public.dash_students(text) to anon, authenticated;
 grant execute on function public.dash_student_add(text, text, text, text) to anon, authenticated;
 grant execute on function public.dash_student_remove(text, text, text) to anon, authenticated;
+grant execute on function public.dash_portal_map(text) to anon, authenticated;
+grant execute on function public.dash_student_remove_by_name(text, text, text, boolean) to anon, authenticated;
+grant execute on function public.dash_set_code(text, text, text) to anon, authenticated;
 
 ------------------------------------------------------------------------------------------------
 -- 7. What was found (a small table appears below when you press Run)
