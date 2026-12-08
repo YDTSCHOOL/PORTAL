@@ -301,7 +301,7 @@
     if (!S.token) return '';
     const lv = G.level(coinsNow()), av = G.byId(S.shop.equip.avatar), ti = G.byId(S.shop.equip.title);
     return `<span class="me" id="me" title="Level ${lv.lv}: ${lv.need - lv.into} more coins to level ${lv.lv + 1}">
-      <span class="me-av">${av ? av.icon : '\u{1F642}'}</span><span class="me-t"><b>${esc(S.name)}</b><span>${ti ? esc(ti.name) + ' \u00B7 ' : ''}Level ${lv.lv}</span></span>
+      <span class="me-av">${av ? av.icon : '\u{1F642}'}</span><span class="me-t"><b>${esc(S.name)}</b>${ti ? `<span class="me-ti">${ti.icon} ${esc(ti.name)}</span>` : ''}<span class="me-lv">Level ${lv.lv}</span></span>
       <span class="me-bar"><span style="width:${lv.pct}%"></span></span></span>`;
   }
   function refreshMe() { const el = document.getElementById('me'); if (el) el.outerHTML = meChip(); }
@@ -473,12 +473,12 @@
     if (!r || r.ok === false) { if (!(r && r.shop)) S.shop = G.norm(before); toast(r && r.error ? r.error : 'Could not buy it. Check the internet.', 'info'); renderShop(); return; }
     applyTheme(); beep('star'); toast(`${x.icon} ${x.name} is yours!`, 'good');
     checkRewards();
-    renderShop();
+    renderShop(); refreshMe();
   }
   function equip(id, on) {
     const x = G.byId(id);
     if (on) S.shop.equip[x.cat] = id; else delete S.shop.equip[x.cat];
-    applyTheme(); saveShop(); renderShop();
+    applyTheme(); saveShop(); renderShop(); refreshMe();
   }
 
   // ---------- badges page ----------

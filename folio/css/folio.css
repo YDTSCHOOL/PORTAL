@@ -404,6 +404,7 @@ body[data-theme="space"] #app { background: transparent; }
 .me-av { grid-row: span 2; font-size: 24px; line-height: 1; }
 .me-t { display: grid; line-height: 1.15; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .me-t b { color: var(--text); font-size: 13.5px; }
+.me-ti { color: var(--amber); font-weight: 700; font-size: 12.5px; }
 .me-bar { grid-column: 2; height: 4px; background: var(--bg); border-radius: 3px; overflow: hidden; min-width: 70px; }
 .me-bar span { display: block; height: 100%; background: var(--teal); }
 
@@ -501,6 +502,6 @@ body[data-theme="space"] #app { background: transparent; }
 @media (max-height: 640px) {
   .chal { padding: 5px 9px; font-size: 13px; }
   .hub-b { padding: 6px 12px; }
-  .me-t span { display: none; }
+  .me-lv, .me-bar { display: none; }
 }
-@media (max-width: 900px) { .me-t { display: none; } }
+@media (max-width: 900px) { .me-lv, .me-bar { display: none; } .brand { font-size: 0; } .brand .logo-mark { font-size: 18px; } }
