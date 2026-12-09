@@ -1,5 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.3, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.4, Dec 2026).
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
+-- 1.4: codes for The Workshop / Lock & Launch use its own salted format (sp.hash).
 -- 1.3: every program lets a student in only if his box is ticked on the portal.
 -- 1.2: Lock & Launch shares The Workshop's sign-in; codes there are saved the way The Workshop's own sign-in expects.
 -- Paste this whole file into Supabase (SCHOOL project) > SQL Editor > New query, then press Run.
@@ -219,10 +220,15 @@ begin
 end $$;
 
 -- every value a code could be stored as, for this student ($1 pin, $2 typed name, $3 username, $4 id, $5 display name)
-create or replace function public._dm_sp_pin_values(pin text, typed text, uname text, sid text, dname text) returns text[]
+-- The Workshop's own way comes first: sp.hash(salt, code), with the student's salt.
+drop function if exists public._dm_sp_pin_values(text, text, text, text, text);
+create or replace function public._dm_sp_pin_values(pin text, typed text, uname text, sid text, dname text, salt text default null) returns text[]
 language plpgsql volatile security definer set search_path = public, extensions as $$
 declare e text; x text; v text; out text[] := '{}';
 begin
+  if salt is not null and to_regprocedure('sp.hash(text,text)') is not null then
+    begin execute 'select sp.hash($1, $2)' into v using salt, pin; out := out || v; exception when others then null; end;
+  end if;
   foreach e in array public._dm_sp_hash_exprs() loop
     x := regexp_replace(e, '\mp_pin\M', '$1', 'gi');
     x := regexp_replace(x, '\mp_username\M', '$2', 'gi');
@@ -455,12 +461,14 @@ begin
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     if pc is null then raise exception 'Could not find where The Workshop keeps codes.'; end if;
     logins := array[lower(nm), public._dm_login_base(nm), lower(replace(nm, ' ', '_')), lower(replace(nm, ' ', '.'))];
+    base := case when public._dm_col('sp', 'students', 'salt') then encode(gen_random_bytes(16), 'hex') end;   -- his salt
     <<outer>>
     foreach login in array logins loop
       if exists (select 1 from sp.students s where lower(s.username) = login) then continue; end if;
-      foreach how in array public._dm_sp_pin_values(pin, nm, login, null, nm) loop
+      foreach how in array public._dm_sp_pin_values(pin, nm, login, null, nm, base) loop
         begin
           v := jsonb_build_object('username', login, 'display_name', nm, pc, how);
+          if base is not null then v := v || jsonb_build_object('salt', base); end if;
           if public._dm_col('sp', 'students', 'name') then v := v || jsonb_build_object('name', nm); end if;
           if ec is not null then v := v || jsonb_build_object(ec, '{' || r.src || '}'); end if;
           sid := public._dm_insert('sp', 'students', v, 'id');
@@ -733,13 +741,15 @@ begin
       ok := false; res := 'no code column';
       if pc is not null then
         snap := public._dm_snap('sp', array['events', 'sessions'], 'student_id', x);
-        declare un text; dn text; cand text; typed text;
+        declare un text; dn text; cand text; typed text; sl text;
         begin
           select s.username, s.display_name into un, dn from sp.students s where s.id::text = x;
+          sl := case when public._dm_col('sp', 'students', 'salt') then encode(gen_random_bytes(16), 'hex') end;
           <<tries>>
-          foreach cand in array public._dm_sp_pin_values(p_pin, un, un, x, dn) loop
+          foreach cand in array public._dm_sp_pin_values(p_pin, un, un, x, dn, sl) loop
             begin
               execute format('update sp.students set %I = $2 where id::text = $1', pc) using x, cand;
+              if sl is not null then update sp.students set salt = sl where id::text = x; end if;
               perform public._dm_sp_unlock(x);
               foreach typed in array array_remove(array[un, dn], null) loop
                 res := public._dm_sp_result(r.src, typed, p_pin);
