@@ -1,7 +1,5 @@
 /* Full-screen mode, built into every program.
-   - As soon as a student clicks or types in a program, the program fills the
-     whole screen: no address bar, no tabs, just the program. If he presses Esc
-     to leave full screen, his next click brings it back.
+   - Full screen is OFF (programs open normally in Chrome).
    - Teacher pages (dashboard, teacher and admin pages) are left alone.
    - The portal goes full screen on the first click too (once per visit, so
      the principal can leave it with Esc while using the teacher section).
@@ -89,17 +87,6 @@
           e.preventDefault(); e.stopPropagation();
         }
       }, true);
-    }
-
-    if (!teacherPage) {
-      var once = onPortal, used = false;
-      var trigger = function (e) {
-        if (e.type === "keydown" && (e.key === "Escape" || e.key === "F11")) return;
-        if (once && used) return;
-        used = true; goFull();
-      };
-      document.addEventListener("pointerdown", trigger, true);
-      document.addEventListener("keydown", trigger, true);
     }
 
     // "Portal" button: in full screen (or the installed app) on a program opened from the portal.
