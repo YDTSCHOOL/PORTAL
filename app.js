@@ -50,6 +50,18 @@
   ready(function () {
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
+    // Tab and window titles read "YDT Learning · <program>".
+    var BRAND = "YDT Learning";
+    function brand() {
+      var t = document.title || "";
+      if (t.indexOf(BRAND) === 0) return;
+      var nt = t ? BRAND + " \u00b7 " + t : BRAND;
+      if (document.title !== nt) document.title = nt;
+    }
+    brand();
+    var tEl = document.querySelector("title");
+    if (tEl && window.MutationObserver) new MutationObserver(brand).observe(tEl, { childList: true, characterData: true, subtree: true });
+
     var path = location.pathname;
     var teacherPage = /\/(teacher|admin)\.html$/.test(path) || /\/dashboard\//.test(path);
     function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
