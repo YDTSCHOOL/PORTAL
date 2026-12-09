@@ -3528,7 +3528,7 @@ function drawHub(){
     return `<div class="skill ${open?'':'lock'}"><div class="hd"><div class="ic" style="color:var(--amber)">${ICO[s.icon]}</div><div><b>${s.name}</b><br><small>${s.math}</small></div></div>
       ${open ? `<div class="stars" aria-label="${t} of 4 stars">${[1,2,3,4].map(i => `<span class="${i<=t?'':'off'}">★</span>`).join('')}</div>
       <div class="bar good"><i style="width:${m >= 400 ? 100 : m % 100}%"></i></div><small>${m >= 400 ? 'Mastered!' : `${m % 100}% of the way to the next star`}</small>
-      <div class="acts"><button class="btn" data-practice="${s.id}">Race on this</button><button class="btn line" data-lesson="${s.id}">Watch how</button></div>`
+      <div class="acts"><button class="btn" data-practice="${s.id}" ${isReview(s.id) && (S.easyWait || 0) > 0 ? `disabled title="Review opens in ${S.easyWait} race${S.easyWait === 1 ? '' : 's'}"` : ''}>${isReview(s.id) && (S.easyWait || 0) > 0 ? `Review in ${S.easyWait} race${S.easyWait === 1 ? '' : 's'}` : 'Race on this'}</button><button class="btn line" data-lesson="${s.id}">Watch how</button></div>`
       : `<small>Unlocks when you understand <b>${prev ? prev.name : ''}</b></small>`}${s.found ? '<span class="tag">Foundation</span>' : ''}${open && understood(s.id) ? '<span class="tag ok">Understood</span>' : ''}</div>`; }).join('')}</div>
 
   <h3 class="sec">Parts shop</h3>
@@ -3703,15 +3703,25 @@ function startShift(mode){
 // before a race he picks the kind of math for his pit stops (when he has more than one skill open)
 function pickRaceMath(){
   const pool = unlocked();
-  if (pool.length < 2 || CFG.pick === false) return startShift('mixed');
-  const now = frontier().id;
+  if (pool.length < 2 || CFG.pick === false) return raceWith('mixed');
+  const now = frontier().id, wait = S.easyWait || 0;
   showModal(`<p class="muted" style="margin:0">Before the race</p><h2 class="disp" style="font-size:32px">Pick your pit stop math</h2>
-    <p>Every pit stop in this race uses the math you pick. You can change it next race.</p>
-    <div class="mathpick">${pool.map(s => `<button class="btn line" data-rm="${s.id}"><b>${esc(s.name)}</b> <small>${esc(s.math)} · ${'★'.repeat(tierOf(s.id))}${s.id === now ? ' · learning now' : ''}</small></button>`).join('')}
+    <p>Every pit stop in this race uses the math you pick. You can pick a <b>review skill</b> once every ${EASY_EVERY} races.</p>
+    <div class="mathpick">${pool.map(s => { const lock = s.id !== now && wait > 0; return `<button class="btn line" data-rm="${s.id}" ${lock ? 'disabled' : ''}><b>${esc(s.name)}</b> <small>${esc(s.math)} · ${'★'.repeat(tierOf(s.id))}${s.id === now ? ' · learning now' : lock ? ` · review opens in ${wait} race${wait === 1 ? '' : 's'}` : ' · review (once every ' + EASY_EVERY + ' races)'}</small></button>`; }).join('')}
       <button class="btn line" data-rm="mixed"><b>Crew chief’s choice</b> <small>mostly what you’re learning now, sometimes a review</small></button></div>
     <div class="acts"><button class="btn line" id="bRmX">Back</button></div>`);
-  $$('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm; closeModal(); report('pickmath', {skill:id}); startShift(id); });
+  $$('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm; closeModal(); report('pickmath', {skill:id}); raceWith(id); });
   $('#bRmX').onclick = closeModal;
+}
+// review skills (easier than the one he's learning now) can be chosen once every 4 races
+const EASY_EVERY = 4;
+const isReview = id => id !== 'mixed' && SK(id) && id !== frontier().id;
+function raceWith(id){
+  if (isReview(id)){
+    if ((S.easyWait || 0) > 0){ toast(`Review skills open again in ${S.easyWait} race${S.easyWait === 1 ? '' : 's'}. Race on what you’re learning now!`); return; }
+    S.easyWait = EASY_EVERY - 1;
+  } else if ((S.easyWait || 0) > 0) S.easyWait--;
+  save(); startShift(id);
 }
 function chooseSkill(){
   const sh = S.shift;
@@ -4186,7 +4196,7 @@ function showPodium(done, place, pay, order, res, newBest, X = {}){
   if ($('#bCrate')) $('#bCrate').onclick = openCrate;
   if ($('#bCoin')) $('#bCoin').onclick = coinRun;
   $('#bHQ2').onclick = () => { closeModal(); renderHub(); window.scrollTo({top:0}); };
-  $('#bAgain').onclick = () => { closeModal(); if (S.mode === 'season' && S.season && S.season.done) return renderHub(); startShift(done.mode); };
+  $('#bAgain').onclick = () => { closeModal(); if (S.mode === 'season' && S.season && S.season.done) return renderHub(); if (isReview(done.mode) && (S.easyWait || 0) > 0) return pickRaceMath(); raceWith(done.mode); };
 }
 
 /* ===== coin run: a short bonus where he drives the kart himself ===== */
@@ -4216,7 +4226,7 @@ function coinRun(){
       <div class="acts"><button class="btn line" id="bHQ3">Garage</button><button class="btn big" id="bAgain2">Next race</button></div>`);
     setTimeout(() => { if (coins) FX.confetti(Math.min(160, 40 + coins*2)); }, 150);
     $('#bHQ3').onclick = () => { closeModal(); renderHub(); window.scrollTo({top:0}); };
-    $('#bAgain2').onclick = () => { closeModal(); startShift('mixed'); };
+    $('#bAgain2').onclick = () => { closeModal(); raceWith('mixed'); };
   };
   $('#crStop').onclick = () => { const d = 0; end(KART.coins ? KART.coins() : d); };
   KART.coinRun(b.track, b.secs, {onEnd:end});
@@ -4404,7 +4414,7 @@ const UPD_TUT = [
   {ic:'play', h:'Earn your stars', p:'Get <b>8 of your last 10</b> right on your own and that skill earns its next star. Harder problems come in <b>slowly</b>, mixed in with ones you already know. Look for <b>Level-up problem</b> at the top. It’s a little harder, and it pays more.'},
   {ic:'receipt', h:'Your call: bonus jobs', p:'After a pit stop you can pick up to 3 bonus jobs, or just go back to racing. <b>Same level:</b> 1½ times the pay. <b>Pro bonus:</b> a harder one for <b>double pay and a nitro</b>. Missing a bonus job costs you nothing.'},
   {ic:'play', h:'Streak turbo', p:'Leave the pits with <b>3 or more right in a row</b> and you get an extra nitro. Press <b>Space</b> on the track to fire it.'},
-  {ic:'pencil', h:'Pick your race math', p:() => unlocked().length > 1 && CFG.pick !== false ? 'Before each race you choose the kind of math for your pit stops, or let the crew chief pick. You can also press <b>Race on this</b> next to any skill in the garage.' : 'When you unlock your next skill, you’ll choose the kind of math before each race. You can also press <b>Race on this</b> next to a skill in the garage.'},
+  {ic:'pencil', h:'Pick your race math', p:() => unlocked().length > 1 && CFG.pick !== false ? 'Before each race you choose the kind of math for your pit stops, or let the crew chief pick. You can pick a <b>review skill</b> (an easier one you already know) once every 4 races.' : 'When you unlock your next skill, you’ll choose the kind of math before each race. You can pick a <b>review skill</b> (an easier one you already know) once every 4 races.'},
   {ic:'speak', h:'Tell us what to build next', p:'You’ve helped design this game. Got an idea or found something broken? Press <b>✉ Messages</b> at the top any time.'}
 ];
 function whatsNew(i = 0){
@@ -4477,7 +4487,7 @@ document.addEventListener('click', e => {
   if (b.dataset.race){ S.free = b.dataset.race; save(); $$('[data-race]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.season){ const n = +b.dataset.season; if (S.season && !S.season.done && S.season.i > 0 && !confirm(`Start ${SEASONS[n-1]}? Your points in the season you’re racing now will start over.`)) return; newSeason(n); S.mode = 'season'; save(); renderHub(); return; }
   if (b.dataset.paint){ S.paint = {...(S.paint || {}), c:b.dataset.paint}; if (S.eq) delete S.eq.paint; save(); renderHub(); return; }
-  if (b.dataset.practice){ if (S.shift){ toast('Finish your race first. It’s waiting for you.'); return; } return startShift(b.dataset.practice); }
+  if (b.dataset.practice){ if (S.shift){ toast('Finish your race first. It’s waiting for you.'); return; } return raceWith(b.dataset.practice); }
   if (b.dataset.lesson) return playLesson(b.dataset.lesson, () => renderHub());
 });
 $('#bHelp').onclick = () => S && helpScreen();
@@ -4546,7 +4556,7 @@ async function loadTeacher(){
             <td>${sel('len', [['short','Short (25 sec)'],['medium','Medium (40 sec)'],['long','Long (55 sec)']])}</td>
             <td>${sel('assist', [['true','On (auto gas)'],['false','Off (he works the gas)']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle'],['grade','Grade level']])}</td><td>${sel('gate', [[7,'7 of 10'],[8,'8 of 10'],[9,'9 of 10']])}</td><td>${sel('pick', [['true','On'],['false','Off']])}</td>
             <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="11">No students yet.</td></tr>'}</table></div>
-        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose up to 3 extra problems: same level for 1½ times the pay, or a harder “pro” one for double pay and a nitro. The log marks these “BONUS JOB” and “PRO BONUS”, so you can see when he picks more math on his own. <b>Gentle steps:</b> when he earns a new star, the harder problems come in a few at a time, mixed with ones he already knows, over about 6 problems (marked “level-up problem” in the log). <b>He picks race math:</b> once he has more than one skill open, he chooses the kind of math before each race.</p>`}</div>
+        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose up to 3 extra problems: same level for 1½ times the pay, or a harder “pro” one for double pay and a nitro. The log marks these “BONUS JOB” and “PRO BONUS”, so you can see when he picks more math on his own. <b>Gentle steps:</b> when he earns a new star, the harder problems come in a few at a time, mixed with ones he already knows, over about 6 problems (marked “level-up problem” in the log). <b>He picks race math:</b> once he has more than one skill open, he chooses the kind of math before each race. He can pick an easier review skill only once every 4 races; the other races use what he’s learning now or the crew chief’s mix.</p>`}</div>
       <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
