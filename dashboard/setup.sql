@@ -1,4 +1,4 @@
--- PRINCIPAL DASHBOARD: setup for the SCHOOL Supabase project (version 1.0).
+-- PRINCIPAL DASHBOARD: setup for the SCHOOL Supabase project (version 1.1: Lock & Launch saves under "workshop", so that activity is labeled Lock & Launch).
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds read-only functions that start with dash_. They read every program's saved data; they change nothing.
 -- Only the portal's teacher password opens it.
@@ -26,7 +26,7 @@ returns table(program text, student text, at timestamptz, what text)
 language sql stable security definer set search_path = public, extensions as $$
   select 'Portal', l.student_name, l.at, 'signed in to the portal' from portal_log l where l.at >= p_since
   union all
-  select case e.program when 'workshop' then 'The Workshop' when 'lockandlaunch' then 'Lock & Launch' else e.program end,
+  select case e.program when 'workshop' then 'Lock & Launch' when 'lockandlaunch' then 'Lock & Launch' else e.program end,
          coalesce(s.display_name, s.username), e.at,
          case e.kind when 'login' then 'signed in' when 'logout' then 'signed out' when 'levelup' then 'leveled up'
            when 'lesson' then 'did a lesson' when 'race' then 'raced' when 'buy' then 'bought something'
@@ -37,7 +37,7 @@ language sql stable security definer set search_path = public, extensions as $$
            when 'session_start' then null else e.kind end
   from sp.events e left join sp.students s on s.id = e.student_id where e.at >= p_since
   union all
-  select case x.program when 'workshop' then 'The Workshop' when 'lockandlaunch' then 'Lock & Launch' else x.program end,
+  select case x.program when 'workshop' then 'Lock & Launch' when 'lockandlaunch' then 'Lock & Launch' else x.program end,
          coalesce(s.display_name, s.username), x.last_seen, null
   from sp.sessions x left join sp.students s on s.id = x.student_id where x.last_seen >= p_since
   union all
@@ -101,7 +101,7 @@ $$;
 create or replace function public._dash_progress()
 returns table(program text, student text, progress text, updated timestamptz)
 language sql stable security definer set search_path = public, extensions as $$
-  select case p.program when 'workshop' then 'The Workshop' when 'lockandlaunch' then 'Lock & Launch' else p.program end,
+  select case p.program when 'workshop' then 'Lock & Launch' when 'lockandlaunch' then 'Lock & Launch' else p.program end,
     coalesce(s.display_name, s.username), coalesce(_dash_num(p.data->'xp')::int || ' XP', ''), p.updated_at
   from sp.progress p left join sp.students s on s.id = p.student_id
   union all
@@ -165,7 +165,7 @@ begin
     select 'Math Studio'::text as program, m.name as student, d.day, round(d.sec/60.0)::int as m
       from public.ms_days d join public.ms_students m using (username) where d.day > today - p_days
     union all
-    select case x.program when 'workshop' then 'The Workshop' when 'lockandlaunch' then 'Lock & Launch' else x.program end,
+    select case x.program when 'workshop' then 'Lock & Launch' when 'lockandlaunch' then 'Lock & Launch' else x.program end,
       coalesce(s.display_name, s.username), (x.started_at at time zone tz)::date,
       round(sum(coalesce(public._dash_num(x.summary->'activeSec'), extract(epoch from x.last_seen - x.started_at)))/60.0)::int
       from sp.sessions x left join sp.students s on s.id = x.student_id where x.started_at >= since

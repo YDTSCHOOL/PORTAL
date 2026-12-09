@@ -1,5 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.4, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.5, Dec 2026).
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
+-- 1.5: The Workshop is retired; Lock & Launch is the program (it uses the Workshop's sign-in and saved work).
 -- 1.4: codes for The Workshop / Lock & Launch use its own salted format (sp.hash).
 -- 1.3: every program lets a student in only if his box is ticked on the portal.
 -- 1.2: Lock & Launch shares The Workshop's sign-in; codes there are saved the way The Workshop's own sign-in expects.
@@ -29,7 +30,6 @@ create or replace function public._dm_programs()
 returns table(key text, label text, kind text, src text, url_like text, name_like text)
 language sql immutable as $$
   values
-    ('workshop',         'The Workshop',     'sp',       'workshop',      '%/workshop%',         '%workshop%'),
     ('lockandlaunch',    'Lock & Launch',    'sp',       'workshop',      '%lockandlaunch%',     'lock%launch%'),
     ('compound',         'Compound',         'portal',   'finance_',      '%/compound%',         'compound%'),
     ('margin',           'Margin',           'portal',   'margin_',       '%/margin%',           'margin%'),
@@ -456,7 +456,7 @@ begin
       end if;
       perform public._dm_portal_link(r.key, nm, pin);
       return jsonb_build_object('ok', true, 'message', nm || ' is added to ' || r.label
-        || '. The Workshop and Lock & Launch share one sign-in, and he already has one, so he uses the same name and code in both.');
+        || '. He already had an account from The Workshop, so he signs in with the same name and code, and keeps his saved work.');
     end if;
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     if pc is null then raise exception 'Could not find where The Workshop keeps codes.'; end if;
@@ -496,7 +496,7 @@ begin
     perform public._dm_portal_link(r.key, nm, pin);
     return jsonb_build_object('ok', true, 'login', nm,
       'message', nm || ' is added to ' || r.label || '. He signs in with his name, ' || nm || ', and the code ' || pin
-        || ' (the same sign-in works for The Workshop and Lock & Launch).');
+        || '.');
   end if;
 
   ------------------------------------------------ Folio / Investor Academy
@@ -611,8 +611,7 @@ begin
     end if;
     perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id);
     delete from sp.students where id::text = p_id;
-    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '. (This also removes him from '
-      || case when r.key = 'workshop' then 'Lock & Launch' else 'The Workshop' end || ', which shares the same sign-in.)');
+    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '.');
   end if;
 
   if r.kind = 'ela' then
@@ -733,7 +732,6 @@ begin
    where public._dm_norm(name) = public._dm_norm(p_name);
   if found then done := done || 'the portal'::text; end if;
   for r in select * from public._dm_programs() p where p.kind in ('sp', 'ela', 'ia2', 'ms') loop
-    if r.kind = 'sp' and r.key = 'lockandlaunch' then continue; end if;   -- same list as The Workshop
     x := public._dm_find(r.key, p_name);
     if x is null then continue; end if;
     if r.kind = 'sp' then
@@ -764,8 +762,8 @@ begin
         end;
         perform public._dm_unsnap('sp', snap, 'student_id', x);
       end if;
-      if ok then done := done || 'The Workshop / Lock & Launch'::text;
-      else bad := bad || ('The Workshop / Lock & Launch (sign-in check said: ' || coalesce(res, '?') || ')'); end if;
+      if ok then done := done || 'Lock & Launch'::text;
+      else bad := bad || ('Lock & Launch (sign-in check said: ' || coalesce(res, '?') || ')'); end if;
       continue;
     end if;
     sch := case when r.kind = 'sp' then 'sp' else 'public' end;
@@ -801,12 +799,12 @@ begin
     end;
     perform public._dm_unsnap(sch, snap, case when r.kind = 'ia2' then 'username' else 'student_id' end, x);
     if ok then
-      done := done || case when r.kind = 'sp' then 'The Workshop / Lock & Launch' else r.label end;
+      done := done || case when r.kind = 'sp' then 'Lock & Launch' else r.label end;
       if r.kind = 'ms' then
         update public.ms_students set fails = 0, locked_until = null where username = x;
       end if;
     else
-      bad := bad || case when r.kind = 'sp' then 'The Workshop / Lock & Launch' else r.label end;
+      bad := bad || case when r.kind = 'sp' then 'Lock & Launch' else r.label end;
     end if;
   end loop;
   return jsonb_build_object('ok', true, 'done', to_jsonb(done), 'failed', to_jsonb(bad));
