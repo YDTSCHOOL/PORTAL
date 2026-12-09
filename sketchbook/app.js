@@ -27,7 +27,7 @@ async function rpc(fn, args) {
   try { d = t ? JSON.parse(t) : null; } catch (e) { }
   if (!r.ok) {
     let m = (d && (d.message || d.hint)) || ('Server error ' + r.status);
-    if (/could not find the function|schema cache/i.test(m)) m = 'Sketchbook isn’t set up in Supabase yet. Run sketchbook/setup.sql in the SQL Editor.';
+    if (/could not find the function|schema cache/i.test(m)) m = 'Sketchbook isn’t ready yet. Ask your teacher.';
     throw new Error(m);
   }
   return d;

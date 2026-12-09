@@ -230,7 +230,7 @@ input:focus{border-color:var(--blue);outline:none}
             <div class="field"><label for="fpName">Name</label>
               <input type="text" id="fpName" required placeholder="The Workshop"></div>
             <div class="field"><label for="fpUrl">Link</label>
-              <input type="text" id="fpUrl" required placeholder="https://lockandload123.netlify.app/"></div>
+              <input type="text" id="fpUrl" required placeholder="Program address"></div>
             <div class="field"><label for="fpSort">Order</label>
               <input type="number" id="fpSort" value="0"></div>
           </div>
@@ -282,7 +282,7 @@ async function rpc(fn, args){
   if (!r.ok) {
     var m = (data && (data.message || data.hint)) || ("Server error " + r.status);
     if (/could not find the function|schema cache/i.test(m))
-      m = "This part isn't set up in Supabase yet. Run sketchbook/setup.sql in the SQL Editor.";
+      m = "This part isn't ready yet. Ask your teacher.";
     throw new Error(m);
   }
   return data;
@@ -362,9 +362,15 @@ function openFor(res){
   }
   $("chooseTitle").textContent = "Hi, " + res.name + ".";
   $("tiles").innerHTML = progs.map(function(p){
-    return '<a class="tile" href="' + esc(fixUrl(p.url)) + '"><span class="ic">' + esc(p.icon || "📘") +
+    return '<a class="tile" role="link" tabindex="0" style="cursor:pointer" data-go="' + esc(fixUrl(p.url)) + '"><span class="ic">' + esc(p.icon || "📘") +
            '</span><span class="nm">' + esc(p.name) + '</span></a>';
   }).join("");
+  if (!$("tiles").lpGo) {
+    $("tiles").lpGo = true;
+    var goTile = function (e) { var t = e.target.closest && e.target.closest(".tile[data-go]"); if (t) { e.preventDefault(); location.href = t.getAttribute("data-go"); } };
+    $("tiles").addEventListener("click", goTile);
+    $("tiles").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") goTile(e); });
+  }
   show("sChoose"); resetIdle();
   var first = document.querySelector(".tile"); if (first) first.focus();
 }

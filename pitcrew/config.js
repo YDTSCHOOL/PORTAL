@@ -1,2 +1,2 @@
-/* Where the save + login service lives (Cloudflare). */
+/* Where the save + login service lives. */
 window.PIT_API='https://pitcrew.rabbiweingarden.workers.dev';

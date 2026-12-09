@@ -76,6 +76,21 @@
     if (onPortal) { try { sessionStorage.setItem("lp-portal-app", "1"); } catch (e) {} }
     var fromPortal = false; try { fromPortal = sessionStorage.getItem("lp-portal-app") === "1"; } catch (e) {}
 
+    // Students: no right-click menu (except in typing boxes), no view-source or inspect shortcuts.
+    if (!teacherPage) {
+      document.addEventListener("contextmenu", function (e) {
+        var t = e.target;
+        if (t && t.closest && t.closest("input, textarea, [contenteditable=''], [contenteditable='true']")) return;
+        e.preventDefault();
+      }, true);
+      document.addEventListener("keydown", function (e) {
+        var k = (e.key || "").toLowerCase(), c = e.ctrlKey || e.metaKey;
+        if (k === "f12" || (c && k === "u") || (c && e.shiftKey && (k === "i" || k === "j" || k === "c"))) {
+          e.preventDefault(); e.stopPropagation();
+        }
+      }, true);
+    }
+
     if (!teacherPage) {
       var once = onPortal, used = false;
       var trigger = function (e) {

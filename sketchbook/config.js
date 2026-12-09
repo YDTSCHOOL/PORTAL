@@ -1,5 +1,5 @@
 /* ====== SKETCHBOOK SETTINGS ======
-   This file is public (anyone can read it on GitHub Pages), so it holds NO passwords.
+   This file is public, so it holds NO passwords.
    Keep the quote marks ' ' around each value. */
 window.SKETCHBOOK_CONFIG = {
   /* 1. Your SCHOOL project in Supabase. The publishable key is meant to be public:

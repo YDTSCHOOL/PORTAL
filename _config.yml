@@ -1,0 +1,7 @@
+# Site settings: keep teacher setup notes and database files off the website.
+exclude:
+  - "*.txt"
+  - "*.sql"
+  - "*.yml"
+  - "**/*.txt"
+  - "**/*.sql"

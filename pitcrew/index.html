@@ -392,7 +392,7 @@ const DEF=()=>({name:'',pin:'2468',email:'RabbiWeingarden@gmail.com',
  trophies:{},daily:{date:'',done:{}},streak:0,lastFull:'',fulls:0,wins:0,pbs:0,bestCombo:0,sound:true,guided:true,posters:[],voice:'',vrate:'normal',placed:false,lstreak:{math:0,read:0,spell:0,word:0},lvlog:[]});
 /* ---------- cloud accounts ---------- */
 const CL={on:false,user:'',pass:'',st:'idle',t:null,busy:false,pending:false,base:null};
-const BASES=(window.PIT_API?[window.PIT_API]:['/api/pc','/.netlify/functions/api']);
+const BASES=(window.PIT_API?[window.PIT_API]:['/api/pc']);
 async function api(body){
  let last={ok:false,net:true,error:'Could not reach the save service.'};
  for(const b of (CL.base?[CL.base]:BASES)){
