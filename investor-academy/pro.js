@@ -271,32 +271,26 @@ async function liveCo(need){const pool=shuf(LIVE_POOL);for(const t of pool.slice
 const LIVE={
  L1:{title:"Your fund, compounded",intro:"Real numbers from YOUR Main Portfolio.",async build(){const tk=Object.keys(S.holdings);await loadPrices(tk);const V=portfolio("main").total;
   return{facts:[["Your Main Portfolio today",prM(V)]],qs:[P(`If your portfolio earns <b>8%</b> a year, compounded, what will it be worth in <b>10 years</b>?`,V*Math.pow(1.08,10),{u:"$",h:H$0,t:.005,abs:2,s:`${prM(V)} × 1.08¹⁰ = ${prM(V*Math.pow(1.08,10))}`}),
-   P(`How much MORE would you have in 10 years at <b>10%</b> instead of 8%?`,V*(Math.pow(1.1,10)-Math.pow(1.08,10)),{u:"$",h:H$0,t:.01,abs:3,s:`${prM(V*Math.pow(1.1,10))} − ${prM(V*Math.pow(1.08,10))}`})],
-  write:"The stock market has averaged roughly 10% a year over long periods, but some years it falls 20% or more. What yearly return do you think is realistic for YOUR portfolio, and why?"};}},
+   P(`How much MORE would you have in 10 years at <b>10%</b> instead of 8%?`,V*(Math.pow(1.1,10)-Math.pow(1.08,10)),{u:"$",h:H$0,t:.01,abs:3,s:`${prM(V*Math.pow(1.1,10))} − ${prM(V*Math.pow(1.08,10))}`})]};}},
  L5:{title:"A real income statement",intro:"Live numbers for a real company (last 12 months).",async build(){const c=await liveCo(["rps","sh","npm"]);if(!c)return null;const rev=c.rps*c.sh/1000,ni=rev*c.npm/100,revR=+rev.toFixed(1),npmR=+c.npm.toFixed(1);
   return{co:c,facts:[["Company",`${c.n} (${c.t})`],["Revenue, last 12 months",`$${pr$(revR,1)} billion`],["Net profit margin",`${pr$(npmR,1)}%`]],qs:[P(`What was ${esc(c.n)}'s <b>net income</b> over the last 12 months?`,revR*npmR/100,{u:"$",h:"Answer in billions, two decimals.",t:.02,abs:.02,s:`${pr$(revR,1)} × ${pr$(npmR,1)}% = $${pr$(revR*npmR/100)}B`}),
-   P(`If revenue grows <b>10%</b> next year and the margin stays the same, what will net income be?`,revR*1.1*npmR/100,{u:"$",h:"Answer in billions, two decimals.",t:.02,abs:.02,s:`${pr$(revR*1.1,2)} × ${pr$(npmR,1)}% = $${pr$(revR*1.1*npmR/100)}B`})],
-  write:`${c.n} keeps ${pr$(npmR,1)} cents of profit from every dollar of sales. Is that high or low? What about this kind of business explains it?`};}},
+   P(`If revenue grows <b>10%</b> next year and the margin stays the same, what will net income be?`,revR*1.1*npmR/100,{u:"$",h:"Answer in billions, two decimals.",t:.02,abs:.02,s:`${pr$(revR*1.1,2)} × ${pr$(npmR,1)}% = $${pr$(revR*1.1*npmR/100)}B`})]};}},
  L6:{title:"Price vs. book value",intro:"Live price and balance-sheet numbers.",async build(){const c=await liveCo(["price","bv"]);if(!c)return null;const p=+c.price.toFixed(2),bv=+c.bv.toFixed(2);
   return{co:c,facts:[["Company",`${c.n} (${c.t})`],["Share price now",prM(p)],["Book value per share",prM(bv)],...(c.roe!=null?[["Return on equity",pr$(c.roe,1)+"%"]]:[])],qs:[P(`What is ${esc(c.n)}'s <b>price-to-book ratio</b>?`,p/bv,{u:"x",h:HX,t:.015,abs:.02,s:`${pr$(p)} ÷ ${pr$(bv)} = ${pr$(p/bv)}`}),
-   MCQ(`What does a price-to-book ratio of ${pr$(p/bv,1)} mean?`,["Investors pay MORE than the accounting value of the company's net assets","Investors pay LESS than the accounting value","The company has no debt","The stock is guaranteed to fall"],p/bv>1?0:1,p/bv>1?"Above 1: the market values brands, technology, people and future profits that aren't on the balance sheet.":"Below 1: the market values it at less than its net assets. Sometimes a bargain, sometimes a warning.")],
-  write:`Why might investors pay ${pr$(p/bv,1)} times book value for ${c.n}? What does the company have that is NOT counted on its balance sheet?`};}},
+   MCQ(`What does a price-to-book ratio of ${pr$(p/bv,1)} mean?`,["Investors pay MORE than the accounting value of the company's net assets","Investors pay LESS than the accounting value","The company has no debt","The stock is guaranteed to fall"],p/bv>1?0:1,p/bv>1?"Above 1: the market values brands, technology, people and future profits that aren't on the balance sheet.":"Below 1: the market values it at less than its net assets. Sometimes a bargain, sometimes a warning.")]};}},
  L8:{title:"Market cap, live",intro:"Live price and share count.",async build(){const c=await liveCo(["price","sh"]);if(!c)return null;const p=+c.price.toFixed(2),sh=+c.sh.toFixed(1),cap=p*sh/1000,tgt=Math.ceil(cap*1.5/50)*50;
   return{co:c,facts:[["Company",`${c.n} (${c.t})`],["Share price now",prM(p)],["Shares outstanding",`${pr$(sh,1)} million`]],qs:[P(`What is ${esc(c.n)}'s <b>market cap</b>?`,cap,{u:"$",h:HB,t:.01,abs:.1,s:`${pr$(p)} × ${pr$(sh,1)}M = $${pr$(cap,1)}B`}),
-   P(`What share price would make ${esc(c.n)} worth <b>$${tgt.toLocaleString()} billion</b>?`,tgt*1000/sh,{u:"$",h:H$,t:.01,abs:.05,s:`$${tgt.toLocaleString()},000M ÷ ${pr$(sh,1)}M = ${prM(tgt*1000/sh)}`})],
-  write:`Would ${c.n} reaching a $${tgt.toLocaleString()} billion value be realistic in the next 5 years? What would have to go right?`};}},
+   P(`What share price would make ${esc(c.n)} worth <b>$${tgt.toLocaleString()} billion</b>?`,tgt*1000/sh,{u:"$",h:H$,t:.01,abs:.05,s:`$${tgt.toLocaleString()},000M ÷ ${pr$(sh,1)}M = ${prM(tgt*1000/sh)}`})]};}},
  L9:{title:"P/E, live",intro:"Live price and P/E ratio.",async build(){const c=await liveCo(["price","pe"]);if(!c)return null;const p=+c.price.toFixed(2),pe=+c.pe.toFixed(1);
   return{co:c,facts:[["Company",`${c.n} (${c.t})`],["Share price now",prM(p)],["P/E ratio (last 12 months)",pr$(pe,1)]],qs:[P(`What are ${esc(c.n)}'s <b>earnings per share</b>?`,p/pe,{u:"$",h:H$,t:.01,abs:.03,s:`${pr$(p)} ÷ ${pr$(pe,1)} = ${prM(p/pe)}`}),
-   P(`What is its <b>earnings yield</b>?`,100/pe,{u:"%",h:"Answer as a percent, two decimals.",t:.01,abs:.02,s:`1 ÷ ${pr$(pe,1)} = ${pr$(100/pe)}%`})],
-  write:`A 10-year US government bond pays roughly 4%. ${c.n}'s earnings yield is ${pr$(100/pe,1)}%. Would you rather own the stock or the bond? Explain using growth and risk.`};}},
+   P(`What is its <b>earnings yield</b>?`,100/pe,{u:"%",h:"Answer as a percent, two decimals.",t:.01,abs:.02,s:`1 ÷ ${pr$(pe,1)} = ${pr$(100/pe)}%`})]};}},
  L10:{title:"PEG, live",intro:"Live P/E and 5-year earnings growth.",async build(){const c=await liveCo(["pe","g5"]);if(!c)return null;const pe=+c.pe.toFixed(1),g=+c.g5.toFixed(1);
   return{co:c,facts:[["Company",`${c.n} (${c.t})`],["P/E ratio",pr$(pe,1)],["Earnings growth (yearly, past 5 years)",pr$(g,1)+"%"]],qs:[P(`What is ${esc(c.n)}'s <b>PEG ratio</b>, using past growth?`,pe/g,{u:"x",h:HX,t:.015,abs:.02,s:`${pr$(pe,1)} ÷ ${pr$(g,1)} = ${pr$(pe/g)}`}),
-   P(`If its earnings keep growing ${pr$(g,1)}% a year and the P/E stays at ${pr$(pe,1)}, what yearly return would the stock give (ignoring dividends)?`,g,{u:"%",h:HP,abs:.1,s:`If P/E stays the same, price grows exactly as fast as EPS: ${pr$(g,1)}% a year.`})],
-  write:`Past growth doesn't promise future growth. Do you think ${c.n} can keep growing earnings around ${pr$(g,0)}% a year? What could speed it up or slow it down?`};}}
+   P(`If its earnings keep growing ${pr$(g,1)}% a year and the P/E stays at ${pr$(pe,1)}, what yearly return would the stock give (ignoring dividends)?`,g,{u:"%",h:HP,abs:.1,s:`If P/E stays the same, price grows exactly as fast as EPS: ${pr$(g,1)}% a year.`})]};}}
 };
 
 /* ================= the missions ================= */
-window.PRO = [
+window.PRO_BASE = [
  {id:"L1",tier:1,ic:"💵",title:"Interest & Compounding",vids:["interest","compound"],
   notes:["<b>Simple interest</b>: interest = principal × rate × years. You earn interest only on the original money.","<b>Compound interest</b>: A = P × (1 + r)<sup>t</sup>. Every year you earn interest on your interest too.","Over long periods compounding wins by a lot. Time is the secret ingredient.","Monthly compounding: use r ÷ 12 as the rate and 12 × years as the number of periods."],
   listen:[["With compound interest, you earn interest on…",["Only the money you started with","The money you started with AND the interest already earned","Only the interest","Nothing until the end"],1],["You borrow $100 at 10% SIMPLE interest for 2 years. How much interest in total?",["$10","$20","$21","$200"],1],["Which grows faster over 30 years?",["Simple interest","Compound interest","They are the same"],1]]},
@@ -309,7 +303,6 @@ window.PRO = [
  {id:"L4",tier:1,ic:"🧮",title:"Discounted Cash Flow (DCF)",vids:["dcf"],
   notes:["A business is worth the <b>present value of all the cash it will produce</b>.","Discount each year's cash flow by (1 + r)<sup>year</sup> and add them up.","<b>Perpetuity</b> (forever, no growth): value = cash ÷ r. With growth g: value = next year's cash ÷ (r − g).","This is exactly how Wall Street analysts value companies."],
   listen:[["In a DCF, each future payment is…",["added at full value","discounted back to today","multiplied by the stock price","ignored after year 1"],1],["Money received further in the future is worth ___ today.",["more","less","the same"],1],["What is the value of a company in a DCF?",["Its revenue this year","The present value of its future cash flows","Its stock price yesterday","Its number of employees"],1]]},
- {id:"B1",tier:1,boss:true,ic:"🏆",title:"Case: The Prize Decision"},
  {id:"L5",tier:2,ic:"📄",title:"The Income Statement",vids:["income"],
   notes:["Revenue (top line) − cost of goods sold = <b>gross profit</b>.","Gross profit − operating expenses = <b>operating income</b>.","Operating income − interest − taxes = <b>net income</b> (bottom line).","Margins = each profit ÷ revenue. EPS = net income ÷ shares."],
   listen:[["What is the \"top line\"?",["Net income","Revenue","Taxes","Expenses"],1],["Net income is what is left after…",["only cost of goods sold","all expenses, interest and taxes","paying dividends","buying new factories"],1],["The income statement shows…",["what a company owns on one day","how much it earned over a period of time","its stock price","its number of shareholders"],1]]},
@@ -319,11 +312,10 @@ window.PRO = [
  {id:"L7",tier:2,ic:"💧",title:"The Cash Flow Statement",vids:["cashflow"],
   notes:["Profit is an accounting number. <b>Cash</b> is real.","Cash from operations = net income + depreciation − increases in inventory and receivables + increases in payables.","<b>Free cash flow</b> = cash from operations − capital expenditures.","A company can show a profit and still run out of cash."],
   listen:[["Why can profit and cash be different?",["They are always the same","Sales may be recorded before customers actually pay, and some expenses are non-cash","Because of the stock price","Because of taxes only"],1],["Depreciation is…",["a cash payment","a non-cash expense","a type of revenue","a loan"],1],["Free cash flow is cash from operations minus…",["dividends","capital expenditures","revenue","taxes"],1]]},
- {id:"B2",tier:2,boss:true,ic:"🏆",title:"Case: Two Companies, One Choice"},
- {id:"L8",tier:3,ic:"🏢",title:"Market Cap & Share Price",vids:["mcap","pricecap"],
+ {id:"L8",tier:3,ic:"🏢",title:"Market Cap",vids:["mcap"],
   notes:["<b>Market cap</b> = share price × shares outstanding. That's what the market says the whole company is worth.","A share price alone tells you nothing about size.","Splits change the price per share but not the company's value.","Issuing new shares dilutes owners; buybacks concentrate ownership."],
   listen:[["Market cap equals…",["Revenue × profit","Share price × number of shares","Assets − liabilities","Price ÷ earnings"],1],["A $1,000 stock is always a bigger company than a $10 stock.",["True","False"],1],["After a 2-for-1 split, the company's total value…",["doubles","halves","stays the same"],2]]},
- {id:"L9",tier:3,ic:"🔍",title:"The P/E Ratio",vids:["pe","pedisc"],
+ {id:"L9",tier:3,ic:"🔍",title:"The P/E Ratio",vids:["pe"],
   notes:["<b>P/E</b> = price ÷ earnings per share (or market cap ÷ net income).","Earnings yield = 1 ÷ P/E. Compare it with bond yields.","A high P/E usually means the market expects fast growth.","Price = EPS × P/E, so a stock moves when EITHER earnings OR the P/E changes."],
   listen:[["P/E stands for…",["Profit/Expense","Price/Earnings","Percent/Equity","Payment/Exchange"],1],["A P/E of 20 means investors pay…",["$20 for each $1 of yearly earnings","$1 for each $20 of earnings","20% interest","20 shares per dollar"],0],["A very high P/E usually signals that investors expect…",["the company to shrink","fast future growth","bankruptcy","no change"],1]]},
  {id:"L10",tier:3,ic:"🚀",title:"Growth & the P/E Puzzle",vids:["pecon"],
@@ -332,61 +324,22 @@ window.PRO = [
  {id:"L11",tier:3,ic:"🏗️",title:"Enterprise Value",vids:["ev"],
   notes:["<b>EV</b> = market cap + debt − cash. It's the true price to buy the whole business.","EV/EBITDA compares companies regardless of how much they borrowed.","Two companies with the same market cap can have very different EVs.","Equity value = EV − debt + cash. Divide by shares to get a price."],
   listen:[["Enterprise value adds ___ and subtracts ___ to market cap.",["cash, debt","debt, cash","revenue, expenses","profit, taxes"],1],["Why is EV useful?",["It shows the real cost of buying the whole company","It replaces revenue","It shows the CEO's pay","It is always smaller than market cap"],0],["If a company holds lots of cash, its EV is ___ its market cap.",["higher than","lower than","equal to"],1]]},
- {id:"B3",tier:3,boss:true,ic:"🏆",title:"Case: Valuation Showdown (live)"},
- {id:"L12",tier:4,ic:"🌱",title:"Raising Money: Equity vs. Debt",vids:["startup","eqdebt"],
+ {id:"L12",tier:4,ic:"🌱",title:"Raising Money for a Startup",vids:["startup"],
   notes:["Pre-money + new investment = <b>post-money</b> valuation.","New investor ownership = investment ÷ post-money.","Founders get <b>diluted</b> each round: smaller slice, hopefully of a bigger pie.","Equity: share ownership. Debt: keep ownership, but you must pay interest no matter what."],
   listen:[["Post-money valuation equals…",["pre-money minus investment","pre-money plus investment","investment only","revenue × 10"],1],["When a startup sells new shares, the founder's percentage…",["goes up","goes down","stays the same"],1],["Which must be paid back even if the business struggles?",["Equity","Debt"],1]]},
- {id:"L13",tier:4,ic:"📜",title:"Bonds & Interest Rates",vids:["bonds","bondrate"],
+ {id:"L13",tier:4,ic:"📜",title:"Bonds & Interest Rates",vids:["bonds"],
   notes:["A bond is a loan: you get coupons each year and the face value at the end.","Coupon = face value × coupon rate. Current yield = coupon ÷ price.","<b>Rates up → bond prices down</b>, and long bonds move the most.","Bond price = present value of all its payments."],
   listen:[["When you buy a bond, you are…",["buying part of a company","lending money","buying a stock option","paying a fee"],1],["If market interest rates rise, existing bond prices…",["rise","fall","don't change"],1],["A bond's coupon is…",["its yearly interest payment","its price","its owner","its maturity date"],0]]},
- {id:"L14",tier:4,ic:"🎈",title:"Inflation & the Yield Curve",vids:["yieldc","inflation","modinf"],
+ {id:"L14",tier:4,ic:"🎈",title:"Inflation",vids:["inflation"],
   notes:["Inflation = prices rising over time. Your money buys less.","<b>Real return</b> ≈ nominal return − inflation.","The yield curve plots bond yields from short to long. Normally it slopes up.","An inverted curve (short rates above long) often comes before a slowdown."],
   listen:[["Inflation means…",["prices are falling","prices are rising over time","interest rates are zero","stocks always go up"],1],["A normal yield curve slopes…",["upward (longer bonds pay more)","downward","flat forever"],0],["Moderate inflation in a growing economy is generally…",["a disaster","normal and manageable","illegal"],1]]},
- {id:"B4",tier:4,boss:true,ic:"🏆",title:"Case: The Rate Shock"},
- {id:"L15",tier:5,ic:"🧺",title:"Funds, ETFs & Fees",vids:["etf","mutual"],
+ {id:"L15",tier:5,ic:"🧺",title:"ETFs & Index Funds",vids:["etf"],
   notes:["Funds pool money to own many stocks at once (diversification).","NAV per share = (assets − liabilities) ÷ shares.","Portfolio return = weighted average of each holding's return.","Fees compound against you. 1% a year can eat a big share of your wealth over decades."],
   listen:[["An ETF trades…",["once a year","on a stock exchange throughout the day","only through the government"],1],["Mutual fund shares are created or redeemed at…",["any price the buyer wants","the end-of-day net asset value","the CEO's decision"],1],["Why do low fees matter so much?",["They don't","Fees are taken every year and compound against your returns","Fees go to charity"],1]]},
- {id:"B5",tier:5,boss:true,ic:"🎓",title:"Final: Pitch Your Fund"}
 ];
-const PRO_TIERS=["","Analyst Trainee","Junior Analyst","Equity Analyst","Senior Analyst","Portfolio Manager"];
+const PRO_TIERS=["","Analyst Trainee","Junior Analyst","Analyst","Senior Analyst","Associate","Senior Associate","Vice President","Senior Vice President","Director","Managing Director","Portfolio Manager","Senior Portfolio Manager","Head of Research","Chief Investment Officer","Managing Partner"];
+const PRO_GRAD="Founding Partner";
 const PRO_XP={listen:20,1:30,2:40,3:60,live:50,boss:150};
-
-/* ================= bosses ================= */
-const BOSS={
- B1:{intro:`You work at a fund. A client won a prize and must choose: <b>$400,000 today</b>, or <b>$100,000 a year for 5 years</b> (first payment one year from now). He asks you which is worth more.`,
-  facts:[["Option A","$400,000 today"],["Option B","$100,000 at the end of each year, 5 years"],["Discount rate (what he could earn)","7%"]],
-  qs:()=>[P(`What is Option B worth today at <b>7%</b>?`,100000*(1-Math.pow(1.07,-5))/.07,{u:"$",h:H$0,t:.002,abs:2,s:`Sum of $100,000 ÷ 1.07ⁿ for n = 1 to 5 = ${prM(100000*(1-Math.pow(1.07,-5))/.07)}`}),
-   P(`What is Option B worth today if he could earn <b>10%</b> instead?`,100000*(1-Math.pow(1.1,-5))/.1,{u:"$",h:H$0,t:.002,abs:2,s:`Sum of $100,000 ÷ 1.10ⁿ for n = 1 to 5 = ${prM(100000*(1-Math.pow(1.1,-5))/.1)}`})],
-  memo:"Write your recommendation to the client (at least 60 words). Which option should he take? Use both of your numbers, and explain how the answer depends on the rate he can earn."},
- B2:{intro:`Your boss wants to invest in ONE of two manufacturers. Here are last year's numbers (millions of dollars). Tax rate 21%.`,
-  table:`<table><tr><th></th><th>Northfield Tools</th><th>Brightline Gadgets</th></tr><tr><td>Revenue</td><td>800</td><td>1,200</td></tr><tr><td>Cost of goods sold</td><td>480</td><td>840</td></tr><tr><td>Operating expenses</td><td>160</td><td>270</td></tr><tr><td>Interest expense</td><td>20</td><td>50</td></tr><tr><td>Total liabilities</td><td>300</td><td>1,100</td></tr><tr><td>Shareholders' equity</td><td>600</td><td>400</td></tr><tr><td>Cash from operations</td><td>150</td><td>70</td></tr><tr><td>Capital expenditures</td><td>60</td><td>110</td></tr></table>`,
-  qs:()=>[P(`Northfield's <b>net profit margin</b>?`,13.825,{u:"%",h:HP,abs:.1,s:`(800 − 480 − 160 − 20) × 0.79 = 110.6. ÷ 800 = 13.8%`}),P(`Brightline's <b>net profit margin</b>?`,2.6333,{u:"%",h:HP,abs:.1,s:`(1,200 − 840 − 270 − 50) × 0.79 = 31.6. ÷ 1,200 = 2.6%`}),
-   P(`Brightline's <b>debt-to-equity</b> ratio?`,2.75,{u:"x",h:HX,abs:.01,s:`1,100 ÷ 400 = 2.75 (Northfield: 300 ÷ 600 = 0.50)`}),P(`Brightline's <b>free cash flow</b>?`,-40,{u:"$",h:HM+" Use a minus sign if negative.",abs:.1,s:`70 − 110 = −40 (Northfield: 150 − 60 = +90)`})],
-  memo:"Write a memo to your boss (at least 60 words). Which company is healthier and why? Use at least two numbers you calculated. Is there anything that might make the bigger company (Brightline) attractive anyway?"},
- B3:{live:true,intro:`Two real competitors. Live data. You decide which stock is the better value right now.`,
-  memo:"Write your investment memo (at least 60 words): which of the two is the better value today, and why? Use the earnings yields you calculated, and mention at least one thing besides P/E that matters (growth, debt, brand, risk)."},
- B4:{intro:`You manage a bond portfolio. You own a <b>$1,000 bond</b> paying a <b>5% coupon</b> with <b>2 years</b> left. Overnight, market rates jump to <b>7%</b>. Inflation is running at <b>4%</b>.`,
-  facts:[["Face value","$1,000"],["Coupon","5% ($50 a year)"],["Years left","2"],["New market rate","7%"],["Inflation","4%"]],
-  qs:()=>[P(`What is your bond worth now at <b>7%</b>?`,50/1.07+1050/1.07/1.07,{u:"$",h:H$,abs:.03,s:`$50 ÷ 1.07 + $1,050 ÷ 1.07² = $46.73 + $917.11 = $963.84`}),
-   P(`If you hold to maturity, you earn 5% a year. With 4% inflation, what is your approximate <b>real return</b>?`,1,{u:"%",h:HP,abs:.1,s:`5% − 4% = about 1% (exact: 1.05 ÷ 1.04 − 1 = 0.96%)`})],
-  memo:"Write a note to your clients (at least 60 words): explain why the bond's price fell, whether they actually lose money if they hold it to the end, and what rising rates and inflation usually do to STOCK prices too."},
- B5:{port:true,intro:`Final exam. You are pitching your own fund to investors, using your REAL Main Portfolio.`,
-  memo:"Write your fund pitch (at least 120 words). Give your fund a strategy: what you buy and why, how you control risk (diversification, position sizes), what fees and inflation mean for your investors, and one mistake you learned from this year. Use at least three numbers."}
-};
-async function bossBuild(id){const B=BOSS[id];
- if(B.live){const pairs=shuf([["KO","PEP"],["HD","LOW"],["V","MA"],["MSFT","GOOGL"],["WMT","COST"],["XOM","CVX"],["MCD","SBUX"],["JPM","BAC"],["NKE","LULU"],["ORCL","CRM"]]);
-  for(const [a,b] of pairs.slice(0,5)){const [da,db]=await Promise.all([tData(a),tData(b)]);const pa=pick(da.m,"peTTM","peBasicExclExtraTTM"),pb=pick(db.m,"peTTM","peBasicExclExtraTTM");
-   if(pa>0&&pb>0&&pa<200&&pb<200){const A=+pa.toFixed(1),Bp=+pb.toFixed(1),na=(da.p&&da.p.name)||a,nb=(db.p&&db.p.name)||b;const ga=pick(da.m,"revenueGrowthTTMYoy"),gb=pick(db.m,"revenueGrowthTTMYoy"),ma=pick(da.m,"netProfitMarginTTM"),mb=pick(db.m,"netProfitMarginTTM");
-    return{tickers:[a,b],table:`<table><tr><th></th><th>${esc(na)} (${a})</th><th>${esc(nb)} (${b})</th></tr><tr><td>P/E</td><td>${pr$(A,1)}</td><td>${pr$(Bp,1)}</td></tr><tr><td>Revenue growth (1 yr)</td><td>${ga==null?"—":pr$(ga,1)+"%"}</td><td>${gb==null?"—":pr$(gb,1)+"%"}</td></tr><tr><td>Net profit margin</td><td>${ma==null?"—":pr$(ma,1)+"%"}</td><td>${mb==null?"—":pr$(mb,1)+"%"}</td></tr></table>`,
-     qs:[P(`${esc(na)}'s <b>earnings yield</b>?`,100/A,{u:"%",h:"Answer as a percent, two decimals.",abs:.02,t:.01,s:`1 ÷ ${pr$(A,1)} = ${pr$(100/A)}%`}),P(`${esc(nb)}'s <b>earnings yield</b>?`,100/Bp,{u:"%",h:"Answer as a percent, two decimals.",abs:.02,t:.01,s:`1 ÷ ${pr$(Bp,1)} = ${pr$(100/Bp)}%`}),
-      MCQ(`Based ONLY on P/E, which is cheaper?`,[`${esc(na)}`,`${esc(nb)}`],A<Bp?0:1,`Lower P/E = less paid per $1 of profit: ${A<Bp?na:nb}.`)]};}}
-  return null;}
- if(B.port){const tk=Object.keys(S.holdings);await loadPrices(tk);const pf=portfolio("main"),tot=pf.total;const rows=pf.rows.slice().sort((x,y)=>y.v-x.v);const ret=(tot/S.deposits-1)*100;
-  const qs=[P(`What is your portfolio's <b>total return</b> since you started (total value ÷ money put in − 1)?`,ret,{u:"%",h:"Answer as a percent, one decimal (minus sign if negative).",abs:.15,s:`${prM(tot)} ÷ ${prM(S.deposits)} − 1 = ${pr$(ret,1)}%`})];
-  if(rows.length)qs.push(P(`What percent of your portfolio is your largest holding (<b>${rows[0].t}</b>)?`,rows[0].v/tot*100,{u:"%",h:HP,abs:.15,s:`${prM(rows[0].v)} ÷ ${prM(tot)} = ${pr$(rows[0].v/tot*100,1)}%`}));
-  qs.push(P(`If your fund charged investors a <b>1%</b> yearly fee, how much would that be on today's value?`,tot*.01,{u:"$",h:H$,abs:.02,t:.002,s:`${prM(tot)} × 1% = ${prM(tot*.01)}`}));
-  return{table:`<table><tr><th>Holding</th><th>Value</th></tr>${rows.map(r=>`<tr><td>${r.t}</td><td>${prM(r.v)}</td></tr>`).join("")}<tr><td>Cash</td><td>${prM(S.cash)}</td></tr><tr><th>Total</th><th>${prM(tot)}</th></tr><tr><td>Money put in</td><td>${prM(S.deposits)}</td></tr></table>`,qs};}
- return{qs:B.qs(),table:B.table||"",facts:B.facts};}
 
 /* ================= state ================= */
 function PS(){if(!S.pro)S.pro={on:today(),rating:1000,lv:{},v:{},memo:{},daily:{},sprint:{best:0,n:0,days:{}},fund:"",att:0,log:[]};return S.pro;}
@@ -396,7 +349,7 @@ const stageDone=(M,s)=>{const L=PS().lv[M.id]||{};return !!L[s];};
 const missionDone=M=>proStages(M).every(s=>stageDone(M,s));
 function curIdx(){const i=PRO.findIndex(M=>!missionDone(M));return i<0?PRO.length:i;}
 const unlocked=i=>i<=curIdx();
-function proTitle(){const b=PRO.filter(M=>M.boss&&missionDone(M)).length;return b>=5?"Chief Investment Officer":PRO_TIERS[Math.min(5,b+1)];}
+function proTitle(){const b=PRO.filter(M=>M.boss&&missionDone(M)).length;return b>=PRO_TIERS.length-1?PRO_GRAD:PRO_TIERS[b+1];}
 function proLog(t){const p=PS();p.log.push({d:today(),t});if(p.log.length>200)p.log.shift();}
 function availLevels(){const i=curIdx();return PRO.filter((M,k)=>!M.boss&&G[M.id]&&(k<i||(k===i&&stageDone(M,"brief"))));}
 
@@ -449,7 +402,7 @@ function updLock(){const el=document.getElementById("listenBox");if(el&&el.datas
 
 /* ================= answer checking ================= */
 function chk(p,raw){if(p.mc)return +raw===p.a;let s=String(raw||"").replace(/[$,%\s]/g,"").replace(/[−–]/g,"-").replace(/x$/i,"");if(!/^-?\d*\.?\d+$/.test(s))return null;let x=parseFloat(s);
- const ok=v=>Math.abs(v-p.a)<=Math.max(p.abs,Math.abs(p.a)*p.tol);if(ok(x))return true;if(p.u==="%"&&Math.abs(x)<1&&Math.abs(p.a)>=1&&ok(x*100))return true;return false;}
+ const ab=Math.max(p.abs,/one decimal/.test(p.h)?0.051:/two decimals|to the cent/.test(p.h)?0.0051:0);const ok=v=>Math.abs(v-p.a)<=Math.max(ab,Math.abs(p.a)*p.tol);if(ok(x))return true;if(p.u==="%"&&Math.abs(x)<1&&Math.abs(p.a)>=1&&ok(x*100))return true;return false;}
 let LASTIN="";
 function probHTML(p,id,disabled,picked){return`<div class="prob">${p.q}</div>${p.mc?p.mc.map((o,i)=>`<button class="choice ${picked===i?(i===p.a?"right":"wrong"):""} ${disabled&&i===p.a?"right":""}" ${disabled?"disabled":""} data-mc="${i}">${o}</button>`).join(""):
  `<div class="muted" style="font-size:.85rem;margin-top:6px">${p.h}</div><div class="ansrow"><input id="${id}" inputmode="decimal" autocomplete="off" ${disabled?`disabled value="${esc(LASTIN)}"`:""} placeholder="Your answer"><button id="${id}-go" ${disabled?"disabled":""}>Check</button></div>`}`;}
@@ -459,24 +412,24 @@ function wireProb(p,id,cb){document.querySelectorAll("[data-mc]").forEach(b=>b.o
 /* ================= pages ================= */
 function proShell(inner){return`<div class="wrap">${inner}</div>`;}
 function pPro(m){const p=PS(),i=curIdx(),M=PRO[i];const done=PRO.filter(missionDone).length;
- const nextStage=M?proStages(M).find(s=>!stageDone(M,s)):null;const SN={brief:"🎬 Briefing",d1:"🥉 Bronze drill",d2:"🥈 Silver drill",d3:"🥇 Gold drill",live:"📡 Live Desk",boss:"🏆 Case"};
+ const nextStage=M?proStages(M).find(s=>!stageDone(M,s)):null;const SN={brief:"🎬 Briefing",d1:"🥉 Bronze drill",d2:"🥈 Silver drill",d3:"🥇 Gold drill",live:"📡 Live Desk",boss:"🏆 Promotion exam"};
  const dailyDone=!!p.daily[today()];
  m.innerHTML=proShell(`<div class="pro-hero"><div style="font-size:2.6rem">${S.profile.avatar}</div><div class="sp"><div class="muted" style="font-size:.85rem">INVESTOR PRO · ${esc(p.fund||"Name your fund →")}</div><h1>${esc(proTitle())}</h1><div class="muted">${esc(S.profile.name)} · Mission ${Math.min(i+1,PRO.length)} of ${PRO.length}</div></div>
   <div class="pro-kpi"><b>${p.rating}</b><span>Analyst Rating</span></div><div class="pro-kpi"><b>${done}/${PRO.length}</b><span>Missions done</span></div><div class="pro-kpi"><b>${p.sprint.best}</b><span>Sprint record</span></div></div>
  <div class="grid g2" style="margin-top:14px"><div class="card">${M?`<div class="muted" style="font-size:.85rem">YOUR NEXT ASSIGNMENT</div><h2 style="margin:.2em 0">${M.ic} ${esc(M.title)}</h2><p style="margin:.2em 0 10px">Next step: <b>${SN[nextStage]}</b></p>
    <div class="stg">${proStages(M).map(s=>`<button class="${stageDone(M,s)?"ok":""}" disabled>${stageDone(M,s)?"✓ ":""}${SN[s]}</button>`).join("")}</div>
-   <button onclick="go('pmis','${M.id}:${nextStage}')">Continue ▶</button>`:`<h2>🎓 You finished Investor Pro!</h2><p>You are a <b>Chief Investment Officer</b>. Keep your rating sharp in the Sprint and Daily Briefing, and keep managing your fund.</p>`}</div>
+   <button onclick="go('pmis','${M.id}:${nextStage}')">Continue ▶</button>`:`<h2>🎓 You finished Investor Pro!</h2><p>You are a <b>${PRO_GRAD}</b>. Keep your rating sharp in the Sprint and Daily Briefing, and keep managing your fund.</p>`}</div>
   <div class="card"><h3>☕ Daily Briefing</h3><p class="muted" style="margin:.2em 0 8px">5 mixed problems from what you've learned. ${dailyDone?"✅ Done today. Extra practice still counts toward your rating.":"+25 XP if you get 3 or more right."}</p><button class="${dailyDone?"ghost":""}" onclick="go('pdaily')">${dailyDone?"Practice more":"Start today's briefing"}</button>
    <h3 style="margin-top:14px">⏱️ 2-Minute Sprint</h3><p class="muted" style="margin:.2em 0 8px">As many correct answers as you can in 2 minutes. Beat your record: <b>${p.sprint.best}</b>.</p><button class="ghost" onclick="go('psprint')">Start sprint</button></div></div>
  <div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="margin:0">🗺️ Career ladder</h3><button class="small ghost" onclick="proFundName()">✏️ Fund name</button></div>${ladderHTML()}</div>`);}
 function ladderHTML(){const i=curIdx();let out="",t=0;PRO.forEach((M,k)=>{if(M.tier!==t){t=M.tier;out+=(t>1?"</div>":"")+`<div class="tierh">Tier ${t} · ${PRO_TIERS[t]}</div><div class="ladder">`;}
- const d=missionDone(M),lock=k>i;out+=`<button class="mis ${d?"done":""} ${k===i?"cur":""} ${lock?"lock":""} ${M.boss?"boss":""}" ${lock?"disabled":""} onclick="go('pmis','${M.id}')"><span class="t">${d?"✅":lock?"🔒":M.ic} ${esc(M.title)}</span><span class="s">${M.boss?"Promotion case":proStages(M).filter(s=>stageDone(M,s)).length+" / "+proStages(M).length+" steps"}</span></button>`;});return out+"</div>";}
+ const d=missionDone(M),lock=k>i;out+=`<button class="mis ${d?"done":""} ${k===i?"cur":""} ${lock?"lock":""} ${M.boss?"boss":""}" ${lock?"disabled":""} onclick="go('pmis','${M.id}')"><span class="t">${d?"✅":lock?"🔒":M.ic} ${esc(M.title)}</span><span class="s">${M.boss?"Promotion exam":proStages(M).filter(s=>stageDone(M,s)).length+" / "+proStages(M).length+" steps"}</span></button>`;});return out+"</div>";}
 function proFundName(){const v=prompt("Name your fund (example: Lion Capital, Summit Growth Fund):",PS().fund||"");if(v==null)return;PS().fund=v.trim().slice(0,40);save();render();}
 function pPMap(m){m.innerHTML=proShell(`<div class="card"><h1>🗺️ Career ladder</h1><p class="muted">Finish each mission to unlock the next. Every tier ends with a promotion case.</p>${ladderHTML()}</div>`);}
 
 function pPMis(m){let [id,stage]=String(pageArg||"").split(":");const k=PRO.findIndex(x=>x.id===id),M=PRO[k];if(!M)return go("pro");if(!unlocked(k))return go("pro");
  const st=proStages(M);if(!stage)stage=st.find(s=>!stageDone(M,s))||st[0];
- const SN={brief:"🎬 Briefing",d1:"🥉 Bronze",d2:"🥈 Silver",d3:"🥇 Gold",live:"📡 Live Desk",boss:"🏆 Case"};
+ const SN={brief:"🎬 Briefing",d1:"🥉 Bronze",d2:"🥈 Silver",d3:"🥇 Gold",live:"📡 Live Desk",boss:"🏆 Exam"};
  const canOpen=s=>{const j=st.indexOf(s);return j===0||stageDone(M,st[j-1])||stageDone(M,s);};
  if(!canOpen(stage))stage=st.find(s=>!stageDone(M,s));
  const head=`<div class="row"><button class="ghost small" onclick="go('pro')">◀ Desk</button><h2 class="sp" style="margin:0">${M.ic} ${esc(M.title)}</h2><span class="pill">Tier ${M.tier} · ${PRO_TIERS[M.tier]}</span></div>
@@ -504,19 +457,21 @@ function drawListen(M){const box=$("#listenBox");if(!box)return;const L=LV(M.id)
 
 /* ---- drills ---- */
 let DR=null;
-function newDrill(M,d){const gens=G[M.id][d];const order=shuf(gens);const probs=[];for(let i=0;i<5;i++)probs.push(order[i%order.length]());return{id:M.id,d,probs,i:0,res:[],picked:null,show:false};}
-function stDrill(B,M,d){const L=LV(M.id),key="d"+d,name=["","🥉 Bronze","🥈 Silver","🥇 Gold"][d];
- if(!DR||DR.id!==M.id||DR.d!==d){if(L[key]&&!(DR&&DR.id===M.id&&DR.d===d)){B.innerHTML=`<div class="card lcard"><h2>${name} drill ✅ passed</h2><p>Passed on ${L[key]}. Best score: ${(L[key+"b"]||5)}/5. Practicing again still moves your Analyst Rating.</p><div class="row"><button onclick="DR=null;DRF('${M.id}',${d})">Practice again</button><button class="ghost" onclick="${nextAfter(M,key)}">Next step ▶</button></div></div>`;return;}DR=newDrill(M,d);}
+function newDrill(M,d){let probs=[];if(d===4){for(let i=0;i<8;i++){const lv=M.lv[i%M.lv.length];probs.push(rp(G[lv][i<4?2:3])());}probs=shuf(probs);}
+ else{const order=shuf(G[M.id][d]);for(let i=0;i<5;i++)probs.push(order[i%order.length]());}
+ return{id:M.id,d,probs,n:probs.length,need:d===4?7:4,i:0,res:[],picked:null,show:false};}
+function stDrill(B,M,d){const L=LV(M.id),key=d===4?"boss":"d"+d,name=["","🥉 Bronze drill","🥈 Silver drill","🥇 Gold drill","🏆 Promotion exam"][d];
+ if(!DR||DR.id!==M.id||DR.d!==d){if(L[key]&&!(DR&&DR.id===M.id&&DR.d===d)){B.innerHTML=`<div class="card lcard"><h2>${name} ✅ passed</h2><p>Passed on ${L[key]}. Best score: ${(L[key+"b"]||(d===4?8:5))}/${d===4?8:5}. Practicing again still moves your Analyst Rating.</p><div class="row"><button onclick="DR=null;DRF('${M.id}',${d})">Practice again</button><button class="ghost" onclick="${nextAfter(M,key)}">Next step ▶</button></div></div>`;return;}DR=newDrill(M,d);}
  const R=DR,p=R.probs[R.i];
- if(R.i>=5){const sc=R.res.filter(Boolean).length,pass=sc>=4;
-  if(!R.counted){R.counted=1;L[key+"n"]=(L[key+"n"]||0)+1;if(pass){const first=!L[key];L[key+"b"]=Math.max(L[key+"b"]||0,sc);if(first)finishStage(M,key,PRO_XP[d]);}save();}
-  B.innerHTML=`<div class="card lcard"><h2>${pass?"✅ Passed!":"❌ Not yet"} ${sc} / 5</h2><div class="dots" style="margin:8px 0">${R.res.map(x=>`<i class="${x?"r":"w"}"></i>`).join("")}</div>
-   ${pass?`<p>${d===3?"Gold. That's professional-level work.":"Nice work. The next level is harder."}</p><div class="row"><button onclick="DR=null;${nextAfter(M,key)}">Next step ▶</button><button class="ghost" onclick="DR=null;DRF('${M.id}',${d})">Practice again</button></div>`
-   :`<p>You need 4 out of 5. Study the worked solutions below, then try a NEW set (new numbers every time).</p>${R.probs.map((q,i)=>R.res[i]?"":`<div class="card" style="margin:8px 0"><div class="prob">${q.q}</div>${q.mc?`<p><b>Answer:</b> ${q.mc[q.a]}</p>`:""}<div class="sol">${q.s}</div></div>`).join("")}<div class="row"><button onclick="DR=null;DRF('${M.id}',${d})">Try a new set</button><button class="ghost" onclick="DR=null;go('pmis','${M.id}:brief')">Rewatch the briefing</button></div>`}</div>`;
+ if(R.i>=R.n){const sc=R.res.filter(Boolean).length,pass=sc>=R.need;
+  if(!R.counted){R.counted=1;L[key+"n"]=(L[key+"n"]||0)+1;if(pass){const first=!L[key];L[key+"b"]=Math.max(L[key+"b"]||0,sc);if(first)finishStage(M,key,d===4?PRO_XP.boss:PRO_XP[d]);}save();}
+  B.innerHTML=`<div class="card lcard"><h2>${pass?(d===4?"🎉 PROMOTED!":"✅ Passed!"):"❌ Not yet"} ${sc} / ${R.n}</h2><div class="dots" style="margin:8px 0">${R.res.map(x=>`<i class="${x?"r":"w"}"></i>`).join("")}</div>
+   ${pass?`<p>${d===4?"You passed the promotion exam. New title: <b>"+esc(proTitle())+"</b>.":d===3?"Gold. That's professional-level work.":"Nice work. The next level is harder."}</p><div class="row"><button onclick="DR=null;${nextAfter(M,key)}">Next step ▶</button><button class="ghost" onclick="DR=null;DRF('${M.id}',${d})">Practice again</button></div>`
+   :`<p>You need ${R.need} out of ${R.n}. Study the worked solutions below, then try a NEW set (new numbers every time).</p>${R.probs.map((q,i)=>R.res[i]?"":`<div class="card" style="margin:8px 0"><div class="prob">${q.q}</div>${q.mc?`<p><b>Answer:</b> ${q.mc[q.a]}</p>`:""}<div class="sol">${q.s}</div></div>`).join("")}<div class="row"><button onclick="DR=null;DRF('${M.id}',${d})">Try a new set</button>${d===4?"":`<button class="ghost" onclick="DR=null;go('pmis','${M.id}:brief')">Rewatch the briefing</button>`}</div>`}</div>`;
   return;}
- B.innerHTML=`<div class="card lcard"><div class="row"><h3 class="sp" style="margin:0">${name} drill · Problem ${R.i+1} of 5</h3><div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<R.i?(R.res[i]?"r":"w"):i===R.i?"c":""}"></i>`).join("")}</div></div><hr style="border:0;border-top:1px solid var(--line)">
+ B.innerHTML=`<div class="card lcard"><div class="row"><h3 class="sp" style="margin:0">${name} · Problem ${R.i+1} of ${R.n}</h3><div class="dots">${R.probs.map((_,i)=>i).map(i=>`<i class="${i<R.i?(R.res[i]?"r":"w"):i===R.i?"c":""}"></i>`).join("")}</div></div><hr style="border:0;border-top:1px solid var(--line)">
   ${probHTML(p,"pa",R.show,R.picked)}<div id="fbx">${R.show?fbHTML(p,R.res[R.i]):""}</div>
-  ${R.show?`<button style="margin-top:10px" id="nxt">${R.i<4?"Next problem ▶":"See results"}</button>`:""}<p class="muted" style="font-size:.8rem;margin-top:10px">🧮 You may use a calculator. Analyst Rating: <b>${PS().rating}</b></p></div>`;
+  ${R.show?`<button style="margin-top:10px" id="nxt">${R.i<R.n-1?"Next problem ▶":"See results"}</button>`:""}<p class="muted" style="font-size:.8rem;margin-top:10px">🧮 You may use a calculator. Analyst Rating: <b>${PS().rating}</b></p></div>`;
  if(R.show){$("#nxt").onclick=()=>{R.i++;R.show=false;R.picked=null;render();};$("#nxt").focus();return;}
  wireProb(p,"pa",v=>{const ok=chk(p,v);R.res[R.i]=!!ok;R.picked=p.mc?+v:null;R.show=true;rate(!!ok,d);render();});}
 function DRF(id,d){DR=newDrill(PRO.find(x=>x.id===id),d);render();}
@@ -526,13 +481,12 @@ function rate(ok,d){const p=PS();p.rating=Math.max(100,p.rating+(ok?6+3*d:-5));}
 /* ---- live desk ---- */
 let LVT=null;
 async function stLive(B,M){const L=LV(M.id),T=LIVE[M.id];
- if(L.live&&!LVT&&LVFORCE!==M.id){B.innerHTML=`<div class="card lcard"><h2>📡 ${esc(T.title)} ✅</h2>${L.liveCo?`<p>Company: <b>${esc(L.liveCo)}</b></p>`:""}<p><i>Your analysis:</i> ${esc(L.liveW||"")}</p><div class="row"><button onclick="LVT=null;LIVE_NEW('${M.id}')">Try another company</button><button class="ghost" onclick="${nextAfter(M,"live")}">Next ▶</button></div></div>`;return;}
+ if(L.live&&!LVT&&LVFORCE!==M.id){B.innerHTML=`<div class="card lcard"><h2>📡 ${esc(T.title)} ✅</h2>${L.liveCo?`<p>Company: <b>${esc(L.liveCo)}</b></p>`:""}<p>Numbers checked with live data.</p><div class="row"><button onclick="LVT=null;LIVE_NEW('${M.id}')">Try another company</button><button class="ghost" onclick="${nextAfter(M,"live")}">Next ▶</button></div></div>`;return;}
  if(!LVT||LVT.id!==M.id){B.innerHTML=`<div class="card lcard"><p class="muted">📡 Loading live market data…</p></div>`;const x=await T.build();if(!$("#stageBody"))return;
   if(!x){B.innerHTML=`<div class="card lcard"><p class="fb no">The market data service is busy. Wait a minute and try again.</p><button onclick="render()">Try again</button></div>`;return;}LVT={id:M.id,x,i:0,tries:0,res:[],picked:null,show:false,w:""};}
  const R=LVT,X=R.x;const facts=`<table style="max-width:520px;margin-bottom:8px">${X.facts.map(f=>`<tr><td class="muted">${f[0]}</td><td><b>${f[1]}</b></td></tr>`).join("")}</table>`;
- if(R.i>=X.qs.length){B.innerHTML=`<div class="card lcard"><h2>📡 ${esc(T.title)}</h2>${facts}<div class="fb ok">✅ Numbers checked. Now think like an analyst.</div><p style="margin-top:10px"><b>${esc(X.write)}</b></p><textarea id="lw" placeholder="At least 30 words">${esc(R.w)}</textarea><button id="lws" style="margin-top:8px">Submit analysis</button></div>`;
-  $("#lw").oninput=e=>R.w=e.target.value;$("#lws").onclick=()=>{const q=window.IAQ?IAQ.check(R.w):{count:words(R.w),junk:false};if(q.junk)return toast(IAQ.msg?IAQ.msg(q.why):"Write real sentences.");if(q.count<30)return toast(`Write at least 30 real words (you have ${q.count}).`);
-   L.liveW=R.w;L.liveCo=X.co?`${X.co.n} (${X.co.t})`:"Your portfolio";finishStage(M,"live",PRO_XP.live);LVT=null;LVFORCE=null;render();};return;}
+ if(R.i>=X.qs.length){L.liveCo=X.co?`${X.co.n} (${X.co.t})`:"Your portfolio";finishStage(M,"live",PRO_XP.live);LVT=null;LVFORCE=null;
+  B.innerHTML=`<div class="card lcard"><h2>📡 ${esc(T.title)} ✅</h2>${facts}<div class="fb ok">All numbers correct. Live Desk complete!</div><div class="row" style="margin-top:10px"><button onclick="${nextAfter(M,"live")}">Next ▶</button><button class="ghost" onclick="LIVE_NEW('${M.id}')">Try another company</button></div></div>`;return;}
  const p=X.qs[R.i];
  B.innerHTML=`<div class="card lcard"><div class="row"><h3 class="sp" style="margin:0">📡 ${esc(T.title)}</h3><span class="pill">LIVE</span></div><p class="muted">${esc(T.intro)}</p>${facts}<hr style="border:0;border-top:1px solid var(--line)">
   <p class="muted" style="margin:0">Question ${R.i+1} of ${X.qs.length}</p>${probHTML(p,"lv",R.show,R.picked)}<div>${R.show?(R.res[R.i]?fbHTML(p,true):`<div class="fb no">❌ Not quite. ${R.tries>=3?"Here is the work:":"Check your math and try again."}</div>${R.tries>=3?`<div class="sol">${p.s}</div>`:""}`):""}</div>
@@ -541,28 +495,8 @@ async function stLive(B,M){const L=LV(M.id),T=LIVE[M.id];
  wireProb(p,"lv",v=>{const ok=!!chk(p,v);R.res[R.i]=ok;R.picked=p.mc?+v:null;if(!ok)R.tries++;R.show=true;rate(ok,2);render();});}
 let LVFORCE=null;function LIVE_NEW(id){LVT=null;LVFORCE=id;render();}
 
-/* ---- boss cases ---- */
-let BS=null;
-async function stBoss(B,M){const L=LV(M.id),C=BOSS[M.id];
- if(L.boss&&!BS){B.innerHTML=`<div class="card lcard"><h2>🏆 ${esc(M.title)} ✅</h2><p>Passed on ${L.boss}.</p><p><b>Your memo:</b></p><p style="white-space:pre-wrap">${esc(PS().memo[M.id]||"")}</p><button onclick="${nextAfter(M,"boss")}">Next ▶</button></div>`;return;}
- if(!BS||BS.id!==M.id){B.innerHTML=`<div class="card lcard"><p class="muted">Preparing the case…</p></div>`;const x=await bossBuild(M.id);if(!$("#stageBody"))return;
-  if(!x){B.innerHTML=`<div class="card lcard"><p class="fb no">The market data service is busy. Wait a minute and try again.</p><button onclick="render()">Try again</button></div>`;return;}BS={id:M.id,x,ans:{},checked:false,memo:PS().memo[M.id]||""};}
- const R=BS,X=R.x;const facts=X.facts?`<table style="max-width:520px">${X.facts.map(f=>`<tr><td class="muted">${f[0]}</td><td><b>${f[1]}</b></td></tr>`).join("")}</table>`:"";
- const right=X.qs.map((q,i)=>R.checked&&chk(q,R.ans[i])===true);const allRight=R.checked&&right.every(Boolean);const minW=M.id==="B5"?120:60;
- B.innerHTML=`<div class="card"><h2>${M.ic} ${esc(M.title)}</h2><p>${C.intro}</p>${facts}${X.table||""}
-  <h3 style="margin-top:14px">Step 1 · Run the numbers</h3>${X.qs.map((q,i)=>`<div style="margin:10px 0;padding:10px;border:1.5px solid ${R.checked?(right[i]?"#1f7a4d":"#b4432f"):"var(--line)"};border-radius:10px"><div class="prob">${i+1}. ${q.q}</div>
-   ${q.mc?q.mc.map((o,oi)=>`<button class="choice ${R.ans[i]==oi?"sel":""}" data-bq="${i}:${oi}">${o}</button>`).join(""):`<div class="muted" style="font-size:.85rem">${q.h}</div><input data-bi="${i}" inputmode="decimal" style="max-width:260px" value="${esc(R.ans[i]??"")}">`}
-   ${R.checked&&!right[i]?`<div class="fb no">❌ Not right yet.${R.tries>=2?`<div class="sol">${q.s}</div>`:""}</div>`:""}${R.checked&&right[i]?`<div class="fb ok">✅</div>`:""}</div>`).join("")}
-  <button id="bchk">Check my numbers</button>
-  ${allRight?`<h3 style="margin-top:16px">Step 2 · Write the memo</h3><p><b>${esc(C.memo)}</b></p><textarea id="bm" style="min-height:9em" placeholder="At least ${minW} words">${esc(R.memo)}</textarea><div class="row" style="margin-top:8px"><button id="bsub">Submit for promotion</button><span class="muted" id="bwc"></span></div>`:""}</div>`;
- B.querySelectorAll("[data-bi]").forEach(e=>e.oninput=()=>{R.ans[+e.dataset.bi]=e.value;});
- B.querySelectorAll("[data-bq]").forEach(e=>e.onclick=()=>{const [i,o]=e.dataset.bq.split(":").map(Number);R.ans[i]=o;R.checked=false;stBoss(B,M);});
- $("#bchk").onclick=()=>{R.checked=true;R.tries=(R.tries||0)+1;const ok=X.qs.every((q,i)=>chk(q,R.ans[i])===true);X.qs.forEach((q,i)=>rate(chk(q,R.ans[i])===true,3));save();stBoss(B,M);if(ok)toast("All numbers correct. Now write the memo.");};
- const bm=$("#bm");if(bm){const wc=()=>{const q=window.IAQ?IAQ.check(bm.value):{count:words(bm.value)};$("#bwc").textContent=`${q.count} / ${minW} words`;};wc();bm.oninput=()=>{R.memo=bm.value;PS().memo[M.id]=bm.value;wc();save();};
-  $("#bsub").onclick=()=>{const q=window.IAQ?IAQ.check(R.memo):{count:words(R.memo),junk:false};if(q.junk)return toast(IAQ.msg?IAQ.msg(q.why):"Write real sentences.");if(q.count<minW)return toast(`Your memo needs at least ${minW} real words (you have ${q.count}).`);
-   const nums=(R.memo.match(/\d[\d,.]*%?/g)||[]).length;if(nums<(M.id==="B5"?3:2))return toast(`Use at least ${M.id==="B5"?3:2} numbers from your analysis in the memo.`);
-   PS().memo[M.id]=R.memo;finishStage(M,"boss",PRO_XP.boss);BS=null;render();};}}
-
+/* ---- promotion exams ---- */
+function stBoss(B,M){stDrill(B,M,4);}
 /* ---- daily briefing ---- */
 let DB=null;
 function mixed(n,dmax){const lv=availLevels();if(!lv.length)return Array.from({length:n},()=>rp(G.L1[1])());return Array.from({length:n},()=>{const M=rp(lv),L=PS().lv[M.id]||{};const top=L.d3?3:L.d2?2:L.d1?2:1;const d=ri(1,Math.min(dmax||3,top));return rp(G[M.id][d])();});}
@@ -589,7 +523,7 @@ function showProIntro(){const d=document.createElement("div");d.className="modal
  d.innerHTML=`<div><h1>🏦 Welcome to Investor Pro</h1><p>Investor Academy taught you the basics. <b>This is the real thing.</b> You're starting a career at an investment firm.</p>
  <ul><li>🎬 <b>Briefings</b>: Khan Academy videos right inside the program, plus Desk Notes. A quick check unlocks the drills.</li>
  <li>🥉🥈🥇 <b>Drills</b>: real problems analysts solve (compounding, present value, P/E, bonds, DCF). New numbers every time, so you have to actually work them out. 4 of 5 to pass.</li>
- <li>📡 <b>Live Desk</b>: real companies, live market data.</li><li>🏆 <b>Promotion cases</b>: pass them to climb from Analyst Trainee to Chief Investment Officer.</li>
+ <li>📡 <b>Live Desk</b>: real companies, live market data.</li><li>🏆 <b>Promotion exams</b>: 8 problems at the end of each tier. Get 7 right to climb 15 ranks, from Analyst Trainee to Managing Partner.</li>
  <li>📈 Your <b>Analyst Rating</b> goes up with every correct answer and down with every miss.</li></ul>
  <p class="muted">Your Part 1 work, portfolios and XP are all still here (top menu → 📘 Part 1). Keep a calculator handy.</p><button id="pgo" style="width:100%">Start my career ▶</button></div>`;
  d.querySelector("#pgo").onclick=()=>{PS().intro=today();save();d.remove();const n=prompt("First, name your fund (example: Lion Capital). You can change it later.","");if(n&&n.trim()){PS().fund=n.trim().slice(0,40);save();}render();};}
@@ -599,15 +533,15 @@ function teacherPro(d){const p=d.pro;if(!p)return`<div class="card" style="margi
  const memos=Object.entries(p.memo||{}).map(([id,t])=>`<div style="border-bottom:1px solid var(--line);padding:.4em 0"><b>${esc((PRO.find(x=>x.id===id)||{}).title||id)}</b><p style="white-space:pre-wrap;margin:.2em 0">${esc(t)}</p></div>`).join("")||'<p class="muted">None yet.</p>';
  const lw=PRO.filter(M=>(p.lv[M.id]||{}).liveW).map(M=>`<p style="margin:.3em 0"><b>${esc(M.title)}</b> (${esc(p.lv[M.id].liveCo||"")}): ${esc(p.lv[M.id].liveW)}</p>`).join("")||'<p class="muted">None yet.</p>';
  return`<div class="card" style="margin-top:12px"><h3>🏦 Investor Pro</h3><p>Fund: <b>${esc(p.fund||"—")}</b> · Analyst Rating: <b>${p.rating}</b> · Sprint record: <b>${p.sprint.best}</b> · Daily briefings done: <b>${Object.keys(p.daily||{}).length}</b></p>
- <table><tr><th>Mission</th><th>Steps</th><th>Drill attempts</th></tr>${rows}</table><h3 style="margin-top:12px">🎬 Videos watched</h3><p>${vids}</p><h3>📝 Case memos</h3>${memos}<h3>📡 Live Desk analysis</h3>${lw}</div>`;}
+ <table><tr><th>Mission</th><th>Steps</th><th>Drill attempts</th></tr>${rows}</table><h3 style="margin-top:12px">🎬 Videos watched</h3><p>${vids}</p></div>`;}
 
 /* ================= badges ================= */
 window.ANALYST_BADGES=(window.ANALYST_BADGES||[]).concat([
  ["pro-start","🏦","Hired","Finish your first Investor Pro briefing",()=>S.pro&&Object.values(S.pro.lv).some(l=>l.brief)],
  ["pro-gold","🥇","Gold Analyst","Pass a Gold drill",()=>S.pro&&Object.values(S.pro.lv).some(l=>l.d3)],
- ["pro-promo","📈","Promoted","Pass your first promotion case",()=>S.pro&&PRO.some(M=>M.boss&&missionDone(M))],
+ ["pro-promo","📈","Promoted","Pass your first promotion exam",()=>S.pro&&PRO.some(M=>M.boss&&missionDone(M))],
  ["pro-live","📡","Live Desk","Finish a Live Desk task",()=>S.pro&&Object.values(S.pro.lv).some(l=>l.live)],
  ["pro-sprint","⏱️","Speed Analyst","Score 10+ in a Sprint",()=>S.pro&&S.pro.sprint.best>=10],
  ["pro-rating","🎯","Rated 1500","Reach an Analyst Rating of 1500",()=>S.pro&&S.pro.rating>=1500],
- ["pro-cio","🎓","Chief Investment Officer","Finish Investor Pro",()=>S.pro&&PRO.every(missionDone)]
+ ["pro-cio","🎓","Founding Partner","Finish Investor Pro",()=>S.pro&&PRO.every(missionDone)]
 ]);
