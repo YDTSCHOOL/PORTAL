@@ -13,10 +13,12 @@ WHAT CHANGED IN 4.3 (challenges, tokens and rewards - and you'll know if he stop
     players). Their scores climb every school day whether he works or not, so skipping a day costs
     him. Top 2 on Saturday night move up (Bronze, Silver, Gold, Platinum, Diamond, Wall Street);
     last place moves down. 1st/2nd/3rd win +50/+30/+15.
-  - REWARDS (new page): real rewards from you (default: prize box 150, good-news call home 250,
-    lunch with the principal 450, bigger prize 800 - change them in the Teacher view), power-ups
-    (streak shield 40, double-token day 30), and 10 items to build his own trading office picture.
-    Saved tokens earn 5% interest a week (up to 20) - compound interest he can feel.
+  - REWARDS (new page): real rewards from you (default: homework pass 150, good-news call home 250,
+    lunch with the principal 450, gift card 800 - change them in the Teacher view), power-ups
+    (streak shield 40, double-token day 30), and INVEST: he can put tokens into five simulated funds
+    (bonds, S&P 500, gold, emerging markets, tech). Prices move every market day, with news events
+    from the course (Fed rate moves, inflation, earnings, trade). He can gain or lose and sell any time.
+    Uninvested tokens earn 5% savings interest a week (up to 20) - saving vs. investing he can feel.
   - A good school week earns about 130-170 tokens.
   For you (Teacher view):
   - New "Is he working?" panel: On track / Missed the last school day / Not working (missed N days),

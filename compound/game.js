@@ -29,7 +29,7 @@ function normG(g) {
   g = g || {};
   return {tok: g.tok || 0, life: g.life || 0, ch: g.ch || null, chh: g.chh || {}, wk: g.wk || null,
     st: g.st || {n: 0, best: 0, last: null, chk: null}, shield: g.shield === undefined ? 1 : g.shield, dbl: g.dbl || null,
-    own: g.own || [], lg: g.lg || null, lh: g.lh || [], iw: g.iw || null, red: g.red || [], bt: g.bt || {}, log: g.log || []};
+    inv: g.inv || {}, cost: g.cost || {}, lg: g.lg || null, lh: g.lh || [], iw: g.iw || null, red: g.red || [], bt: g.bt || {}, log: g.log || []};
 }
 (function () { const n0 = normState; normState = function (st) { const o = n0(st); o.g = normG(st && st.g); return o } })();
 S.g = normG(S.g);
@@ -183,7 +183,7 @@ async function gameStart() {
     S.g.lg = {w: wk, tier: r.newTier, pts: 0};
   }
   if (S.g.iw !== wk) {
-    if (S.g.iw) { const i = Math.min(INTEREST_MAX, Math.floor(S.g.tok * INTEREST)); if (i > 0) { earn(i, "Vault interest", {noLeague: true}); notes.push(`<b>Interest paid:</b> your saved tokens earned +${i} this week. Saved tokens grow, just like money in the bank.`) } }
+    if (S.g.iw) { const i = Math.min(INTEREST_MAX, Math.floor(S.g.tok * INTEREST)); if (i > 0) { earn(i, "Savings interest", {noLeague: true}); notes.push(`<b>Interest paid:</b> your saved tokens earned +${i} this week, like money in a savings account.`) } }
     S.g.iw = wk;
   }
   ensureWeekly();
@@ -295,7 +295,7 @@ function renderLeague() {
      <tr><td>Finish a lesson day</td><td class="num">+${TOK_DAY}</td></tr><tr><td>Pass a weekly quiz</td><td class="num">+${TOK_QUIZ}</td></tr>
      <tr><td>Daily challenges (easy, medium, hard)</td><td class="num">+5, +10, +15</td></tr><tr><td>All 3 challenges in one day</td><td class="num">+${TOK_SWEEP}</td></tr>
      <tr><td>Weekly challenge</td><td class="num">+${TOK_WEEKLY}</td></tr><tr><td>Beat a boss (up to 3 a day)</td><td class="num">+${TOK_BOSS}</td></tr>
-     <tr><td>League: 1st, 2nd, 3rd</td><td class="num">+50, +30, +15</td></tr><tr><td>Vault interest on saved tokens, weekly</td><td class="num">5% (up to ${INTEREST_MAX})</td></tr></table></div>
+     <tr><td>League: 1st, 2nd, 3rd</td><td class="num">+50, +30, +15</td></tr><tr><td>Savings interest on uninvested tokens, weekly</td><td class="num">5% (up to ${INTEREST_MAX})</td></tr></table></div>
    </div>`;
   show("league");
 }
@@ -305,39 +305,59 @@ const POWER = [
   {id:"shield", name:"Streak shield", desc:`Covers one missed school day so your streak survives. You can hold ${SHIELD_MAX}.`, cost:40},
   {id:"double", name:"Double-token day", desc:"Today's challenges pay double. Buy it before you finish them.", cost:30}
 ];
-const OFFICE = [
-  {id:"plant", name:"Office plant", cost:20}, {id:"clock", name:"Wall clock", cost:30}, {id:"lamp", name:"Desk lamp", cost:35},
-  {id:"monitor2", name:"Second monitor", cost:60}, {id:"chair", name:"Leather armchair", cost:75}, {id:"globe", name:"Globe", cost:90},
-  {id:"ticker", name:"Stock ticker", cost:120}, {id:"window", name:"Skyline window", cost:150}, {id:"bull", name:"Bronze bull", cost:200},
-  {id:"plate", name:"Gold nameplate", cost:250}
+/* The Market: he can invest tokens in five simulated funds. Prices move every market day (Mon-Fri) from one shared,
+   repeatable simulation, with occasional news events tied to what the course teaches (rates, inflation, earnings, trade). */
+const FUNDS = [
+  {id:"bond", name:"Treasury Bond Fund",     risk:"Low",    mu:.0004, sd:.0018, about:"Loans to the U.S. government. Slow and steady."},
+  {id:"sp",   name:"S&P 500 Index Fund",     risk:"Medium", mu:.0010, sd:.0090, about:"The 500 biggest U.S. companies in one fund."},
+  {id:"gold", name:"Gold Fund",              risk:"Medium", mu:.0003, sd:.0110, about:"Tends to rise when people are nervous or prices are climbing."},
+  {id:"em",   name:"Emerging Markets Fund",  risk:"High",   mu:.0007, sd:.0160, about:"Companies in fast-growing countries. Big swings."},
+  {id:"tech", name:"Tech Growth Fund",       risk:"High",   mu:.0014, sd:.0210, about:"Young, fast-growing tech companies. The biggest swings."}
 ];
-function officeSVG(own, name) {
-  const h = id => own.includes(id);
-  return `<svg class="office" viewBox="0 0 420 240" role="img" aria-label="Your trading office">
-   <rect width="420" height="190" fill="#E6ECE8"/><rect y="186" width="420" height="4" fill="#C3CEC7"/><rect y="190" width="420" height="50" fill="#B48B64"/>
-   ${[40, 110, 180, 250, 320, 390].map(x => `<line x1="${x}" y1="190" x2="${x - 18}" y2="240" stroke="#A27A55" stroke-width="1"/>`).join("")}
-   ${h("window") ? `<rect x="16" y="20" width="100" height="104" fill="#CFE3F1" stroke="#7E8F87" stroke-width="4"/>
-     <g fill="#6E8597"><rect x="20" y="70" width="14" height="50"/><rect x="36" y="52" width="18" height="68"/><rect x="56" y="80" width="12" height="40"/><rect x="70" y="40" width="16" height="80"/><rect x="88" y="62" width="14" height="58"/><rect x="104" y="86" width="10" height="34"/></g>
-     <g fill="#F4E3A1">${[[40,60],[40,72],[46,84],[74,50],[80,64],[74,80],[92,72],[92,90]].map(([x, y]) => `<rect x="${x}" y="${y}" width="3" height="4"/>`).join("")}</g>
-     <line x1="66" y1="20" x2="66" y2="124" stroke="#7E8F87" stroke-width="3"/><line x1="16" y1="72" x2="116" y2="72" stroke="#7E8F87" stroke-width="3"/>` : ""}
-   ${h("ticker") ? `<defs><clipPath id="tkc"><rect x="132" y="6" width="278" height="18"/></clipPath></defs><rect x="132" y="6" width="278" height="18" rx="2" fill="#141A18"/>
-     <g clip-path="url(#tkc)"><text y="19" font-family="monospace" font-size="11" fill="#F2C94C">S&amp;P 500 &#9650;0.6%   DOW &#9650;0.4%   NASDAQ &#9650;0.9%   GOLD &#9660;0.2%   10-YR 4.1%   OIL &#9660;0.7%   S&amp;P 500 &#9650;0.6%   DOW &#9650;0.4%   NASDAQ &#9650;0.9%<animate attributeName="x" from="410" to="-300" dur="14s" repeatCount="indefinite"/></text></g>` : ""}
-   ${h("clock") ? `<circle cx="168" cy="46" r="16" fill="#fff" stroke="#34433D" stroke-width="3"/><line x1="168" y1="46" x2="168" y2="36" stroke="#34433D" stroke-width="2"/><line x1="168" y1="46" x2="175" y2="49" stroke="#34433D" stroke-width="2"/>` : ""}
-   ${h("chair") ? `<g fill="#6A3424"><rect x="30" y="140" width="74" height="40" rx="10"/><rect x="24" y="160" width="16" height="40" rx="6"/><rect x="94" y="160" width="16" height="40" rx="6"/><rect x="36" y="172" width="62" height="20" rx="6" fill="#7C4130"/></g><rect x="32" y="200" width="6" height="12" fill="#3B2A20"/><rect x="96" y="200" width="6" height="12" fill="#3B2A20"/>` : ""}
-   <rect x="120" y="140" width="222" height="10" rx="2" fill="#5E4029"/><rect x="128" y="150" width="206" height="46" fill="#7A553A"/><rect x="128" y="196" width="8" height="18" fill="#5E4029"/><rect x="326" y="196" width="8" height="18" fill="#5E4029"/>
-   <rect x="188" y="78" width="84" height="56" rx="3" fill="#1F2A27"/><rect x="192" y="82" width="76" height="46" fill="#0F3B2E"/>
-   <polyline points="196,120 206,114 214,117 224,104 234,108 244,96 252,99 264,88" fill="none" stroke="#7CE0A6" stroke-width="2"/>
-   <rect x="226" y="134" width="8" height="6" fill="#1F2A27"/><rect x="212" y="137" width="36" height="3" fill="#1F2A27"/>
-   ${h("monitor2") ? `<rect x="276" y="88" width="58" height="46" rx="3" fill="#1F2A27"/><rect x="279" y="91" width="52" height="36" fill="#10283A"/>
-     ${[[284,112,10,"#7CE0A6"],[292,104,18,"#7CE0A6"],[300,116,6,"#E48C80"],[308,100,22,"#7CE0A6"],[316,108,14,"#E48C80"],[324,96,26,"#7CE0A6"]].map(([x, y, hh, c]) => `<rect x="${x}" y="${y}" width="5" height="${hh}" fill="${c}"/>`).join("")}
-     <rect x="301" y="134" width="8" height="6" fill="#1F2A27"/><rect x="292" y="137" width="26" height="3" fill="#1F2A27"/>` : ""}
-   ${h("lamp") ? `<rect x="128" y="136" width="22" height="4" rx="1" fill="#2E3A36"/><line x1="139" y1="136" x2="146" y2="108" stroke="#2E3A36" stroke-width="3"/><line x1="146" y1="108" x2="160" y2="100" stroke="#2E3A36" stroke-width="3"/><path d="M152 96 L172 92 L170 108 Z" fill="#2E5C4F"/>` : ""}
-   ${h("bull") ? `<rect x="156" y="136" width="32" height="4" fill="#3B2A20"/><g fill="#9A6B2F"><path d="M160 126 q2 -9 14 -9 q9 0 12 5 l4 4 q1 4 -3 5 l-4 0 q-2 5 -8 5 l-11 0 q-5 0 -4 -10z"/><rect x="161" y="129" width="4" height="8"/><rect x="168" y="130" width="4" height="7"/><rect x="176" y="130" width="4" height="7"/><rect x="182" y="129" width="4" height="8"/><path d="M160 123 q-5 0 -6 6" stroke="#9A6B2F" stroke-width="2" fill="none"/></g><path d="M185 118 q2 -6 8 -6 M185 118 q-3 -5 -2 -8" stroke="#E8D9B5" stroke-width="2" fill="none"/>` : ""}
-   ${h("plate") ? `<rect x="190" y="160" width="80" height="20" rx="2" fill="#E3C26F" stroke="#9A7426" stroke-width="1.5"/><text x="230" y="174" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#3E2C0E">${esc((name || "").slice(0, 14))}</text>` : ""}
-   ${h("globe") ? `<line x1="364" y1="184" x2="364" y2="214" stroke="#5E4029" stroke-width="3"/><rect x="352" y="212" width="24" height="4" fill="#5E4029"/><circle cx="364" cy="168" r="15" fill="#5B8FB9"/>
-     <path d="M354 162 q5 -6 10 -2 q2 5 -4 8 q-6 1 -6 -6z M366 172 q6 -4 9 2 q-3 6 -9 4z" fill="#7DB37A"/><path d="M347 168 a17 17 0 0 0 34 0" fill="none" stroke="#9A7426" stroke-width="2"/>` : ""}
-   ${h("plant") ? `<path d="M386 200 h28 l-4 28 h-20 z" fill="#B5622B"/><g fill="#3E7D55"><ellipse cx="392" cy="180" rx="6" ry="18" transform="rotate(-20 392 180)"/><ellipse cx="400" cy="172" rx="6" ry="24"/><ellipse cx="408" cy="182" rx="6" ry="18" transform="rotate(22 408 182)"/></g>` : ""}
-  </svg>`;
+const MKT_START = "2026-11-02";
+const MKT_EVENTS = [
+  {h:"The Fed raises interest rates by a quarter point",       m:{bond:-.006, sp:-.015, tech:-.03,  em:-.02,  gold:-.005}},
+  {h:"The Fed cuts interest rates",                             m:{bond:.006,  sp:.015,  tech:.03,   em:.02,   gold:.008}},
+  {h:"Inflation comes in hotter than expected",                 m:{bond:-.008, sp:-.012, tech:-.02,  em:-.01,  gold:.02}},
+  {h:"Inflation cools faster than expected",                    m:{bond:.006,  sp:.012,  tech:.02,   gold:-.012}},
+  {h:"Strong jobs report: hiring beats forecasts",              m:{sp:.012,    tech:.015, em:.01,    bond:-.003}},
+  {h:"A giant tech company misses its earnings forecast",       m:{tech:-.045, sp:-.008}},
+  {h:"Chipmaker earnings smash expectations",                   m:{tech:.04,   sp:.009}},
+  {h:"The dollar weakens against other currencies",             m:{em:.025,    gold:.012}},
+  {h:"Trade tensions rise between major economies",             m:{em:-.03,    sp:-.01,   tech:-.015, gold:.015}},
+  {h:"Recession fears grow as factory orders fall",             m:{sp:-.02,    tech:-.025, em:-.02,   bond:.006, gold:.015}},
+  {h:"GDP growth beats expectations",                           m:{sp:.012,    tech:.012, em:.01}},
+  {h:"Oil prices spike after a supply cut",                     m:{sp:-.01,    em:-.012,  gold:.01,  tech:-.008}}
+];
+let MKT = null;
+function market() {
+  const t = today(); if (MKT && MKT.t === t) return MKT;
+  const px = {}, hist = {}, dates = [], news = []; FUNDS.forEach(f => { px[f.id] = 100; hist[f.id] = [] });
+  for (let d = MKT_START; d <= t; d = addDays(d, 1)) {
+    const dow = new Date(d + "T12:00").getDay(); if (dow === 0 || dow === 6) continue;
+    const rng = mulberry(hashStr("mkt|" + d)); const ev = rng() < .16 ? MKT_EVENTS[Math.floor(rng() * MKT_EVENTS.length)] : null;
+    if (ev) news.push({d, h: ev.h, m: ev.m});
+    FUNDS.forEach(f => { const g = Math.sqrt(-2 * Math.log(rng() || 1e-9)) * Math.cos(2 * Math.PI * rng());
+      px[f.id] *= 1 + Math.max(-.12, f.mu + f.sd * g + (ev && ev.m[f.id] || 0)); hist[f.id].push(px[f.id]) });
+    dates.push(d);
+  }
+  return MKT = {t, px, hist, dates, news};
+}
+const pctTxt = x => (x >= 0 ? "+" : "−") + Math.abs(x * 100).toFixed(1) + "%";
+const chg = (id, n) => { const h = market().hist[id], a = h[h.length - 1 - n] || h[0]; return h[h.length - 1] / a - 1 };
+const holdVal = id => Math.floor((S.g.inv[id] || 0) * market().px[id]);
+const investedVal = () => FUNDS.reduce((a, f) => a + holdVal(f.id), 0);
+let mktSel = "sp";
+/* Price chart scaled to the price range, so moves are easy to see */
+function mktChart(vals, dates) {
+  const W = 420, H = 190, L = 40, B = 22, T = 8, R = 10, lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * .12 || 1, mn = lo - pad, mx = hi + pad;
+  const x = i => L + (W - L - R) * i / Math.max(1, vals.length - 1), y = v => T + (H - T - B) * (1 - (v - mn) / (mx - mn));
+  const col = vals[vals.length - 1] >= vals[0] ? "var(--good)" : "var(--bad)";
+  let g = ""; for (let k = 0; k <= 3; k++) { const v = mn + (mx - mn) * k / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(0)}</text>` }
+  dates.forEach((d, i) => { if (i % 7 === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${shortDate(d)}</text>` });
+  g += `<polygon points="${L},${H - B} ${vals.map((v, i) => x(i) + "," + y(v)).join(" ")} ${x(vals.length - 1)},${H - B}" fill="${col}" opacity=".08"/>`;
+  g += `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${vals.map((v, i) => x(i) + "," + y(v)).join(" ")}"/>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price chart">${g}</svg>`;
 }
 let vaultTab = "real", MYRW = null;
 async function fetchMyRewards() {
@@ -345,12 +365,12 @@ async function fetchMyRewards() {
   try { const r = await rpc("finance_my_rewards", {p_token: TOKEN}); if (r && r.ok) MYRW = r.rewards } catch (e) { MYRW = null }
 }
 function renderVault() {
-  const tok = S.g.tok, ownN = S.g.own.length;
+  const tok = S.g.tok, M = market();
   const item = (key, name, desc, cost, state) => `<div class="shop-row"><div><b>${esc(name)}</b>${desc ? `<span>${esc(desc)}</span>` : ""}</div><span class="tk">${COIN}${cost}</span>${
-    state === "owned" ? `<span class="tag good">Owned</span>` : state ? `<span class="tag plain">${state}</span>` : `<button class="btn small ${tok >= cost ? "" : "ghost"}" data-buy="${key}" ${tok >= cost ? "" : "disabled"}>${tok >= cost ? "Buy" : `Need ${cost - tok} more`}</button>`}</div>`;
+    state ? `<span class="tag plain">${state}</span>` : `<button class="btn small ${tok >= cost ? "" : "ghost"}" data-buy="${key}" ${tok >= cost ? "" : "disabled"}>${tok >= cost ? "Buy" : `Need ${cost - tok} more`}</button>`}</div>`;
   let body = "";
   if (vaultTab === "real") {
-    const mine = (MYRW || S.g.red.map(r => ({item: r.n, cost: r.c, at: r.d + "T12:00", given_at: null, local: true}))).slice(0, 5);
+    const mine = (MYRW || S.g.red.map(r => ({item: r.n, cost: r.c, at: r.d + "T12:00", given_at: null}))).slice(0, 5);
     body = `<p class="muted tabnote">Spend tokens on a real reward. Your teacher gets a message and will give it to you.</p>
       ${rewardList().map((r, i) => item("r" + i, r.name, "", r.cost)).join("")}
       ${mine.length ? `<h4 class="mini">Your rewards</h4>${mine.map(m => `<div class="myrw"><span>${esc(m.item)}</span><span class="muted">${shortDate(String(m.at).slice(0, 10))}</span>${m.given_at ? `<span class="tag good">Given</span>` : `<span class="tag gold">Waiting for your teacher</span>`}</div>`).join("")}` : ""}`;
@@ -358,20 +378,45 @@ function renderVault() {
     body = `<p class="muted tabnote">Power-ups help you keep your streak and earn more.</p>` +
       POWER.map(p => item(p.id, p.name, p.desc, p.cost, p.id === "shield" && S.g.shield >= SHIELD_MAX ? `You have ${SHIELD_MAX}` : p.id === "double" && S.g.dbl === today() ? "Active today" : p.id === "double" && S.g.ch && S.g.ch.d === today() && S.g.ch.done.length === 3 ? "Challenges done" : "")).join("");
   } else {
-    body = `<p class="muted tabnote">Build your trading office. Everything you buy appears in the picture.</p>` + OFFICE.map(o => item(o.id, o.name, "", o.cost, S.g.own.includes(o.id) ? "owned" : "")).join("");
+    body = `<p class="muted tabnote">Invest your tokens. Prices move every market day. You can win or lose. Selling turns your shares back into tokens.</p>` +
+      FUNDS.map(f => { const v = holdVal(f.id), c = S.g.cost[f.id] || 0, d1 = chg(f.id, 1), d20 = chg(f.id, 20);
+        return `<div class="fund ${mktSel === f.id ? "sel" : ""}" data-fund="${f.id}"><div class="fn"><b>${f.name}</b> <span class="tag ${f.risk === "Low" ? "good" : f.risk === "High" ? "bad" : "gold"}">${f.risk} risk</span>
+          <span>Today <i class="${d1 >= 0 ? "up" : "dn"}">${pctTxt(d1)}</i> &middot; Last month <i class="${d20 >= 0 ? "up" : "dn"}">${pctTxt(d20)}</i>${v ? ` &middot; Yours: <b>${v}</b> <i class="${v >= c ? "up" : "dn"}">(${v - c >= 0 ? "+" : "−"}${Math.abs(v - c)})</i>` : ""}</span></div>
+          <div class="fb2"><button class="btn small" data-inv="${f.id}:10" ${tok >= 10 ? "" : "disabled"}>Buy 10</button><button class="btn small" data-inv="${f.id}:50" ${tok >= 50 ? "" : "disabled"}>Buy 50</button>${v ? `<button class="btn small ghost" data-sell="${f.id}">Sell</button>` : ""}</div></div>` }).join("");
   }
+  const f = FUNDS.find(x => x.id === mktSel), h = M.hist[mktSel].slice(-30), ds = M.dates.slice(-30), inv = investedVal();
+  const news = M.news.slice(-3).reverse();
   $("vault").innerHTML = `
-   <div class="card vleft"><div class="bal"><div>${COIN}<b>${tok.toLocaleString("en-US")}</b><span>tokens</span></div><div class="muted">Earned so far: ${S.g.life.toLocaleString("en-US")}<br>Saved tokens earn 5% interest each week (up to ${INTEREST_MAX}).</div></div>
-    <div class="officebox">${officeSVG(S.g.own, NAME)}${ownN ? "" : `<p class="muted empty">Your office is empty. Buy items in the Office tab to build it.</p>`}</div>
-    <p class="muted" style="font-size:12.5px;margin:8px 0 0">Office: ${ownN} of ${OFFICE.length} items.</p></div>
-   <div class="card vright"><div class="tabs" style="align-self:flex-start;margin-bottom:10px"><button data-vt="real" class="${vaultTab === "real" ? "on" : ""}">Real rewards</button><button data-vt="power" class="${vaultTab === "power" ? "on" : ""}">Power-ups</button><button data-vt="office" class="${vaultTab === "office" ? "on" : ""}">Office</button></div>
+   <div class="card vleft"><div class="bal"><div>${COIN}<b>${tok.toLocaleString("en-US")}</b><span>tokens</span></div><div class="muted">Invested: <strong>${inv.toLocaleString("en-US")}</strong> &middot; Net worth: <strong>${(tok + inv).toLocaleString("en-US")}</strong><br>Uninvested tokens earn 5% savings interest a week (up to ${INTEREST_MAX}).</div></div>
+    <div class="mkt"><div class="mkh"><b>${f.name}</b><span class="muted">last ${h.length} market days</span><span class="${chg(mktSel, h.length - 1) >= 0 ? "up" : "dn"}">${pctTxt(chg(mktSel, h.length - 1))}</span></div>
+     ${mktChart(h, ds)}
+     <p class="muted about">${f.about} Click a fund in the Invest tab to see its chart.</p></div>
+    <div class="news"><h4 class="mini">Market news</h4>${news.length ? news.map(n => `<div><span class="muted">${shortDate(n.d)}</span> ${esc(n.h)}</div>`).join("") : `<p class="muted">Quiet markets so far.</p>`}</div></div>
+   <div class="card vright"><div class="tabs" style="align-self:flex-start;margin-bottom:10px"><button data-vt="real" class="${vaultTab === "real" ? "on" : ""}">Real rewards</button><button data-vt="invest" class="${vaultTab === "invest" ? "on" : ""}">Invest</button><button data-vt="power" class="${vaultTab === "power" ? "on" : ""}">Power-ups</button></div>
     <div class="shop">${body}</div></div>`;
   $("vault").querySelectorAll("[data-vt]").forEach(b => b.onclick = () => { vaultTab = b.dataset.vt; renderVault() });
   $("vault").querySelectorAll("[data-buy]").forEach(b => b.onclick = () => confirmBuy(b));
+  $("vault").querySelectorAll("[data-fund]").forEach(el => el.onclick = e => { if (e.target.closest("button")) return; mktSel = el.dataset.fund; renderVault() });
+  $("vault").querySelectorAll("[data-inv]").forEach(b => b.onclick = () => { const [id, amt] = b.dataset.inv.split(":"); invest(id, +amt) });
+  $("vault").querySelectorAll("[data-sell]").forEach(b => b.onclick = () => sellFund(b.dataset.sell));
   show("vault");
 }
+function invest(id, amt) {
+  if (S.g.tok < amt) return;
+  const f = FUNDS.find(x => x.id === id), p = market().px[id];
+  S.g.tok -= amt; S.g.inv[id] = (S.g.inv[id] || 0) + amt / p; S.g.cost[id] = (S.g.cost[id] || 0) + amt;
+  S.g.log.push({d: today(), n: -amt, w: "Invested in " + f.name});
+  save("invest", `Invested ${amt} tokens in ${f.name}`); mktSel = id; toast(`Invested ${amt} tokens in the ${f.name}.`); sideTok(); renderVault();
+}
+function sellFund(id) {
+  const f = FUNDS.find(x => x.id === id), v = holdVal(id), c = S.g.cost[id] || 0;
+  S.g.tok += v; delete S.g.inv[id]; delete S.g.cost[id];
+  S.g.log.push({d: today(), n: v, w: "Sold " + f.name});
+  save("invest", `Sold ${f.name} for ${v} tokens (${v - c >= 0 ? "gain" : "loss"} of ${Math.abs(v - c)})`);
+  toast(v >= c ? `Sold for ${v} tokens. A gain of ${v - c}.` : `Sold for ${v} tokens. A loss of ${c - v}. That's risk.`); sideTok(); renderVault();
+}
 function confirmBuy(b) {
-  const k = b.dataset.buy, it = k[0] === "r" && /^r\d+$/.test(k) ? rewardList()[+k.slice(1)] : POWER.find(p => p.id === k) || OFFICE.find(o => o.id === k);
+  const k = b.dataset.buy, it = /^r\d+$/.test(k) ? rewardList()[+k.slice(1)] : POWER.find(p => p.id === k);
   if (!it) return;
   const wrap = document.createElement("span"); wrap.className = "confirm";
   wrap.innerHTML = `Spend ${it.cost}? <button class="btn small gold">Yes</button><button class="btn small ghost">No</button>`;
@@ -385,7 +430,6 @@ async function buy(k, it) {
   S.g.log.push({d: today(), n: -it.cost, w: "Bought: " + it.name});
   if (k === "shield") { S.g.shield = Math.min(SHIELD_MAX, S.g.shield + 1); toast("Streak shield ready. It will be used only if you miss a school day.") }
   else if (k === "double") { S.g.dbl = today(); toast("Double tokens are on for today's challenges.") }
-  else if (OFFICE.find(o => o.id === k)) { S.g.own.push(k); toast(`${it.name} added to your office.`) }
   else {
     let ok = false;
     if (!DEMO && TOKEN) {
@@ -404,7 +448,7 @@ async function buy(k, it) {
 
 /* ================= Screens and navigation ================= */
 HELP_PAGES.league = ["The League", "<p>Every week you compete against four computer-run trading firms. Your score is the tokens you earn this week. Their scores go up every school day.</p><p>On Saturday night the top 2 move up to a harder League and last place moves down. 1st, 2nd and 3rd also win tokens.</p><p><b>Streak:</b> finish a lesson day on every school day to grow it. A streak shield (from Rewards) covers one missed day.</p>"];
-HELP_PAGES.vault = ["Rewards", "<p>Spend your tokens here. <b>Real rewards</b> come from your teacher, who gets a message when you buy one. <b>Power-ups</b> protect your streak or double a day's challenge tokens. <b>Office</b> items build your trading office.</p><p>Tokens you save earn 5% interest every week, up to 20 tokens.</p>"];
+HELP_PAGES.vault = ["Rewards", "<p>Spend your tokens here. <b>Real rewards</b> come from your teacher, who gets a message when you buy one. <b>Power-ups</b> protect your streak or double a day's challenge tokens. <b>Invest</b> lets you put tokens into five funds whose prices move every market day, with news that moves the market. You can gain or lose. Sell to turn shares back into tokens.</p><p>Tokens you don't invest earn 5% savings interest every week, up to 20 tokens.</p>"];
 HELP_PAGES.dash[1] += "<p><b>Today's challenges</b> are three small goals that change every day. Finish them for tokens. All three earn a bonus. The <b>League</b> card shows this week's race.</p>";
 MODE.league = "app"; MODE.vault = "app"; TITLES.league = "The League"; TITLES.vault = "Rewards";
 PAGES.league = renderLeague; PAGES.vault = async () => { await fetchMyRewards(); renderVault() };
@@ -453,7 +497,7 @@ let TGAME = null, TRW = [];
     const rows = LAST_ADMIN.students.map(s => { const st = normState(s.state), e = engagement(st), lg = e.g.lg;
       return `<tr><td><b>${esc(s.name)}</b></td><td><span class="tag ${e.status[0]}">${e.status[1]}</span></td>
         <td>${e.todayDone ? `<span class="tag good">Done</span>` : isSchool(today()) ? `<span class="tag plain">Not yet</span>` : `<span class="muted">No school</span>`} <span class="muted">${e.todayMin} min, ${e.chToday}/3 challenges</span></td>
-        <td class="num">${e.lastd ? shortDate(e.lastd) : "Never"}</td><td class="num">${e.g.st.n} <span class="muted">(best ${e.g.st.best})</span></td><td class="num">${e.g.tok}</td>
+        <td class="num">${e.lastd ? shortDate(e.lastd) : "Never"}</td><td class="num">${e.g.st.n} <span class="muted">(best ${e.g.st.best})</span></td><td class="num">${e.g.tok}${(v => v ? `<div class="muted" style="font-size:11.5px">+${v} invested</div>` : "")(FUNDS.reduce((a, f) => a + Math.floor((e.g.inv[f.id] || 0) * market().px[f.id]), 0))}</td>
         <td>${lg ? `${TIERS[lg.tier][0]}` : "None yet"}</td>
         <td>${e.warn.length ? e.warn.map(w => `<div class="warn">${esc(w)}</div>`).join("") : `<span class="muted">None</span>`}</td></tr>` }).join("");
     const card = document.createElement("div"); card.className = "card engage";

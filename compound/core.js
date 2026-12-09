@@ -35,10 +35,10 @@ const GAME_ON = true;
 const SCHOOL_DAYS = [1,2,3,4];
 // Real rewards he can buy with tokens. The Teacher view can replace this list once game-setup.sql has been run.
 const DEFAULT_REWARDS = [
-  {name:"Pick a prize from the principal's prize box", cost:150},
+  {name:"A homework pass (skip one homework assignment)", cost:150},
   {name:"A good-news phone call home", cost:250},
   {name:"Lunch with the principal", cost:450},
-  {name:"A bigger prize of your choice (ask the principal)", cost:800}
+  {name:"A gift card (ask the principal)", cost:800}
 ];
 
 /* ================= Helpers ================= */
