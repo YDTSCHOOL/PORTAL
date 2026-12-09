@@ -540,10 +540,10 @@ async function syncPrograms(name, pin, prevPids, newPids, oldName){
   for (var j = 0; j < todo.length; j++) {
     var a = todo[j], fresh = has(added, a.key);
     try {
-      if (a.kind === "external") { var e2 = await extDo(a, "add", name, pin); if (e2.line && (fresh || !/already had/.test(e2.line))) lines.push(e2.line); }
+      if (a.kind === "external") { var e2 = await extDo(a, "add", name, pin); if (e2.line && (fresh || !/already ha[ds]/.test(e2.line))) lines.push(e2.line); }
       else if (a.kind !== "portal") {
         var r2 = await rpc("dash_student_add", { p_pass: adminPass, p_program: a.key, p_name: name, p_pin: pin || null });
-        if (fresh || !/already had/.test(r2.message)) lines.push(r2.message);
+        if (fresh || !/already ha[ds]/.test(r2.message)) lines.push(r2.message);
       }
     } catch (err) {
       if (!fresh && /already in/.test(err.message)) continue;

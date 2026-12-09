@@ -1,5 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.1, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.2, Dec 2026).
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
+-- 1.2: Lock & Launch shares The Workshop's sign-in; codes there are saved the way The Workshop's own sign-in expects.
 -- Paste this whole file into Supabase (SCHOOL project) > SQL Editor > New query, then press Run.
 -- Safe to run again. Adds functions that start with dash_ and _dm_. It does not change any program's
 -- own functions or delete anything when it runs. It only adds and removes students when you use the
@@ -27,7 +28,7 @@ returns table(key text, label text, kind text, src text, url_like text, name_lik
 language sql immutable as $$
   values
     ('workshop',         'The Workshop',     'sp',       'workshop',      '%/workshop%',         '%workshop%'),
-    ('lockandlaunch',    'Lock & Launch',    'sp',       'lockandlaunch', '%lockandlaunch%',     'lock%launch%'),
+    ('lockandlaunch',    'Lock & Launch',    'sp',       'workshop',      '%lockandlaunch%',     'lock%launch%'),
     ('compound',         'Compound',         'portal',   'finance_',      '%/compound%',         'compound%'),
     ('margin',           'Margin',           'portal',   'margin_',       '%/margin%',           'margin%'),
     ('encore',           'Apex Racer',       'portal',   'stage_',        '%/encore%',           'apex%'),
@@ -199,6 +200,67 @@ begin
   end;
 end $$;
 
+-- The Workshop's code format: read it from its own sign-in function and try each way it could be stored.
+create or replace function public._dm_sp_hash_exprs() returns text[]
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare d text; m text[]; out text[] := '{}';
+begin
+  select pg_get_functiondef(p.oid) into d from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.proname = 'sch_student_login' limit 1;
+  if d is null then return out; end if;
+  for m in select regexp_matches(d, '(encode\s*\(\s*(?:extensions\.|public\.)?(?:digest|hmac)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\)\s*,\s*''[a-z0-9]+''\s*\))', 'gi') loop
+    out := out || m[1];
+  end loop;
+  for m in select regexp_matches(d, '(md5\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))', 'gi') loop
+    out := out || m[1];
+  end loop;
+  return out;
+end $$;
+
+-- every value a code could be stored as, for this student ($1 pin, $2 typed name, $3 username, $4 id, $5 display name)
+create or replace function public._dm_sp_pin_values(pin text, typed text, uname text, sid text, dname text) returns text[]
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare e text; x text; v text; out text[] := '{}';
+begin
+  foreach e in array public._dm_sp_hash_exprs() loop
+    x := regexp_replace(e, '\mp_pin\M', '$1', 'gi');
+    x := regexp_replace(x, '\mp_username\M', '$2', 'gi');
+    x := regexp_replace(x, '\m[a-z_][a-z0-9_]*\.username\M', '$3', 'gi');
+    x := regexp_replace(x, '\m[a-z_][a-z0-9_]*\.id\M', '$4', 'gi');
+    x := regexp_replace(x, '\m[a-z_][a-z0-9_]*\.display_name\M', '$5', 'gi');
+    begin
+      execute 'select (' || x || ')::text' into v using pin, typed, uname, sid, dname;
+      if v is not null and not (v = any(out)) then out := out || v; end if;
+    exception when others then null;
+    end;
+  end loop;
+  out := out || array[crypt(pin, gen_salt('bf')), encode(digest(pin, 'sha256'), 'hex'), pin, md5(pin)];
+  return out;
+end $$;
+
+-- a new code is a fresh start: clear failed tries and lock-outs on a Workshop account
+create or replace function public._dm_sp_unlock(sid text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare a record;
+begin
+  for a in select att.attname::text as nm, format_type(att.atttypid, att.atttypmod) as ty
+             from pg_attribute att where att.attrelid = to_regclass('sp.students') and att.attnum > 0 and not att.attisdropped
+              and att.attname ~* '(fail|attempt|lock)' loop
+    begin
+      if a.ty in ('integer', 'smallint', 'bigint') then execute format('update sp.students set %I = 0 where id::text = $1', a.nm) using sid;
+      elsif a.ty = 'boolean' then execute format('update sp.students set %I = false where id::text = $1', a.nm) using sid;
+      elsif a.ty like 'timestamp%' then execute format('update sp.students set %I = null where id::text = $1', a.nm) using sid;
+      end if;
+    exception when others then null;
+    end;
+  end loop;
+end $$;
+
+-- the other program on the same Workshop sign-in
+create or replace function public._dm_sp_sibling(k text) returns text language sql immutable as $$
+  select case k when 'workshop' then 'lockandlaunch' else 'workshop' end
+$$;
+
 -- How The Workshop / Lock & Launch record who is in which program
 create or replace function public._dm_sp_enroll_table() returns text language sql stable as $$
   select c.relname::text from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -286,8 +348,13 @@ begin
     if et is not null then q := q || format(' or exists (select 1 from sp.%I e where e.student_id::text = s.id::text and e.program = $1)', et); end if;
     if ec is not null then q := q || format(' or $1 = any(s.%I)', ec); end if;
     if public._dm_tbl('sp', 'progress') then q := q || ' or exists (select 1 from sp.progress p where p.student_id::text = s.id::text and p.program = $1)'; end if;
+    -- Lock & Launch: students with its portal button. The Workshop: everyone else on the shared list,
+    -- except students who only have the Lock & Launch button.
+    q := 'select * from (' || q || ') y where ' || case when k = 'lockandlaunch'
+      then 'exists (select 1 from public.portal_students ps where public._dm_norm(ps.name) = public._dm_norm(y.name) and coalesce(ps.programs, ''{}''::uuid[]) && $2)'
+      else 'not exists (select 1 from public.portal_students ps where public._dm_norm(ps.name) = public._dm_norm(y.name) and coalesce(ps.programs, ''{}''::uuid[]) && $3 and not (coalesce(ps.programs, ''{}''::uuid[]) && $2))' end;
     execute format('select coalesce(jsonb_agg(jsonb_build_object(''id'', id, ''name'', name, ''login'', login) order by lower(name)), ''[]''::jsonb) from (%s) x', q)
-      into res using k;
+      into res using r.src, public._dm_pids(k), public._dm_pids(public._dm_sp_sibling(k));
   elsif r.kind = 'ela' then
     select coalesce(jsonb_agg(jsonb_build_object('id', id::text, 'name', coalesce(display_name, username), 'login', username)
            order by lower(coalesce(display_name, username))), '[]'::jsonb) into res from public.ela_students;
@@ -370,41 +437,41 @@ begin
       if et is not null then
         execute format('insert into sp.%I (student_id, program) select s.id, $2 from sp.students s where s.id::text = $1
                         and not exists (select 1 from sp.%I e where e.student_id::text = $1 and e.program = $2)', et, et)
-          using sid, r.key;
+          using sid, r.src;
       end if;
       if ec is not null then
         execute format('update sp.students set %I = array_append(coalesce(%I, ''{}''), $2) where id::text = $1 and not ($2 = any(coalesce(%I, ''{}'')))', ec, ec, ec)
-          using sid, r.key;
+          using sid, r.src;
       end if;
       if et is null and ec is null and public._dm_tbl('sp', 'progress') then
-        perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.key, 'data', '{}'::jsonb), null)
-          where not exists (select 1 from sp.progress p where p.student_id::text = sid and p.program = r.key);
+        perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.src, 'data', '{}'::jsonb), null)
+          where not exists (select 1 from sp.progress p where p.student_id::text = sid and p.program = r.src);
       end if;
       perform public._dm_portal_link(r.key, nm, pin);
-      return jsonb_build_object('ok', true, 'message', nm || ' is added to ' || r.label || '. He already had an account, so he signs in the same way as before, with his same code.');
+      return jsonb_build_object('ok', true, 'message', nm || ' is added to ' || r.label
+        || '. The Workshop and Lock & Launch share one sign-in, and he already has one, so he uses the same name and code in both.');
     end if;
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     if pc is null then raise exception 'Could not find where The Workshop keeps codes.'; end if;
     logins := array[lower(nm), public._dm_login_base(nm), lower(replace(nm, ' ', '_')), lower(replace(nm, ' ', '.'))];
-    hows := case when pc = 'pin_hash' then array['bf', 'sha256', 'plain'] else array['plain', 'bf', 'sha256'] end;
     <<outer>>
     foreach login in array logins loop
       if exists (select 1 from sp.students s where lower(s.username) = login) then continue; end if;
-      foreach how in array hows loop
+      foreach how in array public._dm_sp_pin_values(pin, nm, login, null, nm) loop
         begin
-          v := jsonb_build_object('username', login, 'display_name', nm, pc, public._dm_pin_value(how, pin, login));
+          v := jsonb_build_object('username', login, 'display_name', nm, pc, how);
           if public._dm_col('sp', 'students', 'name') then v := v || jsonb_build_object('name', nm); end if;
-          if ec is not null then v := v || jsonb_build_object(ec, '{' || r.key || '}'); end if;
+          if ec is not null then v := v || jsonb_build_object(ec, '{' || r.src || '}'); end if;
           sid := public._dm_insert('sp', 'students', v, 'id');
           if et is not null then
-            perform public._dm_insert('sp', et, jsonb_build_object('student_id', sid, 'program', r.key), null);
+            perform public._dm_insert('sp', et, jsonb_build_object('student_id', sid, 'program', r.src), null);
           end if;
-          res := public._dm_sp_result(r.key, nm, pin);
+          res := public._dm_sp_result(r.src, nm, pin);
           if res = 'not_enrolled' and public._dm_tbl('sp', 'progress') then
-            perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.key, 'data', '{}'::jsonb), null);
-            res := public._dm_sp_result(r.key, nm, pin);
+            perform public._dm_insert('sp', 'progress', jsonb_build_object('student_id', sid, 'program', r.src, 'data', '{}'::jsonb), null);
+            res := public._dm_sp_result(r.src, nm, pin);
           end if;
-          if res <> 'ok' then raise exception 'retry'; end if;
+          if res <> 'ok' then note := 'sign-in check said: ' || coalesce(res, '?'); raise exception 'retry'; end if;
           ok := true;
         exception when others then
           if sqlerrm <> 'retry' then note := sqlerrm; end if;
@@ -419,7 +486,8 @@ begin
     perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t in ('sessions', 'events')), 'student_id', sid);
     perform public._dm_portal_link(r.key, nm, pin);
     return jsonb_build_object('ok', true, 'login', nm,
-      'message', nm || ' is added to ' || r.label || '. He signs in with his name, ' || nm || ', and the code ' || pin || '.');
+      'message', nm || ' is added to ' || r.label || '. He signs in with his name, ' || nm || ', and the code ' || pin
+        || ' (the same sign-in works for The Workshop and Lock & Launch).');
   end if;
 
   ------------------------------------------------ Folio / Investor Academy
@@ -524,25 +592,18 @@ begin
   if r.kind = 'sp' then
     select coalesce(nullif(display_name, ''), username) into nm from sp.students where id::text = p_id;
     if nm is null then raise exception 'That student is not on the list.'; end if;
-    et := public._dm_sp_enroll_table(); ec := public._dm_sp_enroll_col();
-    if et is not null then
-      execute format('delete from sp.%I where student_id::text = $1 and program = $2', et) using p_id, r.key;
-      execute format('select exists (select 1 from sp.%I where student_id::text = $1)', et) into still using p_id;
-    end if;
-    if ec is not null then
-      execute format('update sp.students set %I = array_remove(%I, $2) where id::text = $1', ec, ec) using p_id, r.key;
-      execute format('select coalesce(cardinality(%I), 0) > 0 from sp.students where id::text = $1', ec) into still using p_id;
-    end if;
-    perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id, r.key);
-    if not still and public._dm_tbl('sp', 'progress') then
-      select exists (select 1 from sp.progress where student_id::text = p_id) into still;
-    end if;
-    if not still then   -- in neither program any more: delete the account
-      perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id);
-      delete from sp.students where id::text = p_id;
-    end if;
     perform public._dm_portal_unlink(r.key, nm);
-    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '.');
+    -- The Workshop and Lock & Launch share one account. Keep it while he still has the other program's button.
+    select exists (select 1 from public.portal_students ps where public._dm_norm(ps.name) = public._dm_norm(nm)
+                    and coalesce(ps.programs, '{}'::uuid[]) && public._dm_pids(public._dm_sp_sibling(r.key))) into still;
+    if still then
+      return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '. He keeps his '
+        || case when r.key = 'workshop' then 'Lock & Launch' else 'Workshop' end || ' button, so his shared account and saved work stay.');
+    end if;
+    perform public._dm_purge('sp', array(select t from public._dm_tables('sp', '', 'student_id') t where t <> 'students'), 'student_id', p_id);
+    delete from sp.students where id::text = p_id;
+    return jsonb_build_object('ok', true, 'message', nm || ' is removed from ' || r.label || '. (This also removes him from '
+      || case when r.key = 'workshop' then 'Lock & Launch' else 'The Workshop' end || ', which shares the same sign-in.)');
   end if;
 
   if r.kind = 'ela' then
@@ -666,6 +727,36 @@ begin
     if r.kind = 'sp' and r.key = 'lockandlaunch' then continue; end if;   -- same list as The Workshop
     x := public._dm_find(r.key, p_name);
     if x is null then continue; end if;
+    if r.kind = 'sp' then
+      pc := public._dm_pin_col('sp', 'students');
+      ok := false; res := 'no code column';
+      if pc is not null then
+        snap := public._dm_snap('sp', array['events', 'sessions'], 'student_id', x);
+        declare un text; dn text; cand text; typed text;
+        begin
+          select s.username, s.display_name into un, dn from sp.students s where s.id::text = x;
+          <<tries>>
+          foreach cand in array public._dm_sp_pin_values(p_pin, un, un, x, dn) loop
+            begin
+              execute format('update sp.students set %I = $2 where id::text = $1', pc) using x, cand;
+              perform public._dm_sp_unlock(x);
+              foreach typed in array array_remove(array[un, dn], null) loop
+                res := public._dm_sp_result(r.src, typed, p_pin);
+                if res in ('ok', 'not_enrolled') then ok := true; exit; end if;
+              end loop;
+              if not ok then raise exception 'retry'; end if;
+            exception when others then
+              if sqlerrm <> 'retry' then res := sqlerrm; end if;
+            end;
+            exit tries when ok;
+          end loop;
+        end;
+        perform public._dm_unsnap('sp', snap, 'student_id', x);
+      end if;
+      if ok then done := done || 'The Workshop / Lock & Launch'::text;
+      else bad := bad || ('The Workshop / Lock & Launch (sign-in check said: ' || coalesce(res, '?') || ')'); end if;
+      continue;
+    end if;
     sch := case when r.kind = 'sp' then 'sp' else 'public' end;
     tbl := case r.kind when 'sp' then 'students' else r.src || 'students' end;
     keycol := case when r.kind in ('ia2', 'ms') then 'username' else 'id' end;
@@ -708,6 +799,16 @@ begin
     end if;
   end loop;
   return jsonb_build_object('ok', true, 'done', to_jsonb(done), 'failed', to_jsonb(bad));
+end $$;
+
+------------------------------------------------------------------------------------------------
+-- 5c. Clean-up: version 1.0/1.1 wrongly used "lockandlaunch" as a program name in the Workshop's tables
+------------------------------------------------------------------------------------------------
+do $$ declare et text := public._dm_sp_enroll_table(); ec text := public._dm_sp_enroll_col(); begin
+  if et is not null then execute format('delete from sp.%I where program = ''lockandlaunch''', et); end if;
+  if ec is not null then execute format('update sp.students set %I = array_remove(%I, ''lockandlaunch'')', ec, ec); end if;
+  if public._dm_tbl('sp', 'progress') then delete from sp.progress where program = 'lockandlaunch' and data = '{}'::jsonb; end if;
+exception when others then null;
 end $$;
 
 ------------------------------------------------------------------------------------------------
