@@ -31,6 +31,7 @@ window.CONFIG = {
 <script src="arena.js"></script>
 <script src="restore.js"></script>
 <script src="quality.js"></script>
+<script src="pro.js"></script>
 <style>
 :root{--ink:#16302b;--paper:#f7f3ea;--card:#fffdf7;--line:#e2dccd;--muted:#6b6f66;--accent:#1f7a5a;--gold:#c99a2e;--red:#b4432f;--green:#1f7a4d;
  --fd:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;--fb:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif}
@@ -242,16 +243,19 @@ async function doLogin(){const u=$("#lu").value.trim().toLowerCase(),p=$("#lp").
   save();page="home";startApp();}catch(e){showLogin("That username or PIN didn't work. Try again or ask your teacher.");}}
 
 /* ---------- App shell ---------- */
+const NAV_PRO=[["pro","🏦 Desk"],["pmap","🗺️ Career"],["pdaily","☕ Daily"],["psprint","⏱️ Sprint"],["portfolio","Portfolio"],["library","Library"],["academy","📘 Part 1"]];
+const PRO_PAGES=["pro","pmap","pmis","pdaily","psprint"];
+const navItems=()=>S.mode==="academy"?[["pro","🏦 Investor Pro"]].concat(NAV):NAV_PRO;
 const NAV=[["home","Home"],["learn","Lesson"],["library","Library"],["analyst","🧠 Analyst"],["explore","🧭 Explore"],["arena","🎮 Challenges"],["portfolio","Portfolio"],["predict","Predictions"],["journal","Journal"],["me","Me"]];
 function startApp(){document.body.classList.toggle("big",!!S.settings.big);document.documentElement.style.setProperty("--accent",S.profile.color);
- $("#helpBtn").classList.remove("hidden");
- $("#app").innerHTML=`<div id="top"><div class="brand">📈 Investor Academy</div><nav id="nav"></nav><div id="who"></div></div><div id="main"></div>`;render();if(!S.seenRules2)showRulesTour();else if(window.IA_RESTORE&&S.restoreSeen!==IA_RESTORE.version&&S.started&&S.started<"2026-12-07")showRestoreIntro();else if(window.IA_WHATS_NEW&&S.seenNew!==IA_WHATS_NEW.version)showWhatsNew();}
-function renderTop(){$("#nav").innerHTML=NAV.map(([k,l])=>`<a href="#" class="${page===k?"on":""}" onclick="go('${k}');return false">${l}</a>`).join("");
+ $("#helpBtn").classList.remove("hidden");if(S.mode!=="academy"&&page==="home")page="pro";
+ $("#app").innerHTML=`<div id="top"><div class="brand">📈 Investor Academy</div><nav id="nav"></nav><div id="who"></div></div><div id="main"></div>`;render();if(S.mode!=="academy"&&!(S.pro&&S.pro.intro))showProIntro();else if(!S.seenRules2)showRulesTour();else if(window.IA_RESTORE&&S.restoreSeen!==IA_RESTORE.version&&S.started&&S.started<"2026-12-07")showRestoreIntro();else if(window.IA_WHATS_NEW&&S.seenNew!==IA_WHATS_NEW.version)showWhatsNew();}
+function renderTop(){document.body.classList.toggle("pro",S.mode!=="academy");const br=document.querySelector("#top .brand");if(br)br.textContent=S.mode==="academy"?"📈 Investor Academy":"🏦 Investor Pro";$("#nav").innerHTML=navItems().map(([k,l])=>`<a href="#" class="${page===k?"on":""}" onclick="go('${k}');return false">${l}</a>`).join("");
  const r=rankOf(S.xp),lo=RANK_XP[r],hi=RANK_XP[r+1]||S.xp,pr=hi>lo?(S.xp-lo)/(hi-lo):1;
  $("#who").innerHTML=`<span class="av">${S.profile.avatar}</span><div><div><b>${esc(S.profile.name)}</b> · 🔥${streak()}</div><div class="rk" style="font-size:.78rem;color:#cfd8cf">Lv ${r+1} ${RANKS[r]} · ${S.xp} XP</div></div><div class="xpbar"><i style="width:${Math.round(pr*100)}%"></i></div><span id="saveInd"></span><button class="small ghost" style="color:#f3eedf" onclick="logout()">Sign out</button>`;}
-function render(){if(!S)return;checkBadges();renderTop();const m=$("#main");
- ({home:pHome,learn:pLearn,library:pLibrary,company:pCompany,research:pResearch,portfolio:pPortfolio,trade:pTrade,predict:pPredict,journal:pJournal,me:pMe,analyst:pAnalyst,alesson:pALesson,mystery:pMystery,terminal:pTerminal,explore:pExplore,xitem:pXItem,arena:pArena,restore:pRestore}[page]||pHome)(m);}
-async function logout(goodbye){let ok=false;for(let i=0;i<3&&!ok;i++)ok=await flush();clearTimeout(saveT);if(ok){try{localStorage.removeItem("ia2_"+U.u)}catch(e){}}const wd=det().wd;S=null;U=null;banner("");
+function render(){if(!S)return;if(page==="academy"){S.mode="academy";page="home";save();}else if(PRO_PAGES.includes(page)&&S.mode==="academy"){S.mode="pro";save();}checkBadges();renderTop();const m=$("#main");
+ ({home:pHome,learn:pLearn,library:pLibrary,company:pCompany,research:pResearch,portfolio:pPortfolio,trade:pTrade,predict:pPredict,journal:pJournal,me:pMe,analyst:pAnalyst,alesson:pALesson,mystery:pMystery,terminal:pTerminal,explore:pExplore,xitem:pXItem,arena:pArena,restore:pRestore,pro:pPro,pmap:pPMap,pmis:pPMis,pdaily:pPDaily,psprint:pPSprint}[page]||pHome)(m);}
+async function logout(goodbye){document.body.classList.remove("pro");let ok=false;for(let i=0;i<3&&!ok;i++)ok=await flush();clearTimeout(saveT);if(ok){try{localStorage.removeItem("ia2_"+U.u)}catch(e){}}const wd=det().wd;S=null;U=null;banner("");
  if(goodbye){$("#helpBtn").classList.add("hidden");const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
   $("#app").innerHTML=`<div class="center"><div class="card login" style="max-width:520px;text-align:center"><div style="font-size:3rem">🏆</div><h1>Great work today!</h1><p style="font-size:1.15rem">${wd===4?"See you next week.":"See you tomorrow."}<br>Time for your next class.</p><div class="fb ok">💡 ${esc(tip)}</div></div></div>`;}
  else showLogin();}
@@ -607,7 +611,7 @@ function teacherDetail(s){const d=s.data||{},x=sumStudent(d);
  ${teacherLab(d)}
  <h3>Predictions</h3>${(d.predictions||[]).map(p=>`<p style="margin:.2em 0">${p.d}: ${p.a} vs ${p.b}, picked ${p.pick}${p.result?` → ${p.result.win===p.pick?"right":"wrong"}`:""}. <i>${esc(p.reason)}</i>${p.refl?` <br>Reflection: ${esc(p.refl)}`:""}</p>`).join("")||'<p class="muted">None.</p>'}
  <h3>Attendance</h3><p class="muted">${(d.attendance||[]).join(", ")||"—"}</p></div></div>
- ${teacherAnalyst(d)}${typeof teacherProj==="function"?teacherProj(d):""}${typeof teacherArena==="function"?teacherArena(d):""}${typeof teacherRestore==="function"?teacherRestore(d):""}${teacherExplore(d)}
+ ${teacherAnalyst(d)}${typeof teacherProj==="function"?teacherProj(d):""}${typeof teacherArena==="function"?teacherArena(d):""}${typeof teacherPro==="function"?teacherPro(d):""}${typeof teacherRestore==="function"?teacherRestore(d):""}${teacherExplore(d)}
  <div class="card" style="margin-top:12px"><h3>Writing (reviews, journals, reflections)</h3>${writing||'<p class="muted">None yet.</p>'}${(d.notes||[]).map(n=>`<p><i>Note ${n.d}:</i> ${esc(n.x)}</p>`).join("")}</div>
  <div class="card" style="margin-top:12px"><h3>Research</h3>${res}</div>`;}
 
