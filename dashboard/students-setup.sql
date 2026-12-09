@@ -923,13 +923,18 @@ begin
   execute format($f$
     create or replace function public.sch_student_login(p_username text, p_pin text, p_program text, p_app text) returns %s
     language plpgsql security definer set search_path = public, extensions as $b$
-    declare nm text;
+    declare nm text; sid uuid;
     begin
       if p_app in ('workshop', 'lockandlaunch') then
-        select coalesce(nullif(display_name, ''), username) into nm from sp.students
+        select id, coalesce(nullif(display_name, ''), username) into sid, nm from sp.students
          where lower(username) = lower(trim(p_username)) or public._dm_norm(display_name) = public._dm_norm(p_username) limit 1;
         if nm is not null and not public._dm_gate_ok(p_app, nm) then
           return %s_build_object('ok', false, 'error', 'not_enrolled');
+        end if;
+        -- ticked on the portal: make sure his account lists this program, so the older check lets him in
+        if sid is not null and coalesce(p_program, '') <> '' then
+          update sp.students set programs = array_append(programs, p_program)
+           where id = sid and not (p_program = any (coalesce(programs, '{}')));
         end if;
       end if;
       return public.sch_student_login(p_username, p_pin, p_program);
