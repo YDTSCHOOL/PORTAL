@@ -1,5 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.5, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.6, Dec 2026).
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
+-- 1.6: unticking a program pauses it (no access, saved work kept); Folio, Investor Academy, Math Studio check ticks too.
 -- 1.5: The Workshop is retired; Lock & Launch is the program (it uses the Workshop's sign-in and saved work).
 -- 1.4: codes for The Workshop / Lock & Launch use its own salted format (sp.hash).
 -- 1.3: every program lets a student in only if his box is ticked on the portal.
@@ -96,6 +97,16 @@ begin
     else true end;
 end $$;
 
+-- paused: the student is on the portal list but this program's box isn't ticked (his account and work are kept)
+create or replace function public._dm_paused(k text, nm text) returns boolean
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare pids uuid[] := public._dm_pids(k);
+begin
+  if cardinality(pids) = 0 then return false; end if;
+  return exists (select 1 from public.portal_students ps
+                  where public._dm_norm(ps.name) = public._dm_norm(nm) and not (coalesce(ps.programs, '{}'::uuid[]) && pids));
+end $$;
+
 -- sign-in names for programs that have their own list: letters and numbers only
 create or replace function public._dm_login_base(nm text) returns text language sql immutable as $$
   select case when length(x) >= 3 then x else rpad(x, 3, '1') end
@@ -176,10 +187,14 @@ begin
   begin
     if kind = 'sp' then
       execute 'select public.sch_student_login(p_username => $1, p_pin => $2, p_program => $3)::text' into txt using login, pin, k;
-    elsif kind = 'ela' then
-      execute 'select public.ela_sign_in(p_username => $1, p_pin => $2, p_device => $3)::text' into txt using login, pin, 'dashboard check';
+    elsif kind = 'ela' then   -- the program's own sign-in (behind the tick check, if that's installed)
+      execute format('select public.%I(p_username => $1, p_pin => $2, p_device => $3)::text',
+                     case when to_regprocedure('public._gate_ela_sign_in(text,text,text)') is not null then '_gate_ela_sign_in' else 'ela_sign_in' end)
+        into txt using login, pin, 'dashboard check';
     elsif kind = 'ia2' then
-      execute 'select public.ia2_login(u => $1, p => $2)::text' into txt using login, pin;
+      execute format('select public.%I(u => $1, p => $2)::text',
+                     case when to_regprocedure('public._gate_ia2_login(text,text)') is not null then '_gate_ia2_login' else 'ia2_login' end)
+        into txt using login, pin;
     else
       return true;
     end if;
@@ -357,20 +372,20 @@ begin
     if public._dm_tbl('sp', 'progress') then q := q || ' or exists (select 1 from sp.progress p where p.student_id::text = s.id::text and p.program = $1)'; end if;
     -- Lock & Launch: students with its portal button. The Workshop: everyone else on the shared list,
     -- except students who only have the Lock & Launch button.
-    q := 'select * from (' || q || ') y where ' || case when k = 'lockandlaunch'
-      then 'exists (select 1 from public.portal_students ps where public._dm_norm(ps.name) = public._dm_norm(y.name) and coalesce(ps.programs, ''{}''::uuid[]) && $2)'
-      else 'not exists (select 1 from public.portal_students ps where public._dm_norm(ps.name) = public._dm_norm(y.name) and coalesce(ps.programs, ''{}''::uuid[]) && $3 and not (coalesce(ps.programs, ''{}''::uuid[]) && $2))' end;
+    q := 'select * from (' || q || ') y where not public._dm_paused($2, y.name)';
     execute format('select coalesce(jsonb_agg(jsonb_build_object(''id'', id, ''name'', name, ''login'', login) order by lower(name)), ''[]''::jsonb) from (%s) x', q)
-      into res using r.src, public._dm_pids(k), public._dm_pids(public._dm_sp_sibling(k));
+      into res using r.src, k;
   elsif r.kind = 'ela' then
     select coalesce(jsonb_agg(jsonb_build_object('id', id::text, 'name', coalesce(display_name, username), 'login', username)
-           order by lower(coalesce(display_name, username))), '[]'::jsonb) into res from public.ela_students;
+           order by lower(coalesce(display_name, username))), '[]'::jsonb) into res from public.ela_students
+     where not public._dm_paused(k, coalesce(display_name, username));
   elsif r.kind = 'ia2' then
     select coalesce(jsonb_agg(jsonb_build_object('id', username, 'name', coalesce(nullif(display_name, ''), username), 'login', username)
-           order by lower(coalesce(nullif(display_name, ''), username))), '[]'::jsonb) into res from public.ia2_students;
+           order by lower(coalesce(nullif(display_name, ''), username))), '[]'::jsonb) into res from public.ia2_students
+     where not public._dm_paused(k, coalesce(nullif(display_name, ''), username));
   elsif r.kind = 'ms' then
     select coalesce(jsonb_agg(jsonb_build_object('id', username, 'name', name, 'login', username) order by lower(name)), '[]'::jsonb)
-      into res from public.ms_students;
+      into res from public.ms_students where not public._dm_paused(k, name);
   end if;
   return coalesce(res, '[]'::jsonb);
 end $$;
@@ -382,7 +397,8 @@ begin
   perform public._dm_admin(p_pass);
   for r in select * from public._dm_programs() loop
     if r.kind = 'external' then
-      out := out || jsonb_build_array(jsonb_build_object('key', r.key, 'label', r.label, 'kind', r.kind, 'buttons', cardinality(public._dm_pids(r.key))));
+      out := out || jsonb_build_array(jsonb_build_object('key', r.key, 'label', r.label, 'kind', r.kind, 'buttons', cardinality(public._dm_pids(r.key)),
+        'paused', (select coalesce(jsonb_agg(ps.name), '[]'::jsonb) from public.portal_students ps where public._dm_paused(r.key, ps.name))));
       continue;
     end if;
     if not public._dm_installed(r.key) then continue; end if;
@@ -456,7 +472,7 @@ begin
       end if;
       perform public._dm_portal_link(r.key, nm, pin);
       return jsonb_build_object('ok', true, 'message', nm || ' is added to ' || r.label
-        || '. He already had an account from The Workshop, so he signs in with the same name and code, and keeps his saved work.');
+        || '. He already had an account there, so he''s back in with his saved work and his same name and code.');
     end if;
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     if pc is null then raise exception 'Could not find where The Workshop keeps codes.'; end if;
@@ -501,12 +517,10 @@ begin
 
   ------------------------------------------------ Folio / Investor Academy
   if r.kind in ('ela', 'ia2') then
-    if r.kind = 'ela' then
-      if exists (select 1 from public.ela_students where public._dm_norm(display_name) = public._dm_norm(nm)) then
-        raise exception '% is already in Folio.', nm; end if;
-    else
-      if exists (select 1 from public.ia2_students where public._dm_norm(coalesce(display_name, username)) = public._dm_norm(nm)) then
-        raise exception '% is already in Investor Academy.', nm; end if;
+    if public._dm_find(r.key, nm) is not null then
+      perform public._dm_portal_link(r.key, nm, pin);
+      return jsonb_build_object('ok', true, 'message', nm || ' already had an account in ' || r.label
+        || ', so he''s back in with his saved work and his same sign-in.');
     end if;
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     base := public._dm_login_base(nm); login := null;
@@ -553,8 +567,10 @@ begin
 
   ------------------------------------------------ Math Studio
   if r.kind = 'ms' then
-    if exists (select 1 from public.ms_students where public._dm_norm(name) = public._dm_norm(nm)) then
-      raise exception '% is already in Math Studio.', nm; end if;
+    if public._dm_find(r.key, nm) is not null then
+      perform public._dm_portal_link(r.key, nm, pin);
+      return jsonb_build_object('ok', true, 'message', nm || ' already had an account in Math Studio, so he''s back in with his saved work and his same sign-in.');
+    end if;
     if pin is null then raise exception 'Type a 4-number code for %.', nm; end if;
     base := lower(regexp_replace(nm, '[^A-Za-z0-9]', '', 'g'));
     if base = '' then raise exception 'Type a name with letters.'; end if;
@@ -682,7 +698,9 @@ begin
   perform public._dm_admin(p_pass);
   select * into r from public._dm_programs() p where p.key = p_program;
   if not found or r.kind = 'external' then return jsonb_build_object('ok', true, 'found', false); end if;
-  if r.kind = 'portal' and not p_all then return jsonb_build_object('ok', true, 'found', false); end if;
+  if not p_all then   -- just take the tick away; his account and work stay
+    return public.dash_student_pause(p_pass, p_program, p_name) || jsonb_build_object('found', false);
+  end if;
   x := public._dm_find(p_program, p_name);
   if x is null then return jsonb_build_object('ok', true, 'found', false); end if;
   if r.kind = 'portal' then
@@ -690,6 +708,30 @@ begin
     return jsonb_build_object('ok', true, 'found', true);
   end if;
   return public.dash_student_remove(p_pass, p_program, x) || jsonb_build_object('found', true);
+end $$;
+
+-- Take a student out of one program WITHOUT deleting anything: untick the program on the portal.
+-- Every program's sign-in checks the tick, so he can't get in; tick him again and he's back with his work.
+-- (A student who isn't on the portal list yet is put on it, with a random code and no ticks, so the check applies.)
+create or replace function public.dash_student_pause(p_pass text, p_program text, p_name text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare r record; nm text := regexp_replace(trim(coalesce(p_name, '')), '\s+', ' ', 'g'); pids uuid[];
+begin
+  perform public._dm_admin(p_pass);
+  select * into r from public._dm_programs() p where p.key = p_program;
+  if not found then raise exception 'Unknown program.'; end if;
+  if nm = '' then raise exception 'Choose a student.'; end if;
+  pids := public._dm_pids(r.key);
+  if cardinality(pids) = 0 then
+    raise exception '% has no button on the portal, so access can''t be turned off by unticking. Add its button on the portal''s Programs tab first.', r.label;
+  end if;
+  if not exists (select 1 from public.portal_students where public._dm_norm(name) = public._dm_norm(nm)) then
+    insert into public.portal_students(id, name, pin_hash, programs, fails)
+      values (gen_random_uuid(), nm, crypt(encode(gen_random_bytes(12), 'hex'), gen_salt('bf')), '{}'::uuid[], 0);
+  end if;
+  perform public._dm_portal_unlink(r.key, nm);
+  return jsonb_build_object('ok', true, 'message', nm || ' is taken out of ' || r.label
+    || '. His saved work is kept: add him back any time and he picks up where he left off.');
 end $$;
 
 -- remember which rows a student already has, so a sign-in check can be undone afterwards
@@ -895,12 +937,94 @@ begin
   grant execute on function public.sch_student_login(text, text, text, text) to anon, authenticated;
 end $gate2$;
 
+-- Folio, Investor Academy and Math Studio: their sign-ins check the tick too.
+do $gate3$
+declare f regprocedure; rt text;
+begin
+  -- Folio: ela_sign_in(p_username, p_pin, p_device)
+  f := to_regprocedure('public.ela_sign_in(text,text,text)');
+  if f is not null and (select proargnames from pg_proc where oid = f) = array['p_username', 'p_pin', 'p_device'] then
+    if coalesce(obj_description(f, 'pg_proc'), '') <> 'dash tick check' then
+      drop function if exists public._gate_ela_sign_in(text, text, text);
+      alter function public.ela_sign_in(text, text, text) rename to _gate_ela_sign_in;
+      revoke all on function public._gate_ela_sign_in(text, text, text) from public, anon, authenticated;
+    end if;
+    select format_type(prorettype, null) into rt from pg_proc where oid = to_regprocedure('public._gate_ela_sign_in(text,text,text)');
+    if rt in ('json', 'jsonb') then
+      execute format($f$
+        create or replace function public.ela_sign_in(p_username text, p_pin text, p_device text) returns %s
+        language plpgsql security definer set search_path = public, extensions as $b$
+        declare nm text;
+        begin
+          select coalesce(display_name, username) into nm from public.ela_students where lower(username) = lower(trim(p_username)) limit 1;
+          if nm is not null and public._dm_paused('folio', nm) then
+            return %s_build_object('ok', false, 'error', 'This program isn’t turned on for you. Ask your teacher.');
+          end if;
+          return public._gate_ela_sign_in(p_username, p_pin, p_device);
+        end $b$ $f$, rt, rt);
+      comment on function public.ela_sign_in(text, text, text) is 'dash tick check';
+      grant execute on function public.ela_sign_in(text, text, text) to anon, authenticated;
+    end if;
+  end if;
+
+  -- Investor Academy: ia2_login(u, p)
+  f := to_regprocedure('public.ia2_login(text,text)');
+  if f is not null and (select proargnames from pg_proc where oid = f) = array['u', 'p'] then
+    if coalesce(obj_description(f, 'pg_proc'), '') <> 'dash tick check' then
+      drop function if exists public._gate_ia2_login(text, text);
+      alter function public.ia2_login(text, text) rename to _gate_ia2_login;
+      revoke all on function public._gate_ia2_login(text, text) from public, anon, authenticated;
+    end if;
+    select format_type(prorettype, null) into rt from pg_proc where oid = to_regprocedure('public._gate_ia2_login(text,text)');
+    execute format($f$
+      create or replace function public.ia2_login(u text, p text) returns %s
+      language plpgsql security definer set search_path = public, extensions as $b$
+      declare nm text;
+      begin
+        select coalesce(nullif(display_name, ''), username) into nm from public.ia2_students where username = lower(trim(u)) limit 1;
+        if nm is not null and public._dm_paused('investor-academy', nm) then
+          raise exception 'This program isn’t turned on for you. Ask your teacher.';
+        end if;
+        return public._gate_ia2_login(u, p);
+      end $b$ $f$, rt);
+    comment on function public.ia2_login(text, text) is 'dash tick check';
+    grant execute on function public.ia2_login(text, text) to anon, authenticated;
+  end if;
+
+  -- Math Studio: ms_api(p) — sign-in, and students who are still signed in
+  f := to_regprocedure('public.ms_api(jsonb)');
+  if f is not null and (select proargnames from pg_proc where oid = f) = array['p'] then
+    if coalesce(obj_description(f, 'pg_proc'), '') <> 'dash tick check' then
+      drop function if exists public._gate_ms_api(jsonb);
+      alter function public.ms_api(jsonb) rename to _gate_ms_api;
+      revoke all on function public._gate_ms_api(jsonb) from public, anon, authenticated;
+    end if;
+    create or replace function public.ms_api(p jsonb) returns jsonb
+    language plpgsql security definer set search_path = public, extensions as $b$
+    declare nm text; act text := coalesce(p->>'action', '');
+    begin
+      if act = 'signin' then
+        select name into nm from public.ms_students where username = lower(trim(coalesce(p->>'user', '')));
+      elsif act in ('me', 'sync') then
+        select st.name into nm from public.ms_students st join public.ms_sessions se on se.username = st.username
+         where se.token::text = coalesce(p->>'token', '');
+      end if;
+      if nm is not null and public._dm_paused('math-studio', nm) then
+        return jsonb_build_object('ok', false, 'signedOut', act <> 'signin', 'error', 'This program isn’t turned on for you. Ask your teacher.');
+      end if;
+      return public._gate_ms_api(p);
+    end $b$;
+    comment on function public.ms_api(jsonb) is 'dash tick check';
+    grant execute on function public.ms_api(jsonb) to anon, authenticated;
+  end if;
+end $gate3$;
+
 ------------------------------------------------------------------------------------------------
 -- 6. Who may call what
 ------------------------------------------------------------------------------------------------
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and (p.proname like '\_dm\_%' or p.proname like 'dash\_student%' or p.proname in ('dash_portal_map', 'dash_set_code')) loop
+            where n.nspname = 'public' and (p.proname like '\_dm\_%' or p.proname like 'dash\_student%' or p.proname in ('dash_portal_map', 'dash_set_code', 'dash_student_pause')) loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
   end loop;
 end $$;
@@ -910,6 +1034,7 @@ grant execute on function public.dash_student_remove(text, text, text) to anon, 
 grant execute on function public.dash_portal_map(text) to anon, authenticated;
 grant execute on function public.dash_student_remove_by_name(text, text, text, boolean) to anon, authenticated;
 grant execute on function public.dash_set_code(text, text, text) to anon, authenticated;
+grant execute on function public.dash_student_pause(text, text, text) to anon, authenticated;
 
 ------------------------------------------------------------------------------------------------
 -- 7. What was found (a small table appears below when you press Run)

@@ -242,7 +242,7 @@ async function doLogin(){const u=$("#lu").value.trim().toLowerCase(),p=$("#lp").
  try{const r=await rpc("ia2_login",{u,p});U={u,p,name:r.name};let d=r.data&&r.data.v?r.data:freshState(r.name);
   try{const loc=JSON.parse(localStorage.getItem("ia2_"+u)||"null");if(loc&&loc.savedAt>(d.savedAt||0))d=loc;}catch(e){}
   S=d;ensureLab();applyCmds(r.cmds);loginAt=det();const t=today();if(!S.attendance.includes(t)){S.attendance.push(t);award("att-"+t,10);}
-  save();page="home";startApp();}catch(e){showLogin("That username or PIN didn't work. Try again or ask your teacher.");}}
+  save();page="home";startApp();}catch(e){showLogin(/turned on/.test((e&&e.message)||"")?"This program isn’t turned on for you. Ask your teacher.":"That username or PIN didn't work. Try again or ask your teacher.");}}
 
 /* ---------- App shell ---------- */
 /* Which program this link opens: "academy" (Investor Academy only), "pro" (Investor Pro only) or "both" (switch between them).

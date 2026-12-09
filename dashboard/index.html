@@ -334,7 +334,11 @@ function loadM(){
     drawM();
   },function(e){M.progs=null;M.err=e.message;drawM()});
 }
-function studentsOf(p){ if(p.kind!=="external")return p.students||[]; var e=M.ext[p.key];return (e&&e.students)||[] }
+function nrm(n){return String(n||"").toLowerCase().replace(/\./g,"").replace(/\s+/g," ").trim()}
+// Learning Hub / Pit Crew: hide students who are paused there (on the portal, but not ticked)
+function studentsOf(p){ if(p.kind!=="external")return p.students||[]; var e=M.ext[p.key], off=(p.paused||[]).map(nrm);
+  return ((e&&e.students)||[]).filter(function(s){return off.indexOf(nrm(s.name))<0&&off.indexOf(nrm(s.login))<0}) }
+function extFind(k,name){var e=M.ext[k],n=nrm(name),l=loginName(name);return ((e&&e.students)||[]).filter(function(s){return nrm(s.name)===n||s.login===l})[0]}
 function allNames(){
   var n={}; (M.progs||[]).forEach(function(p){studentsOf(p).forEach(function(s){if(!/\btest\b/i.test(s.name))n[s.name]=1})});
   return Object.keys(n).sort(function(a,b){return a.localeCompare(b)});
@@ -367,7 +371,7 @@ function drawM(){
   else h+='<table class="slist"><thead><tr><th>Student</th><th>Signs in with</th><th></th></tr></thead><tbody>'+list.map(function(s){
       return '<tr><td><b>'+esc(s.name)+'</b></td><td class="muted">'+(s.login?esc(s.login):'his name')+' + his code</td>'+
         '<td style="text-align:right;white-space:nowrap"><button class="btn" data-code="'+esc(s.name)+'">New code</button> <button class="btn rm" data-rm="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Remove</button></td></tr>'}).join("")+'</tbody></table>';
-  h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). <b>New code</b> changes his code in every program and on the portal at once. Removing deletes his saved work in this program only.</p>';
+  h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). <b>New code</b> changes his code in every program and on the portal at once. <b>Remove</b> takes him out of this program but keeps his saved work, so if you add him back he picks up where he left off.</p>';
   pc.innerHTML=h+'</div>';
 }
 function say(m,ok){M.msg=m;M.ok=ok;var el=$("msay");if(el){el.textContent=m;el.className="say "+(ok?"ok":"bad")}}
@@ -376,6 +380,12 @@ function addStudent(p,name,pin){
   if(p.kind!=="external")return call("dash_student_add",{p_pass:pw,p_program:p.key,p_name:name,p_pin:pin}).then(function(r){return r.message});
   if(!/^\d{4}$/.test(pin))return Promise.reject(new Error("The code must be exactly 4 numbers."));
   var login=loginName(name), link=function(){return call("dash_student_add",{p_pass:pw,p_program:p.key,p_name:name,p_pin:pin}).catch(function(){})};
+  var old=extFind(p.key,name);
+  if(old){   // he already has an account (paused): give him his code back
+    return (p.key==="hub"?hubCall("hub_teacher_reset_pin",{p_pw:extPw("hub"),p_sid:old.id,p_pin:pin}):pitCall({action:"setpass",code:extPw("pitcrew"),user:old.id,pass:pin})).then(function(r){
+      if(!r||!r.ok)throw new Error(p.label+" said: "+((r&&(r.message||r.error))||"it didn't work"));
+      return link().then(function(){return name+' already had an account in '+p.label+', so he\'s back in with his saved work. He signs in with "'+old.login+'" and the code '+pin+'.'})});
+  }
   if(p.key==="hub")return hubCall("hub_teacher_create",{p_pw:extPw("hub"),p_username:login,p_name:name,p_pin:pin}).then(function(r){
     if(!r||!r.ok)throw new Error("Learning Hub said: "+((r&&(r.message||r.error))||"it didn't work"));
     return link().then(function(){return name+' is added to Learning Hub. He signs in with "'+login+'" and the code '+pin+'.'})});
@@ -383,13 +393,14 @@ function addStudent(p,name,pin){
     if(!r||!r.ok)throw new Error("Pit Crew said: "+((r&&r.error)||"it didn't work"));
     return link().then(function(){return name+' is added to Pit Crew. He signs in with "'+login+'" and the password '+pin+'.'})});
 }
+// Remove = pause: untick the program (every sign-in checks the tick). Nothing is deleted.
 function removeStudent(p,id,name){
-  if(p.kind!=="external")return call("dash_student_remove",{p_pass:pw,p_program:p.key,p_id:id});
-  var unlink=function(){return call("dash_student_remove",{p_pass:pw,p_program:p.key,p_id:name}).catch(function(){})};
-  if(p.key==="hub")return hubCall("hub_teacher_delete",{p_pw:extPw("hub"),p_sid:id}).then(function(r){
-    if(!r||!r.ok)throw new Error("Learning Hub said: "+((r&&(r.message||r.error))||"it didn't work"));return unlink()});
-  return pitCall({action:"remove",code:extPw("pitcrew"),user:id}).then(function(r){
-    if(!r||!r.ok)throw new Error("Pit Crew said: "+((r&&r.error)||"it didn't work"));return unlink()});
+  var pause=function(){return call("dash_student_pause",{p_pass:pw,p_program:p.key,p_name:name})};
+  if(p.kind!=="external")return pause();
+  // Learning Hub and Pit Crew can't see the portal's ticks, so also give the account a random code nobody knows
+  var rnd=String(Math.floor(10000000+Math.random()*89999999));
+  var lock=p.key==="hub"?hubCall("hub_teacher_reset_pin",{p_pw:extPw("hub"),p_sid:id,p_pin:rnd}):pitCall({action:"setpass",code:extPw("pitcrew"),user:id,pass:rnd});
+  return lock.then(function(r){ if(!r||!r.ok)throw new Error(p.label+" said: "+((r&&(r.message||r.error))||"it didn't work")); return pause(); });
 }
 function curProg(){return (M.progs||[]).filter(function(x){return x.key===M.sel})[0]}
 function refreshAfter(p){var w=p.kind==="external"?loadExt(p.key):null;return Promise.resolve(w).then(loadM)}
@@ -420,9 +431,9 @@ document.addEventListener("click",function(ev){
   }
   var r=ev.target.closest("[data-rm]"); if(!r)return;
   var p=curProg(), nm=r.getAttribute("data-nm"); if(!p)return;
-  if(!confirm("Remove "+nm+" from "+p.label+"?\n\nHis saved work in "+p.label+" will be deleted. This can't be undone."))return;
+  if(!confirm("Take "+nm+" out of "+p.label+"?\n\nHe won't be able to get in. His saved work is kept, so if you add him back he picks up where he left off."))return;
   r.disabled=true;
-  removeStudent(p,r.getAttribute("data-rm"),nm).then(function(){say(nm+" is removed from "+p.label+".",true);return refreshAfter(p)},
+  removeStudent(p,r.getAttribute("data-rm"),nm).then(function(){say(nm+" is taken out of "+p.label+". His saved work is kept.",true);return refreshAfter(p)},
     function(e){r.disabled=false;say(e.message,false)});
 });
 document.addEventListener("submit",function(ev){

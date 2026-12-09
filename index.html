@@ -211,6 +211,7 @@ input:focus{border-color:var(--blue);outline:none}
           </div>
           <label>Programs they can use</label>
           <div class="checks" id="fsChecks"></div>
+          <p class="hint">He can only get into the programs ticked here. Unticking pauses a program: he can't get in, but his saved work is kept, so ticking it again later lets him pick up where he left off. (Remove student deletes everything.)</p>
           <div class="row">
             <button class="btn" type="submit" id="fsSave">Add student</button>
             <button class="btn plain" type="button" id="fsCancel">Clear</button>
@@ -498,12 +499,19 @@ function extFindIn(list, name){
   var n = normName(name), l = loginName(name);
   return (list || []).filter(function(s){ return normName(s.name) === n || s.login === l; })[0];
 }
-async function extDo(m, what, name, pin){
+async function extDo(m, what, name, pin, fresh){
   var r = await ext(m.key, m.label, async function(pw){
     var L = await extList(m.key, pw); if (!L.ok) return L;
     var st = extFindIn(L.list, name), x;
     if (what === "add") {
-      if (st) return { ok: true, msg: name + " already had a " + m.label + " account." };
+      if (st) {
+        if (!fresh) return { ok: true, msg: name + " already had an account in " + m.label + "." };
+        // ticked again after a pause: give him his code back
+        if (!/^\d{4}$/.test(pin || "")) return { ok: false, error: "type his code and save again to turn him back on there" };
+        x = m.key === "hub" ? await hubRpc("hub_teacher_reset_pin", { p_pw: pw, p_sid: st.id, p_pin: pin }) : await pitApi({ action: "setpass", code: pw, user: st.id, pass: pin });
+        return x && x.ok ? { ok: true, msg: name + " already had an account in " + m.label + ', so he\'s back in with his saved work. He signs in with "' + st.login + '" and the code ' + pin + "." }
+                         : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
+      }
       if (!/^\d{4}$/.test(pin || "")) return { ok: false, error: "type his code and save again to set him up there" };
       x = m.key === "hub" ? await hubRpc("hub_teacher_create", { p_pw: pw, p_username: loginName(name), p_name: name, p_pin: pin })
                           : await pitApi({ action: "create", code: pw, user: loginName(name), pass: pin });
@@ -511,6 +519,11 @@ async function extDo(m, what, name, pin){
                        : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
     }
     if (!st) return { ok: true, msg: "" };
+    if (what === "pause") {   // lock him out by giving the account a random code nobody knows; his work stays
+      var rnd = String(Math.floor(10000000 + Math.random() * 89999999));
+      x = m.key === "hub" ? await hubRpc("hub_teacher_reset_pin", { p_pw: pw, p_sid: st.id, p_pin: rnd }) : await pitApi({ action: "setpass", code: pw, user: st.id, pass: rnd });
+      return x && x.ok ? { ok: true, msg: name + " is taken out of " + m.label + ". His saved work is kept." } : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
+    }
     if (what === "remove") {
       x = m.key === "hub" ? await hubRpc("hub_teacher_delete", { p_pw: pw, p_sid: st.id }) : await pitApi({ action: "remove", code: pw, user: st.id });
       return x && x.ok ? { ok: true, msg: name + " is removed from " + m.label + "." } : { ok: false, error: (x && (x.error || x.message)) || "it didn't work" };
@@ -531,8 +544,9 @@ async function syncPrograms(name, pin, prevPids, newPids, oldName){
   for (var i = 0; i < removed.length; i++) {
     var m = removed[i];
     try {
-      if (m.kind === "external") { var e1 = await extDo(m, "remove", oldName || name); if (e1.line) lines.push(e1.line); }
-      else if (m.kind !== "portal") { var r1 = await rpc("dash_student_remove_by_name", { p_pass: adminPass, p_program: m.key, p_name: oldName || name, p_all: false }); if (r1 && r1.found) lines.push(r1.message); }
+      // unticking = pause: the tick is already gone, and every program's sign-in checks it. His saved work stays.
+      if (m.kind === "external") { var e1 = await extDo(m, "pause", oldName || name); if (e1.line) lines.push(e1.line); }
+      else lines.push((oldName || name) + " is taken out of " + m.label + ". His saved work is kept.");
     } catch (err) { lines.push("Problem in " + m.label + ": " + err.message); }
   }
   // with a code typed, also finish any ticked program where he isn't set up yet
@@ -540,7 +554,7 @@ async function syncPrograms(name, pin, prevPids, newPids, oldName){
   for (var j = 0; j < todo.length; j++) {
     var a = todo[j], fresh = has(added, a.key);
     try {
-      if (a.kind === "external") { var e2 = await extDo(a, "add", name, pin); if (e2.line && (fresh || !/already ha[ds]/.test(e2.line))) lines.push(e2.line); }
+      if (a.kind === "external") { var e2 = await extDo(a, "add", name, pin, fresh); if (e2.line && (fresh || !/already ha[ds]/.test(e2.line))) lines.push(e2.line); }
       else if (a.kind !== "portal") {
         var r2 = await rpc("dash_student_add", { p_pass: adminPass, p_program: a.key, p_name: name, p_pin: pin || null });
         if (fresh || !/already ha[ds]/.test(r2.message)) lines.push(r2.message);
@@ -677,11 +691,6 @@ $("studentForm").addEventListener("submit", async function(e){
   var progs = Array.prototype.map.call($("fsChecks").querySelectorAll("input:checked"), function(c){ return c.value; });
   var old = editingStudent ? data.students.find(function(x){ return x.id === editingStudent; }) : null;
   var prev = old ? (old.programs || []) : [];
-  if (pmap) {
-    var gone = mapFor(prev).filter(function(m){ return m.kind !== "portal" && !mapFor(progs).some(function(x){ return x.key === m.key; }); });
-    if (gone.length && !confirm("Unticking " + gone.map(function(m){ return m.label; }).join(", ") + " removes " + nm +
-        "'s account there and deletes his saved work in it. This can't be undone.\n\nContinue?")) return;
-  }
   $("fsSave").disabled = true;
   try {
     await rpc("portal_save_student", { p_pass: adminPass, p_id: editingStudent, p_name: nm,
