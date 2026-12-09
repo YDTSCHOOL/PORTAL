@@ -4096,6 +4096,9 @@ $('#inGo').onclick = signIn;
 $('#inPin').addEventListener('keydown', e => { if (e.key === 'Enter') signIn(); });
 $('#inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#inPin').focus(); });
 $('#teachLink').onclick = () => { const p = prompt('Teacher password (same as the school portal):'); if (p){ TPASS = p; loadTeacher(); } };
+// A link from the message emails (…/encore/?teacher=messages) opens the teacher view right at the messages.
+const GO_MSGS = /[?&]teacher=messages\b/.test(location.search);
+if (GO_MSGS) setTimeout(() => $('#teachLink').click(), 400);
 
 
 /* ===== teacher view ===== */
@@ -4152,7 +4155,7 @@ async function loadTeacher(){
             <td>${sel('assist', [['true','On: kart speeds up by itself'],['false','Off: he works the gas']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td>
             <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="8">No students yet.</td></tr>'}</table>
         <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop.</p>`}</div>
-      <div class="tcard" style="grid-column:1/-1"><b>Messages from students</b>
+      <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
         ${msgs.msgs && msgs.msgs.length && msgs.msgs[0].id === undefined ? `<div class="notice">To answer students here, run the new <b>messages.sql</b> once more in the Supabase SQL Editor.</div>` : `<p class="small" style="margin:0 0 8px">Type an answer and click <b>Send</b>. He sees it in his <b>Message Center</b> (the ✉ button) with a red number on it. Replying to the email itself won’t reach him.</p>`}
@@ -4185,6 +4188,7 @@ async function loadTeacher(){
     catch(e){ toast('Couldn’t reach the school server. Did you run the new messages.sql?'); }
     b.disabled = false; b.textContent = 'Send';
   });
+  if (GO_MSGS && $('#tMsgs')) setTimeout(() => $('#tMsgs').scrollIntoView({behavior:'smooth', block:'start'}), 150);
   $('#tRefresh').onclick = loadTeacher;
   $('#tClose').onclick = () => { TPASS = ''; showGate(); };
   $$('[data-reset]').forEach(b => b.onclick = async () => {

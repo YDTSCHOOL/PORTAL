@@ -49,10 +49,11 @@ begin
     values (sid, 'message', left('Message to teacher (' || coalesce(p_kind,'') || '): ' || coalesce(p_message,''), 400));
   sent := public._stage_send_email(
     'Apex Karts: ' || coalesce(nm,'your student') || ' sent a message (' || coalesce(p_kind,'') || ')',
-    'From: ' || coalesce(nm,'') || E'\n' || 'Kind: ' || coalesce(p_kind,'') || E'\n' || 'Where: ' || coalesce(p_where,'') || E'\n'
+    E'Answer him here: https://ydtschool.github.io/PORTAL/encore/?teacher=messages\n\n' || 'From: ' || coalesce(nm,'') || E'\n' || 'Kind: ' || coalesce(p_kind,'') || E'\n' || 'Where: ' || coalesce(p_where,'') || E'\n'
     || 'Sent: ' || to_char(now() at time zone 'America/Detroit','Mon DD, HH12:MI AM') || E'\n\n'
     || coalesce(p_message,'') || E'\n\n---\n'
-    || E'To answer him: open Apex Karts (https://ydtschool.github.io/PORTAL/encore/), click Teacher view at the bottom of the sign-in page, and type your reply next to this message. He sees it in his Message Center.\n'
+    || E'TO ANSWER HIM, click here: https://ydtschool.github.io/PORTAL/encore/?teacher=messages\n'
+    || E'(Enter your teacher password, type your answer next to this message and click Send. He sees it in his Message Center.)\n'
     || E'(Replying to this email will NOT reach him.)\n\n' || coalesce(p_context,''));
   return json_build_object('ok',true,'emailed',sent);
 end $$;
