@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Math Studio",
+  "short_name": "Math Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#5B3A29",
+  "theme_color": "#5B3A29",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../icons/math-studio-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/math-studio-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/math-studio-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Investor Academy",
+  "short_name": "Investor Academy",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16302B",
+  "theme_color": "#16302B",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../icons/investor-academy-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/investor-academy-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/investor-academy-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Lock & Launch",
+  "short_name": "Lock & Launch",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10161C",
+  "theme_color": "#10161C",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../icons/lockandlaunch-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/lockandlaunch-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/lockandlaunch-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

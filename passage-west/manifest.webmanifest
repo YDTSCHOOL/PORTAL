@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "Passage West",
+  "short_name": "Passage West",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1C2B44",
+  "theme_color": "#1C2B44",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "../icons/passage-west-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/passage-west-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icons/passage-west-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

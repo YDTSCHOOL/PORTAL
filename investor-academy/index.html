@@ -109,7 +109,7 @@ th{color:var(--muted);font-weight:700}
 .badge div{font-size:1.8rem}
 @media print{#top,#helpBtn,.noprint{display:none!important}#main{height:auto;overflow:visible}}
 </style>
-<script src="../app.js" data-lp></script></head>
+<link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="Investor Academy"><link rel="apple-touch-icon" href="../icons/investor-academy-apple.png"><script>if(/[?&]edition=pro\b/.test(location.search)){(function(){var l=document.querySelector("link[data-lpapp]");l.href="pro.webmanifest";document.querySelector('meta[name="application-name"]').content="Investor Pro";document.querySelector('link[rel="apple-touch-icon"]').href="../icons/investor-pro-apple.png";})();}</script><script src="../app.js" data-lp></script></head>
 <body>
 <div id="app"></div>
 <button id="helpBtn" class="hidden" title="Help" onclick="openHelp()">?</button>

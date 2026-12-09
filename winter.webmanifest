@@ -1,0 +1,33 @@
+{
+  "id": "./winter.html",
+  "name": "Winter Trail",
+  "short_name": "Winter Trail",
+  "start_url": "./winter.html",
+  "scope": "./winter.html",
+  "display": "standalone",
+  "background_color": "#172638",
+  "theme_color": "#172638",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/winter-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/winter-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/winter-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
