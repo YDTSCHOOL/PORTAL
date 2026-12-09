@@ -5,7 +5,7 @@ const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL pro
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
 const PASS_MARK = 90;      // quiz percent needed to open the next week
-const VERSION = "4.2 (Dec 2026)";
+const VERSION = "4.3 (Dec 2026)";
 const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
 const MASTERY = 90;       // practice percent needed for a day to count
 const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads
@@ -28,6 +28,18 @@ const SHOW_CALCULATOR = false; // calculator panel on question screens (off: the
 const SHOW_FORMULAS = false;   // "Formula sheet" tab in the Library
 const AUTO_CONTINUE = false;   // after a day, start the next one by itself after a countdown (off: he clicks when ready)
 const WATCH_REQUIRED = 0.85; // share of a video that must be played before the lesson unlocks
+// Game layer (4.3): tokens, daily challenges, streaks, the weekly League and the Rewards shop. false hides all of it.
+const GAME_ON = true;
+// Days he is expected to work (0 = Sunday ... 6 = Saturday). Streaks, the League and the daily email skip other days.
+// The Teacher view (Rewards & alerts) can change this, and can mark days off for holidays.
+const SCHOOL_DAYS = [1,2,3,4];
+// Real rewards he can buy with tokens. The Teacher view can replace this list once game-setup.sql has been run.
+const DEFAULT_REWARDS = [
+  {name:"Pick a prize from the principal's prize box", cost:150},
+  {name:"A good-news phone call home", cost:250},
+  {name:"Lunch with the principal", cost:450},
+  {name:"A bigger prize of your choice (ask the principal)", cost:800}
+];
 
 /* ================= Helpers ================= */
 const $ = id => document.getElementById(id);

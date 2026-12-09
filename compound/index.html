@@ -17,6 +17,8 @@
       <button data-go="dash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
       <button data-go="course"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Course</button>
       <button data-go="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 4z"/></svg>Messages<span class="nbadge" id="msgBadge" hidden>0</span></button>
+      <button data-go="league"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V13h4v7M10 20V8h4v12M16 20V4h4v16M3 20h18"/></svg>League</button>
+      <button data-go="vault"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><path d="M12 9.5v5"/></svg>Rewards</button>
       <button data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 4.5l3.8 1 -3.9 15 -3.8-1z"/></svg>Library</button>
       <button data-go="trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>Achievements</button>
     </nav>
@@ -24,6 +26,7 @@
       <div class="nm" id="sName"></div>
       <div class="rk" id="sRank"></div>
       <div class="sg" id="sGrade"></div>
+      <div class="stok" id="sTok"></div>
       <div class="side-bar"><i id="sBar"></i></div>
       <button id="outBtn">Sign out</button>
     </div>
@@ -61,6 +64,8 @@
       <section class="screen" id="course"></section>
       <section class="screen" id="library"></section>
       <section class="screen" id="trophies"></section>
+      <section class="screen" id="league"></section>
+      <section class="screen" id="vault"></section>
       <section class="screen" id="lesson">
         <div class="ltop"><span class="ttl" id="lTitle"></span><span class="ph" id="lPhase"></span><div class="track" id="lTrack"></div><span class="lscore" id="lScore" hidden></span><span class="combo" id="lCombo"></span><span class="timer" id="lTimer" hidden></span></div>
         <div class="lbody" id="lBody"><div class="col lesson-text" id="lLeft"></div><div class="col" id="lRight"></div></div>
@@ -105,5 +110,6 @@
 <script src="orientation.js"></script>
 <script src="coach.js"></script>
 <script src="messages.js"></script>
+<script src="game.js"></script>
 </body>
 </html>

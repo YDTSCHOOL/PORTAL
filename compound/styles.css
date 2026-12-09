@@ -384,3 +384,103 @@ table.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .remind .rm span{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;background:var(--seal-soft);color:var(--seal)}
 .remind ol li{font-size:15px}
 .fb .hintline{display:block;margin-top:6px}
+
+/* ================= Game layer (4.3) ================= */
+.coin{width:1.05em;height:1.05em;vertical-align:-.16em;flex:none;margin-right:4px}
+.stok{font-size:12.5px;color:#E3C26F;margin:-2px 0 8px;display:flex;align-items:center}
+.kpi .tokv{display:flex;align-items:center}
+.kpi .tokv .coin{width:22px;height:22px;margin-right:6px}
+/* Today's challenges */
+.chcard h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.chlist{display:grid;gap:6px}
+.ch{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--paper)}
+.ch .ck{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff}
+.ch.done{background:var(--good-soft);border-color:transparent}
+.ch.done .ck{background:var(--good);border-color:var(--good)}
+.ch b{font-size:13.5px}
+.ch .cd{display:block;font-size:12px;color:var(--muted);line-height:1.3}
+.ch .tk,.wkch .tk,.shop-row .tk{display:flex;align-items:center;font-weight:700;font-size:13px;color:var(--seal);white-space:nowrap}
+.lv{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:8px;vertical-align:1px}
+.lv1{background:var(--note-soft);color:var(--note-deep)}.lv2{background:var(--seal-soft);color:var(--seal)}.lv3{background:var(--bad-soft);color:var(--bad)}
+.wkch{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:10px;align-items:center;margin-top:8px;padding:6px 10px;border:1.5px dashed var(--seal);border-radius:8px}
+.wkch b{font-size:13px}.wkch span{font-size:12px;color:var(--muted)}.wkch .meter{margin:0}
+.wkch.done{border-style:solid;border-color:var(--good);background:var(--good-soft)}
+.chcard .foot{font-size:12px;margin:6px 0 0}
+/* League */
+.lgt td{padding:4px 8px}
+.lgt .pl{width:26px;font-family:var(--serif);font-size:16px;color:var(--muted)}
+.lgt tr.up td{background:var(--good-soft)}
+.lgt tr.down td{background:var(--bad-soft)}
+.lgt tr.me td{font-weight:700;color:var(--note-deep);box-shadow:inset 0 -2px 0 var(--note)}
+.lgmini .lgfoot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:6px;font-size:12.5px}
+.lgmini .lgfoot span{flex:1}
+.lgmini h3 .muted{font-family:var(--sans);font-size:13px}
+#league{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px}
+.lghead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.lghead h2{font-size:30px}
+.tiers{display:flex;gap:4px;flex-wrap:wrap}
+.tiers span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--line2);color:var(--muted)}
+.tiers span.past{background:var(--note-soft);color:var(--note-deep)}
+.tiers span.cur{background:var(--seal);color:#fff}
+.lgt.big td{padding:8px 10px;font-size:15px}
+.lgside{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;min-height:0}
+.stk{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.stk b{font-family:var(--serif);font-size:46px;line-height:1;color:var(--seal)}
+.stk span{font-size:14px}
+.wkstrip .off{opacity:.5}
+.earn td{padding:5px 6px;font-size:13px}
+/* Result screen */
+.tokbox{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 0;padding:8px 14px;border-radius:10px;background:var(--seal-soft);color:var(--seal);max-width:620px}
+.tokbox b{font-size:16px}
+.tokbox span{font-size:13px;color:var(--ink)}
+/* Rewards */
+#vault{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px}
+.bal{display:flex;align-items:center;gap:18px;margin-bottom:10px}
+.bal>div:first-child{display:flex;align-items:center;gap:4px}
+.bal>div:first-child .coin{width:30px;height:30px}
+.bal b{font-family:var(--serif);font-size:38px;line-height:1}
+.bal>div:first-child span{color:var(--muted);margin-left:4px}
+.bal .muted{font-size:12.5px}
+.officebox{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);min-height:0;flex:1;display:flex;align-items:center;justify-content:center;background:#E6ECE8}
+.office{width:100%;height:100%;max-height:100%;display:block}
+.officebox .empty{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;color:#4F5D57;margin:0}
+.shop{overflow:auto;min-height:0;display:grid;gap:6px;align-content:start}
+.tabnote{font-size:13px;margin:0 0 4px}
+.shop-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--paper)}
+.shop-row b{font-size:14px}.shop-row div span{display:block;font-size:12px;color:var(--muted)}
+.confirm{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600}
+h4.mini{font-size:13px;margin:12px 0 6px;color:var(--note-deep)}
+h4.mini .muted{font-weight:400}
+.myrw{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.myrw>span:first-child{flex:1}
+/* Modal */
+.gmodal{position:fixed;inset:0;background:rgba(10,20,16,.45);display:grid;place-items:center;z-index:40;padding:16px}
+.gmodal .card{max-width:520px;width:100%}
+.gmodal p{font-size:15px;margin:6px 0}
+/* Teacher */
+#teacher{grid-template-rows:auto auto auto minmax(0,1fr)}
+.engage{max-height:34vh}
+.engage h3{font-size:18px;margin-bottom:6px}
+.engage .scroll{overflow:auto;min-height:0}
+.engage .warn{font-size:12px;color:var(--bad);font-weight:600}
+.rwrow{display:grid;grid-template-columns:minmax(0,1fr) 80px auto;gap:6px;margin-bottom:4px}
+.rwrow input,#offDate,#alTime,#alMode{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.sdays{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px}
+.offs{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+@media (max-width:860px){#league,#vault{grid-template-columns:1fr}}
+/* compact dashboard cards so everything fits a Chromebook screen */
+.kpi .v{font-size:23px}
+.chcard,.lgmini{padding:12px 16px}
+.chcard h3,.lgmini h3{font-size:18px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.chcard .hnote{margin-left:auto;font-family:var(--sans);font-size:12px;color:var(--muted)}
+.lgmini h3 .btn{margin-left:auto}
+.chlist{gap:4px}
+.ch{padding:4px 10px;grid-template-columns:20px minmax(0,1fr) auto;gap:8px}
+.ch .ck{width:18px;height:18px}
+.ch .ct,.wkch .ct{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.ch .cd{display:inline;font-size:12.5px}
+.wkch{margin-top:6px;padding:4px 10px}
+.lgmini .lgt td{padding:2px 8px;font-size:13px}
+.lgmini .lgt .pl{font-size:14px}
+.result .tokbox{margin-top:6px;padding:6px 12px}
+.result .tokbox + .boss-card{margin-top:8px}
