@@ -601,7 +601,7 @@ async function signIn(){
       else { showGame(); if (MSG.unread) openDrawer(true); }
     }
     else if (res.error === 'closed'){ await fetchLock(); LOCK.on = true; setClosedView(); }
-    else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.'}[res.error] || 'Sign-in didn’t work. Ask your teacher.';
+    else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.', access:'This program isn’t turned on for you. Ask your teacher.'}[res.error] || 'Sign-in didn’t work. Ask your teacher.';
   }catch(e){ $('#inErr').textContent = 'Can’t reach the school server. Check the Wi-Fi and try again.'; }
   $('#inGo').disabled = false; $('#inGo').textContent = 'Sign in';
 }

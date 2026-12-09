@@ -1166,7 +1166,7 @@ async function api(path,opt){
   if(path==="login"||path==="register"){
     const pin=String(b.pin||"").trim();if(!/^\d{4}$/.test(pin))fail("Your code is 4 numbers.",400);
     let r;try{r=await rpc("login",{p_name:String(b.username||"").trim().replace(/\s+/g," "),p_pin:pin});}catch(e){fail("Could not reach the school server. Check the internet and try again.",0);}
-    if(!r||!r.ok){const c=r&&r.error;fail(c==="locked"?"Too many wrong codes. Wait 5 minutes, or ask your teacher.":c==="pin"?"That code is not right. Try again.":"That name is not signed up. Use the same name as the school portal, or ask your teacher.",400);}
+    if(!r||!r.ok){const c=r&&r.error;fail(c==="access"?"This program isn’t turned on for you. Ask your teacher.":c==="locked"?"Too many wrong codes. Wait 5 minutes, or ask your teacher.":c==="pin"?"That code is not right. Try again.":"That name is not signed up. Use the same name as the school portal, or ask your teacher.",400);}
     return {token:r.token,display:r.name,rev:1,state:r.state&&Object.keys(r.state).length?r.state:null};
   }
   if(path.indexOf("progress?")===0){const r=await rpc("resume",{p_token:Acct.token});if(!r||!r.ok)fail("signed out",401);return {rev:1,state:r.state&&Object.keys(r.state).length?r.state:null,name:r.name};}

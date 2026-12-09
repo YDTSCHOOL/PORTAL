@@ -741,7 +741,7 @@ async function signIn(){
     const r = await rpc('stage_login', {p_name:n, p_pin:p});
     if (r.ok){ TOKEN = r.token; NAME = r.name; $('#inPin').value = ''; poke(); await fetchCfg(); startGame(r.state); INBOX = {on:null, unread:0, msgs:[]}; setBadge(0); setTimeout(() => checkInbox(true), 1500); }
     else if (r.error === 'closed'){ await fetchLock(); LOCK.on = true; setClosedView(); }
-    else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.'}[r.error] || 'Sign-in didn’t work. Ask your teacher.';
+    else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.', access:'This program isn’t turned on for you. Ask your teacher.'}[r.error] || 'Sign-in didn’t work. Ask your teacher.';
   }catch(e){ $('#inErr').textContent = 'Can’t reach the school server. Check the Wi-Fi and try again.'; }
   $('#inGo').disabled = false; $('#inGo').textContent = 'Sign in';
 }

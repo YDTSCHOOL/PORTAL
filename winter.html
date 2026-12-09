@@ -632,6 +632,7 @@ function signIn(msg){
       if(!r||!r.ok){
         const e=r&&r.error;
         sm.textContent= e==="name"?"That name isn’t on the list. Check the spelling or ask your teacher."
+          : e==="access"?"This program isn’t turned on for you. Ask your teacher."
           : e==="locked"?"Too many wrong PINs. Wait 5 minutes, or ask your teacher."
           : "That PIN doesn’t match. Try again.";
         pn.value=""; pn.focus(); return;

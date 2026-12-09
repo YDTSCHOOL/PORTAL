@@ -134,7 +134,7 @@ async function signIn(){
     const res=await rpc("finance_login",{p_name:n,p_pin:p});
     if(res.ok){TOKEN=res.token;NAME=res.name;S=normState(res.state);startAdvanced();$("inPin").value="";lastAct=Date.now(); await fetchMsgs(); if(needsOrientation()) openOrientation(); else if(MSG.unread) renderMessages(true); else renderDash()}
     else if(res.error==="closed"){await fetchLock(); LOCK.on=true; setClosedView()}
-    else $("inErr").textContent={name:"That name isn't on the school list. Check the spelling.",pin:"That PIN doesn't match. Try again.",locked:"Too many wrong PINs. Wait 5 minutes, then try again."}[res.error]||"Sign‑in didn't work. Ask your teacher.";
+    else $("inErr").textContent={name:"That name isn't on the school list. Check the spelling.",pin:"That PIN doesn't match. Try again.",locked:"Too many wrong PINs. Wait 5 minutes, then try again.",access:"This program isn’t turned on for you. Ask your teacher."}[res.error]||"Sign‑in didn't work. Ask your teacher.";
   }catch(e){$("inErr").textContent="Can't reach the school server. Check the Wi‑Fi and try again."}
   $("inGo").disabled=false; $("inGo").textContent="Sign in";
 }

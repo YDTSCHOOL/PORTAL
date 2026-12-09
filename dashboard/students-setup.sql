@@ -1,5 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.2, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.3, Dec 2026).
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
+-- 1.3: every program lets a student in only if his box is ticked on the portal.
 -- 1.2: Lock & Launch shares The Workshop's sign-in; codes there are saved the way The Workshop's own sign-in expects.
 -- Paste this whole file into Supabase (SCHOOL project) > SQL Editor > New query, then press Run.
 -- Safe to run again. Adds functions that start with dash_ and _dm_. It does not change any program's
@@ -335,7 +336,7 @@ begin
   if r.kind = 'portal' then
     pids := public._dm_pids(k);
     q := 'select s.id::text as id, s.name as name from public.portal_students s where coalesce(s.programs, ''{}''::uuid[]) && $1';
-    for t in select * from public._dm_tables('public', r.src, 'student_id') loop
+    for t in select * from public._dm_tables('public', r.src, 'student_id') where cardinality(pids) = 0 loop
       if t ~ '(progress|students)$' then
         q := q || format(' or s.id::text in (select student_id::text from public.%I)', t);
       end if;
@@ -810,6 +811,81 @@ do $$ declare et text := public._dm_sp_enroll_table(); ec text := public._dm_sp_
   if public._dm_tbl('sp', 'progress') then delete from sp.progress where program = 'lockandlaunch' and data = '{}'::jsonb; end if;
 exception when others then null;
 end $$;
+
+------------------------------------------------------------------------------------------------
+-- 5d. ONLY THE PROGRAMS YOU TICK: every sign-in checks the student's ticks on the portal
+------------------------------------------------------------------------------------------------
+-- true when the student may use program k (no portal button for k, or not on the portal list: the
+-- program decides as before)
+create or replace function public._dm_gate_ok(k text, p_name text) returns boolean
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare pids uuid[] := public._dm_pids(k); progs uuid[];
+begin
+  if cardinality(pids) = 0 then return true; end if;
+  select coalesce(programs, '{}'::uuid[]) into progs from public.portal_students
+   where public._dm_norm(name) = public._dm_norm(p_name) or lower(trim(name)) = lower(trim(p_name))
+   order by (public._dm_norm(name) = public._dm_norm(p_name)) desc limit 1;
+  if not found then return true; end if;
+  return progs && pids;
+end $$;
+
+-- Programs that sign in with the portal's list: put a tick check in front of each one's sign-in.
+-- (The original sign-in is kept, renamed _gate_<name>. Running this file again is safe. If you ever run
+-- one of those programs' own setup files again, run this file again afterwards.)
+do $gate1$
+declare g record; f regprocedure; rt text; wrapped boolean;
+begin
+  for g in select * from (values ('finance_login', 'compound'), ('margin_login', 'margin'), ('stage_login', 'encore'),
+                                 ('gizmo_login', 'gizmo'), ('kirsten_login', 'passage-west'), ('winter_login', 'winter'),
+                                 ('schoolhouse_login', 'schoolhouse')) v(fn, k) loop
+    f := to_regprocedure('public.' || g.fn || '(text,text)');
+    if f is null then continue; end if;
+    if (select proargnames from pg_proc where oid = f) is distinct from array['p_name', 'p_pin'] then continue; end if;
+    wrapped := coalesce(obj_description(f, 'pg_proc'), '') = 'dash tick check';
+    if not wrapped then
+      execute format('drop function if exists public.%I(text, text)', '_gate_' || g.fn);
+      execute format('alter function public.%I(text, text) rename to %I', g.fn, '_gate_' || g.fn);
+      execute format('revoke all on function public.%I(text, text) from public, anon, authenticated', '_gate_' || g.fn);
+    end if;
+    select format_type(prorettype, null) into rt from pg_proc where oid = to_regprocedure('public._gate_' || g.fn || '(text,text)');
+    if rt not in ('json', 'jsonb') then continue; end if;
+    execute format($f$
+      create or replace function public.%I(p_name text, p_pin text) returns %s
+      language plpgsql security definer set search_path = public, extensions as $b$
+      begin
+        if not public._dm_gate_ok(%L, p_name) then
+          return %s_build_object('ok', false, 'error', 'access');
+        end if;
+        return public.%I(p_name, p_pin);
+      end $b$ $f$, g.fn, rt, g.k, rt, '_gate_' || g.fn);
+    execute format('comment on function public.%I(text, text) is %L', g.fn, 'dash tick check');
+    execute format('grant execute on function public.%I(text, text) to anon, authenticated', g.fn);
+  end loop;
+end $gate1$;
+
+-- The Workshop and Lock & Launch: the pages now say which of the two is signing in (p_app).
+do $gate2$
+declare rt text;
+begin
+  if to_regprocedure('public.sch_student_login(text,text,text)') is null then return; end if;
+  select format_type(prorettype, null) into rt from pg_proc where oid = to_regprocedure('public.sch_student_login(text,text,text)');
+  if rt not in ('json', 'jsonb') then return; end if;
+  execute format($f$
+    create or replace function public.sch_student_login(p_username text, p_pin text, p_program text, p_app text) returns %s
+    language plpgsql security definer set search_path = public, extensions as $b$
+    declare nm text;
+    begin
+      if p_app in ('workshop', 'lockandlaunch') then
+        select coalesce(nullif(display_name, ''), username) into nm from sp.students
+         where lower(username) = lower(trim(p_username)) or public._dm_norm(display_name) = public._dm_norm(p_username) limit 1;
+        if nm is not null and not public._dm_gate_ok(p_app, nm) then
+          return %s_build_object('ok', false, 'error', 'not_enrolled');
+        end if;
+      end if;
+      return public.sch_student_login(p_username, p_pin, p_program);
+    end $b$ $f$, rt, rt);
+  grant execute on function public.sch_student_login(text, text, text, text) to anon, authenticated;
+end $gate2$;
 
 ------------------------------------------------------------------------------------------------
 -- 6. Who may call what

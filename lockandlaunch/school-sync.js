@@ -44,7 +44,15 @@
   function stopTimers() { clearInterval(st.hb); clearInterval(st.fl); clearTimeout(st.sv); st.hb = st.fl = 0; }
 
   function login(username, pin) {
-    return api("sch_student_login", { p_username: username, p_pin: pin, p_program: C.program })
+    // p_app tells the school server which program this is, so it can check the teacher's ticks.
+    // If the server hasn't been updated yet, sign in the old way.
+    var app = C.app || (/lockandlaunch/i.test(location.pathname) ? "lockandlaunch" : "workshop");
+    return api("sch_student_login", { p_username: username, p_pin: pin, p_program: C.program, p_app: app })
+      .catch(function (e) {
+        if (e && (e.status === 404 || /could not find|schema cache/i.test(e.message || "")))
+          return api("sch_student_login", { p_username: username, p_pin: pin, p_program: C.program });
+        throw e;
+      })
       .then(function (r) {
         if (!r || !r.ok) return { ok: false, error: (r && r.error) || "bad_login" };
         st.token = r.token; st.session = r.session_id; st.student = r.student; st.queue = []; st.pending = null;
@@ -125,7 +133,7 @@
   var ERR = {
     bad_login: "That name or PIN didn’t match. Try again.",
     locked: "Too many tries. Please ask your teacher, or wait 10 minutes.",
-    not_enrolled: "This program isn’t set up for you yet. Please ask your teacher.",
+    not_enrolled: "This program isn’t turned on for you. Please ask your teacher.",
     network: "Can’t reach the school server. Check the internet and try again."
   };
   function loginUI(container, onOk, opts) {
