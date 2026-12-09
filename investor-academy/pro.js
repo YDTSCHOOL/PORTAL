@@ -471,7 +471,7 @@ function stDrill(B,M,d){const L=LV(M.id),key=d===4?"boss":"d"+d,name=["","🥉 B
   return;}
  B.innerHTML=`<div class="card lcard"><div class="row"><h3 class="sp" style="margin:0">${name} · Problem ${R.i+1} of ${R.n}</h3><div class="dots">${R.probs.map((_,i)=>i).map(i=>`<i class="${i<R.i?(R.res[i]?"r":"w"):i===R.i?"c":""}"></i>`).join("")}</div></div><hr style="border:0;border-top:1px solid var(--line)">
   ${probHTML(p,"pa",R.show,R.picked)}<div id="fbx">${R.show?fbHTML(p,R.res[R.i]):""}</div>
-  ${R.show?`<button style="margin-top:10px" id="nxt">${R.i<R.n-1?"Next problem ▶":"See results"}</button>`:""}<p class="muted" style="font-size:.8rem;margin-top:10px">🧮 You may use a calculator. Analyst Rating: <b>${PS().rating}</b></p></div>`;
+  ${R.show?`<button style="margin-top:10px" id="nxt">${R.i<R.n-1?"Next problem ▶":"See results"}</button>`:""}<p class="muted" style="font-size:.8rem;margin-top:10px">🧮 Use the calculator button (bottom right). Analyst Rating: <b>${PS().rating}</b></p></div>`;
  if(R.show){$("#nxt").onclick=()=>{R.i++;R.show=false;R.picked=null;render();};$("#nxt").focus();return;}
  wireProb(p,"pa",v=>{const ok=chk(p,v);R.res[R.i]=!!ok;R.picked=p.mc?+v:null;R.show=true;rate(!!ok,d);render();});}
 function DRF(id,d){DR=newDrill(PRO.find(x=>x.id===id),d);render();}
@@ -510,7 +510,7 @@ function pPDaily(m){const p=PS();if(!DB||DB.day!==today())DB={day:today(),probs:
 /* ---- sprint ---- */
 let SP=null,SPT=null;
 function pPSprint(m){const p=PS();
- if(!SP){m.innerHTML=proShell(`<div class="card lcard" style="text-align:center"><h1>⏱️ 2-Minute Sprint</h1><p>Problems from every level you've unlocked. Wrong answers just move on, no penalty. Your record: <b>${p.sprint.best}</b></p><p class="muted">Tip: Bronze and Silver problems only. Calculator allowed.</p><button onclick="SP={end:Date.now()+120000,n:0,ok:0,q:mixed(1,2)[0],fb:''};render()">GO ▶</button></div>`);return;}
+ if(!SP){m.innerHTML=proShell(`<div class="card lcard" style="text-align:center"><h1>⏱️ 2-Minute Sprint</h1><p>Problems from every level you've unlocked. Wrong answers just move on, no penalty. Your record: <b>${p.sprint.best}</b></p><p class="muted">Tip: Bronze and Silver problems only. Use the 🧮 calculator.</p><button onclick="SP={end:Date.now()+120000,n:0,ok:0,q:mixed(1,2)[0],fb:''};render()">GO ▶</button></div>`);return;}
  const left=Math.max(0,Math.ceil((SP.end-Date.now())/1000));
  if(left<=0){clearInterval(SPT);SPT=null;const sc=SP.ok;const rec=sc>p.sprint.best;if(rec)p.sprint.best=sc;p.sprint.n++;const d=today();p.sprint.days[d]=Math.max(p.sprint.days[d]||0,sc);p.sprint.xp=p.sprint.xp||{};const xp=Math.min(sc*4,40-(p.sprint.xp[d]||0));if(xp>0){p.sprint.xp[d]=(p.sprint.xp[d]||0)+xp;award("pro-sprint-"+d+"-"+p.sprint.n,xp);}proLog("sprint "+sc);save();
   m.innerHTML=proShell(`<div class="card lcard" style="text-align:center"><h1>${rec?"🏆 NEW RECORD!":"⏱️ Time!"}</h1><p class="sprint-t">${sc} correct</p><p>${SP.n} attempted · Record: <b>${p.sprint.best}</b></p><div class="row" style="justify-content:center"><button onclick="SP=null;render()">Again</button><button class="ghost" onclick="SP=null;go('pro')">Desk</button></div></div>`);SP=null;return;}
@@ -525,7 +525,7 @@ function showProIntro(){const d=document.createElement("div");d.className="modal
  <li>🥉🥈🥇 <b>Drills</b>: real problems analysts solve (compounding, present value, P/E, bonds, DCF). New numbers every time, so you have to actually work them out. 4 of 5 to pass.</li>
  <li>📡 <b>Live Desk</b>: real companies, live market data.</li><li>🏆 <b>Promotion exams</b>: 8 problems at the end of each tier. Get 7 right to climb 15 ranks, from Analyst Trainee to Managing Partner.</li>
  <li>📈 Your <b>Analyst Rating</b> goes up with every correct answer and down with every miss.</li></ul>
- <p class="muted">Your Part 1 work, portfolios and XP are all still here (top menu → 📘 Part 1). Keep a calculator handy.</p><button id="pgo" style="width:100%">Start my career ▶</button></div>`;
+ <p class="muted">Your Part 1 work, portfolios and XP are all still here (top menu → 📘 Part 1). Use the 🧮 calculator button any time.</p><button id="pgo" style="width:100%">Start my career ▶</button></div>`;
  d.querySelector("#pgo").onclick=()=>{PS().intro=today();save();d.remove();const n=prompt("First, name your fund (example: Lion Capital). You can change it later.","");if(n&&n.trim()){PS().fund=n.trim().slice(0,40);save();}render();};}
 function teacherPro(d){const p=d.pro;if(!p)return`<div class="card" style="margin-top:12px"><h3>🏦 Investor Pro</h3><p class="muted">Not started yet.</p></div>`;
  const rows=PRO.map(M=>{const L=p.lv[M.id]||{};const st=proStages(M);return`<tr><td>${M.ic} ${esc(M.title)}</td><td>${st.map(s=>`${s}${L[s]?" ✅":" —"}`).join(" · ")}</td><td>${["d1","d2","d3"].map(k=>L[k+"n"]?`${k}: ${L[k+"n"]} tries`:"").filter(Boolean).join(", ")}</td></tr>`;}).join("");
@@ -545,3 +545,45 @@ window.ANALYST_BADGES=(window.ANALYST_BADGES||[]).concat([
  ["pro-rating","🎯","Rated 1500","Reach an Analyst Rating of 1500",()=>S.pro&&S.pro.rating>=1500],
  ["pro-cio","🎓","Founding Partner","Finish Investor Pro",()=>S.pro&&PRO.every(missionDone)]
 ]);
+
+/* ================= built-in calculator ================= */
+// Safe math parser (no eval): + − × ÷ ^ ( ) and decimals. Opens from the 🧮 button; "Use answer" fills the answer box.
+function calcEval(src){const s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/[−–]/g,"-").replace(/,/g,"").replace(/\s+/g,"");let i=0;
+ const peek=()=>s[i],eat=c=>{if(s[i]===c){i++;return true;}return false;};
+ function num(){const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/);if(!m)throw 0;i+=m[0].length;let v=parseFloat(m[0]);if(eat("%"))v/=100;return v;}
+ function prim(){if(eat("(")){const v=expr();if(!eat(")"))throw 0;return v;}return num();}
+ function unary(){if(eat("-"))return -unary();if(eat("+"))return unary();return pow();}
+ function pow(){const b=prim();if(eat("^")){const e=unary();return Math.pow(b,e);}return b;}
+ function term(){let v=unary();for(;;){if(eat("*"))v*=unary();else if(eat("/"))v/=unary();else if(peek()==="("){v*=prim();}else return v;}}
+ function expr(){let v=term();for(;;){if(eat("+"))v+=term();else if(eat("-"))v-=term();else return v;}}
+ if(!s)return null;const v=expr();if(i<s.length||!isFinite(v))throw 0;return v;}
+const CALC={open:false,last:null,hist:[]};
+(function(){const st=document.createElement("style");st.textContent=`
+#calcBtn{position:fixed;right:16px;bottom:78px;width:52px;height:52px;border-radius:50%;font-size:1.4rem;background:#0c1626;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:20;padding:0}
+#calcBox{position:fixed;right:10px;bottom:140px;width:248px;max-height:calc(100vh - 150px);overflow:auto;background:#0c1626;color:#fff;border-radius:16px;padding:12px;z-index:28;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+#calcBox input{width:100%;font:600 1.15rem/1.2 ui-monospace,Menlo,Consolas,monospace;text-align:right;background:#fff;color:#0c1626;border:0;border-radius:8px;padding:.5em .6em}
+#calcRes{text-align:right;font:700 1.35rem ui-monospace,Menlo,Consolas,monospace;min-height:1.6em;margin:6px 2px;color:#f5d27a;word-break:break-all}
+#calcHist{text-align:right;font-size:.75rem;color:#9fb0c8;min-height:1em;max-height:2.6em;overflow:hidden}
+.ckeys{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ckeys button{padding:.45em 0;background:#1f3150;color:#fff;font-weight:700;border-radius:8px}
+.ckeys button.op{background:#2c4670}.ckeys button.eq{background:#c99a2e;color:#0c1626}.ckeys button.cl{background:#7a2f25}
+#calcUse{width:100%;margin-top:6px;background:#1f7a4d}`;document.head.appendChild(st);})();
+function calcShow(on){let b=document.getElementById("calcBtn");if(!on){if(b)b.remove();const x=document.getElementById("calcBox");if(x)x.remove();CALC.open=false;return;}
+ if(b)return;b=document.createElement("button");b.id="calcBtn";b.title="Calculator";b.textContent="🧮";b.onclick=calcToggle;document.body.appendChild(b);}
+function calcToggle(){let x=document.getElementById("calcBox");if(x){x.remove();CALC.open=false;return;}CALC.open=true;x=document.createElement("div");x.id="calcBox";
+ const K=[["7","8","9","÷","⌫"],["4","5","6","×","("],["1","2","3","−",")"],["0",".","^","+","C"]];
+ x.innerHTML=`<div class="row" style="margin-bottom:6px"><b class="sp">🧮 Calculator</b><button class="small ghost" style="color:#fff;border-color:#40567a" onclick="calcToggle()">✕</button></div>
+ <div id="calcHist">${CALC.hist.slice(-2).map(esc).join("<br>")}</div><input id="calcIn" autocomplete="off" placeholder="e.g. 5000*1.07^10"><div id="calcRes"></div>
+ <div class="ckeys">${K.flat().map(k=>`<button data-k="${k}" class="${"÷×−+^()".includes(k)?"op":k==="C"||k==="⌫"?"cl":""}">${k}</button>`).join("")}</div>
+ <div class="ckeys" style="grid-template-columns:1fr 1fr;margin-top:5px"><button data-k="ans" class="op">ANS</button><button data-k="=" class="eq">=</button></div>
+ <button id="calcUse">⬇ Use answer</button><div style="font-size:.72rem;color:#9fb0c8;margin-top:6px">Tip: ^ means "to the power of". 1.07^10 = 1.07 multiplied by itself 10 times.</div>`;
+ document.body.appendChild(x);const inp=x.querySelector("#calcIn"),res=x.querySelector("#calcRes");
+ const show=()=>{try{const v=calcEval(inp.value);res.textContent=v==null?"":fmtC(v);res.style.color="#f5d27a";}catch(e){res.textContent="";}};
+ const run=()=>{try{const v=calcEval(inp.value);if(v==null)return;CALC.last=v;CALC.hist.push(inp.value+" = "+fmtC(v));if(CALC.hist.length>20)CALC.hist.shift();x.querySelector("#calcHist").innerHTML=CALC.hist.slice(-2).map(esc).join("<br>");inp.value=fmtC(v).replace(/,/g,"");res.textContent=fmtC(v);}catch(e){res.textContent="Check the expression";res.style.color="#f2a99c";}};
+ inp.oninput=show;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();run();}e.stopPropagation();};
+ x.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="C"){inp.value="";res.textContent="";}else if(k==="⌫")inp.value=inp.value.slice(0,-1);else if(k==="=")run();else if(k==="ans"){if(CALC.last!=null)inp.value+=String(+CALC.last.toPrecision(12));}else inp.value+=k;show();inp.focus();});
+ x.querySelector("#calcUse").onclick=()=>{let v=null;try{v=calcEval(inp.value);}catch(e){}if(v==null)v=CALC.last;if(v==null)return toast("Calculate something first.");
+  const t=[...document.querySelectorAll("#main input:not([disabled])")].find(el=>el.offsetParent&&(el.getAttribute("inputmode")==="decimal"||el.dataset.bi!=null));if(!t)return toast("There's no answer box on this page.");
+  t.value=String(+v.toFixed(4));t.dispatchEvent(new Event("input"));t.focus();toast("Answer filled in. Check the rounding, then press Check.");};
+ inp.focus();}
+function fmtC(v){if(Math.abs(v)>=1e15||(Math.abs(v)<1e-6&&v!==0))return v.toExponential(6);return(+v.toPrecision(12)).toLocaleString("en-US",{maximumFractionDigits:8});}
