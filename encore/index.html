@@ -356,9 +356,16 @@ h3.sec{font-family:"Big Shoulders Display","Barlow",sans-serif;font-weight:800;f
 .raffle{display:grid;grid-template-columns:repeat(10,22px);gap:5px;justify-content:center}
 .raffle i{height:14px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
 .raffle i.win{background:var(--amber);border-color:var(--amber)}
+.ttrait{margin:6px 0 0;padding:6px 10px;border-radius:8px;background:rgba(255,182,39,.12);border:1px solid rgba(255,182,39,.35);font-size:14.5px}.ttrait b{color:var(--amber)}
+.unl{font-size:14px;margin:6px 0 0}
 .nights{display:flex;gap:14px;align-items:flex-end;justify-content:center;height:160px}
 .nights div{display:flex;flex-direction:column;align-items:center;gap:3px}
 .nights i{width:38px;border-radius:6px 6px 0 0;background:var(--amber)}
+.stacks{position:relative;display:flex;gap:22px;align-items:flex-end;justify-content:center;min-height:120px;padding-top:6px}
+.stacks>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stk{display:flex;flex-direction:column-reverse;gap:2px}.stk i{display:block;width:34px;height:20px;border-radius:4px;background:var(--amber)}.stk i.mv{background:var(--cyan)}
+.stacks .lvl{position:absolute;left:8%;right:8%;border-top:3px dashed var(--good)}
+.worked{margin:8px 0 0;padding-left:22px}.worked li{margin:3px 0}.worked li b{color:var(--good)}
 .nights b{font-size:16px}.nights small{font-size:12px;color:var(--muted)}
 .vis svg{max-width:100%}
 /* floating rewards & banner */
@@ -670,11 +677,11 @@ function report(kind, d){
     lap: () => ['lap', `Drove lap ${d.lap} of ${d.laps}${d.time ? ` in ${fmtTime(d.time)}` : ''}${d.place ? `, running P${d.place}` : ''}`],
     pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
-    khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${SK(d.skill).name}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
-    notes: () => ['notes', `Opened pit notes: ${SK(d.skill).name}`],
+    khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${lessonName(d.skill)}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
+    notes: () => ['notes', `Opened pit notes: ${lessonName(d.skill)}`],
     crate: () => ['crate', `Opened a ${d.tier} mystery crate: ${d.got}`],
     season: () => ['season', `${d.name} finished: place ${d.pos}, +$${d.prize}`],
-    lesson: () => ['lesson', `Watched Ezra’s lesson: ${SK(d.skill).name}`],
+    lesson: () => ['lesson', `Watched Ezra’s lesson: ${lessonName(d.skill)}`],
     unlock: () => ['unlock', `Showed he understands ${SK(d.after).name}. Unlocked ${SK(d.skill).name}`],
     fix: () => ['fix', `Note: ${d.msg}`],
     start: () => ['company', d.again ? `Started over with a new team, "${d.name}"` : `Named his racing team "${d.name}"`]
@@ -958,7 +965,9 @@ const visCircle = (label, mode) => `<svg viewBox="0 0 220 200" width="220" aria-
   ${mode==='r' ? '<path d="M110 96h78" stroke="var(--text)" stroke-width="2.5"/><circle cx="110" cy="96" r="4" fill="var(--text)"/>' : '<path d="M32 96h156" stroke="var(--text)" stroke-width="2.5"/>'}
   <text x="${mode==='r'?150:110}" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)" font-family="Barlow,sans-serif">${label}</text></svg>`;
 const visRaffle = (w, total) => `<div class="raffle">${Array.from({length:total}, (_,i) => `<i class="${i < w ? 'win' : ''}"></i>`).join('')}</div><p class="muted" style="text-align:center;margin:8px 0 0">${total} tickets · ${w} winners</p>`;
-const visNights = vals => `<div class="nights">${vals.map((v,i) => `<div><i style="height:${v/Math.max(...vals)*110}px"></i><b>${v}</b><small>Race ${i+1}</small></div>`).join('')}</div>`;
+const visNights = (vals, lab = 'Race') => `<div class="nights">${vals.map((v,i) => `<div><i style="height:${v/Math.max(...vals)*110}px"></i><b>${v}</b><small>${lab} ${i+1}</small></div>`).join('')}</div>`;
+// stacks of blocks: shows what “average” means (even the stacks out). line = draw the even-out level
+const visStacks = (vals, line, moved) => { const mx = Math.max(...vals, line || 0); return `<div class="stacks">${vals.map((v,i) => `<div><div class="stk">${Array.from({length:v}, (_,k) => `<i class="${moved && moved[i] && k >= v - moved[i] ? 'mv' : ''}"></i>`).join('')}</div><b>${v}</b></div>`).join('')}${line ? `<span class="lvl" style="bottom:${30 + line*22}px"></span>` : ''}</div>`; };
 
 const GEN = {
   div(t, ev){
@@ -1197,6 +1206,62 @@ const GEN = {
       guide:[D(`How many different pairs are possible? ${k1} × ${k2}`, k1*k2, {post:'pairs'}), D(`Only 1 of those pairs is the one you want. The chance is 1 out of ${k1*k2}`, 1/(k1*k2), {frac:true, hint:`Type 1/${k1*k2}`})]};
   }
 };
+const TOPIC_OF = {div:['div','div','div','div'], frb:['fracof','fracsimp','fracdiv','fracadd'], dec:['decadd','decmul','decdiv','fracdec'], rate:['unit','speed','unit','ratefrac'],
+  prop:['prop','prop','prop','prop'], int:['negadd','negadd','negadd','negmul'], pct:['pct','pct','pct','pct'], frac:['fracmul','fracdiv','fracmul','fracdiv'], eq:['eq','eq','eq','eq'],
+  geo:['scale','scale','circum','circle'], prob:['mean','chance','predict','chance']};
+const TOPIC_NAME = {mean:'Averages (the mean)', chance:'Chance (probability)', speed:'Average speed', negmul:'Multiplying and dividing negatives', unit:'Price for one', area:'Area of a rectangle'};
+
+/* ===== gentle problems: smaller numbers and shorter steps (the teacher's "Gentle" math level) ===== */
+const EASY = {
+  div(ev){ const d = rnd(2,6), q = rnd(2,10), N = d*q, w = pick([['cones','rows of cones'],['fans','sections of the stands'],['bolts','toolboxes']]);
+    return {topic:'div', scene:`${N} ${w[0]} are shared equally into ${d} ${w[1]}.`, ask:`How many ${w[0]} in each one?`, ans:q, post:w[0], vis:visShare(N, d, w[0]),
+      guide:[D(`What number times ${d} makes ${N}?  ${d} × ? = ${N}`, q, {post:w[0], hint:`Count by ${d}s: ${timesRow(d)}.`})]}; },
+  frb(ev){ const den = pick([2,3,4,5]), k = rnd(2,6), N = den*k, num = den > 2 && Math.random() < .4 ? 2 : 1, A = num*k;
+    return {topic:'fracof', scene:`The race is ${N} laps long. You lead for ${raw(num,den)} of the laps.`, ask:'How many laps do you lead?', ans:A, post:'laps', vis:visBar(den, num, `${N} laps cut into ${den} equal parts`),
+      guide:num === 1 ? [D(`${raw(1,den)} means 1 of ${den} equal parts. Share the laps: ${N} ÷ ${den}`, k, {post:'laps', hint:`${den} × ? = ${N}`})]
+        : [D(`First find ${raw(1,den)}: ${N} ÷ ${den}`, k, {post:'laps', hint:`${den} × ? = ${N}`}), D(`${raw(num,den)} is ${num} of those parts: ${num} × ${k}`, A, {post:'laps'})]}; },
+  dec(ev){ const [a, b] = pick([[2.25,1.5],[3.5,1.25],[1.75,2.2],[4.1,2.5],[2.4,3.3],[5.25,1.5],[1.2,6.5],[3.6,2.3]]), T = r2(a+b), da = Math.floor(a), db = Math.floor(b), ca = Math.round((a - da)*100), cb = Math.round((b - db)*100);
+    return {topic:'decadd', scene:`A sports drink costs $${fmt(a)} and a granola bar costs $${fmt(b)}.`, ask:'What do they cost together?', ans:T, pre:'$', vis:visReceipt([['Sports drink',a],['Granola bar',b]]),
+      guide:[D(`Add the dollars first: $${da} + $${db}`, da+db, {pre:'$'}), D(`Now the cents: ${ca}¢ + ${cb}¢`, ca+cb, {post:'¢'}), D(`Put them together: $${da+db} and ${ca+cb}¢ is`, T, {pre:'$', hint:`Write it as $${da+db}.${String(ca+cb).padStart(2,'0')}`})]}; },
+  rate(ev){
+    if (Math.random() < .5){ const n = pick([2,3,4,5]), u = pick([5,6,8,10,12,15]), T = n*u;
+      return {topic:'unit', scene:`A set of ${n} new tires costs $${T}. Every tire costs the same.`, ask:'What does one tire cost?', ans:u, pre:'$', vis:visShare(T, n, 'dollars'),
+        guide:[D(`Share the cost equally: $${T} ÷ ${n}`, u, {pre:'$', hint:`${n} × ? = ${T}. ${timesRow(n)}.`})]}; }
+    const h = pick([2,3,4]), sp = pick([20,30,40,50]), m = sp*h;
+    return {topic:'speed', scene:`Your team’s truck drove ${m} miles in ${h} hours. It went the same speed the whole way.`, ask:'How many miles did it go each hour?', ans:sp, post:'mph', vis:visRoad(m, h),
+      guide:[D(`Speed means miles in ONE hour. Share the miles equally over the hours: ${m} ÷ ${h}`, sp, {post:'mph', hint:`${h} × ? = ${m}. Try ${h} × ${sp/10}0.`})]}; },
+  prop(ev){ const one = pick([2,3,4,5]), n = rnd(3,6);
+    if (Math.random() < .5) return {topic:'prop', scene:`One lap of the track takes ${one} minutes.`, ask:`How long do ${n} laps take?`, ans:one*n, post:'minutes', vis:visRatio(['Laps','Minutes'], [1, one], [n, '?']),
+      guide:[D(`Each lap is ${one} minutes. ${n} laps: ${n} × ${one}`, one*n, {post:'minutes'})]};
+    return {topic:'prop', scene:`2 laps of the track take ${2*one} minutes.`, ask:`How long do ${n} laps take?`, ans:one*n, post:'minutes', vis:visRatio(['Laps','Minutes'], [2, 2*one], [n, '?']),
+      guide:[D(`First find one lap: ${2*one} ÷ 2`, one, {post:'minutes'}), D(`Now ${n} laps: ${n} × ${one}`, one*n, {post:'minutes'})]}; },
+  int(ev){ const lo = -rnd(2,6), up = -lo + rnd(1,7), e = lo + up;
+    return {topic:'negadd', scene:`At sunrise it was −${-lo}°F at the ice track. By noon it warmed up ${up} degrees.`, ask:'What was the temperature at noon?', ans:e, post:'°F', vis:big(`−${-lo}° + ${up}° = ?`, 30),
+      guide:[D(`How many degrees does it take to warm up from −${-lo}° to 0°?`, -lo, {post:'degrees', hint:'Count up on the thermometer: −1, then 0.'}), D(`That used ${-lo} of the ${up} degrees. How many are left? ${up} − ${-lo}`, e, {post:'degrees'}), D(`So starting from 0°, the temperature at noon is`, e, {post:'°F'})]}; },
+  pct(ev){ const [P, p] = pick([[40,10],[60,10],[80,10],[120,10],[40,50],[30,50],[90,50],[16,50],[20,25],[40,25],[80,25]]);
+    return {topic:'pct', scene:`A racing helmet costs $${P}. Today it’s ${p}% off.`, ask:'How many dollars do you save?', ans:P*p/100, pre:'$', vis:visTen(p, `${p}% of $${P}`), guide:pctGuide(P, p)}; },
+  frac(ev){ const den = pick([2,2,4]), k = den*rnd(2,5);
+    return {topic:'fracmul', scene:`You need ${k} pieces of trim. Each piece is ${raw(1,den)} of a foot long.`, ask:'How many feet of trim is that in all?', ans:k/den, post:'feet', vis:visBar(den, 1, `Each piece is ${raw(1,den)} foot`),
+      guide:[D(`${den} pieces make 1 whole foot. How many groups of ${den} are in ${k}?  ${k} ÷ ${den}`, k/den, {post:'feet', hint:`${den} × ? = ${k}`})]}; },
+  eq(ev){
+    if (Math.random() < .5){ const a = rnd(3,12), x = rnd(4,15), b = a + x;
+      return {topic:'eq', scene:`You had some coins. You picked up ${a} more on the track. Now you have ${b}.`, ask:'How many coins did you have at the start?', ans:x, post:'coins', vis:visEq(['?', `${a}`], `${b}`),
+        guide:[D(`? + ${a} = ${b}. Undo the “+ ${a}” by taking it away: ${b} − ${a}`, x, {post:'coins', hint:`Count up from ${a} to ${b}.`})]}; }
+    const a = rnd(2,6), x = rnd(2,9), b = a*x;
+    return {topic:'eq', scene:`${a} karts each need the same number of new bolts. That’s ${b} bolts in all.`, ask:'How many bolts does each kart need?', ans:x, post:'bolts', vis:big(`${a} × ? = ${b}`, 30),
+      guide:[D(`${a} × ? = ${b}. Undo the “× ${a}” by dividing: ${b} ÷ ${a}`, x, {post:'bolts', hint:`Count by ${a}s: ${timesRow(a)}.`})]}; },
+  geo(ev){ const L = rnd(3,9), W = rnd(2,6);
+    return {topic:'area', scene:`Your pit box is a rectangle ${L} meters long and ${W} meters wide. You paint the whole floor.`, ask:'What is its area?', ans:L*W, post:'sq m', vis:visRect(L, W, `${L} m`, `${W} m`, 'Area = length × width'),
+      guide:[D(`Area = length × width: ${L} × ${W}`, L*W, {post:'sq m', hint:`Count by ${W}s, ${L} times.`})]}; },
+  prob(ev){
+    if (Math.random() < .6){ const m = rnd(4,12), off = pick([[-2,0,2],[-1,0,1],[-3,1,2],[-2,-1,3],[-4,1,3],[-1,-1,2]]), vals = off.map(o => m + o).sort(() => Math.random() - .5), sum = m*3;
+      return {topic:'mean', scene:`Coins you grabbed in your last 3 races: ${vals.join(', ')}.`, ask:'What is your average (mean) per race?', ans:m, post:'coins', vis:visNights(vals),
+        guide:[D(`Step 1. Add them all up: ${vals.join(' + ')}`, sum, {post:'coins', hint:'Add the first two, then add the last one.'}), D('Step 2. How many races are there?', 3, {post:'races'}),
+          D(`Step 3. Share the total equally between the races: ${sum} ÷ 3`, m, {post:'coins', hint:`3 × ? = ${sum}. ${timesRow(3, 12)}.`})]}; }
+    const total = pick([4,5,6,8,10]), w = rnd(1, total - 1);
+    return {topic:'chance', scene:`A bag has ${total} key fobs: ${w} gold and ${total - w} silver. You pull one out without looking.`, ask:'What is the chance it’s gold? Write it as a fraction, like 1/4.', ans:w/total, frac:true, vis:visRaffle(w, total),
+      guide:[D('How many gold ones are there?', w, {post:'gold'}), D('How many are there in all?', total, {post:'in all'}), D(`Chance = gold ÷ all. Type it as a fraction: ${w}/${total}`, w/total, {frac:true, hint:`Type ${w}/${total}`})]}; }
+};
 
 /* ===== lesson videos ===== */
 const LESSONS = {
@@ -1253,6 +1318,22 @@ const LESSONS = {
     {cap:`Real size = plan inches × feet per inch. 6${raw(1,2)} × 4 = 24 + 2 = 26 feet.`, vis:big(`6${raw(1,2)} × 4 = 26 feet`, 30)},
     {cap:'Area of a rectangle = length × width. A 26 ft by 12 ft paddock is 312 square feet.', vis:visRect(26, 12, '26 ft', '12 ft', 'Area = 26 × 12 = 312 sq ft')},
     {cap:'Circles use π ≈ 3.14. The distance around = π × diameter. The area = π × radius × radius.', vis:visCircle('r', 'r')}],
+  mean:[
+    {cap:'An <b>average</b> (also called the <b>mean</b>) is what each one would get if you <b>evened them out</b>. Here are your coins from 3 races: 2, 6 and 4.', vis:visStacks([2,6,4])},
+    {cap:'Even them out: move coins from the tall stack to the short one. Take 2 from the 6 and give them to the 2.', vis:visStacks([2,6,4], 0, [0,2,0])},
+    {cap:'Now every stack has 4. So the <b>average is 4 coins per race</b>. Nothing was added or lost, just shared fairly.', vis:visStacks([4,4,4], 4)},
+    {cap:'The fast way, with no blocks. <b>Step 1:</b> add them all up. 2 + 6 + 4 = 12 coins in all.', vis:big('2 + 6 + 4 = 12', 32)},
+    {cap:'<b>Step 2:</b> count how many numbers you added. There are 3 races.', vis:visNights([2,6,4])},
+    {cap:'<b>Step 3:</b> share the total equally: 12 ÷ 3 = 4. Same answer as the blocks!', vis:big('12 ÷ 3 = 4 coins per race', 30)},
+    {cap:'Check it: the average is always between the smallest and the biggest number. 4 is between 2 and 6. ✓', vis:visStacks([4,4,4], 4)}],
+  chance:[
+    {cap:'Chance (probability) = the ways you want ÷ all the ways that can happen.', vis:visRaffle(3,8)},
+    {cap:`3 gold fobs and 5 silver ones: 8 in all. The chance of gold is 3 out of 8, written ${raw(3,8)}.`, vis:visRaffle(3,8)},
+    {cap:`If you can simplify, do it: 5 winners out of 40 tickets = ${raw(5,40)} = ${raw(1,8)}.`, vis:visRaffle(5,40)}],
+  speed:[
+    {cap:'Speed tells you how many miles you go in <b>one</b> hour. That’s why it’s called miles <b>per</b> hour.', vis:visRoad(120, 3)},
+    {cap:'120 miles in 3 hours means the miles are shared over 3 hours: 120 ÷ 3 = 40.', vis:big('120 ÷ 3 = 40 mph', 30)},
+    {cap:'Check it: 40 miles each hour, for 3 hours: 40 × 3 = 120 miles. ✓', vis:big('40 × 3 = 120', 30)}],
   prob:[
     {cap:'The average (mean): add everything up, then divide by how many there are.', vis:visNights([80,120,100,100])},
     {cap:'80 + 120 + 100 + 100 = 400. Divide by 4 races: 100 fans per race.', vis:big('400 ÷ 4 = 100', 32)},
@@ -1389,6 +1470,28 @@ const ENVS = {
   autumn: {sky:['#5c97d4','#e6eef4'], hillC:['#a2552a','#8d4a24'], grass:['#7b8a3a','#728135'], rumble:['#ffffff','#d23b2f'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','tree','fence','bill','tree'], twist:1.2, hills:1.3, leaf:[['#a8441c',900,700],['#d0702a',720,1050],['#e8a23a',520,1350]]},
   skyline:{sky:['#4c8fdb','#cfe4f5'], hillC:['#6a7a8a','#5a6a7a'], grass:['#5f8f4a','#578644'], rumble:['#ffffff','#2f6fd6'], road:['#4f525a','#4b4e56'], lane:'#ffffff', props:['tower','lamp','bill','tower'], twist:1.1, hills:.6, city:true}
 };
+// how each place drives (not just how it looks)
+const TRAIT = {
+  meadow: {tag:'Coin rush', note:'Grippy and fair, with extra coins on the racing line.', coins:1.6},
+  dunes:  {tag:'Sand traps', note:'Sand patches on the road slow you way down. Steer around them.', hz:'sand'},
+  harbor: {tag:'Puddles', note:'Puddles make your kart slide sideways. Hit them straight.', hz:'puddle'},
+  snow:   {tag:'Ice', note:'Icy road: your kart slides. Steer early and gently, and watch the ice patches.', hz:'ice', grip:.62},
+  canyon: {tag:'Falling rocks', note:'Rocks on the road. Hit one and you spin out.', hz:'rock'},
+  stadium:{tag:'Speed pads', note:'Wide and fast, with extra blue speed pads.', pads:2},
+  coast:  {tag:'Sea wind', note:'Gusts of wind push your kart sideways. Watch the wind arrow and steer against it.', wind:1, hz:'sand'},
+  forest: {tag:'Mud', note:'Mud puddles slow you right down. Stay out of them.', hz:'mud'},
+  neon:   {tag:'Jumps and pads', note:'Extra jumps and speed pads everywhere. Time for tricks!', pads:2, ramps:2},
+  farm:   {tag:'Hay bales', note:'Hay bales on the road. Dodge them or you spin out.', hz:'hay'},
+  volcano:{tag:'Lava cracks', note:'Lava cracks burn your speed. Jump them or drive around.', hz:'lava'},
+  arctic: {tag:'Glacier ice', note:'The most slippery track of all. Steer early and gently.', hz:'ice', grip:.55},
+  moon:   {tag:'Low gravity', note:'Low gravity: jumps send you flying, with time for 2 or 3 tricks.', grav:1, ramps:2},
+  jungle: {tag:'Jungle mud', note:'A muddy jungle road. The mud grabs your tires.', hz:'mud', grip:.9},
+  lake:   {tag:'Puddles', note:'Puddles by the lake make you slide.', hz:'puddle'},
+  salt:   {tag:'Top speed', note:'Flat and wide: the fastest top speed of any track.', top:1.12},
+  autumn: {tag:'Wet leaves', note:'Piles of wet leaves are slippery.', hz:'leaves'},
+  skyline:{tag:'Traffic cones', note:'City streets with cones in the road. Hit one and you lose speed.', hz:'cone'}
+};
+const traitOf = r => { const t = {...(TRAIT[r.env] || TRAIT.meadow)}; if (r.wx === 'rain'){ t.hz2 = 'puddle'; t.grip = (t.grip || 1)*.88; t.note += ' Rain: puddles and slippery turns.'; } if (r.wx === 'snow'){ t.grip = (t.grip || 1)*.85; t.hz2 = 'ice'; } return t; };
 const FMT = {
   gp:{n:'Grand Prix', d:'Beat 5 karts to the line.'},
   ko:{n:'Knockout', d:'The last kart at the end of each lap is out.'},
@@ -1429,7 +1532,7 @@ function weeklyRace(w = weekNo()){
 }
 function shx(hex, f){ const n = parseInt(hex.slice(1), 16), k = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v*(1+f) : v + (255-v)*f))); return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => k(v).toString(16).padStart(2,'0')).join(''); }
 function sceneFor(r){
-  const e = ENVS[r.env], T = {...e, id:r.id, name:r.name, lvl:1, pay:r.weekly ? 1.3 : 1 + (r.season - 1)*.2 + r.no*.02, note:FMT[r.fmt].d, wx:r.wx};
+  const e = ENVS[r.env], T = {...e, ...traitOf(r), env:r.env, id:r.id, name:r.name, lvl:1, pay:r.weekly ? 1.3 : 1 + (r.season - 1)*.2 + r.no*.02, note:FMT[r.fmt].d, tnote:traitOf(r).note, wx:r.wx};
   T.sky = [...e.sky]; T.hillC = [...e.hillC]; T.grass = [...e.grass]; T.road = [...e.road];
   const dim = (k, f) => T[k] = T[k].map(c => shx(c, f));
   if (!e.fixed){
@@ -1462,7 +1565,13 @@ const PAINTS = [
 /* ===== the league: rivals that keep pace with him, seasons, Kessler, mystery crates ===== */
 const KESSLER = {name:'Kessler', col:'#e9ebf0', num:88, k:true};
 const PTS = [25, 18, 15, 12, 10, 8];
-const smax = () => Math.min(4, Math.max(S.smax || 1, 1 + Math.floor((S.level - 1)/6)));
+const smax = () => Math.min(4, Math.max(S.smax || 1, 1 + Math.floor((S.level - 1)/4)));
+const seasonLvl = n => (n - 1)*4 + 1;
+function unlockLine(){
+  const sm = smax(); if (sm >= 4) return '🏁 Every track is open.';
+  const next = RACES.filter(r => r.season === sm + 1), envs = [...new Set(next.map(r => r.env))].length;
+  return `🔓 <b>Next ${next.length} races (${envs} kinds of track) open at level ${seasonLvl(sm + 1)}</b>, or sooner if you finish ${SEASONS[sm - 1]}. You’re level ${S.level}: ${seasonLvl(sm + 1) - S.level} to go.`;
+}
 const leagueName = rr => rr < 20 ? 'Club' : rr < 40 ? 'Regional' : rr < 60 ? 'National' : rr < 80 ? 'Pro' : 'Elite';
 // how fast the best rival drives, compared with his own kart (1 = exactly as fast as him)
 function leaguePace(r, diff){ return Math.max(.9, Math.min(1.1, .94 + (S.rr ?? 35)*.0011 + ({rookie:-.03, pro:0, champion:.025}[diff] || 0) + ((r.season || 1) - 1)*.006 + (r.weekly ? .008 : 0))); }
@@ -1638,9 +1747,15 @@ function kartBody(c, w, o){
   c.beginPath(); c.moveTo(x - w*.14, y - h*.86); c.lineTo(x - w*.25 + steer*w*.03, y - h*.74 - steer*h*.04); c.moveTo(x + w*.14, y - h*.86); c.lineTo(x + w*.25 + steer*w*.03, y - h*.74 + steer*h*.04); c.stroke();
   c.fillStyle = o.suit ? shade(o.suit, .35) : col; c.fillRect(x - w*.17, y - h*.87, w*.34, h*.05);
   const hx = x + steer*w*.02, hy = y - h*1.09, hr = w*.135;
-  const hg = c.createRadialGradient(hx - hr*.4, hy - hr*.4, hr*.1, hx, hy, hr); hg.addColorStop(0, '#ffffff'); hg.addColorStop(1, o.helmet || '#cfd3db');
-  c.fillStyle = hg; c.beginPath(); c.arc(hx, hy, hr, 0, Math.PI*2); c.fill();
-  c.fillStyle = o.hstripe || col; c.fillRect(hx - hr, hy - hr*.25, hr*2, hr*.36);
+  c.fillStyle = '#0e0f13'; rr(c, hx - hr*.45, hy + hr*.55, hr*.9, hr*.45, hr*.15); c.fill();
+  const hb = o.helmet || '#e9ecf2', hg = c.createRadialGradient(hx - hr*.35, hy - hr*.45, hr*.1, hx, hy, hr*1.05); hg.addColorStop(0, shade(hb, .55)); hg.addColorStop(.55, hb); hg.addColorStop(1, shade(hb, -.45));
+  c.fillStyle = hg; c.beginPath(); c.ellipse(hx, hy, hr, hr*1.04, 0, 0, Math.PI*2); c.fill();
+  c.save(); c.beginPath(); c.ellipse(hx, hy, hr, hr*1.04, 0, 0, Math.PI*2); c.clip();
+  c.fillStyle = o.hstripe || col; c.fillRect(hx - hr*.16, hy - hr*1.1, hr*.32, hr*2.2); c.fillRect(hx - hr*.52, hy - hr*1.1, hr*.09, hr*2.2); c.fillRect(hx + hr*.43, hy - hr*1.1, hr*.09, hr*2.2);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.fillRect(hx - hr, hy + hr*.62, hr*2, hr*.5);
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(hx - hr*.42, hy - hr*.45, hr*.2, hr*.12, -.6, 0, Math.PI*2); c.fill();
+  if (!front){ c.fillStyle = shade(o.hstripe || col, -.2); rr(c, hx - hr*.5, hy - hr*1.12, hr*1.0, hr*.16, hr*.06); c.fill(); }
   if (front){ c.fillStyle = o.visor || '#1d2433'; rr(c, hx - hr*.75, hy - hr*.35, hr*1.5, hr*.55, hr*.2); c.fill(); }
 }
 const lum = hex => { const [r,g,b] = hex2rgb(hex); return (.299*r + .587*g + .114*b)/255; };
@@ -1687,8 +1802,39 @@ function kartSideC(c, w, L){
 function shade(hex, f){ const [r,g,b] = hex2rgb(hex); const k = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v*(1+f) : v + (255-v)*f))); return `rgb(${k(r)},${k(g)},${k(b)})`; }
 function rr(c, x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
 
+/* a nitro can floating over the road */
+function drawCan(c, x, y, k, t){
+  const P = u => u*k; if (P(400) < 1.5) return;
+  const fy = y - P(420) - Math.sin(t*3)*P(60), w = P(230), h = P(400);
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, y, P(200), P(40), 0, 0, Math.PI*2); c.fill();
+  const g = c.createRadialGradient(x, fy, 1, x, fy, P(520)); g.addColorStop(0, 'rgba(110,240,255,.45)'); g.addColorStop(1, 'rgba(110,240,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, fy, P(520), 0, Math.PI*2); c.fill();
+  const bg = c.createLinearGradient(x - w/2, 0, x + w/2, 0); bg.addColorStop(0, '#0b4fa8'); bg.addColorStop(.35, '#2f9bff'); bg.addColorStop(.6, '#1a6fe0'); bg.addColorStop(1, '#083c82');
+  c.fillStyle = bg; rr(c, x - w/2, fy - h/2, w, h, w*.18); c.fill();
+  c.fillStyle = '#d7dce6'; rr(c, x - w*.22, fy - h/2 - P(70), w*.44, P(80), P(20)); c.fill();
+  c.fillStyle = '#ffffff'; c.fillRect(x - w/2, fy - h*.12, w, h*.24);
+  c.fillStyle = '#0b4fa8'; c.font = `800 ${Math.max(1, P(110))}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('N₂O', x, fy + P(4));
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x - w*.34, fy - h*.44, w*.12, h*.8);
+  c.restore();
+}
+/* a spinning mystery box */
+function drawBox(c, x, y, k, t){
+  const P = u => u*k; if (P(400) < 1.5) return;
+  const fy = y - P(460) - Math.sin(t*2.6)*P(50), sq = .35 + .65*Math.abs(Math.cos(t*2)), sz = P(360);
+  c.save();
+  c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(x, y, P(230), P(45), 0, 0, Math.PI*2); c.fill();
+  const hue = (t*80) % 360;
+  c.translate(x, fy); c.scale(sq, 1);
+  const g = c.createLinearGradient(-sz/2, -sz/2, sz/2, sz/2); g.addColorStop(0, `hsla(${hue},90%,62%,.92)`); g.addColorStop(1, `hsla(${(hue + 120) % 360},90%,52%,.92)`);
+  c.fillStyle = g; rr(c, -sz/2, -sz/2, sz, sz, sz*.14); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = Math.max(1, P(26)); c.stroke();
+  c.fillStyle = '#fff'; c.font = `800 ${Math.max(1, P(250))}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 0, P(12));
+  c.restore();
+}
+const SPONSORS = [{bg:'#d7261e', fg:'#ffffff', t:'TORQ', sub:'MOTOR OIL'}, {bg:'#121418', fg:'#ffd200', t:'GRIPZ', sub:'RACE TIRES'}, {bg:'#0a5bd8', fg:'#ffffff', t:'VOLT', sub:'SPORTS DRINK'},
+  {bg:'#f4f4f2', fg:'#d7261e', t:'PITLANE', sub:'AUTO PARTS'}, {bg:'#1f8f4e', fg:'#ffffff', t:'NORTHSTAR', sub:'FUEL'}, {bg:'#ff7a00', fg:'#111111', t:'BOLT', sub:'BATTERIES'}];
 /* roadside things, drawn standing on (x, y); k = pixels per world unit */
-function drawProp(c, type, x, y, k, T, t){
+function drawProp(c, type, x, y, k, T, t, v){
   const P = u => u*k;
   if (P(2000) < 2) return;
   c.save();
@@ -1702,8 +1848,9 @@ function drawProp(c, type, x, y, k, T, t){
     case 'tree': {
       c.fillStyle = 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x, y, P(600), P(110), 0, 0, Math.PI*2); c.fill();
       c.fillStyle = '#5b3b22'; c.fillRect(x - P(60), y - P(500), P(120), P(500));
-      (T.leaf || [['#2b6f2e',900,700],['#378636',720,1050],['#47a043',520,1350]]).forEach(([col, wd, ht]) => { c.fillStyle = col; c.beginPath(); c.moveTo(x - P(wd/2), y - P(ht - 500)); c.lineTo(x + P(wd/2), y - P(ht - 500)); c.lineTo(x, y - P(ht + 250)); c.fill(); });
-      c.fillStyle = 'rgba(255,255,255,.08)'; c.beginPath(); c.moveTo(x, y - P(1600)); c.lineTo(x - P(260), y - P(850)); c.lineTo(x, y - P(900)); c.fill();
+      { const lv = T.leaf || [['#2b6f2e'],['#378636'],['#47a043']], c0 = lv[0][0], c1 = lv[1][0], c2 = lv[2][0];
+        [[0,-1050,520,c0],[-330,-850,380,c0],[330,-880,400,c0],[-180,-1250,380,c1],[200,-1220,360,c1],[0,-1450,330,c1],[-90,-1350,220,c2],[150,-1100,200,c2]].forEach(([ox, oy, r, col]) => { c.fillStyle = col; c.beginPath(); c.arc(x + P(ox), y + P(oy), P(r), 0, Math.PI*2); c.fill(); });
+        c.fillStyle = 'rgba(0,0,0,.16)'; c.beginPath(); c.arc(x + P(240), y - P(950), P(420), 0, Math.PI*2); c.fill(); }
       break; }
     case 'pine': {
       c.fillStyle = '#4a3322'; c.fillRect(x - P(50), y - P(300), P(100), P(300));
@@ -1746,15 +1893,26 @@ function drawProp(c, type, x, y, k, T, t){
     case 'tires': {
       for (let r=0;r<3;r++) for (let q=0;q<3-r;q++){ const cx = x - P(260) + q*P(260) + r*P(130), cy = y - P(120) - r*P(220); c.fillStyle = '#16171c'; c.beginPath(); c.ellipse(cx, cy, P(130), P(110), 0, 0, Math.PI*2); c.fill(); c.fillStyle = (r+q)%2 ? '#d23b2f' : '#f2f2f2'; c.beginPath(); c.ellipse(cx, cy, P(70), P(55), 0, 0, Math.PI*2); c.fill(); c.fillStyle = '#16171c'; c.beginPath(); c.ellipse(cx, cy, P(40), P(30), 0, 0, Math.PI*2); c.fill(); }
       break; }
+    case 'hay': {
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(x, y, P(420), P(70), 0, 0, Math.PI*2); c.fill();
+      const hg = c.createLinearGradient(0, y - P(600), 0, y); hg.addColorStop(0, '#f0d27a'); hg.addColorStop(1, '#b8902e');
+      c.fillStyle = hg; rr(c, x - P(400), y - P(560), P(800), P(560), P(160)); c.fill();
+      c.strokeStyle = 'rgba(120,85,20,.55)'; c.lineWidth = Math.max(1, P(22));
+      for (let q=1;q<4;q++){ c.beginPath(); c.moveTo(x - P(380), y - q*P(140)); c.lineTo(x + P(380), y - q*P(140)); c.stroke(); }
+      c.fillStyle = '#7a5a1c'; c.fillRect(x - P(220), y - P(560), P(40), P(560)); c.fillRect(x + P(180), y - P(560), P(40), P(560));
+      break; }
     case 'cone': {
       c.fillStyle = '#f08a1c'; c.beginPath(); c.moveTo(x - P(110), y); c.lineTo(x + P(110), y); c.lineTo(x, y - P(320)); c.fill(); c.fillStyle = '#fff'; c.fillRect(x - P(62), y - P(170), P(124), P(45));
       break; }
     case 'bill': {
       c.fillStyle = '#2b2e37'; c.fillRect(x - P(520), y - P(700), P(70), P(700)); c.fillRect(x + P(450), y - P(700), P(70), P(700));
-      c.fillStyle = '#16171c'; c.fillRect(x - P(700), y - P(1300), P(1400), P(640));
-      const g = c.createLinearGradient(0, y - P(1260), 0, y - P(700)); g.addColorStop(0, '#ffcf3a'); g.addColorStop(1, '#e0a51c');
-      c.fillStyle = g; c.fillRect(x - P(660), y - P(1260), P(1320), P(560));
-      c.fillStyle = '#16171c'; c.font = `800 ${P(380)}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('APEX', x, y - P(980));
+      const sp = SPONSORS[(v || 0) % SPONSORS.length];
+      c.fillStyle = '#3a3e48'; c.fillRect(x - P(720), y - P(1320), P(1440), P(680));
+      c.fillStyle = sp.bg; c.fillRect(x - P(690), y - P(1290), P(1380), P(620));
+      c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(x - P(690), y - P(1290), P(1380), P(200));
+      c.fillStyle = sp.fg; c.fillRect(x - P(690), y - P(760), P(1380), P(40));
+      c.font = `italic 800 ${Math.max(1, P(Math.min(330, 2100/sp.t.length)))}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(sp.t, x, y - P(1050));
+      c.font = `700 ${Math.max(1, P(110))}px Barlow,sans-serif`; c.fillText(sp.sub, x, y - P(830));
       if (T.night){ c.fillStyle = 'rgba(255,230,150,.2)'; c.fillRect(x - P(760), y - P(1340), P(1520), P(720)); }
       break; }
     case 'lamp': {
@@ -1837,10 +1995,10 @@ const KART = (() => {
     const props = tr.props;
     for (let i=30;i<N-10;i+=3 + Math.floor(Rn()*4)){
       const side = Rn() < .5 ? -1 : 1;
-      segs[i].sprites.push({type:props[Math.floor(Rn()*props.length)], off:side*(1.75 + Rn()*1.5)});
-      if (Rn() < .6) segs[i].sprites.push({type:props[Math.floor(Rn()*props.length)], off:-side*(1.8 + Rn()*1.8)});
+      segs[i].sprites.push({type:props[Math.floor(Rn()*props.length)], off:side*(1.75 + Rn()*1.5), v:Math.floor(Rn()*6)});
+      if (Rn() < .6) segs[i].sprites.push({type:props[Math.floor(Rn()*props.length)], off:-side*(1.8 + Rn()*1.8), v:Math.floor(Rn()*6)});
     }
-    for (let i=14;i<N;i+=45) segs[i].sprites.push({type:tr.props.includes('bill') ? 'bill' : 'tires', off:-2.1});
+    for (let i=14;i<N;i+=45) segs[i].sprites.push({type:tr.props.includes('bill') ? 'bill' : 'tires', off:-2.1, v:Math.floor(i/45)});
     for (let i=8;i<26;i+=6){ segs[i].sprites.push({type:'stand', off:-2.4}); segs[i].sprites.push({type:'stand', off:2.4}); }
     segs[3].gantry = true; segs[2].start = true; segs[3].start = true;
     // stunt features on straight stretches: one loop-de-loop and a few jump ramps every lap
@@ -1848,8 +2006,8 @@ const KART = (() => {
     const flat = (i, a, b) => { for (let j=i-a;j<=i+b;j++){ const q = segs[(j+N)%N]; if (Math.abs(q.curve) > .7 || q.ramp || q.loop || q.start || q.gantry || j < 40 || j > N - 30) return false; } return true; };
     const far = i => FEAT.every(f => Math.abs(f - i) > 80);
     for (let i = Math.floor(N*.4); i < N - 70; i++) if (flat(i, 34, 30) && far(i)){ segs[i].loop = true; segs[i-26].sprites.push({type:'loopsign', off:-1.9}); segs[i-26].sprites.push({type:'loopsign', off:1.9}); FEAT.push(i); break; }
-    let want = {short:2, medium:3, long:4}[len] || 3;
-    for (let i = 60; i < N - 50 && want > 0; i += 7) if (flat(i, 22, 14) && far(i) && Rn() < .6){ segs[i-2].ramp = 1; segs[i-1].ramp = 2; segs[i].ramp = 3; segs[i-20].sprites.push({type:'jumpsign', off:-1.9}); FEAT.push(i); want--; }
+    let want = Math.round(({short:2, medium:3, long:4}[len] || 3)*(tr.ramps || 1));
+    for (let i = 60; i < N - 50 && want > 0; i += 7) if (flat(i, 22, 14) && FEAT.every(f => Math.abs(f - i) > (tr.ramps ? 45 : 80)) && Rn() < .6){ segs[i-2].ramp = 1; segs[i-1].ramp = 2; segs[i].ramp = 3; segs[i-20].sprites.push({type:'jumpsign', off:-1.9}); FEAT.push(i); want--; }
   }
   const segAt = z => segs[((Math.floor(z/SEG) % N) + N) % N];
   const wrap = z => ((z % LEN) + LEN) % LEN;
@@ -1863,16 +2021,39 @@ const KART = (() => {
   function poly(x1, y1, x2, y2, x3, y3, x4, y4, col){ c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.lineTo(x4, y4); c.closePath(); c.fill(); }
   function drawSeg(s, f){
     const a = s.p1.s, b = s.p2.s, r1 = a.w/6, r2 = b.w/6, d = s.dark;
-    poly(0, b.y, W, b.y, W, a.y, 0, a.y, mixc(C.grass[d], C.fog, f));
+    poly(0, b.y, W, b.y, W, a.y + .8, 0, a.y + .8, mixc(C.grass[d], C.fog, f));
     poly(a.x - a.w - r1, a.y, a.x - a.w, a.y, b.x - b.w, b.y, b.x - b.w - r2, b.y, mixc(C.rumble[d], C.fog, f));
     poly(a.x + a.w + r1, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x + b.w + r2, b.y, mixc(C.rumble[d], C.fog, f));
-    poly(a.x - a.w, a.y, a.x + a.w, a.y, b.x + b.w, b.y, b.x - b.w, b.y, mixc(C.road[d], C.fog, f));
+    poly(a.x - a.w, a.y + .8, a.x + a.w, a.y + .8, b.x + b.w, b.y, b.x - b.w, b.y, mixc(C.road[d], C.fog, f));
     if (!s.start){
       const t1 = a.w*.08, t2 = b.w*.08, tc = `rgba(0,0,0,${(.09*(1 - f)).toFixed(3)})`;
       [-.42, .42].forEach(q => poly(a.x + a.w*q - t1, a.y, a.x + a.w*q + t1, a.y, b.x + b.w*q + t2, b.y, b.x + b.w*q - t2, b.y, tc));
       const e1 = a.w/70, e2 = b.w/70, ec = mixc([236,236,236], C.fog, f);
       [-.965, .965].forEach(q => poly(a.x + a.w*q - e1, a.y, a.x + a.w*q + e1, a.y, b.x + b.w*q + e2, b.y, b.x + b.w*q - e2, b.y, ec));
     }
+    // asphalt grain and grass texture (seeded per stretch of road, so it moves with the road)
+    if (a.y - b.y > 1.5 && f < .8){
+      const al = (1 - f)*.5;
+      for (let q=0;q<7;q++){ const u = seeded(s.i*13 + q)*2 - 1, v = seeded(s.i*7 + q*3), px = a.x + a.w*u*.97 + (b.x - a.x)*v, py = a.y + (b.y - a.y)*v, sz = Math.max(1, a.w/260);
+        c.fillStyle = q % 3 ? `rgba(0,0,0,${al*.35})` : `rgba(255,255,255,${al*.18})`; c.fillRect(px, py, sz*(1 + q % 2), sz*.6); }
+      for (let q=0;q<6;q++){ const sd = q % 2 ? 1 : -1, u = 1.25 + seeded(s.i*5 + q)*2.2, v = seeded(s.i*11 + q*7), px = a.x + sd*a.w*u + (b.x - a.x)*v, py = a.y + (b.y - a.y)*v, sz = Math.max(1, a.w/140);
+        c.fillStyle = `rgba(0,0,0,${al*.22})`; c.fillRect(px, py, sz*2.2, sz*.7); }
+      if (Math.abs(s.curve) > 2.2 && s.i % 9 < 4){ const q0 = s.curve > 0 ? .25 : -.25, sk = `rgba(15,15,18,${al*.45})`, t1 = a.w*.018, t2 = b.w*.018;
+        [q0 - .07, q0 + .07].forEach(q => poly(a.x + a.w*q - t1, a.y, a.x + a.w*q + t1, a.y, b.x + b.w*(q + s.curve*.004) + t2, b.y, b.x + b.w*(q + s.curve*.004) - t2, b.y, sk)); }
+    }
+    s.items.forEach(it => {
+      if (it.type !== 'hz' || ['rock','hay','cone'].includes(it.hz)) return;
+      const xa = a.x + a.w*it.x, xb = b.x + b.w*it.x, wa = a.w*it.w, wb = b.w*it.w;
+      const col = {sand:[214,178,104], mud:[84,58,34], puddle:[120,165,210], ice:[214,240,255], leaves:[178,92,38], lava:[38,26,24]}[it.hz] || [120,120,120];
+      const edge = Math.sin(s.i*1.7)*.12;
+      poly(xa - wa*(1 + edge), a.y, xa + wa*(1 - edge), a.y, xb + wb*(1 + edge*.6), b.y, xb - wb*(1 - edge*.6), b.y, mixc(col, C.fog, f));
+      if (it.hz === 'puddle' || it.hz === 'ice'){ c.fillStyle = `rgba(255,255,255,${.35*(1 - f)})`; c.fillRect(xa - wa*.5, (a.y + b.y)/2, wa*.7, Math.max(1, (a.y - b.y)*.18)); }
+      if (it.hz === 'mud'){ c.fillStyle = `rgba(160,120,80,${.4*(1 - f)})`; c.fillRect(xa - wa*.3, (a.y + b.y)/2, wa*.25, Math.max(1, (a.y - b.y)*.2)); }
+      if (it.hz === 'leaves'){ for (let q=0;q<5;q++){ c.fillStyle = q % 2 ? '#e0a030' : '#8a3a1a'; c.fillRect(xa + wa*(seeded(s.i + q*9)*2 - 1)*.8, a.y + (b.y - a.y)*seeded(q + s.i), Math.max(1, wa*.08), Math.max(1, wa*.04)); } }
+      if (it.hz === 'lava'){ const gl = .55 + .35*Math.sin(t*6 + s.i); c.strokeStyle = `rgba(255,${110 + 60*gl|0},30,${(1 - f)*.95})`; c.lineWidth = Math.max(1, a.w/90);
+        c.beginPath(); c.moveTo(xa - wa*.8, a.y - (a.y - b.y)*.3); c.lineTo(xa - wa*.2, a.y - (a.y - b.y)*.7); c.lineTo(xa + wa*.3, a.y - (a.y - b.y)*.35); c.lineTo(xa + wa*.85, a.y - (a.y - b.y)*.8); c.stroke(); }
+      if (it.hz === 'sand'){ c.fillStyle = `rgba(255,240,200,${.25*(1 - f)})`; c.fillRect(xa - wa*.6, (a.y*2 + b.y)/3, wa*.5, Math.max(1, (a.y - b.y)*.15)); }
+    });
     if (s.start){
       const n = 12;
       for (let q=0;q<n;q++){ const f1 = -1 + 2*q/n, f2 = -1 + 2*(q+1)/n; poly(a.x + a.w*f1, a.y, a.x + a.w*f2, a.y, b.x + b.w*f2, b.y, b.x + b.w*f1, b.y, mixc((q + s.i) % 2 ? [17,17,17] : [244,244,244], C.fog, f)); }
@@ -2038,7 +2219,7 @@ const KART = (() => {
   }
   function spark(x, y, n, col, kind){
     for (let k=0;k<n;k++){ const a = Math.random()*Math.PI*2, v = (kind === 'smoke' ? 30 : 160) + Math.random()*120;
-      parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - (kind === 'smoke' ? 40 : 60), life:1, col, kind, size:kind === 'smoke' ? 6 + Math.random()*10 : 2 + Math.random()*2}); }
+      parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - (kind === 'smoke' ? 40 : 60), life:1, col, kind, size:kind === 'smoke' ? 3 + Math.random()*5 : 2 + Math.random()*2}); }
     if (parts.length > 260) parts.splice(0, parts.length - 260);
   }
   function stepParts(dt){
@@ -2089,10 +2270,16 @@ const KART = (() => {
       c.save(); c.beginPath(); c.rect(0, 0, W, s.clip); c.clip();
       if (s.vis) walls(s, s.f);
       c.globalAlpha = 1 - s.f*.85;
-      s.sprites.forEach(sp => drawProp(c, sp.type, s.p1.s.x + k*sp.off*RW, s.p1.s.y, k, T, t));
+      s.sprites.forEach(sp => drawProp(c, sp.type, s.p1.s.x + k*sp.off*RW, s.p1.s.y, k, T, t, sp.v));
       if (s.gantry) drawProp(c, 'gantry', s.p1.s.x, s.p1.s.y, k, T, t);
       if (s.loop) loopRing(s);
-      s.items.forEach(it => { if (it.got || it.type !== 'coin') return; const cx = s.p1.s.x + k*it.x*RW, cy = s.p1.s.y - k*260, r = k*150, sq = Math.abs(Math.cos(t*5 + it.ph)); c.fillStyle = '#a76a08'; c.beginPath(); c.ellipse(cx, cy, Math.max(1, r*sq) + k*14, r + k*14, 0, 0, Math.PI*2); c.fill(); c.fillStyle = '#f0b44c'; c.beginPath(); c.ellipse(cx, cy, Math.max(1, r*sq), r, 0, 0, Math.PI*2); c.fill(); });
+      s.items.forEach(it => { if (it.got || !['can','box','hz'].includes(it.type)) return; const ix = s.p1.s.x + k*it.x*RW, iy = s.p1.s.y;
+        if (it.type === 'can') drawCan(c, ix, iy, k, t + (it.ph || 0));
+        else if (it.type === 'box') drawBox(c, ix, iy, k, t + (it.ph || 0));
+        else if (it.hz === 'rock') drawProp(c, 'rock', ix, iy, k*.42, T, t);
+        else if (it.hz === 'hay') drawProp(c, 'hay', ix, iy, k, T, t);
+        else if (it.hz === 'cone'){ drawProp(c, 'cone', ix - k*160, iy, k*1.5, T, t); drawProp(c, 'cone', ix + k*170, iy, k*1.5, T, t); } });
+      s.items.forEach(it => { if (it.got || it.type !== 'coin') return; const cx = s.p1.s.x + k*it.x*RW, cy = s.p1.s.y - k*230, r = k*105, sq = Math.abs(Math.cos(t*5 + it.ph)); c.fillStyle = '#a76a08'; c.beginPath(); c.ellipse(cx, cy, Math.max(1, r*sq) + k*14, r + k*14, 0, 0, Math.PI*2); c.fill(); c.fillStyle = '#f0b44c'; c.beginPath(); c.ellipse(cx, cy, Math.max(1, r*sq), r, 0, 0, Math.PI*2); c.fill(); });
       c.globalAlpha = 1;
       karts.filter(o => o.seg === s.i).sort((a, b) => b.rz - a.rz).forEach(o => {
         const p = (o.rz % SEG)/SEG, sc = s.p1.s.scale + (s.p2.s.scale - s.p1.s.scale)*p;
@@ -2102,13 +2289,14 @@ const KART = (() => {
       });
       c.restore();
     }
-    if ((P.boost > 0 || P.speed > MAXS*.97) && !reduceMotion()){ c.strokeStyle = P.boost > 0 ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.16)'; c.lineWidth = Math.max(1, W/450); for (let k=0;k<18;k++){ const a = seeded(k + Math.floor(t*24))*Math.PI*2, r0 = W*.3, r1 = W*.62; c.beginPath(); c.moveTo(W/2 + Math.cos(a)*r0, H*.48 + Math.sin(a)*r0*.5); c.lineTo(W/2 + Math.cos(a)*r1, H*.48 + Math.sin(a)*r1*.5); c.stroke(); } }
+    if ((P.boost > 0 || (P.pow && P.pow.k === 'star')) && !reduceMotion()){ c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = Math.max(1, W/450); for (let k=0;k<14;k++){ const a = seeded(k + Math.floor(t*24))*Math.PI*2, r0 = W*.42, r1 = W*.7; c.beginPath(); c.moveTo(W/2 + Math.cos(a)*r0, H*.48 + Math.sin(a)*r0*.5); c.lineTo(W/2 + Math.cos(a)*r1, H*.48 + Math.sin(a)*r1*.5); c.stroke(); } }
     // the player's kart
     const kw = KW*(.84/PZ)*W/2*.95, off = Math.abs(P.x) > 1, bounce = P.speed > 0 && !P.air ? Math.sin(t*32)*kw*.006 + (off ? Math.sin(t*57)*kw*.018 : 0) + (P.rumble ? Math.sin(t*95)*kw*.014 : 0) : 0;
     const kx = W/2, ky = H - H*.035 + bounce, lk = LK();
     c.save();
     if (roll){ c.translate(W/2, H*.62); c.scale(1/1.08, 1/1.08); c.rotate(-roll*.6); c.translate(-W/2, -H*.62); }
     c.translate(kx, ky); c.rotate(P.lean*.06);
+    if (P.pow && P.pow.k !== 'bag'){ const pc = P.pow.k === 'star' ? `hsla(${(t*400) % 360},95%,60%,.45)` : P.pow.k === 'shield' ? 'rgba(108,240,255,.35)' : 'rgba(255,106,213,.3)'; c.fillStyle = pc; c.beginPath(); c.ellipse(0, -kw*.4, kw*.85, kw*.62, 0, 0, Math.PI*2); c.fill(); }
     drawKartBack(c, 0, 0, kw, {...lk, t, boost:P.boost > 0, nitro:P.nitroOn, brake:P.braking, steer:P.lean, tread:(P.dist/400) % 1, lift:P.air ? P.h*(P.airT/1.1)*.95 : 0, yaw:P.yaw, pitch:P.pitch, wheelie:P.wheelie});
     c.restore();
     if (!paused && !held && !reduceMotion()){
@@ -2142,7 +2330,9 @@ const KART = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
   /* ----- driving: shared by races and the coin run ----- */
-  function topSpeed(){ return MAXS*(1 + (look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0)); }
+  function topSpeed(){ return MAXS*(T.top || 1)*(1 + (look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0)); }
+  const gripNow = () => (T.grip || 1)*(P.slideT > 0 ? .4 : 1);
+  const safe = () => P.pow && (P.pow.k === 'star' || P.pow.k === 'shield');
   const TRICKS = {heli:{n:'HELICOPTER', d:.6, pts:30}, flip:{n:'FRONT FLIP', d:.68, pts:35}, back:{n:'BACKFLIP', d:.68, pts:35}};
   function addStunt(txt, pts){
     pts = Math.round(pts); if (R && R.stunts){ R.stunts.n++; R.stunts.pts += pts; R.stunts.best = Math.max(R.stunts.best, pts); }
@@ -2150,7 +2340,7 @@ const KART = (() => {
     if (P.stunt >= 100){ P.stunt -= 100; if (P.nitro < 3){ P.nitro++; msg = {t:'STUNT METER FULL: +1 NITRO', life:1.6, col:'#6cf0ff'}; return; } }
     msg = {t:`${txt}  +${pts}`, life:1.3, col:'#ffd23f'};
   }
-  function launch(top){ P.air = true; P.airE = 0; P.airT = .72 + .55*Math.min(1.3, P.speed/top); P.airTricks = []; P.trick = null; P.wheelie = 0; P.drift = 0; P.yaw = 0; shake = .3; SND.blip(330, .2, 'triangle', .05); }
+  function launch(top){ P.air = true; P.airE = 0; P.airT = (.72 + .55*Math.min(1.3, P.speed/top))*(T.grav ? 1.75 : 1); P.airTricks = []; P.trick = null; P.wheelie = 0; P.drift = 0; P.yaw = 0; shake = .3; SND.blip(330, .2, 'triangle', .05); }
   function land(){
     P.air = false; P.h = 0; shake = .55; spark(W/2, H*.94, 8, look.smoke || T.smokeC || '#c9b48a', 'smoke'); SND.blip(110, .18, 'sine', .12);
     if (P.trick){ P.trick = null; P.yaw = 0; P.pitch = 0; P.speed *= .5; P.airTricks = []; msg = {t:'WIPEOUT! Finish the trick before you land', life:1.6, col:'#ff6a5a'}; return; }
@@ -2217,20 +2407,30 @@ const KART = (() => {
     // the middle of the road when he lets go of the arrows
     const dx = dt*2.2*Math.min(1, sp + .25)*Math.sqrt(grip);
     const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .24 : .32)*Math.min(1.25, T.slip || 1)/Math.sqrt(grip);
-    const pull = Math.sign(pullRaw)*Math.min(Math.abs(pullRaw), dx*(assist ? .55 : .7));   // even the sharpest bend can be held
+    const pull = Math.sign(pullRaw)*Math.min(Math.abs(pullRaw)/Math.min(1, T.grip || 1), dx*(assist ? .55 : .7)*((T.grip || 1) < 1 ? 1.3 : 1));   // even the sharpest bend can be held
+    const xBefore = P.x;
     if (drifting){ P.x += (steer*.5 + P.drift*.32)*dx; P.x -= pull*.5; }
     else {
       P.x += steer*dx; P.x -= pull;
       if (!steer) P.x -= P.x*dt*.45;
     }
+    { const g = gripNow(), lat = (P.x - xBefore)/Math.max(dt, 1e-4);
+      if (g < .98){ P.vx += (lat - P.vx)*Math.min(1, dt*16*g*g); P.x = xBefore + P.vx*dt; } else P.vx = lat; }
+    if (T.wind && R && !R.done){ P.x += R.wind*dt*.32; }
+    if (P.spinT > 0){ P.spinT -= dt; P.yaw = (1 - P.spinT/.8)*Math.PI*2; if (P.spinT <= 0) P.yaw = 0; }
+    P.slideT = Math.max(0, P.slideT - dt); P.slowT = Math.max(0, P.slowT - dt); P.hzCD = Math.max(0, P.hzCD - dt);
+    if (P.pow){ P.pow.t -= dt; if (P.pow.t <= 0) P.pow = null; }
     P.lean += ((drifting ? P.drift*1.2 : steer) - P.lean)*Math.min(1, dt*7);
-    P.yaw += ((drifting ? P.drift*.38 : 0) - P.yaw)*Math.min(1, dt*8);
+    if (P.spinT <= 0) P.yaw += ((drifting ? P.drift*.38 : 0) - P.yaw)*Math.min(1, dt*8);
     P.roll += (Math.max(-.06, Math.min(.06, -ps.curve*Math.min(1, sp)*.011)) - P.roll)*Math.min(1, dt*2.5);
+    if (mode === 'coins') keys.nitro = false;
     if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; SND.blip(180, .45, 'sawtooth', .05); }
     P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
     const off = Math.abs(P.x) > 1;
     let want = gas ? top : 0; if (off) want = Math.min(want, top*(assist ? .6 : .48)); if (P.boost > 0) want = top*1.38;
-    const rate = want > P.speed ? (P.boost > 0 ? top*1.2 : top/2.1) : brake ? top*1.1 : drifting ? top/9 : top/3.2;
+    if (P.slowT > 0 && !safe()) want = Math.min(want, top*P.slowK);
+    if (P.pow && P.pow.k === 'star') want = Math.max(want, top*1.3);
+    const rate = want > P.speed ? (P.boost > 0 || (P.pow && P.pow.k === 'star') ? top*1.2 : top/2.1) : brake ? top*1.1*Math.max(.55, gripNow()) : drifting ? top/9 : P.slowT > 0 ? top*1.4 : top/3.2;
     P.speed = want > P.speed ? Math.min(want, P.speed + rate*dt) : Math.max(want, P.speed - rate*dt);
     P.rumble = Math.abs(P.x) > .96 && Math.abs(P.x) < 1.18 && P.speed > top*.2;
     // barriers
@@ -2276,7 +2476,9 @@ const KART = (() => {
       r.speed += Math.sign(want - r.speed)*Math.min(Math.abs(want - r.speed), MAXS*.5*dt);
       // pass slower karts on the other side
       const block = R.rivals.find(o => o !== r && !o.out && o.dist > r.dist && o.dist - r.dist < 700 && Math.abs(o.x - r.x) < .35);
-      if (block) r.lane = r.lane > 0 ? -.45 : .45;
+      const rock = [2,3,4,5,6,7,8].map(q => segAt(wrap(r.dist + q*SEG)).items.find(it => it.type === 'hz' && !it.got && ['rock','hay','cone'].includes(it.hz) && Math.abs(it.x - r.lane) < .4)).find(Boolean);
+      if (rock) r.lane = rock.x > 0 ? -.55 : rock.x < 0 ? .55 : (r.x > 0 ? .55 : -.55);
+      else if (block) r.lane = r.lane > 0 ? -.45 : .45;
       else if (R.padsOn) for (let q=3;q<16;q++){ const pq = segAt(wrap(r.dist + q*SEG)).items.find(it => it.type === 'pad'); if (pq){ r.lane = pq.x; break; } }
       const want2 = r.lane - s.curve*.03;
       const pr = r.x; r.x += (want2 - r.x)*Math.min(1, dt*1.5); r.steer = Math.max(-1, Math.min(1, (r.x - pr)/dt*3));
@@ -2285,7 +2487,7 @@ const KART = (() => {
       r.padCD = Math.max(0, (r.padCD || 0) - dt);
       if (R.padsOn && !r.air && !r.padCD){ const pd = segAt(wrap(r.dist)).items.find(it => it.type === 'pad' && Math.abs(it.x - r.x) < .3); if (pd){ r.padT = 1.3; r.padCD = .8; } }
       // and they hit the jumps, some with a trick
-      if (!r.air) for (let q = Math.floor(rd0/SEG) + 1; q <= Math.floor(r.dist/SEG); q++){ const sq = segs[((q % N) + N) % N]; if (sq.ramp === 3 && Math.abs(r.x) < .66){ r.air = .0001; r.airT = .75 + .4*Math.random(); r.trick = Math.random() < .55 ? (Math.random() < .5 ? 'heli' : 'flip') : null; } }
+      if (!r.air) for (let q = Math.floor(rd0/SEG) + 1; q <= Math.floor(r.dist/SEG); q++){ const sq = segs[((q % N) + N) % N]; if (sq.ramp === 3 && Math.abs(r.x) < .66){ r.air = .0001; r.airT = (.75 + .4*Math.random())*(T.grav ? 1.75 : 1); r.trick = Math.random() < .55 ? (Math.random() < .5 ? 'heli' : 'flip') : null; } }
       if (r.air){ r.air += dt; const u = r.air/r.airT, tf = Math.min(1, r.air/(r.airT*.85)); r.h = Math.max(0, 4*u*(1 - u)); r.yaw = r.trick === 'heli' ? tf*Math.PI*2 : 0; r.pitch = r.trick === 'flip' ? tf*Math.PI*2 : 0; if (u >= 1){ r.air = 0; r.h = 0; r.yaw = 0; r.pitch = 0; } }
       // his pit stop: a rival crossing the line (not the last lap) stops for his crew
       const rl = Math.floor(r.dist/LEN);
@@ -2293,7 +2495,8 @@ const KART = (() => {
       // bumping
       const dz = r.dist - P.dist;
       if (!R.done && P.pit <= 0 && Math.abs(dz) < 300 && Math.abs(r.x - P.x) < .34){
-        if (dz > 0 && P.speed > r.speed){ P.speed = r.speed*.85; shake = .7; spark(W/2, H*.72, 10, '#ffd36a', 'spark'); P.x += P.x > r.x ? .12 : -.12; }
+        if (safe()){ r.speed *= .6; r.x += r.x > P.x ? .25 : -.25; spark(W/2, H*.7, 8, '#6cf0ff', 'spark'); }
+        else if (dz > 0 && P.speed > r.speed){ P.speed = r.speed*.85; shake = .7; spark(W/2, H*.72, 10, '#ffd36a', 'spark'); P.x += P.x > r.x ? .12 : -.12; }
         else if (dz < 0){ r.dist = P.dist - 310; r.speed *= .9; }
       }
       if (!r.fin && r.dist >= R.laps*LEN){ r.fin = R.clock; }
@@ -2304,6 +2507,8 @@ const KART = (() => {
       for (let k=-1;k<=1;k++){ const s2 = segs[(Math.floor(pz/SEG) + k + N) % N];
         s2.items.forEach(it => { if (it.type !== 'pad' || P.padCD > 0 || Math.abs(it.x - P.x) > .28 || Math.abs((s2.i*SEG + SEG/2) - pz) > SEG*1.1) return; P.padCD = .7; SND.blip(660, .15, 'triangle', .05); P.boost = Math.max(P.boost, 1.3); P.nitroOn = false; shake = .4; spark(W/2, H*.75, 8, '#6cf0ff', 'spark'); }); }
     }
+    if (!R.done && P.pit <= 0 && R.count <= 0) touchItems(dt);
+    if (T.wind && R.count <= 0){ R.windT -= dt; if (R.windT <= 0){ R.windT = 3 + Math.random()*3; R.windTo = (Math.random() < .5 ? -1 : 1)*(.5 + Math.random()*.5); if (Math.random() < .3) R.windTo = 0; } R.wind += ((R.windTo || 0) - R.wind)*Math.min(1, dt*1.2); }
     if (R.ghost && R.count <= 0) R.ghost.dist += R.ghost.speed*dt*(1 - Math.min(.06, Math.abs(segAt(wrap(R.ghost.dist + SEG*12)).curve)*.009));
     if (msg){ msg.life -= dt; if (msg.life <= 0) msg = null; }
     if (R.done) return;
@@ -2311,7 +2516,7 @@ const KART = (() => {
     const lapsDone = Math.floor(P.dist/LEN);
     if (lapsDone > R.lapsDone){
       R.lapsDone = lapsDone; R.lapTimes.push(R.clock - R.lapStart); R.lapStart = R.clock;
-      if (R.pads) segs.forEach(q => q.items.forEach(it => it.got = false));
+      segs.forEach(q => q.items.forEach(it => it.got = false));
       if (R.type === 'knockout') knock();
       if (R.done) return;
       if (R.lapsDone >= R.laps){ finish(false); return; }
@@ -2320,6 +2525,35 @@ const KART = (() => {
       setTimeout(() => { paused = true; keys = {}; R.cb.onLap && R.cb.onLap(info); }, 650);
       R.lapLock = true;
     }
+  }
+  const POW = {star:{n:'STAR POWER', d:3, col:'#ffd23f'}, shield:{n:'SHIELD', d:8, col:'#6cf0ff'}, magnet:{n:'COIN MAGNET', d:8, col:'#ff6ad5'}, bag:{n:'COIN BAG +10', d:0, col:'#ffb627'}};
+  function touchItems(dt){
+    const pz = wrap(P.dist), mag = P.pow && P.pow.k === 'magnet';
+    for (let k=-1;k<=1;k++){
+      const s2 = segs[(Math.floor(pz/SEG) + k + N) % N], near = Math.abs((s2.i*SEG + SEG/2) - pz) <= SEG*1.1;
+      if (!near) continue;
+      s2.items.forEach(it => {
+        if (it.got || it.type === 'pad') return;
+        const dxl = Math.abs(it.x - P.x);
+        if (it.type === 'coin'){ if (dxl < (mag ? 1.1 : .24) && !P.air){ it.got = true; R.coins++; R.coinPop = .35; spark(W/2, H*.72, 4, '#ffd36a', 'spark'); SND.blip(1320, .06, 'square', .03); } return; }
+        if (P.air) return;
+        if (it.type === 'can' && dxl < .28){ it.got = true; if (P.nitro < 3){ P.nitro++; msg = {t:'+1 NITRO', life:1, col:'#6cf0ff'}; } else { R.coins += 3; msg = {t:'NITRO FULL: +3 COINS', life:1, col:'#ffd23f'}; } SND.blip(760, .15, 'triangle', .05); spark(W/2, H*.72, 8, '#6cf0ff', 'spark'); return; }
+        if (it.type === 'box' && dxl < .3){ it.got = true; s2.items.forEach(o => { if (o.type === 'box') o.got = true; });
+          const k2 = pick(['star','shield','magnet','bag','star','magnet']); SND.blip(990, .25, 'triangle', .05); spark(W/2, H*.7, 14, POW[k2].col, 'spark');
+          if (k2 === 'bag'){ R.coins += 10; R.coinPop = .5; } else P.pow = {k:k2, t:POW[k2].d, d:POW[k2].d};
+          msg = {t:POW[k2].n + '!', life:1.4, col:POW[k2].col}; return; }
+        if (it.type === 'hz' && dxl < it.w + .08){
+          if (safe()){ if (['rock','hay','cone'].includes(it.hz) && !it.got){ it.got = true; spark(W/2, H*.7, 10, '#ffd36a', 'spark'); } return; }
+          if (['rock','hay','cone'].includes(it.hz)){ if (it.got || P.hzCD > 0) return; it.got = it.hz !== 'rock'; P.hzCD = 1; P.speed *= it.hz === 'cone' ? .6 : .38; shake = .8; P.spinT = it.hz === 'cone' ? 0 : .8; P.drift = 0; P.wheelie = 0;
+            msg = {t:it.hz === 'cone' ? 'HIT A CONE!' : 'SPIN OUT!', life:1.2, col:'#ff6a5a'}; spark(W/2, H*.75, 12, it.hz === 'hay' ? '#e8c75a' : '#ffd36a', 'spark'); SND.blip(80, .25, 'square', .07); return; }
+          if (it.hz === 'sand' || it.hz === 'mud' || it.hz === 'lava'){ P.slowT = .25; P.slowK = it.hz === 'mud' ? .45 : it.hz === 'lava' ? .5 : .6; if (Math.random() < .5) spark(W/2 + (Math.random() - .5)*W*.1, H*.9, 1, it.hz === 'mud' ? '#5a3d22' : it.hz === 'lava' ? '#ff7a2a' : '#d9b46a', 'smoke');
+            if (P.hzCD <= 0){ P.hzCD = 1.2; msg = {t:{sand:'SAND TRAP!', mud:'STUCK IN THE MUD!', lava:'LAVA! TOO HOT!'}[it.hz], life:.9, col:'#ffb627'}; } return; }
+          // puddles, ice and leaves: a slide
+          if (P.hzCD <= 0){ P.hzCD = .9; P.slideT = .9; P.vx += (Math.random() < .5 ? -1 : 1)*(P.speed/MAXS)*.9; msg = {t:'SLIDING!', life:.8, col:'#6cd4ff'}; }
+        }
+      });
+    }
+    R.coinPop = Math.max(0, (R.coinPop || 0) - dt);
   }
   function order(){
     const all = [{me:true, dist:P.dist, out:R.out}, ...R.rivals.map(r => ({r, dist:r.dist, out:r.out}))];
@@ -2340,7 +2574,7 @@ const KART = (() => {
     const ord = R.rivals.map((r, i) => ({i, d:r.out ? -1e9 + r.dist : r.dist})).sort((a, b) => b.d - a.d).map(o => o.i);
     const live = R.rivals.filter(r => !r.out), lead = live.length ? Math.max(...live.map(r => r.dist)) : null;
     const margin = lead == null ? null : r2((P.dist - lead)/(R.ref*.95));
-    R.result = {margin, place:pl == null ? medal : pl, medal, time:R.clock, best:R.lapTimes.length ? Math.min(...R.lapTimes) : null, out:!!out, laps:R.lapsDone, order:ord, stunts:R.stunts};
+    R.result = {coins:R.coins || 0, margin, place:pl == null ? medal : pl, medal, time:R.clock, best:R.lapTimes.length ? Math.min(...R.lapTimes) : null, out:!!out, laps:R.lapsDone, order:ord, stunts:R.stunts};
     msg = null;
     setTimeout(() => { R.cb.onFinish && R.cb.onFinish(R.result); }, 2600);
   }
@@ -2353,7 +2587,14 @@ const KART = (() => {
     // position (or time trial clock)
     box(14*s, 14*s, 140*s, 66*s);
     if (R.type === 'trial'){ small('TIME', 26*s, 30*s); big(fmtTime(R.clock), 26*s, 58*s, 32, '#fff'); }
-    else { big(`P${pl}`, 26*s, 50*s, 50, pl === 1 ? '#ffb627' : '#fff'); const pw = c.measureText(`P${pl}`).width; small(`of ${order().length + (R.out ? 1 : 0)}`, 26*s + pw + 6*s, 58*s); }
+    else { const ord = `${pl}${['','ST','ND','RD'][pl] || 'TH'}`; big(ord, 26*s, 50*s, 46, pl === 1 ? '#ffb627' : '#fff'); const pw = c.measureText(ord).width; small(`/${order().length + (R.out ? 1 : 0)}`, 26*s + pw + 5*s, 58*s, '#c9cede', 'left', 17); }
+    // coins picked up this race
+    box(14*s, 86*s, 140*s, 36*s); c.fillStyle = '#a76a08'; c.beginPath(); c.arc(34*s, 104*s, 11*s, 0, Math.PI*2); c.fill(); c.fillStyle = '#f0b44c'; c.beginPath(); c.arc(34*s, 104*s, 9.5*s, 0, Math.PI*2); c.fill();
+    big(`${R.coins || 0}`, 52*s, 105*s, 24, R.coinPop > 0 ? '#ffb627' : '#fff'); small('coins', 52*s + c.measureText(`${R.coins || 0}`).width + 6*s, 107*s, '#9ba3b9', 'left', 12.5);
+    // power-up
+    if (P.pow && P.pow.d){ const pc = {star:'#ffd23f', shield:'#6cf0ff', magnet:'#ff6ad5'}[P.pow.k]; box(W/2 - 110*s, 64*s, 220*s, 34*s); small({star:'★ STAR POWER', shield:'⛨ SHIELD', magnet:'🧲 COIN MAGNET'}[P.pow.k], W/2 - 98*s, 81*s, pc, 'left', 14); c.fillStyle = '#2b3245'; rr(c, W/2 + 24*s, 76*s, 74*s, 10*s, 5*s); c.fill(); c.fillStyle = pc; rr(c, W/2 + 24*s, 76*s, Math.max(4*s, 74*s*P.pow.t/P.pow.d), 10*s, 5*s); c.fill(); }
+    // wind
+    if (T.wind && Math.abs(R.wind) > .15 && !R.done){ const wy = P.pow ? 112*s : 80*s; box(W/2 - 70*s, wy - 16*s, 140*s, 32*s); small(R.wind > 0 ? 'WIND  ▶▶' : '◀◀  WIND', W/2, wy, '#bfe6ff', 'center', 15); }
     // lap and race tracker
     const lapNow = Math.min(R.laps, R.lapsDone + 1);
     box(W/2 - 170*s, 14*s, 340*s, 44*s);
@@ -2392,6 +2633,7 @@ const KART = (() => {
       const k = Math.ceil(R.count/.75); box(W/2 - 170*s, H*.2, 340*s, 84*s);
       for (let q=0;q<4;q++){ const on = q < 5 - k; c.fillStyle = on ? '#ff3b2f' : '#3a2020'; c.beginPath(); c.arc(W/2 - 117*s + q*78*s, H*.2 + 42*s, 27*s, 0, Math.PI*2); c.fill(); if (on){ c.fillStyle = 'rgba(255,80,60,.35)'; c.beginPath(); c.arc(W/2 - 117*s + q*78*s, H*.2 + 42*s, 36*s, 0, Math.PI*2); c.fill(); } }
       small(R.start ? R.start : 'Get ready', W/2, H*.2 + 104*s, '#fff', 'center', 16);
+      if (R.tip){ const tw3 = Math.min(W*.9, c.measureText(R.tip).width + 30*s); box(W/2 - tw3/2, H*.2 + 120*s, tw3, 30*s); small(R.tip, W/2, H*.2 + 135*s, '#ffd23f', 'center', 14); }
     } else if (R.go > 0){ c.globalAlpha = Math.min(1, R.go*1.5); center('GO!', '#3ee07a', 90); c.globalAlpha = 1; }
     if (P.pit > 0 && !R.done){ box(W/2 - 150*s, H*.2, 300*s, 92*s); small('PIT STOP', W/2, H*.2 + 24*s, '#ffb627', 'center', 15); big(`${P.pit.toFixed(1)}s`, W/2, H*.2 + 62*s, 46, '#fff', 'center'); }
     if (P.boost > 0 && P.nitroOn){ c.globalAlpha = Math.min(1, P.boost); center('NITRO!', '#6cf0ff', 46, H*.2); c.globalAlpha = 1; }
@@ -2437,11 +2679,31 @@ const KART = (() => {
     c.fillStyle = d.pop > 0 ? '#ffb627' : '#fff'; c.font = `800 ${40*s}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'left'; c.fillText(d.coins, 70*s, 46*s);
     box(W - 134*s, 14*s, 120*s, 60*s);
     c.fillStyle = d.left < 5 ? '#ff6a5a' : '#fff'; c.textAlign = 'center'; c.fillText(Math.max(0, Math.ceil(d.left)), W - 74*s, 46*s);
-    if (look.nitro){ box(14*s, H - 62*s, 196*s, 48*s); c.fillStyle = '#c9cede'; c.font = `600 ${13*s}px Barlow,sans-serif`; c.textAlign = 'left'; c.fillText('NITRO', 26*s, H - 38*s); for (let q=0;q<3;q++){ c.fillStyle = q < P.nitro ? '#4fd1e6' : '#2b3245'; rr(c, 84*s + q*38*s, H - 50*s, 30*s, 24*s, 6*s); c.fill(); } }
     if (d.count > 0){ box(W/2 - 220*s, H*.22, 440*s, 120*s); c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `800 ${64*s}px "Big Shoulders Display",Impact,sans-serif`; c.fillText(Math.ceil(d.count), W/2, H*.22 + 52*s); c.font = `600 ${17*s}px Barlow,sans-serif`; c.fillStyle = '#c9cede'; c.fillText('Steer ◀ ▶ · grab the coins · blue pads boost you', W/2, H*.22 + 98*s); }
     if (msg && d.left > 0 && d.count <= 0){ c.globalAlpha = Math.min(1, msg.life*1.5); c.fillStyle = msg.col; c.textAlign = 'center'; c.font = `800 ${44*s}px "Big Shoulders Display",Impact,sans-serif`; c.fillText(msg.t, W/2, H*.3); c.globalAlpha = 1; }
     if (d.left <= 0){ c.fillStyle = 'rgba(10,12,20,.7)'; c.fillRect(0, H*.3, W, 90*s); c.fillStyle = '#ffb627'; c.textAlign = 'center'; c.font = `800 ${56*s}px "Big Shoulders Display",Impact,sans-serif`; c.fillText(`${d.coins} COIN${d.coins === 1 ? '' : 'S'}!`, W/2, H*.3 + 46*s); }
     c.restore();
+  }
+  // coins, nitro cans and mystery boxes to drive through, plus this track's hazards
+  function placeRaceItems(){
+    const Rn = seededRand(13 + N*7 + (T.id || '').length), busy = i => FEAT.some(f => i > f - 30 && i < f + 12) || segs[i].items.some(it => it.type === 'pad');
+    const lanes = [-.55, 0, .55], put = (i, it) => segs[((i % N) + N) % N].items.push(it);
+    // coin lines
+    const cg = Math.round(34/(T.coins || 1));
+    for (let i=46;i<N-20;i+=cg + Math.floor(Rn()*14)){ if (busy(i)) continue; const l1 = lanes[Math.floor(Rn()*3)], l2 = Rn() < .4 ? lanes[Math.floor(Rn()*3)] : l1; for (let q=0;q<5;q++) put(i + q*2, {type:'coin', x:l1 + (l2 - l1)*q/4, ph:q*.6}); }
+    // nitro cans: about 3 a lap
+    for (let i=70;i<N-20;i+=Math.max(60, Math.floor(N/3.2)) + Math.floor(Rn()*20)){ if (busy(i)) continue; put(i, {type:'can', x:lanes[Math.floor(Rn()*3)], ph:Rn()*6}); }
+    // mystery box rows: 2 a lap, one box in every lane
+    [.3, .72].forEach(f => { let i = Math.floor(N*f); while (busy(i) && i < N - 20) i += 3; lanes.forEach(l => put(i, {type:'box', x:l, ph:Rn()*6})); });
+    // hazards
+    const kinds = [T.hz, T.hz2].filter(Boolean); if (!kinds.length) return;
+    const n = Math.round(N/38);
+    for (let k=0, i=60; k<n && i<N-25; k++, i += Math.floor(N/n*.75) + Math.floor(Rn()*N/n*.5)){
+      if (busy(i) || segs[i].items.length) { i += 6; continue; }
+      const hz = kinds[Math.floor(Rn()*kinds.length)], solid = ['rock','hay','cone'].includes(hz), lane = lanes[Math.floor(Rn()*3)];
+      if (solid){ put(i, {type:'hz', hz, x:lane, w:.2}); if (Rn() < .45) put(i + 3, {type:'hz', hz, x:lanes[(lanes.indexOf(lane) + 1 + Math.floor(Rn()*2)) % 3], w:.2}); }
+      else { const it = {type:'hz', hz, x:lane*.8, w:hz === 'lava' ? .3 : .38}; for (let q=0;q<(hz === 'lava' ? 2 : 4);q++) put(i + q, it); }
+    }
   }
   function placeItems(){
     segs.forEach(s => s.items = []);
@@ -2467,7 +2729,7 @@ const KART = (() => {
   addEventListener('keyup', e => onKey(e, false));
   addEventListener('blur', () => { keys = {}; });
 
-  function newPlayer(){ return {dist:0, x:0, speed:0, lean:0, boost:0, nitro:0, nitroOn:false, pit:0, braking:false, air:false, airE:0, airT:1, h:0, yaw:0, pitch:0, roll:0, trick:null, airTricks:[], wheelie:0, wheT:0, stunt:0, drift:0, driftT:0, loopT:0, padCD:0}; }
+  function newPlayer(){ return {vx:0, slideT:0, slowT:0, spinT:0, hzCD:0, pow:null, dist:0, x:0, speed:0, lean:0, boost:0, nitro:0, nitroOn:false, pit:0, braking:false, air:false, airE:0, airT:1, h:0, yaw:0, pitch:0, roll:0, trick:null, airTricks:[], wheelie:0, wheT:0, stunt:0, drift:0, driftT:0, loopT:0, padCD:0}; }
   return {
     attach(canvas){ cv = canvas; c = cv.getContext('2d'); keys = {}; kick(); },
     hold(on){ held = !!on; keys = {}; if (!held){ last = 0; kick(); } },
@@ -2481,9 +2743,11 @@ const KART = (() => {
       P = newPlayer(); P.nitro = Math.min(3, opts.nitro || 0);
       R = {type:opts.type || 'race', diff:opts.diff || 'pro', laps:opts.laps, lapsDone:0, lapTimes:[], lapStart:0, clock:0, count:2.9, go:0, done:false, out:false, cb:{onLap:opts.onLap, onFinish:opts.onFinish}, start:opts.start, rivals:[], lapLock:false};
       const skills = [.95,.965,.98,.99,1];
-      R.ref = MAXS*(1 + ((look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0))*.5);
+      R.ref = MAXS*(T.top || 1)*(1 + ((look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0))*.5)*(T.grip ? .97 + .03*T.grip : 1);
       R.pitLo = opts.pitLo || 2; R.pitHi = opts.pitHi || 3; R.pads = !!opts.pads; R.fest = !!opts.fest; R.padsOn = true; R.stunts = {n:0, pts:0, best:0, drifts:0};
-      { const Rn = seededRand(7 + N), g0 = R.pads ? 26 : 58, g1 = R.pads ? 12 : 30; for (let i=40;i<N-10;i+=g0 + Math.floor(Rn()*g1)){ if (FEAT.some(f => i > f - 34 && i < f + 10)) continue; segs[i].items.push({type:'pad', x:[-.55, 0, .55][Math.floor(Rn()*3)]}); } }
+      { const Rn = seededRand(7 + N), pm = T.pads || 1, g0 = Math.round((R.pads ? 26 : 58)/pm), g1 = Math.round((R.pads ? 12 : 30)/pm); for (let i=40;i<N-10;i+=g0 + Math.floor(Rn()*g1)){ if (FEAT.some(f => i > f - 34 && i < f + 10)) continue; segs[i].items.push({type:'pad', x:[-.55, 0, .55][Math.floor(Rn()*3)]}); } }
+      placeRaceItems();
+      R.coins = 0; R.wind = 0; R.windT = 0; R.tip = T.tnote || '';
       if (R.type === 'trial'){
         // the target kart drives a clean race at a steady pace; pit stops count against him too
         const pace = R.ref*(opts.ghost || .93);
@@ -2500,7 +2764,7 @@ const KART = (() => {
         R.rivals.forEach(r => r.lane = r.x);
       }
       if (opts.resume){
-        const rs = opts.resume; if (rs.stunts) R.stunts = rs.stunts; R.lapsDone = rs.lapsDone; R.clock = rs.clock || 0; R.lapStart = R.clock; R.lapTimes = rs.lapTimes || [];
+        const rs = opts.resume; if (rs.stunts) R.stunts = rs.stunts; R.coins = rs.coins || 0; R.lapsDone = rs.lapsDone; R.clock = rs.clock || 0; R.lapStart = R.clock; R.lapTimes = rs.lapTimes || [];
         P.dist = rs.lapsDone*LEN + SEG; P.x = 0; R.count = 0; R.go = 0;
         let ahead = 0;
         R.rivals.forEach((r, i) => { r.out = !!(rs.out && rs.out.includes(i)); const front = ahead < (rs.place || 1) - 1 && !r.out; if (front) ahead++; r.dist = P.dist + (front ? (ahead)*420 : -(i + 1)*420); r.speed = MAXS*.8; r.pit = 0; r.lapN = Math.floor(r.dist/LEN); });
@@ -2512,14 +2776,14 @@ const KART = (() => {
     pitExit(sec, nitroAdd){
       if (!R) return; paused = false; keys = {}; R.lapLock = false; P.pit = sec; P.speed = 0; P.air = false; P.h = 0; P.loopT = 0; P.trick = null; P.yaw = 0; P.pitch = 0; P.drift = 0; P.wheelie = 0; P.nitro = Math.min(3, P.nitro + (nitroAdd || 0)); P.dist = Math.max(P.dist, R.lapsDone*LEN + SEG*.5); msg = null; kick();
     },
-    snapshot(){ if (!R) return null; return {lapsDone:R.lapsDone, clock:R.clock, lapTimes:R.lapTimes, place:place(), out:R.rivals.map((r, i) => r.out ? i : -1).filter(i => i >= 0), ghostGap:R.ghost ? R.ghost.dist - P.dist : 0, nitro:P.nitro, stunts:R.stunts}; },
+    snapshot(){ if (!R) return null; return {lapsDone:R.lapsDone, clock:R.clock, lapTimes:R.lapTimes, place:place(), out:R.rivals.map((r, i) => r.out ? i : -1).filter(i => i >= 0), ghostGap:R.ghost ? R.ghost.dist - P.dist : 0, nitro:P.nitro, stunts:R.stunts, coins:R.coins || 0}; },
     nitro: () => P ? P.nitro : 0,
     _step(dt){ if (mode === 'race' && !paused && R) stepRace(dt); },
     _peek: () => ({P, R, LEN, keys, segs, ps:P ? segAt(wrap(P.dist)).curve : 0}),
     status: () => P ? {x:P.x, dist:P.dist, speed:P.speed, len:LEN, lapsDone:R ? R.lapsDone : 0, clock:R ? R.clock : 0, place:R ? place() : 0, paused, mode, curve:segAt(wrap(P.dist + SEG*6)).curve} : null,
     coinRun(trackId, secs, opts){
       mode = 'coins'; R = null; curSh = null; paused = false; keys = {}; parts = []; msg = null;
-      build(TR(trackId), 'medium'); placeItems(); P = newPlayer(); P.nitro = look.nitro ? 3 : 0;
+      build(TR(trackId), 'medium'); placeItems(); P = newPlayer(); P.nitro = 0;
       D = {count:3, left:secs, coins:0, traffic:[], onEnd:opts.onEnd};
       for (let k=0;k<6;k++) D.traffic.push({dist:(k+1)*SEG*70, x:[-.5,.5,0][k%3], speed:MAXS*(.45 + k%3*.06), col:RIVAL_COLS[k % RIVAL_COLS.length], num:rnd(2,99)});
       kick();
@@ -3174,7 +3438,7 @@ function header(){
 const raceTag = r => `${FMT[r.fmt].n}${r.tod !== 'day' && !ENVS[r.env].fixed ? ' · ' + TODN[r.tod] : ''}${WXN[r.wx] ? ' · ' + WXN[r.wx].split(':')[0] : ''}`;
 function raceCard(r, big){
   const T = TR(r.id), done = S.rl[r.weekly ? r.base : r.id];
-  return `<div class="rcard ${big ? 'big' : ''}">${trackThumb(T)}<div><small class="muted">${r.weekly ? 'Event of the week' : `${SEASONS[r.season-1]} · race ${r.no}`}</small><b>${esc(r.name)}</b><small>${raceTag(r)}</small>${big ? `<p class="muted" style="margin:4px 0 0;font-size:14px">${FMT[r.fmt].d}${WXN[r.wx] && WXN[r.wx].includes(':') ? ' ' + WXN[r.wx].split(': ')[1].replace(/^./, c => c.toUpperCase()) + '.' : ''}</p>` : ''}${done ? `<small class="best">${done === 1 ? '🏆 Won here' : `Best: P${done}`}</small>` : ''}</div></div>`;
+  return `<div class="rcard ${big ? 'big' : ''}">${trackThumb(T)}<div><small class="muted">${r.weekly ? 'Event of the week' : `${SEASONS[r.season-1]} · race ${r.no}`}</small><b>${esc(r.name)}</b><small>${raceTag(r)}</small>${big ? `<p class="ttrait"><b>${esc(traitOf(r).tag)}:</b> ${esc(traitOf(r).note)}</p><p class="muted" style="margin:4px 0 0;font-size:14px">${FMT[r.fmt].d}${WXN[r.wx] && WXN[r.wx].includes(':') ? ' ' + WXN[r.wx].split(': ')[1].replace(/^./, c => c.toUpperCase()) + '.' : ''}</p>` : ''}${done ? `<small class="best">${done === 1 ? '🏆 Won here' : `Best: P${done}`}</small>` : ''}</div></div>`;
 }
 function racePicker(){
   ensureSeason();
@@ -3187,11 +3451,12 @@ function racePicker(){
          <div class="seasons">${SEASONS.map((n, i) => `<button class="btn ${i + 1 === Math.min(4, ss.n + 1) ? '' : 'line'}" data-season="${i+1}" ${i + 1 > sm ? 'disabled' : ''}>${n}${i + 1 > sm ? ' 🔒' : ''}</button>`).join('')}</div></div>`
       : `${raceCard(rs[ss.i], true)}
          <div class="sdots">${rs.map((r, i) => `<i class="${i < ss.i ? 'ok' : i === ss.i ? 'on' : ''}" title="${esc(r.name)}"></i>`).join('')}<small class="muted">${SEASONS[ss.n-1]} · race ${ss.i + 1} of 10</small></div>
+         <p class="muted unl">${unlockLine()}</p>
          <table class="stand"><tbody>${st.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i+1}</td><td><span class="sw" style="background:${x.col}"></span>${esc(x.name)}${x.k ? ' <small class="muted">(rival)</small>' : ''}</td><td>${x.pts}</td></tr>`).join('')}</tbody></table>
          ${sm > 1 ? `<details class="newseason"><summary>Start a different season</summary><div class="seasons">${SEASONS.map((n, i) => `<button class="btn line" data-season="${i+1}" ${i + 1 > sm ? 'disabled' : ''}>${n}${i + 1 > sm ? ' 🔒' : ''}</button>`).join('')}</div><small class="muted">Your points in this season start over.</small></details>` : ''}`;
   } else if (m === 'free'){
-    body = `<div class="rgrid">${RACES.map(r => `<button data-race="${r.id}" aria-pressed="${S.free === r.id}" ${r.season > sm ? 'disabled' : ''}>${trackThumb(TR(r.id))}<b>${esc(r.name)}</b><small>${r.season > sm ? `🔒 ${SEASONS[r.season-1]}` : FMT[r.fmt].n}${S.rl[r.id] === 1 ? ' 🏆' : ''}</small></button>`).join('')}</div>
-      <p class="muted" style="font-size:13.5px;margin:6px 0 0">${RACES.filter(r => S.rl[r.id]).length} of 40 races raced. ${sm < 4 ? 'Finish a season (or level up) to open the next 10 races.' : 'Every race is open.'}</p>`;
+    body = `<div class="rgrid">${RACES.map(r => `<button data-race="${r.id}" aria-pressed="${S.free === r.id}" ${r.season > sm ? 'disabled' : ''}>${trackThumb(TR(r.id))}<b>${esc(r.name)}</b><small>${r.season > sm ? `🔒 Level ${seasonLvl(r.season)}` : `${FMT[r.fmt].n} · ${esc(traitOf(r).tag)}`}${S.rl[r.id] === 1 ? ' 🏆' : ''}</small></button>`).join('')}</div>
+      <p class="muted" style="font-size:13.5px;margin:6px 0 0">${RACES.filter(r => S.rl[r.id]).length} of 40 races raced. ${unlockLine()}</p>`;
   } else {
     const w = weeklyRace(), won = S.wk.n === weekNo();
     body = `${raceCard(w, true)}<div class="notice" style="margin-top:8px">${won ? 'You already won this week’s event. It still pays <b>double prize money</b> every time you race it.' : '<b>Double prize money</b>, and win it for a guaranteed <b>epic mystery crate</b>. A new event starts every Monday.'}</div>`;
@@ -3319,7 +3584,7 @@ function buy(id){
 }
 
 /* ===== teacher settings (set in the Teacher view, one set per student) ===== */
-const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true};
+const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy'};
 let CFG = {...CFG_DEFAULT};
 const LAP_SECS = {short:25, medium:40, long:55};
 const mathShare = c => Math.round(100*c.q*50/(c.q*50 + LAP_SECS[c.len]));
@@ -3327,7 +3592,7 @@ async function fetchCfg(){
   CFG = {...CFG_DEFAULT};
   if (DEMO || !TOKEN) return;
   try{ const r = await rpc('stage_get_cfg', {p_token:TOKEN}); if (r && r.ok && r.cfg) CFG = {...CFG_DEFAULT, ...r.cfg}; }catch(e){}
-  CFG.q = Math.max(1, Math.min(3, +CFG.q || 1)); CFG.laps = Math.max(2, Math.min(6, +CFG.laps || 4)); if (!LAP_SECS[CFG.len]) CFG.len = 'medium';
+  CFG.q = Math.max(1, Math.min(3, +CFG.q || 1)); CFG.laps = Math.max(2, Math.min(6, +CFG.laps || 4)); if (!LAP_SECS[CFG.len]) CFG.len = 'medium'; if (CFG.math !== 'grade') CFG.math = 'easy';
 }
 
 /* ===== the race view ===== */
@@ -3443,8 +3708,10 @@ function chooseSkill(){
   return pick(review).id;
 }
 function newChallenge(){
-  const sk = chooseSkill(), base = tierOf(sk), t = Math.max(1, base - (S.skills[sk].ease >= 2 ? 1 : 0));
-  const c = GEN[sk](t, S.shift.ev);
+  const sk = chooseSkill(), base = tierOf(sk), gentle = CFG.math !== 'grade';
+  let t = Math.max(1, base - (S.skills[sk].ease >= 2 ? 1 : 0)), c;
+  if (gentle && EASY[sk] && (S.skills[sk].m < 300 || S.skills[sk].ease >= 2)){ c = EASY[sk](S.shift.ev); t = 1; c.easy = true; }
+  else { if (gentle) t = Math.min(t, 2); c = GEN[sk](t, S.shift.ev); c.topic = c.topic || (TOPIC_OF[sk] || [])[t - 1] || sk; }
   Object.assign(c, {skill:sk, tier:t, id:Date.now() + '' + Math.random()});
   S.shift.list.push(c);
   S.shift.cur = {tries:0, guide:S.pace === 'guided' ? {step:0, tries:0, done:[]} : null, solved:false, how:null};
@@ -3452,7 +3719,15 @@ function newChallenge(){
 }
 let enterNext = false;
 function maybeLesson(){
-  const c = S.shift.list[S.shift.i];
+  const c = S.shift.list[S.shift.i], lk = lessonKey(c);
+  if (lk !== c.skill && S.seen.lessons[lk] === undefined){
+    S.seen.lessons[lk] = 0; save();
+    showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Something new</p><h2 class="disp">${lessonName(lk)}</h2><p>This pit stop has a kind of problem you haven’t done in Apex Karts yet. Watch the short video first: it shows you exactly how, step by step.</p></div></div>
+      <div class="acts"><button class="btn line" id="bSkipL">Skip for now</button><button class="btn big" id="bWatch">Watch the video</button></div>`);
+    $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
+    $('#bWatch').onclick = () => playLesson(lk, () => renderChal());
+    return;
+  }
   if (S.seen.lessons[c.skill] === undefined){
     S.seen.lessons[c.skill] = 0; save();
     showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO[SK(c.skill).icon]}</div><div><p class="muted" style="margin:0">New skill</p><h2 class="disp">${SK(c.skill).name}</h2><p>This one is about <b>${SK(c.skill).math.toLowerCase()}</b>. Ezra made a short video that shows you exactly how to do it.</p></div></div>
@@ -3471,6 +3746,7 @@ const RACE_TUT = [
   {img:null, ic:'play', h:'Qualifying decides where you start', p:'Before the race, solve the qualifying challenge. Ace it and you start near the front. Then the lights go red, red, red, red… <b>GO!</b>'},
   {img:null, ic:'play', h:'Stunts, jumps and loops', p:'Drive over a <b>JUMP</b> ramp, then in the air press <b>◀ ▶</b> to spin like a helicopter, <b>▲</b> to front flip or <b>▼</b> to backflip. Finish the trick before you land! Hold <b>▲</b> on a straight for a <b>wheelie</b>. The loop-de-loop drives itself. Stunts fill your stunt meter: a full meter gives you a nitro.'},
   {img:null, ic:'play', h:'Drift for a turbo', p:'In a turn, hold <b>▼</b> while you steer. Your kart slides and sparks fly: blue, then orange. Let go of <b>▼</b> for a mini turbo. The blue speed pads on the road boost you, and the other karts use them too!'},
+  {img:null, ic:'play', h:'Grab stuff on the track', p:'Drive through <b>coins</b> (they’re paid out after the race), blue <b>N₂O cans</b> for nitro, and <b>?</b> mystery boxes: Star Power, a Shield, a Coin Magnet or a bag of coins. Every track has its own danger, like ice, sand, mud or rocks. Check the race card before you start.'},
   {img:null, ic:'pencil', h:'Your pit tools', p:'<b>Pit help: Ezra</b> breaks a problem into small steps. <b>Pit notes</b> shows the steps for that skill. <b>Watch how</b> plays a short video. <b>Read it</b> reads the challenge out loud.'}
 ];
 function raceTutorial(i){
@@ -3503,6 +3779,7 @@ const NOTES = {
   frac:{h:'Multiplying and dividing fractions', steps:['<b>Multiply:</b> top × top, bottom × bottom, then simplify.','<b>Divide:</b> flip the second fraction and multiply.','Turn mixed numbers into improper fractions first.'], ex:'2/3 × 3/4 = 6/12 = 1/2.   3/4 ÷ 1/8 = 3/4 × 8/1 = 6.'},
   eq:{h:'Equations', steps:['Undo the steps in reverse order.','Whatever you do to one side, do to the other.','Check by putting your answer back in.','Inequality: flip the sign if you multiply or divide by a negative.'], ex:'3x + 5 = 20 → 3x = 15 → x = 5. Check: 3 × 5 + 5 = 20.'},
   geo:{h:'Area, scale and circles', steps:['Rectangle area = length × width. Triangle = ½ × base × height.','Circle: around the edge = π × diameter; area = π × radius × radius (π ≈ 3.14).','Scale: multiply the drawing size by the scale.'], ex:'A circle 10 feet across: 3.14 × 10 = 31.4 feet around.'},
+  mean:{h:'Averages (the mean)', steps:['<b>Add</b> all the numbers up.','<b>Count</b> how many numbers there are.','<b>Divide</b> the total by how many: that shares it out equally.','Check: the average is between the smallest and the biggest number.'], ex:'Coins in 3 races: 3, 7 and 5. 3 + 7 + 5 = 15. 15 ÷ 3 = 5 coins per race.'},
   prob:{h:'Probability and averages', steps:['Probability = winning ways ÷ all the ways.','Mean (average) = add them all up, then divide by how many there are.'], ex:'3 red out of 12: 3/12 = 1/4.   Mean of 4, 7 and 10: 21 ÷ 3 = 7.'}
 };
 function pitNotes(skill){
@@ -3572,8 +3849,8 @@ function renderChal(){
   hideTrack();
   $('#bHQ').onclick = () => { save(); renderHub(); };
   $('#tHelp').onclick = openGuide; if (cur.guide || cur.solved) $('#tHelp').disabled = true;
-  $('#tVid').onclick = () => playLesson(c.skill, () => {});
-  $('#tNote').onclick = () => pitNotes(c.skill);
+  $('#tVid').onclick = () => playLesson(lessonKey(c), () => {});
+  $('#tNote').onclick = () => pitNotes(c.topic === 'mean' ? 'mean' : c.skill);
   $('#tRead').onclick = () => speakEls([$('#sceneTxt'), $('#askTxt')]);
   if (c.kind === 'choice' && !cur.guide) $$('[data-pick]').forEach(b => b.onclick = () => checkMain(+b.dataset.pick));
   else if (!cur.guide && cur.solved){ const inp = $('#ans'); inp.value = fmtAns(c.ans, c.frac); inp.disabled = true; }
@@ -3610,8 +3887,8 @@ function checkMain(v){
   cur.tries++; if (sh.stop) sh.stop.wrong++;
   save();
   const inp = $('#ans'); if (inp){ inp.value = ''; const f = inp.closest('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
-  if (cur.tries === 1) fb('soft', `<b>Not quite, but you’re close.</b> Try once more, or call Ezra on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Ezra</button></div>`);
-  else { fb('soft', '<b>Let’s do this one together.</b> Ezra will take it step by step.'); const cid = c.id; setTimeout(() => { if (S.shift && S.shift.list[S.shift.i].id === cid) openGuide(); }, 700); }
+  if (cur.tries === 1) fb('soft', `<b>Not quite.</b> Try once more. If that one misses too, you’ll see the answer and how to get it. Stuck? Call Ezra on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Ezra</button></div>`);
+  else { cur.reveal = true; return solve('team'); }
   const h = $('#fbHelp'); if (h) h.onclick = openGuide;
 }
 
@@ -3666,6 +3943,7 @@ function solve(how){
   const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
   cashHold = true;
   cur.solved = true; cur.how = how;
+  if (cur.reveal) sh.combo = -1;
   sh.combo++; sh.best = Math.max(sh.best, sh.combo); S.stats.best = Math.max(S.stats.best, sh.combo);
   const base = [20,30,45,60][c.tier-1], mult = comboMult(sh.combo);
   const coins = Math.round(base * mult * (1 + gearBonus()/100));
@@ -3703,11 +3981,13 @@ function showSolved(){
   const qc = $('#qcard'); qc.classList.add('flash');
   $$('#qcard [data-pick], #bCheck, #ans, #kp button, #tHelp').forEach(e => e.disabled = true);
   const ansTxt = c.kind === 'choice' ? c.choices[c.ans] : `${c.pre||''}${fmtAns(c.ans, c.frac)}${c.post ? ' '+c.post : ''}`;
-  const msg = cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
+  const msg = cur.reveal ? '<b>Here’s how to do it.</b> Read the steps, then keep racing. You’ll get the next one!' : cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
+  const showA = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post && !st.post.startsWith('/') ? ' '+st.post : st.post||''}`;
+  const worked = cur.reveal && c.guide && c.guide.length ? `<ol class="worked">${c.guide.map(st => `<li>${st.q} → <b>${showA(st)}</b></li>`).join('')}</ol>` : '';
   const more = sh.stop && sh.stop.res.length < sh.q;
   const label = more ? 'Next job' : sh.stop && sh.stop.kind === 'qual' ? 'To the starting grid' : 'Back on the track!';
-  fb('good', `${msg}<div style="margin-top:4px">The answer: <b>${ansTxt}</b></div><div class="acts"><button class="btn big good" id="bNext">${label}</button></div>`);
-  $('#bNext').onclick = nextChal; $('#bNext').focus();
+  fb(cur.reveal ? 'soft' : 'good', `${msg}<div style="margin-top:4px;font-size:20px">The answer: <b>${ansTxt}</b></div>${worked}<div class="acts"><button class="btn big good" id="bNext">${label}</button></div>`);
+  $('#bNext').onclick = nextChal; $('#bNext').focus(); if (cur.reveal) $('#fb').scrollIntoView({block:'nearest'});
 }
 function nextChal(){
   clearTimeout(showSolved.t);
@@ -3725,6 +4005,7 @@ function endShift(res){
   let pay = Math.round((30 + S.level*10) * placeMult * diffMult * tr.pay * (1 + gearBonus()/100) * (sh.laps*sh.q/4));
   const extra = [];
   if (fmt === 'comeback' && !trial && place < 6){ const b = Math.round(pay*.1*(6 - place)); pay += b; extra.push(`Comeback bonus: passed ${6 - place}`); }
+  if (res.coins > 0){ const cp = Math.round(res.coins*2*(1 + gearBonus()/100)); pay += cp; extra.push(`Track coins: ${res.coins} picked up`); }
   if (res.stunts && res.stunts.pts > 0){ const sb = Math.min(60, Math.round(res.stunts.pts/8)); pay += sb; extra.push(`Stunt bonus: ${res.stunts.n} stunt${res.stunts.n === 1 ? '' : 's'}`); S.stats.stunts = (S.stats.stunts || 0) + res.stunts.n; }
   if (sh.weekly){ pay *= 2; extra.push('Event of the week: double prize'); }
   if (S.tok.dbl > 0){ S.tok.dbl--; pay *= 2; extra.push('Double prize crate'); }
@@ -3817,10 +4098,10 @@ let crunOn = false;
 function coinRun(){
   const b = S.bonus; if (!b) return renderHub();
   S.bonus = null; save();
-  const nitro = !!S.gear.nitro;
+  const nitro = false;   // no nitro in the bonus round
   showModal(`<div class="crun"><div class="cv"><canvas id="crc"></canvas></div>
     <div class="steer"><button id="stL" aria-label="Steer left">◀</button>${nitro ? '<button id="stN" class="n">Nitro</button>' : ''}<button id="stR" aria-label="Steer right">▶</button></div>
-    <p class="muted" style="margin:8px 0 0;text-align:center">Steer with the ◀ ▶ arrow keys (or A and D)${nitro ? ', Space for nitro' : ''}. Stay on the road, grab the coins, and hit the blue boost pads.</p>
+    <p class="muted" style="margin:8px 0 0;text-align:center">Steer with the ◀ ▶ arrow keys (or A and D). Stay on the road, grab the coins, and hit the blue boost pads. (No nitro in the bonus round: it’s all driving.)</p>
     <div class="acts" style="margin-top:8px"><button class="btn line" id="crStop">Stop</button></div></div>`);
   $('#sheet').classList.add('wide');
   crunOn = true;
@@ -3867,8 +4148,13 @@ const KHAN = {
   geo:[{t:'Area of a circle', y:'ZyOhRgnFmIY'}],
   prob:[{t:'Intro to probability', y:'uzkc-qNVoOk'}]
 };
-const khanHTML = skill => (KHAN[skill] || []).length ? `<div class="ka"><p><b>Watch Sal explain it</b><br><small class="muted">A Khan Academy video, right here in the game.</small></p>
-  ${KHAN[skill].map((v, i) => `<button class="kab" data-kv="${skill}:${i}">${ICO.play}<span>${esc(v.t)}</span><small>Watch</small></button>`).join('')}</div>` : '';
+// each video only shows with the kind of problem it actually teaches
+const KHAN_T = {div:KHAN.div, fracadd:KHAN.frb, decadd:[{t:'Adding decimals', y:'oLh_sIESQnY'}], decdiv:KHAN.dec, ratefrac:KHAN.rate, prop:KHAN.prop, negadd:KHAN.int,
+  negmul:[{t:'Multiplying and dividing negative numbers', y:'d8lP5tR2R3Q'}], pct:KHAN.pct, fracdiv:KHAN.frac, eq:KHAN.eq, circle:KHAN.geo,
+  mean:[{t:'Mean, median and mode', y:'h8EYEJ32oQ8'}], chance:KHAN.prob};
+const vidsFor = key => KHAN_T[key] || (SK(key) ? [...new Set((TOPIC_OF[key] || []).filter(t => KHAN_T[t]))].flatMap(t => KHAN_T[t].map(v => ({...v, k:t}))) : []);
+const khanHTML = key => { const vs = vidsFor(key); return vs.length ? `<div class="ka"><p><b>Watch Sal explain it</b><br><small class="muted">A Khan Academy video, right here in the game.</small></p>
+  ${vs.map((v, i) => `<button class="kab" data-kv="${v.k || key}:${(KHAN_T[v.k || key] || []).findIndex(x => x.y === v.y)}">${ICO.play}<span>${esc(v.t)}</span><small>Watch</small></button>`).join('')}</div>` : ''; };
 
 /* ----- the in-program video player (YouTube's player, privacy mode, covered between plays) ----- */
 let ytReady = null, ytPlayer = null, ytCur = null, ytWatched = 0, ytTick = null;
@@ -3895,7 +4181,7 @@ function ytCover(kind){
   const d = $('#ytDone'); if (d) d.onclick = e => { e.stopPropagation(); closeYT(); };
 }
 async function openYT(skill, i){
-  const v = KHAN[skill][i]; ytCur = {skill, v}; ytWatched = 0;
+  const v = (KHAN_T[skill] || KHAN[skill])[i]; ytCur = {skill, v}; ytWatched = 0;
   if (vid && vid.playing) $('#vPlay').click();
   $('#yt').hidden = false; $('#ytTitle').textContent = v.t; ytCover('loading');
   try{ await loadYT(); }catch(e){ ytCover('error'); return; }
@@ -3929,13 +4215,16 @@ function closeYT(){
 
 /* ===== lesson video player ===== */
 let vid = null;
+const lessonKey = c => c && c.topic && LESSONS[c.topic] ? c.topic : c.skill;
+const lessonName = k => TOPIC_NAME[k] || (SK(k) ? SK(k).name : 'Lesson');
 function playLesson(skill, after){
   stopSpeak();
-  const frames = LESSONS[skill];
+  const frames = LESSONS[skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(skill)) || {}).id];
+  if (!frames){ if (after) after(); return; }
   vid = {skill, i:0, playing:true, read:!!S.readLessons, after, timer:null};
   S.stats.lessons++; if (S.stats.lessons >= 3) award('student'); mission('lesson');
   S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill}); save();
-  showModal(`<p class="muted" style="margin:0">Lesson video</p><h2 class="disp" style="font-size:32px">${SK(skill).name}</h2>
+  showModal(`<p class="muted" style="margin:0">Lesson video</p><h2 class="disp" style="font-size:32px">${lessonName(skill)}</h2>
     <div class="video" id="vScreen"></div><p class="vcap" id="vCap"></p>
     <div class="vprog" id="vProg">${frames.map(() => '<i><b></b></i>').join('')}</div>
     <div class="vctl"><button class="btn line" id="vPrev">Back</button><button class="btn" id="vPlay">Pause</button><button class="btn line" id="vNext">Next</button>
@@ -3950,7 +4239,7 @@ function playLesson(skill, after){
   vGo(0);
 }
 function vGo(i){
-  const frames = LESSONS[vid.skill]; i = Math.max(0, Math.min(frames.length-1, i));
+  const frames = LESSONS[vid.skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(vid.skill)) || {}).id]; i = Math.max(0, Math.min(frames.length-1, i));
   clearTimeout(vid.timer); stopSpeak(); vid.i = i; vid.ended = false;
   const f = frames[i];
   $('#vScreen').innerHTML = `<div class="frame">${f.vis}</div>`;
@@ -4010,17 +4299,18 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.1';
+const APEX_VER = '4.2';
 function whatsNew(){
   showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Apex Karts ${APEX_VER}</p><h2 class="disp" style="font-size:34px">New in Apex Karts!</h2></div></div>
     <ul class="newlist">
-      <li><b>Stunts:</b> jump ramps with helicopters, flips and backflips, wheelies, and a loop-de-loop on every track.</li>
-      <li><b>Drifting:</b> hold ▼ in a turn, let go for a mini turbo.</li>
-      <li><b>Smarter rivals:</b> they use the blue speed pads too, and they do tricks off the jumps.</li>
-      <li><b>Better graphics and engine sound</b> (turn sound on with the button above the track).</li>
-      <li><b>Mega shop:</b> 1,000 new things to buy for your kart and driver.</li>
-      <li><b>Same math all race:</b> every pit stop in a race is the same kind of problem.</li>
-      <li><b>Messages:</b> the ✉ button at the top lets you write to your teacher and read his answers. A red number means he answered.</li>
+      <li><b>Stuff to grab on the track:</b> coins (paid out after the race), <b>N₂O nitro cans</b>, and <b>? mystery boxes</b> with Star Power, a Shield, a Coin Magnet or a bag of coins.</li>
+      <li><b>Every track drives differently:</b> ice that slides, sand traps, mud, puddles, falling rocks, hay bales, traffic cones, lava cracks, sea wind, and low gravity on the Moon. The race card tells you what to watch for.</li>
+      <li><b>New tracks sooner:</b> the next 10 races open every 4 levels (or when you finish a season). The garage shows exactly when.</li>
+      <li><b>Real racing look:</b> new sponsor boards, trees, road and helmet, and a racing-style position display.</li>
+      <li><b>Easier pit stop problems</b> with smaller numbers. They get harder on their own as you get them right.</li>
+      <li><b>See the answer:</b> miss a problem twice and you’ll see the answer and every step to get it.</li>
+      <li><b>Averages:</b> a new step-by-step video shows exactly how to find an average, and the video button now always matches the problem.</li>
+      <li><b>No nitro in the bonus coin run:</b> it’s all driving.</li>
     </ul>
     <div class="acts"><button class="btn big" id="bNew">Let’s race</button></div>`);
   $('#bNew').onclick = closeModal;
@@ -4147,14 +4437,14 @@ async function loadTeacher(){
       <div class="tcard" style="grid-column:1/-1"><b>Race settings for each student</b>
         <p class="small" style="margin:4px 0 8px">Choose how much of each race is math. The driving share goes down as you add challenges per pit stop or shorten the laps. Changes take effect the next time he signs in.</p>
         ${cfgs === null ? `<div class="notice">To turn on these settings, run <b>race-settings.sql</b> once in the Supabase SQL Editor (it’s in the download, next to setup.sql). Until then every student gets the starting settings: 1 challenge per pit stop, 4 laps, medium laps, driving help on.</div>` : `
-        <table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th class="n">Math share</th><th></th></tr>
+        <table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th class="n">Math share</th><th></th></tr>
         ${res.students.map(st => { const c = {...CFG_DEFAULT, ...(cfgs[st.id] || {})};
           const sel = (k, opts) => `<select data-cf="${k}" data-sid="${esc(st.id)}">${opts.map(([v, l]) => `<option value="${v}" ${String(c[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
           return `<tr><td><b>${esc(st.name)}</b></td><td>${sel('q', [[1,'1'],[2,'2'],[3,'3']])}</td><td>${sel('laps', [[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</td>
             <td>${sel('len', [['short','Short (about 25 sec)'],['medium','Medium (about 40 sec)'],['long','Long (about 55 sec)']])}</td>
-            <td>${sel('assist', [['true','On: kart speeds up by itself'],['false','Off: he works the gas']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td>
-            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="8">No students yet.</td></tr>'}</table>
-        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop.</p>`}</div>
+            <td>${sel('assist', [['true','On: kart speeds up by itself'],['false','Off: he works the gas']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle: smaller numbers, shorter steps'],['grade','Grade level']])}</td>
+            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="9">No students yet.</td></tr>'}</table>
+        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems.</p>`}</div>
       <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
@@ -4250,7 +4540,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v4) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.drive = false; save(); whatsNew(); }, 500);
+    if (S.kart && !S.seen.v42) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.v42 = true; S.seen.drive = false; save(); whatsNew(); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();
