@@ -668,14 +668,15 @@ async function rpc(fn, args, keep){
   return r.json();
 }
 let TOKEN = null, NAME = '', DEMO = /[?&]demo\b/.test(location.search), dirty = false, pendingEv = [], saveT = null, saveChain = Promise.resolve(), lastAct = Date.now();
-const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'solo2' ? 'on his own, second try' : 'with Ezra’s help';
+const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'solo2' ? 'on his own, second try' : how === 'miss' ? 'missed it (shown the answer, no credit, got a new one)' : 'with Ezra’s help';
 function report(kind, d){
   const ev = {
-    solve: () => ['solve', `${SK(d.skill).name}, level ${d.tier}: ${TIER_WORD(d.how)}`],
-    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Ezra, best combo ${d.best}, earned $${Math.round(d.earned)}`],
+    solve: () => ['solve', `${d.bonus ? 'BONUS JOB (he chose extra math): ' : ''}${SK(d.skill).name}, level ${d.tier}: ${TIER_WORD(d.how)}${d.gated ? ' · next star waits until he gets ' + d.gated + ' of his last 10 right' : ''}`],
+    guess: () => ['guess', `Answered too fast to have read it (${d.secs} sec, wrong): slowed down for 3 seconds`],
+    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Ezra, best combo ${d.best}${d.miss ? `, ${d.miss} missed (no credit)` : ''}${d.bonus ? `, ${d.bonus} bonus job${d.bonus === 1 ? '' : 's'} by choice` : ''}${d.guess ? `, ${d.guess} too-fast guess${d.guess === 1 ? '' : 'es'}` : ''}, earned $${Math.round(d.earned)}`],
     coinrun: () => ['coinrun', `Coin run: ${d.coins} coins (+$${d.cash})`],
     lap: () => ['lap', `Drove lap ${d.lap} of ${d.laps}${d.time ? ` in ${fmtTime(d.time)}` : ''}${d.place ? `, running P${d.place}` : ''}`],
-    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')})`],
+    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')}${d.miss ? `; ${d.miss} missed and redone` : ''})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
     khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${lessonName(d.skill)}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
     notes: () => ['notes', `Opened pit notes: ${lessonName(d.skill)}`],
@@ -3584,7 +3585,7 @@ function buy(id){
 }
 
 /* ===== teacher settings (set in the Teacher view, one set per student) ===== */
-const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy'};
+const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy', gate:8};
 let CFG = {...CFG_DEFAULT};
 const LAP_SECS = {short:25, medium:40, long:55};
 const mathShare = c => Math.round(100*c.q*50/(c.q*50 + LAP_SECS[c.len]));
@@ -3592,7 +3593,7 @@ async function fetchCfg(){
   CFG = {...CFG_DEFAULT};
   if (DEMO || !TOKEN) return;
   try{ const r = await rpc('stage_get_cfg', {p_token:TOKEN}); if (r && r.ok && r.cfg) CFG = {...CFG_DEFAULT, ...r.cfg}; }catch(e){}
-  CFG.q = Math.max(1, Math.min(3, +CFG.q || 1)); CFG.laps = Math.max(2, Math.min(6, +CFG.laps || 4)); if (!LAP_SECS[CFG.len]) CFG.len = 'medium'; if (CFG.math !== 'grade') CFG.math = 'easy';
+  CFG.q = Math.max(1, Math.min(3, +CFG.q || 1)); CFG.laps = Math.max(2, Math.min(6, +CFG.laps || 4)); if (!LAP_SECS[CFG.len]) CFG.len = 'medium'; if (CFG.math !== 'grade') CFG.math = 'easy'; CFG.gate = Math.max(6, Math.min(10, +CFG.gate || 8));
 }
 
 /* ===== the race view ===== */
@@ -3655,9 +3656,10 @@ function lapDone(info){
 }
 function pitResult(stop){
   const per = {solo1:.3, solo2:1.4, team:2.6};
-  const time = r2(1.4 + stop.res.reduce((a, h) => a + per[h], 0) + stop.wrong*.5);
+  const time = r2(1.4 + stop.res.reduce((a, h) => a + per[h], 0) + stop.wrong*1 + (stop.miss || 0)*2.5);
   const nitro = stop.res.filter(h => h === 'solo1').length + (stop.res.every(h => h === 'solo1') && stop.res.length > 1 ? 1 : 0);
-  return {time, nitro:Math.min(3, nitro)};
+  const streak = stop.kind === 'pit' && S.shift && S.shift.combo >= 3 ? 1 : 0;
+  return {time, nitro:Math.min(3, nitro + streak + (stop.bonusNit || 0)), streak, bonusNit:stop.bonusNit || 0};
 }
 function finishStop(){
   const sh = S.shift, st = sh.stop, r = pitResult(st);
@@ -3669,8 +3671,8 @@ function finishStop(){
     toast(sh.type === 'trial' ? `Qualifying done.${nit ? ` ${nit} nitro` : ''}` : sh.fmt === 'comeback' ? `Comeback race: you start at the back${nit ? ` with ${nit} nitro` : ''}. Go get them!` : `You qualified <b>P${sh.grid}</b>${nit ? ` with ${nit} nitro` : ''}!`);
   } else {
     sh.pendingExit = {kind:'pit', time:r.time, nitro:r.nitro};
-    toast(`Pit stop: <b>${r.time.toFixed(1)} seconds</b>${r.nitro ? ` · +${r.nitro} nitro` : ''}`);
-    report('pit', {no:st.no, time:r.time, how:st.res.join(',')});
+    toast(`Pit stop: <b>${r.time.toFixed(1)} seconds</b>${r.nitro ? ` · +${r.nitro} nitro` : ''}${r.streak ? ' · streak turbo!' : ''}${r.bonusNit ? ' · bonus job nitro!' : ''}`);
+    report('pit', {no:st.no, time:r.time, how:st.res.join(','), miss:st.miss || 0});
   }
   sh.phase = 'drive'; sh.stop = null; save();
   renderDrive();
@@ -3707,10 +3709,11 @@ function chooseSkill(){
   if (!review.length || Math.random() < .75) return now;
   return pick(review).id;
 }
-function newChallenge(){
+function newChallenge(o = {}){
   const sk = chooseSkill(), base = tierOf(sk), gentle = CFG.math !== 'grade';
   let t = Math.max(1, base - (S.skills[sk].ease >= 2 ? 1 : 0)), c;
-  if (gentle && EASY[sk] && (S.skills[sk].m < 300 || S.skills[sk].ease >= 2)){ c = EASY[sk](S.shift.ev); t = 1; c.easy = true; }
+  if (o.bonus){ t = Math.min(4, (gentle ? Math.min(t, 2) : t) + 1); c = GEN[sk](t, S.shift.ev); c.topic = c.topic || (TOPIC_OF[sk] || [])[t - 1] || sk; c.bonus = true; }
+  else if (gentle && EASY[sk] && (S.skills[sk].m < 300 || S.skills[sk].ease >= 2)){ c = EASY[sk](S.shift.ev); t = 1; c.easy = true; }
   else { if (gentle) t = Math.min(t, 2); c = GEN[sk](t, S.shift.ev); c.topic = c.topic || (TOPIC_OF[sk] || [])[t - 1] || sk; }
   Object.assign(c, {skill:sk, tier:t, id:Date.now() + '' + Math.random()});
   S.shift.list.push(c);
@@ -3742,7 +3745,9 @@ const kartIc = '<svg viewBox="140 140 560 220" width="70" aria-hidden="true">' ;
 const RACE_TUT = [
   {img:() => `<svg viewBox="120 120 600 240" width="100%">${svgDefs('u')}${kartSide(kartLook(), 0, 0, 1, 'u')}</svg>`, h:'You drive the whole race', p:'Steer with the <b>◀ ▶</b> arrow keys (or A and D). Your kart speeds up on its own. <b>▼</b> brakes. Stay on the road: the grass slows you down, and the walls bump you.'},
   {img:() => pitSVG({kind:'pit', no:1, res:[]}, 3), h:'Every lap ends with a pit stop', p:'Your crew needs you to solve a challenge to finish each job. <b>Thinking time is free</b>: the race waits for you. The better you answer, the faster your stop.'},
-  {img:null, ic:'help', h:'First try = fastest stop + nitro', p:'Right on the first try gives the fastest stop and a <b>nitro</b> blast. Press <b>Space</b> on the track to fire it. A second try or help from Ezra is a slower stop, but you keep racing.'},
+  {img:null, ic:'help', h:'First try = fastest stop + nitro', p:'Right on the first try gives the fastest stop and a <b>nitro</b> blast. Press <b>Space</b> on the track to fire it. A second try or help from Ezra is a slower stop. Three right in a row? <b>Streak turbo</b>: one more nitro.'},
+  {img:null, ic:'pencil', h:'The crew needs it right', p:'Wrong answers slow your stop down. Miss one twice (or miss a multiple-choice one) and you’ll see how to do it, but <b>you don’t get paid</b> and the crew needs a <b>new problem</b> solved before you can go. Guessing fast just costs you time, so read it first.'},
+  {img:null, ic:'receipt', h:'Bonus job: double pay', p:'After a pit stop you can pick a <b>bonus job</b>: one harder problem. Get it right on your own for <b>double money and a nitro</b>. Miss it and nothing bad happens. It’s your call!'},
   {img:null, ic:'play', h:'Qualifying decides where you start', p:'Before the race, solve the qualifying challenge. Ace it and you start near the front. Then the lights go red, red, red, red… <b>GO!</b>'},
   {img:null, ic:'play', h:'Stunts, jumps and loops', p:'Drive over a <b>JUMP</b> ramp, then in the air press <b>◀ ▶</b> to spin like a helicopter, <b>▲</b> to front flip or <b>▼</b> to backflip. Finish the trick before you land! Hold <b>▲</b> on a straight for a <b>wheelie</b>. The loop-de-loop drives itself. Stunts fill your stunt meter: a full meter gives you a nitro.'},
   {img:null, ic:'play', h:'Drift for a turbo', p:'In a turn, hold <b>▼</b> while you steer. Your kart slides and sparks fly: blue, then orange. Let go of <b>▼</b> for a mini turbo. The blue speed pads on the road boost you, and the other karts use them too!'},
@@ -3760,7 +3765,7 @@ function raceTutorial(i){
 function pitTutorial(){
   S.seen.pit = true; save();
   showModal(`<div class="tutimg">${pitSVG(S.shift.stop, S.shift.q)}</div><h2 class="disp" style="font-size:32px">Your first pit stop!</h2>
-    <p>The race is paused while you think, so take your time. Each challenge you solve finishes one job for your crew. First-try answers make the stop faster and fill your nitro.</p>
+    <p>The race is paused while you think, so take your time. Each challenge you solve finishes one job for your crew. First-try answers make the stop faster and fill your nitro. A job only counts when it’s right.</p>
     <div class="acts"><button class="btn big" id="bT">Let’s go</button></div>`);
   $('#bT').onclick = () => { closeModal(); maybeLesson(); };
 }
@@ -3814,7 +3819,7 @@ function renderChal(){
     : `${inputHTML('ans', c)}${c.frac?'<p class="muted" style="font-size:14px;margin:6px 0 0">Fractions: type 3/4, or 2 space 1/2 for a mixed number.</p>':''}`;
   $('#view').innerHTML = `
     <div class="cbar"><button class="ghost" id="bHQ">Back to the garage</button>
-      <span class="pitlbl">${sh.stop.kind === 'qual' ? 'Qualifying' : `Pit stop ${sh.stop.no} of ${sh.laps - 1}`}${sh.q > 1 ? ` · job ${Math.min(sh.q, sh.stop.res.length + (cur.solved ? 0 : 1))} of ${sh.q}` : ''}</span>
+      <span class="pitlbl">${sh.stop.kind === 'qual' ? 'Qualifying' : `Pit stop ${sh.stop.no} of ${sh.laps - 1}`}${c.bonus ? ' · <b style="color:var(--amber)">BONUS JOB: double pay + nitro</b>' : sh.q > 1 ? ` · job ${Math.min(sh.q, sh.stop.res.length + (cur.solved ? 0 : 1))} of ${sh.q}` : ''}${sh.stop.missRun && !cur.solved && !c.bonus ? ' · <span class="muted">new problem, same job</span>' : ''}</span>
       <div class="dots" aria-label="Laps">${Array.from({length:sh.laps}, (_,i) => `<i class="${i<sh.lapsDone?'ok':i===sh.lapsDone?'on':''}"></i>`).join('')}</div>
       <span class="combo ${comboHot?'hot':''}" id="comboPill" title="Combo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-4-1-6 1-9z" fill="${comboHot?'var(--flame)':'var(--muted)'}"/></svg>Combo ${sh.combo}${mult>1?` · ×${mult}`:''}</span>
       <span class="combo" title="Prize money this race">+${money(sh.earned)}</span></div>
@@ -3856,8 +3861,18 @@ function renderChal(){
   else if (!cur.guide && cur.solved){ const inp = $('#ans'); inp.value = fmtAns(c.ans, c.frac); inp.disabled = true; }
   else if (!cur.guide){ const inp = $('#ans'); $('#bCheck').onclick = () => checkMain(inp.value); bindInput(inp, () => checkMain(inp.value)); if (!isTouch()) inp.focus(); activeInput = inp; }
   if (cur.guide) renderGuide();
-  if (cur.solved) showSolved();
+  if (cur.solved) return showSolved();
+  if (!SHOWN[c.id]) SHOWN[c.id] = Date.now();
+  // multiple choice: the buttons wake up after a few seconds, so he reads before he clicks
+  if (c.kind === 'choice' && !cur.guide){
+    const wait = READ_MS - (Date.now() - SHOWN[c.id]);
+    if (wait > 0){
+      $$('[data-pick]').forEach(b => b.disabled = true); fb('soft', 'Read the whole problem first. The answers unlock in a moment.');
+      setTimeout(() => { if (!S.shift || S.shift.list[S.shift.i].id !== c.id || S.shift.cur.solved) return; $$('[data-pick]').forEach(b => b.disabled = false); const f = $('#fb'); if (f){ f.className = 'fb'; f.innerHTML = ''; } }, wait);
+    }
+  }
 }
+const SHOWN = {}, READ_MS = 3000, FAST_MS = 2500;
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
 function bindInput(inp, onEnter){
   inp.readOnly = false; if (isTouch()) inp.setAttribute('inputmode','none'); else inp.removeAttribute('inputmode');
@@ -3884,12 +3899,36 @@ function checkMain(v){
   if (c.mixed && /^\s*\d+\s*\/\s*\d+\s*$/.test(v) && parseNum(v) > 1) return fb('soft', 'Right idea! Now write it as a mixed number, like 3 1/4 (whole number, space, fraction).');
   if (c.kind !== 'choice'){ v = parseNum(v); if (isNaN(v)) return fb('soft', 'Type your answer with the keypad first.'); }
   if (isRight(c, v)) return solve(cur.tries === 0 ? 'solo1' : 'solo2');
-  cur.tries++; if (sh.stop) sh.stop.wrong++;
+  const secs = (Date.now() - (SHOWN[c.id] || 0))/1000, fast = secs*1000 < FAST_MS;
+  cur.tries++; if (sh.stop && !c.bonus) sh.stop.wrong++;
   save();
   const inp = $('#ans'); if (inp){ inp.value = ''; const f = inp.closest('.field'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
-  if (cur.tries === 1) fb('soft', `<b>Not quite.</b> Try once more. If that one misses too, you’ll see the answer and how to get it. Stuck? Call Ezra on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Ezra</button></div>`);
-  else { cur.reveal = true; return solve('team'); }
+  // multiple choice gets one try (a second guess is too easy); typed answers get two
+  if (c.kind === 'choice' || cur.tries >= 2) return missed();
+  if (fast){
+    sh.guess = (sh.guess || 0) + 1; report('guess', {secs:Math.round(secs*10)/10});
+    fb('soft', `<b>Whoa, too fast!</b> Your crew can’t work that quick. Read the whole problem, then answer. Try once more in a moment.`);
+    const els = $$('#ans, #bCheck, #kp button'); els.forEach(e => e.disabled = true);
+    setTimeout(() => { if (!S.shift || S.shift.list[S.shift.i].id !== c.id || S.shift.cur.solved) return; els.forEach(e => e.disabled = false); const i2 = $('#ans'); if (i2 && !isTouch()) i2.focus(); }, 3000);
+    return;
+  }
+  fb('soft', `<b>Not quite.</b> Try once more. If that one misses too, you’ll see how to do it and get a new problem for this job. Stuck? Call Ezra on the pit radio.<div class="acts"><button class="btn" id="fbHelp">Pit help: Ezra</button></div>`);
   const h = $('#fbHelp'); if (h) h.onclick = openGuide;
+}
+// a miss: he sees the answer and the steps, but gets no credit, and the job isn't done until he solves a new one
+function missed(){
+  const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
+  cur.solved = true; cur.how = 'miss'; cur.reveal = true;
+  const sk = S.skills[c.skill];
+  if (!c.bonus){
+    sh.combo = 0; sh.miss = (sh.miss || 0) + 1;
+    sk.rec = [...(sk.rec || []), false].slice(-12); sk.ease = (sk.ease || 0) + 1;
+    if (sh.stop){ sh.stop.miss = (sh.stop.miss || 0) + 1; sh.stop.missRun = (sh.stop.missRun || 0) + 1; }
+  }
+  S.stats.miss = (S.stats.miss || 0) + 1;
+  save(); header();
+  report('solve', {skill:c.skill, tier:c.tier, how:'miss', bonus:c.bonus});
+  renderChal();
 }
 
 /* ===== hand holder ===== */
@@ -3943,15 +3982,25 @@ function solve(how){
   const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
   cashHold = true;
   cur.solved = true; cur.how = how;
-  if (cur.reveal) sh.combo = -1;
   sh.combo++; sh.best = Math.max(sh.best, sh.combo); S.stats.best = Math.max(S.stats.best, sh.combo);
-  const base = [20,30,45,60][c.tier-1], mult = comboMult(sh.combo);
-  const coins = Math.round(base * mult * (1 + gearBonus()/100));
+  // with Ezra: if Ezra had to fill in as many steps as he did, it pays less and earns no star points
+  const g = cur.guide, gOwn = g ? g.done.filter(x => x === 'ok').length : 0, gShown = g ? g.done.filter(x => x === 'shown').length : 0, weak = how === 'team' && gShown >= gOwn;
+  const own = how !== 'team', base = [20,30,45,60][c.tier-1], mult = comboMult(sh.combo);
+  const coins = Math.round(base * mult * (1 + gearBonus()/100) * (c.bonus && own ? 2 : 1) * (weak ? .5 : 1));
   addCash(coins);
+  if (c.bonus){ sh.bonusN = (sh.bonusN || 0) + 1; if (own && sh.stop) sh.stop.bonusNit = 1; }
+  else if (sh.stop) sh.stop.missRun = 0;
   const sk = S.skills[c.skill], before = tierOf(c.skill);
-  sk.m = Math.min(400, sk.m + (how === 'solo1' ? 25 : how === 'solo2' ? 18 : 10));
+  sk.rec = [...(sk.rec || []), own].slice(-12);
+  // the next star waits until he gets enough of his last 10 right on his own
+  let newM = Math.min(400, sk.m + (how === 'solo1' ? 25 : how === 'solo2' ? 18 : weak ? 0 : 8)), gated = 0;
+  if (Math.floor(newM/100) > Math.floor(sk.m/100)){
+    const need = CFG.gate || 8, last = sk.rec.slice(-10), right = last.filter(Boolean).length;
+    if (last.length < 10 || right < need){ newM = Math.floor(newM/100)*100 - 1; gated = need;
+      if (!sh.gateMsg){ sh.gateMsg = true; setTimeout(() => banner('Almost a new star', `Get ${need} of your last 10 right on your own to earn it. You have ${right} of ${last.length}.`), 1200); } }
+  }
+  sk.m = Math.max(sk.m, newM);
   sk.ease = how === 'team' ? sk.ease + 1 : 0;
-  sk.rec = [...(sk.rec || []), how !== 'team'].slice(-12);
   { const A = dayAct(); A.n++; if (how === 'team') A.t++; }
   S.stats.solved++; if (how === 'team'){ S.stats.team++; sh.team++; } else { S.stats.solo++; sh.solo++; }
   playDay();
@@ -3968,7 +4017,7 @@ function solve(how){
   if ([3,5,10,15,20].includes(sh.combo)){ comboBonus = {3:25, 5:50, 10:150, 15:200, 20:300}[sh.combo]; addCash(comboBonus); banner(`Combo ${sh.combo}!`, `Streak bonus +$${comboBonus}${mult > 1 ? ` · now earning ×${mult}` : ''}`); setTimeout(() => { FX.confetti(sh.combo >= 10 ? 160 : 90); if (sh.combo >= 5) FX.lights(1600); }, 150); }
   if (sh.stop) sh.stop.res.push(how);
   save(); header();
-  report('solve', {skill:c.skill, tier:c.tier, how, coins});
+  report('solve', {skill:c.skill, tier:c.tier, how, coins, bonus:c.bonus, gated});
   renderChal();
   const qc = $('#qcard');
   floatAt(qc, `+$${coins}`); qc.classList.add('win'); bumpEl($('#comboPill'));
@@ -3981,18 +4030,28 @@ function showSolved(){
   const qc = $('#qcard'); qc.classList.add('flash');
   $$('#qcard [data-pick], #bCheck, #ans, #kp button, #tHelp').forEach(e => e.disabled = true);
   const ansTxt = c.kind === 'choice' ? c.choices[c.ans] : `${c.pre||''}${fmtAns(c.ans, c.frac)}${c.post ? ' '+c.post : ''}`;
-  const msg = cur.reveal ? '<b>Here’s how to do it.</b> Read the steps, then keep racing. You’ll get the next one!' : cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
+  const msg = cur.how === 'miss' ? (c.bonus ? '<b>That bonus one was tough.</b> Here’s how to do it. No penalty for trying!' : '<b>Here’s how to do it.</b> Read the steps carefully. Your crew needs this job done, so you’ll get a new problem just like it.') : cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
   const showA = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post && !st.post.startsWith('/') ? ' '+st.post : st.post||''}`;
   const worked = cur.reveal && c.guide && c.guide.length ? `<ol class="worked">${c.guide.map(st => `<li>${st.q} → <b>${showA(st)}</b></li>`).join('')}</ol>` : '';
+  const redo = cur.how === 'miss' && !c.bonus && sh.stop;
   const more = sh.stop && sh.stop.res.length < sh.q;
-  const label = more ? 'Next job' : sh.stop && sh.stop.kind === 'qual' ? 'To the starting grid' : 'Back on the track!';
-  fb(cur.reveal ? 'soft' : 'good', `${msg}<div style="margin-top:4px;font-size:20px">The answer: <b>${ansTxt}</b></div>${worked}<div class="acts"><button class="btn big good" id="bNext">${label}</button></div>`);
+  const label = redo ? 'Try a new one' : more ? 'Next job' : sh.stop && sh.stop.kind === 'qual' ? 'To the starting grid' : 'Back on the track!';
+  const offerBonus = !redo && !more && !c.bonus && sh.stop && sh.stop.kind === 'pit' && !sh.stop.bonusDone;
+  fb(cur.reveal ? 'soft' : 'good', `${msg}<div style="margin-top:4px;font-size:20px">The answer: <b>${ansTxt}</b></div>${worked}<div class="acts">${offerBonus ? '<button class="btn line" id="bBonus">Bonus job: harder, double pay + nitro</button>' : ''}<button class="btn big good" id="bNext">${label}</button></div>`);
   $('#bNext').onclick = nextChal; $('#bNext').focus(); if (cur.reveal) $('#fb').scrollIntoView({block:'nearest'});
+  if (offerBonus) $('#bBonus').onclick = () => { sh.stop.bonusDone = true; sh.i++; newChallenge({bonus:true}); save(); window.scrollTo({top:0}); maybeLesson(); };
 }
 function nextChal(){
   clearTimeout(showSolved.t);
   const sh = S.shift; if (!sh) return;
   if (!sh.stop) return renderChal();
+  const pc = sh.list[sh.i];
+  if (sh.cur.how === 'miss' && !pc.bonus){
+    sh.i++; newChallenge();
+    // missed twice in a row in this job: Ezra works the next one with him, step by step
+    if (sh.stop.missRun >= 2) sh.cur.guide = {step:0, tries:0, done:[]};
+    save(); window.scrollTo({top:0}); return maybeLesson();
+  }
   if (sh.stop.res.length >= sh.q) return finishStop();
   sh.i++; newChallenge(); save();
   window.scrollTo({top:0}); maybeLesson();
@@ -4054,7 +4113,7 @@ function endShift(res){
   const bestKey = sh.track + ':' + sh.len; S.bestLaps = S.bestLaps || {}; const newBest = best && (!S.bestLaps[bestKey] || best < S.bestLaps[bestKey]);
   if (newBest) S.bestLaps[bestKey] = r2(best);
   S.history.push({at:Date.now(), earned:sh.earned, solved:sh.list.length, solo:sh.solo, team:sh.team, place, track:sh.track, type:sh.type});
-  report('shift', {event:`${sh.ev.t}, ${FMT[fmt] ? FMT[fmt].n : sh.type}, league speed ${Math.round(rrOld)}`, earned:sh.earned, solo:sh.solo, team:sh.team, best:sh.best, place, type:sh.type, out:res.out, time:res.time});
+  report('shift', {event:`${sh.ev.t}, ${FMT[fmt] ? FMT[fmt].n : sh.type}, league speed ${Math.round(rrOld)}`, earned:sh.earned, solo:sh.solo, team:sh.team, best:sh.best, miss:sh.miss || 0, bonus:sh.bonusN || 0, guess:sh.guess || 0, place, type:sh.type, out:res.out, time:res.time});
   const secs = 30 + ({1:12, 2:8, 3:5}[place] || 0);
   S.bonus = CFG.coin ? {track:sh.track, secs} : null;
   const done = sh; S.shift = null; save(); header();
@@ -4299,18 +4358,15 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.2';
+const APEX_VER = '4.3';
 function whatsNew(){
   showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Apex Karts ${APEX_VER}</p><h2 class="disp" style="font-size:34px">New in Apex Karts!</h2></div></div>
     <ul class="newlist">
-      <li><b>Stuff to grab on the track:</b> coins (paid out after the race), <b>N₂O nitro cans</b>, and <b>? mystery boxes</b> with Star Power, a Shield, a Coin Magnet or a bag of coins.</li>
-      <li><b>Every track drives differently:</b> ice that slides, sand traps, mud, puddles, falling rocks, hay bales, traffic cones, lava cracks, sea wind, and low gravity on the Moon. The race card tells you what to watch for.</li>
-      <li><b>New tracks sooner:</b> the next 10 races open every 4 levels (or when you finish a season). The garage shows exactly when.</li>
-      <li><b>Real racing look:</b> new sponsor boards, trees, road and helmet, and a racing-style position display.</li>
-      <li><b>Easier pit stop problems</b> with smaller numbers. They get harder on their own as you get them right.</li>
-      <li><b>See the answer:</b> miss a problem twice and you’ll see the answer and every step to get it.</li>
-      <li><b>Averages:</b> a new step-by-step video shows exactly how to find an average, and the video button now always matches the problem.</li>
-      <li><b>No nitro in the bonus coin run:</b> it’s all driving.</li>
+      <li><b>Bonus jobs:</b> after a pit stop, pick one harder problem for <b>double money and a nitro</b>. Missing it costs you nothing.</li>
+      <li><b>Streak turbo:</b> leave the pits with 3 or more right in a row and you get an extra nitro.</li>
+      <li><b>Pro crew rules:</b> a job only counts when it’s right. Miss a problem and you’ll see how to do it, then your crew hands you a new one. Wrong answers make your pit stop slower.</li>
+      <li><b>Earn your stars:</b> get 8 of your last 10 right on your own and that skill moves up a star.</li>
+      <li><b>Read first:</b> multiple-choice answers unlock after a few seconds. Super-fast guesses slow you down.</li>
     </ul>
     <div class="acts"><button class="btn big" id="bNew">Let’s race</button></div>`);
   $('#bNew').onclick = closeModal;
@@ -4402,18 +4458,18 @@ function studentRow(s){
   const und = id => { const k = st.skills[id] || {m:0}; return k.m >= 300 && (k.rec || []).length >= 8 && (k.rec || []).slice(-8).filter(Boolean).length >= 6; };
   const curId = [...ORDER].filter(open).pop(), ck = st.skills[curId] || {m:0, rec:[]};
   const stars = id => Math.min(4, Math.floor(((st.skills[id] || {}).m || 0)/100) + 1);
-  const recent = (ck.rec || []).slice(-8), solo = recent.filter(Boolean).length;
+  const recent = (ck.rec || []).slice(-10), solo = recent.filter(Boolean).length;
   const td = todayStr(), wd = weekDates(), A = (st.act || {})[td] || {m:0, n:0, t:0};
   const W = wd.reduce((x, d) => { const a = (st.act || {})[d]; if (a){ x.m += a.m; x.n += a.n; x.t += a.t; } return x; }, {m:0, n:0, t:0});
   const chips = SKILLS.map(sk => `<span class="chip ${sk.id === curId ? 'cur' : und(sk.id) ? 'ok' : open(sk.id) ? '' : 'lock'}" title="${esc(sk.math)}">${esc(sk.name)}${open(sk.id) ? ` ${'★'.repeat(stars(sk.id))}` : ''}${und(sk.id) ? ' ✓' : ''}</span>`).join('');
   return `<tr>
     <td><b>${esc(s.name)}</b><div class="small">${esc(st.company || '')}, level ${st.level || 1}</div></td>
     <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div></td>
-    <td class="n">${recent.length ? `${solo} of ${recent.length}` : '—'}<div class="small">on his own</div></td>
+    <td class="n">${recent.length ? `${solo} of ${recent.length}` : '—'}<div class="small">right on his own</div></td>
     <td><div class="chips">${chips}</div></td>
     <td class="n">${A.n} solved${A.t ? `<div class="small">${A.t} with Ezra</div>` : ''}<div class="small">${Math.round(A.m/60)} min</div></td>
     <td class="n">${W.n} solved${W.t ? `<div class="small">${W.t} with Ezra</div>` : ''}<div class="small">${Math.round(W.m/60)} min</div></td>
-    <td class="n">${(st.stats || {}).solved || 0}<div class="small">all time</div></td>
+    <td class="n">${(st.stats || {}).solved || 0}<div class="small">all time</div>${(st.stats || {}).miss ? `<div class="small">${st.stats.miss} missed, redone</div>` : ''}</td>
     <td>${fmtWhen(s.last_seen || s.updated_at)}</td>
     <td><button class="link" data-reset="${esc(s.id)}" data-name="${esc(s.name)}">Reset</button></td></tr>`;
 }
@@ -4431,20 +4487,20 @@ async function loadTeacher(){
       <label>Closes <input type="time" id="lkClose" value="${LOCK.close}"></label><label>Reopens <input type="time" id="lkOpen" value="${LOCK.open}"></label>
       <button class="btn" id="lkSave" style="padding:6px 14px;font-size:15px">Save</button><span class="small" id="lkNow">${isClosed() ? 'Closed right now' : 'Open right now'}</span></div>
     <div class="tgrid">
-      <div class="tcard"><table class="tbl"><tr><th>Student</th><th>Now learning</th><th class="n">Last 8</th><th>Skills (★ stars, ✓ understood)</th><th class="n">Today</th><th class="n">This week</th><th class="n">Solved</th><th>Last active</th><th></th></tr>
+      <div class="tcard"><table class="tbl"><tr><th>Student</th><th>Now learning</th><th class="n">Last 10</th><th>Skills (★ stars, ✓ understood)</th><th class="n">Today</th><th class="n">This week</th><th class="n">Solved</th><th>Last active</th><th></th></tr>
         ${res.students.map(studentRow).join('') || '<tr><td colspan="9">No one has signed in yet. Students show up here after their first sign-in.</td></tr>'}</table>
-        <p class="small" style="margin:10px 0 0">A skill unlocks the next one when he reaches 3 stars and solves 6 of his last 8 on his own. “Last 8” is for the skill he’s learning now. Problems solved with Ezra’s help count toward stars but not toward the 6 of 8.</p></div>
+        <p class="small" style="margin:10px 0 0"><b>Wrong answers never move him forward.</b> A missed problem shows him the steps but earns no money and no star points, and the pit stop isn’t done until he solves a new one (after two misses in a row, Ezra works the next one with him). A new star waits until he gets 8 of his last 10 right on his own (change this in the race settings below). A skill unlocks the next one when he reaches 3 stars and solves 6 of his last 8 on his own. “Last 10” is for the skill he’s learning now. Multiple-choice answers unlock after 3 seconds so he reads first, and a typed wrong answer in under 2½ seconds slows him down and shows up in the log.</p></div>
       <div class="tcard" style="grid-column:1/-1"><b>Race settings for each student</b>
         <p class="small" style="margin:4px 0 8px">Choose how much of each race is math. The driving share goes down as you add challenges per pit stop or shorten the laps. Changes take effect the next time he signs in.</p>
         ${cfgs === null ? `<div class="notice">To turn on these settings, run <b>race-settings.sql</b> once in the Supabase SQL Editor (it’s in the download, next to setup.sql). Until then every student gets the starting settings: 1 challenge per pit stop, 4 laps, medium laps, driving help on.</div>` : `
-        <table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th class="n">Math share</th><th></th></tr>
+        <div style="overflow-x:auto"><table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th>New star needs (last 10)</th><th class="n">Math share</th><th></th></tr>
         ${res.students.map(st => { const c = {...CFG_DEFAULT, ...(cfgs[st.id] || {})};
           const sel = (k, opts) => `<select data-cf="${k}" data-sid="${esc(st.id)}">${opts.map(([v, l]) => `<option value="${v}" ${String(c[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
           return `<tr><td><b>${esc(st.name)}</b></td><td>${sel('q', [[1,'1'],[2,'2'],[3,'3']])}</td><td>${sel('laps', [[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</td>
-            <td>${sel('len', [['short','Short (about 25 sec)'],['medium','Medium (about 40 sec)'],['long','Long (about 55 sec)']])}</td>
-            <td>${sel('assist', [['true','On: kart speeds up by itself'],['false','Off: he works the gas']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle: smaller numbers, shorter steps'],['grade','Grade level']])}</td>
-            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="9">No students yet.</td></tr>'}</table>
-        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems.</p>`}</div>
+            <td>${sel('len', [['short','Short (25 sec)'],['medium','Medium (40 sec)'],['long','Long (55 sec)']])}</td>
+            <td>${sel('assist', [['true','On (auto gas)'],['false','Off (he works the gas)']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle'],['grade','Grade level']])}</td><td>${sel('gate', [[7,'7 of 10'],[8,'8 of 10'],[9,'9 of 10']])}</td>
+            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="10">No students yet.</td></tr>'}</table></div>
+        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose one harder problem for double pay and a nitro. The activity log marks these “BONUS JOB”, so you can see when he picks more math on his own.</p>`}</div>
       <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
@@ -4540,7 +4596,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v42) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.v42 = true; S.seen.drive = false; save(); whatsNew(); }, 500);
+    if (S.kart && !S.seen.v43) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.drive = false; save(); whatsNew(); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();
