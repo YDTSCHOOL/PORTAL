@@ -1,0 +1,89 @@
+name: Fetch videos
+
+# Downloads the Khan Academy videos listed in investor-academy/videos/list.txt
+# and stores them inside the site (investor-academy/videos/KEY.mp4), so the
+# program plays them from ydtschool.github.io instead of YouTube.
+# Khan Academy videos are licensed CC BY-NC-SA, which allows this for school use.
+# Runs by itself when list.txt changes; can also be run by hand from the Actions tab.
+on:
+  push:
+    branches: [main]
+    paths:
+      - investor-academy/videos/list.txt
+      - .github/workflows/fetch-videos.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-videos
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q -U yt-dlp
+      - name: Download and shrink
+        shell: python
+        run: |
+          import os, subprocess, json, urllib.request, shutil
+          D = "investor-academy/videos"
+          os.makedirs("/tmp/raw", exist_ok=True)
+          report = {}
+          for line in open(D + "/list.txt"):
+              line = line.strip()
+              if not line or line.startswith("#"): continue
+              key, yid = line.split()[:2]
+              out = f"{D}/{key}.mp4"
+              if os.path.exists(out) and os.path.getsize(out) > 100000:
+                  report[key] = "already there"; continue
+              raw = f"/tmp/raw/{key}.mp4"
+              got = None
+              for url in (f"https://cdn.kastatic.org/KA-youtube-converted/{yid}.mp4/{yid}.mp4",
+                          f"https://cdn.kastatic.org/KA-youtube-converted/{yid}.m3u8/{yid}-low.mp4"):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                      with urllib.request.urlopen(req, timeout=60) as r, open(raw, "wb") as f:
+                          shutil.copyfileobj(r, f)
+                      if os.path.getsize(raw) > 100000: got = "khan cdn"; break
+                  except Exception as e:
+                      print(key, "khan cdn failed:", e)
+              if not got:
+                  for client in ("default", "tv,web_safari", "mweb", "ios"):
+                      args = ["yt-dlp", "-q", "--no-warnings", "-f", "b[height<=480][ext=mp4]/bv*[height<=480]+ba/b",
+                              "--merge-output-format", "mp4", "-o", raw, "--force-overwrites"]
+                      if client != "default": args += ["--extractor-args", f"youtube:player_client={client}"]
+                      r = subprocess.run(args + [f"https://www.youtube.com/watch?v={yid}"], capture_output=True, text=True)
+                      if r.returncode == 0 and os.path.exists(raw) and os.path.getsize(raw) > 100000:
+                          got = "youtube " + client; break
+                      print(key, "yt-dlp", client, "failed:", (r.stderr or "")[-300:])
+              if not got:
+                  report[key] = "FAILED"; continue
+              # Sal's blackboard videos compress very well: 640px wide, mono audio.
+              r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-vf", "scale='min(640,iw)':-2",
+                                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-r", "24",
+                                  "-c:a", "aac", "-b:a", "64k", "-ac", "1", "-movflags", "+faststart", out])
+              if r.returncode != 0 or not os.path.exists(out):
+                  report[key] = "FAILED (shrink)"; continue
+              report[key] = f"{got}, {os.path.getsize(out)//1024} KB"
+              os.remove(raw)
+          for k, v in report.items(): print(f"{k:10} {v}")
+          have = sorted(f[:-4] for f in os.listdir(D) if f.endswith(".mp4"))
+          json.dump(have, open(D + "/have.json", "w"))
+          print(len(have), "videos stored")
+      - name: Save to the site
+        run: |
+          git config user.name "video-bot"
+          git config user.email "actions@github.com"
+          git add investor-academy/videos
+          git diff --cached --quiet && echo "Nothing new." && exit 0
+          git commit -q -m "Investor Pro: store Khan Academy videos inside the site"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

@@ -1,0 +1,53 @@
+# Khan Academy videos stored inside Investor Pro (key youtube_id title). The 'Fetch videos' workflow downloads any missing ones.
+interest GtaoP0skPWc Introduction to interest
+compound Rm6UdfRs3gw Compound interest introduction
+r72 mec-QpjQMXY The rule of 72 for compound interest
+pv ks33lMoxst0 Introduction to present value
+dcf 6WCfVjUTTEY Present value 4 (and discounted cash flow)
+income Z7C4cz2HkeY Introduction to the income statement
+balance hZvjH3Az87A Balance sheet and income statement relationship
+cashflow Mioqyv_IW3E Basic cash flow statement
+mcap 5lmHzAHbtzg Market capitalization
+pricecap fa-VZ-SDxgY Price and market capitalization
+pe cppxO67e6eo Introduction to the price-to-earnings ratio
+pedisc V-rko8jgJ9o P/E discussion
+pecon VrFbXxkl9JU P/E conundrum
+ev pa92UdJCaos Enterprise value
+startup 8OCjwBkMJ_E Raising money for a startup
+eqdebt yQtUyBrRBx4 Equity vs. debt
+bonds Qh-M3_L4xYk Introduction to bonds
+bondrate I7FDx4DPapw Relationship between bond prices and interest rates
+yieldc b_cAxh44aNQ Introduction to the yield curve
+inflation yahEP620480 What is inflation?
+modinf Z_DcXewHHA8 Moderate inflation in a good economy
+etf SFdsY9Rdh6w Exchange traded funds (ETFs)
+mutual zqRxV9ICn4I Open-ended mutual funds
+apr RuPMsK0mQC8 Annual percentage rate (APR) and effective APR
+mortgage y-1Gh4ewklY Introduction to mortgage loans
+mortrate vy_pvstdBhg Mortgage interest rates
+arm S-mTwg73jCY Adjustable rate mortgages (ARMs)
+cashacct FfdpupKByiU Cash accounting
+accrual NNhyZFHAzaA Accrual basis of accounting
+deprec uX2w0b8Qlss Depreciation in cash flow
+ebitda v4Fq9LEspzw EBITDA
+ownstock 98qfFzqDKR8 What it means to buy a company's stock
+ipo ywOr4OYqXOs An IPO
+ipo2 opEy6iN9kqc More on IPOs
+acq DMd9mTyzj6k Acquisitions with shares
+acqprice 7zBqVOuEKYE Price behavior after announced acquisition
+lbo LVMLs2z1JYg Basic leveraged buyout (LBO)
+ch7 -oW4M3vpuRM Chapter 7: Bankruptcy liquidation
+ch11 mxVWyzzMOXM Chapter 11: Bankruptcy restructuring
+treasury mS7t91U9Qqg Treasury bond prices and yields
+currency itoNb1lb5hY Currency exchange introduction
+demand ShzPtU7IOXs Law of demand
+normal wYuAwm-5-Bk Normal and inferior goods
+supply 3xCzhdVtdMI Law of supply
+supplyf 0isM0GF-rMI Factors affecting supply
+equil PEMkfgrifDw Market equilibrium
+oil ZxtlcZ-d90o Short-run oil prices
+elastic slP8XZ6Nq40 Price elasticity of demand (midpoint method)
+gdp lBDT2w5Wl84 Real GDP and nominal GDP
+unemp C9onjpQGpSg Unemployment rate primer
+compadv xx9xNJlPOJo Comparative advantage and gains from trade
+hedge Qb7tbWuDc2U Hedge funds intro

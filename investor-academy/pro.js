@@ -383,7 +383,18 @@ function ytApi(){if(window.YT&&YT.Player)return Promise.resolve(true);if(YTP)ret
  YTP=new Promise(res=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res(true);};const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{YTFAIL=true;res(false);};document.head.appendChild(s);setTimeout(()=>{if(!(window.YT&&YT.Player)){YTFAIL=true;res(false);}},12000);});return YTP;}
 function vidRec(v){const p=PS();if(!p.v[v])p.v[v]={b:"",pct:0};return p.v[v];}
 const vidOK=v=>{const r=PS().v[v];return !!r&&(r.pct>=0.7||r.err);};
+/* Videos stored inside the site (videos/KEY.mp4) play first, so no outside site is needed. YouTube is only a fallback. */
+let HAVEP=null;function haveVids(){if(!HAVEP)HAVEP=fetch("videos/have.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(a=>new Set(a)).catch(()=>new Set());return HAVEP;}
+function mountLocal(key,box){const v=document.createElement("video");v.src="videos/"+key+".mp4";v.controls=true;v.preload="metadata";v.playsInline=true;
+ v.setAttribute("controlslist","nodownload noplaybackrate");v.disablePictureInPicture=true;v.oncontextmenu=e=>e.preventDefault();v.style.cssText="position:absolute;inset:0;width:100%;height:100%;background:#000";
+ box.innerHTML="";box.appendChild(v);
+ const p={getPlayerState:()=>(!v.paused&&!v.ended)?1:2,getDuration:()=>isFinite(v.duration)?v.duration:0,getCurrentTime:()=>v.currentTime,seekTo:t=>{v.currentTime=t;},playVideo:()=>v.play()};
+ const w=YTW[key]={p,dur:0,last:-1};v.onloadedmetadata=()=>{w.dur=p.getDuration();};
+ v.onended=()=>{const r=vidRec(key);const end=document.createElement("div");end.className="vidend";end.innerHTML=`<div style="font-size:2rem">✅</div><b>Video finished</b><span>${r.pct>=.7?"Briefing video complete.":"You skipped parts. Watch the rest to unlock the check."}</span><button class="small">▶ Watch again</button>`;box.appendChild(end);
+  end.querySelector("button").onclick=()=>{end.remove();v.currentTime=0;v.play();};};
+ v.onerror=()=>{vidRec(key).err=true;save();box.innerHTML=`<div class="vidend"><b>⚠️ This video can't play here.</b><span>Use the Desk Notes, then continue.</span></div>`;updLock();};}
 async function mountVid(key){const [vid]=KV[key];const box=document.getElementById("yt-"+key);if(!box)return;
+ const have=await haveVids();if(!document.getElementById("yt-"+key))return;if(have.has(key))return mountLocal(key,box);
  const ok=await ytApi();if(!document.getElementById("yt-"+key))return;
  if(!ok){box.innerHTML=`<div class="vidend"><b>⚠️ Videos can't load on this computer right now.</b><span>Read the Desk Notes carefully instead, then continue.</span></div>`;vidRec(key).err=true;save();updLock();return;}
  const holder=document.createElement("div");box.innerHTML="";box.appendChild(holder);
