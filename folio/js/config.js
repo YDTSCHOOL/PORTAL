@@ -4,6 +4,12 @@ window.FOLIO_CONFIG = {
   SUPABASE_URL: "https://belathxxgwayxdmiqvpd.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9",
 
+  // Students who get the 5th-6th grade lessons (content-gl folder) instead of the
+  // advanced ones. Same look, same game; only the reading level is different.
+  // Put each student's Folio USERNAME here, in quotes, separated by commas.
+  // A name here also matches usernames that start with it ("yaakov" matches "yaakov1").
+  GRADE_LEVEL_USERS: ["yaakov"],
+
   // Prize tickets: every 5th thing he builds in his town earns a prize ticket
   // ("show your teacher"). Change 5 to another number, or 0 to turn tickets off.
   PRIZE_EVERY: 5,

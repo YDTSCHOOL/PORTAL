@@ -6,6 +6,7 @@
   const SES = Object.assign({ stopAt: '16:00', closedMinutes: 30, warnMinutes: 5, enforce: true, anytimeUsers: ['demo'] }, CFG.SESSION || {});
   if (CFG.SESSION && CFG.SESSION.end && !CFG.SESSION.stopAt) SES.stopAt = CFG.SESSION.end;
   const app = document.getElementById('app');
+  const SAY = window.FolioSpeak || { ok: false, button: () => '', wire: () => {}, say: () => {}, stop: () => {} };
   const SECTION_MAX = { read: 35, word: 35, gram: 30 };
   const IDLE_MS = 180000;
 
@@ -188,6 +189,7 @@
         const p = await API.call('ela_sign_in', { p_username: user, p_pin: document.getElementById('p').value, p_device: navigator.userAgent.slice(0, 180) });
         if (!p || !p.ok) { m.textContent = (p && p.error) || 'Sign in did not work. Check the username and PIN.'; b.disabled = false; return; }
         S.username = user; sessionStorage.setItem('folio_user', user);
+        if (F.folderFor(user) !== F.loadedFolder) await F.loadContent(F.folderFor(user));
         applyPayload(p); startClock(); renderHome();
       } catch (e) { m.textContent = e.message; b.disabled = false; }
     });
@@ -644,10 +646,14 @@
       <article class="paper book" id="paper">${pg === 0 ? `<h1 class="p-title">${esc(L.title)}</h1><p class="p-genre">${esc(L.genre)}</p>` : ''}
         ${P[pg].map(p => `<p>${markVocab(esc(p), L, used)}</p>`).join('')}</article>
       <div class="reader-nav"><button class="btn ghost" id="prev" ${pg === 0 ? 'disabled' : ''}>\u2190 Back</button>
-        <span class="pg">Page ${pg + 1} of ${P.length}</span>
+        <span class="pg-mid">${SAY.button('rd' + L.num + '-' + pg, 'Read to me')}<span class="pg">Page ${pg + 1} of ${P.length}</span></span>
         <button class="btn primary" id="turn"><span class="fill" id="fill"></span><span class="lbl">${pg + 1 < P.length ? 'Next page \u2192' : 'Finish reading \u2714'}</span></button></div>
       <p class="tip">Tip: tap an underlined word to see what it means.</p></div>`;
     wireVocab(stage());
+    SAY.wire('rd' + L.num + '-' + pg, () => {
+      const paras = [...document.querySelectorAll('#paper > p:not(.p-genre)')];
+      return (pg === 0 ? [{ text: L.title + '.' }] : []).concat(paras.map(el => ({ text: el.textContent, el })));
+    });
     const btn = document.getElementById('turn'), fill = document.getElementById('fill');
     const seen = (st.seenPages = st.seenPages || []);
     const already = seen.includes(pg);
@@ -721,10 +727,10 @@
   function pips(n, idx) { let h = '<div class="pips">'; for (let i = 0; i < n; i++) h += `<span class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></span>`; return h + '</div>'; }
   function renderMC(L, rd) {
     const st = S.st, q = mcItem(L, rd, st.idx), it = st.item, b = mcBlock(q, it, L.num + rd.type + st.idx);
+    const sayKey = 'q' + L.num + rd.type + st.idx;
     const card = `<section class="qcard">
-      <div class="qmeta"><span>${st.idx + 1} of ${q.count}</span><span class="skill">${esc(q.tag)}</span>${streakHTML()}</div>${pips(q.count, st.idx)}
+      <div class="qmeta"><span>${st.idx + 1} of ${q.count}</span><span class="skill">${esc(q.tag)}</span>${streakHTML()}${q.speak ? SAY.button(sayKey, 'Hear the word', 'qm-say') : SAY.button(sayKey, 'Read it to me', 'qm-say')}</div>${pips(q.count, st.idx)}
       ${puBar(mcPU(q, it))}${it.extra && !it.done ? `<p class="pu-on">${G.POWER.second.icon} Second Chance is on: you get two tries.</p>` : ''}
-      ${q.speak && 'speechSynthesis' in window ? '<button class="btn small" id="hear">\u{1F508} Hear the word</button>' : ''}
       <h2 class="q ${q.big ? 'q-sent' : ''}">${q.big || rd.type === 'context' ? q.prompt : esc(q.prompt)}</h2>${q.sub ? `<p class="clue">${esc(q.sub)}</p>` : ''}
       ${b.opts}<div class="fb">${b.fb}</div>
       ${it.done ? `<div class="actions"><button class="btn primary" id="next">${st.idx + 1 < q.count ? 'Next \u2192' : 'Finish round'}</button></div>` : ''}</section>`;
@@ -745,15 +751,19 @@
       save(); renderLesson();
     }));
     wirePU(mcHandlers(q, it, L.num + rd.type + st.idx));
-    bind('#hear', () => speak(q.speak));
+    SAY.wire(sayKey, () => q.speak ? wordParts(q.speak) : questionParts(stripTags(q.prompt), q.tf ? [] : optOrder(q, L.num + rd.type + st.idx).map(i => q.opts[i]), q.tf ? 'True or false?' : ''));
     bind('#next', () => nextItem(q.count));
     const nx = document.getElementById('next'); if (nx) nx.focus();
   }
   const stripTags = h => String(h).replace(/<span class="blank"><\/span>/g, '____').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-  function speak(w) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    [w.w, w.s, w.w].forEach(t => { const u = new SpeechSynthesisUtterance(t); u.rate = 0.85; u.lang = 'en-US'; speechSynthesis.speak(u); });
+  // What the read-aloud buttons say.
+  const wordParts = w => [w.w + '.', w.s, w.w + '.'];
+  function questionParts(prompt, opts, lead) {
+    const parts = [];
+    if (lead) parts.push(lead);
+    parts.push(String(prompt).replace(/_{2,}/g, ' blank '));
+    (opts || []).forEach((o, i) => parts.push('ABCD'[i] + ', ' + o + '.'));
+    return parts;
   }
 
   // ---------- round: Letter Lab ----------
@@ -776,7 +786,7 @@
     stage().innerHTML = `<div class="solo"><section class="qcard lab">
       <div class="qmeta"><span>Word ${st.idx + 1} of ${words.length}</span><span class="skill">Spelling</span>${streakHTML()}</div>${pips(words.length, st.idx)}
       ${!it.done && !it.tries && !it.hintShown ? puBar(['hint']) : ''}
-      <div class="lab-top">${'speechSynthesis' in window ? '<button class="btn small" id="hear">\u{1F508} Hear it</button>' : ''}<p class="q-sent">${blankOut(w.s, w.w)}</p></div>
+      <div class="lab-top">${SAY.button('lab' + L.num + '-' + st.idx, 'Hear it')}<p class="q-sent">${blankOut(w.s, w.w)}</p></div>
       <p class="clue">Meaning: ${esc(w.d)}</p>
       <div class="slots">${slots}</div><div class="tiles">${tileHTML}</div><div class="fb">${fb}</div>
       <div class="actions">${it.done && !it.copy ? `<button class="btn primary" id="next">${st.idx + 1 < words.length ? 'Next word \u2192' : 'Finish round'}</button>`
@@ -792,7 +802,7 @@
       it.hintShown = true; it.pu = 'hint'; it.placed = []; it.wrongPos = [];
       const ti = tiles.findIndex(c => c === word[0]); if (ti >= 0) it.placed[0] = ti;
     } });
-    bind('#hear', () => speak(w));
+    SAY.wire('lab' + L.num + '-' + st.idx, () => wordParts(w));
     bind('#next', () => nextItem(words.length));
     bind('#check', () => {
       const built = [...word].map((_, i) => tiles[it.placed[i]]).join('');
@@ -885,7 +895,8 @@
     const rule = `<div class="rule"><h2>\u{1F4D0} ${esc(g.topic)}</h2>${g.teach.map(p => `<p>${esc(p)}</p>`).join('')}
       <div class="examples">${g.examples.map(e => `<p class="ex-bad"><span>\u2718</span>${esc(e.bad)}</p><p class="ex-good"><span>\u2714</span>${esc(e.good)}</p>`).join('')}</div></div>`;
     if (!st.ruleSeen) {
-      stage().innerHTML = `<div class="solo wide"><section class="qcard">${rule}<div class="actions"><button class="btn primary big" id="got">Got it! Start \u2192</button></div></section></div>`;
+      stage().innerHTML = `<div class="solo wide"><section class="qcard"><div class="say-row">${SAY.button('rule' + L.num, 'Read the rule to me')}</div>${rule}<div class="actions"><button class="btn primary big" id="got">Got it! Start \u2192</button></div></section></div>`;
+      SAY.wire('rule' + L.num, () => [g.topic + '.'].concat(g.teach, g.examples.map(e => 'Wrong: ' + e.bad + ' Right: ' + e.good)));
       bind('#got', () => { st.ruleSeen = true; save(); renderLesson(); });
       return;
     }
@@ -914,8 +925,11 @@
     const gq = item.type === 'mc' ? { opts: item.o, a: item.a, hint: item.hint } : null;
     const gIds = item.type === 'mc' ? mcPU(gq, it) : (!it.done && !it.tries && !it.hintShown && item.hint ? ['hint'] : []);
     stage().innerHTML = `<div class="split gram"><aside class="rule-side">${rule}</aside><section class="qcard">
-      <div class="qmeta"><span>${st.idx + 1} of ${n}</span><span class="skill">${item.type === 'mc' ? 'Choose' : 'Rebuild the sentence'}</span>${streakHTML()}</div>${pips(n, st.idx)}${puBar(gIds)}
+      <div class="qmeta"><span>${st.idx + 1} of ${n}</span><span class="skill">${item.type === 'mc' ? 'Choose' : 'Rebuild the sentence'}</span>${streakHTML()}${SAY.button('g' + L.num + '-' + st.idx, 'Read it to me', 'qm-say')}</div>${pips(n, st.idx)}${puBar(gIds)}
       <h2 class="q">${esc(item.q)}</h2>${body}<div class="fb">${fb}</div><div class="actions">${actions}</div></section></div>`;
+    SAY.wire('g' + L.num + '-' + st.idx, () => item.type === 'mc'
+      ? questionParts(item.q, optOrder({ opts: item.o }, L.num + 'g' + st.idx).map(i => item.o[i]))
+      : questionParts(item.q).concat(['Fix this: ' + item.sentence]));
     document.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
       if (it.done) return; const i = +btn.dataset.i;
       if (i === item.a) { it.done = true; it.ok = true; score(true, it.tries); if (it.tries) miss(rd, item.q, it.picks.map(x => item.o[x]), item.o[item.a]); }
@@ -1064,9 +1078,9 @@
 
   // ---------- start ----------
   (async function init() {
-    await F.loadContent();
     const t = sessionStorage.getItem('folio_token');
     S.username = sessionStorage.getItem('folio_user') || '';
+    await F.loadContent(F.folderFor(t ? S.username : ''));
     if (t) {
       try {
         if (limitOn() && windowNow() !== 'open') throw new Error('closed');

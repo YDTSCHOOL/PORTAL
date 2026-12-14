@@ -5,7 +5,7 @@
   F.TOTAL = 120; F.WEEKS = 30; F.DAYS = 4;
   F.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   window.FOLIO_LESSONS = window.FOLIO_LESSONS || {};
-  F.lessons = () => window.FOLIO_LESSONS;
+  F.lessons = () => window.FOLIO_LESSONS || {};
 
   // Compact lesson format used by content/week04.js and later.
   // q and grammar mc items list the correct answer FIRST; the program shuffles the choices.
@@ -25,15 +25,28 @@
   };
 
 
-  // Loads content/week01.js ... content/week30.js. Missing weeks are skipped.
-  F.loadContent = function () {
+  // Which lesson set a student gets. Students listed in GRADE_LEVEL_USERS (config.js)
+  // get the 5th-6th grade set in content-gl/; everyone else gets content/.
+  // A listed name also matches usernames that start with it (yaakov matches yaakov2).
+  F.folderFor = function (username) {
+    const list = ((window.FOLIO_CONFIG || {}).GRADE_LEVEL_USERS || []).map(x => String(x).trim().toLowerCase()).filter(Boolean);
+    const u = String(username || '').trim().toLowerCase();
+    return u && list.some(x => u === x || u.startsWith(x)) ? 'content-gl' : 'content';
+  };
+  F.loadedFolder = null;
+
+  // Loads <folder>/week01.js ... week30.js. Missing weeks are skipped.
+  F.loadContent = function (folder) {
+    folder = folder || 'content';
+    window.FOLIO_LESSONS = {};
+    F.loadedFolder = folder;
     const jobs = [];
     const v = Date.now().toString(36).slice(0, -3);
     for (let w = 1; w <= F.WEEKS; w++) {
       jobs.push(new Promise(res => {
         const s = document.createElement('script');
-        s.src = 'content/week' + String(w).padStart(2, '0') + '.js?v=' + v;
-        s.onload = res; s.onerror = res;
+        s.src = folder + '/week' + String(w).padStart(2, '0') + '.js?v=' + v;
+        s.onload = () => { s.remove(); res(); }; s.onerror = () => { s.remove(); res(); };
         document.head.appendChild(s);
       }));
     }
