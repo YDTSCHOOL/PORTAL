@@ -54,6 +54,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .spark{display:flex;align-items:flex-end;gap:2px;height:24px}
 .spark i{display:block;width:6px;border-radius:2px;background:var(--bar);min-height:2px}
 .spark i.z{background:var(--bar-empty)}
+.llbar{display:flex;align-items:flex-end;gap:2px;height:26px}.llbar i{display:block;width:7px;border-radius:2px;min-height:2px;background:var(--bar-empty)}.llbar i.g{background:#16a34a}.llbar i.m{background:#eab308}.llbar i.l{background:#dc2626}
+.llstat b{font-variant-numeric:tabular-nums}.llstat .muted{font-size:.82rem}
 .feed{max-height:70vh;overflow:auto}
 .ev{padding:9px 14px;border-bottom:1px solid var(--line);font-size:.9rem}
 .ev:last-child{border-bottom:0}
@@ -139,6 +141,14 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="feed" id="feed"></div>
     </div>
   </div>
+  <div class="card" id="llCard" hidden style="margin-top:14px">
+    <h2>Lock &amp; Launch · reading check <small>are they reading the questions, or clicking through?</small></h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Student</th><th>Today</th><th class="hide-s">Last 7 days</th><th id="llHead">Right on first try, by day</th><th>Grand Prix start</th></tr></thead>
+      <tbody id="llRows"></tbody>
+    </table></div>
+    <p class="note" style="margin:0;padding:8px 14px 12px">First-try % counts only the first answer to each question. Seconds per question includes the short reading pause. A quick guess is a wrong answer clicked about a second after the answers open. Grand Prix start is the spot they qualified for (P1 is pole; the back of the grid is how every race started before the qualifying upgrade). Students never see this.</p>
+  </div>
   <p class="note">Updates by itself every 15 seconds. "Today" and "Last 7 days" are minutes of work. Most programs don't time students, so those are worked out from the gaps between their actions (gaps over 10 minutes don't count). Math Studio, The Workshop and Lock &amp; Launch time students themselves. A green dot means the student did something in the last 3 minutes. Pit Crew saves separately, so it isn't shown here.</p>
   </div>
 
@@ -158,6 +168,7 @@ var HUB="https://gqqspqcebmvzkavjqmxc.supabase.co", HUBKEY="sb_publishable_TX9x_
 var REFRESH=15000, PW_KEY="dash.pw";
 var $=function(id){return document.getElementById(id)};
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var llData=null;
 var pw=null, data=null, hubRows=[], lastOk=0, timer=null, busy=false;
 try{pw=sessionStorage.getItem(PW_KEY)}catch(e){}
 try{var saved=JSON.parse(localStorage.getItem("dash.filters")||"{}");}catch(e){saved={}}
@@ -188,7 +199,9 @@ function load(){
     var first=!data; data=d; lastOk=Date.now(); showApp(); if(first&&!$("stuView").classList.contains("hidden"))loadM();
     return rpc(HUB,HUBKEY,"hub_dash",{p_key:d.hubKey}).then(function(h){
       hubRows=(h&&h.ok&&h.rows)?h.rows.map(function(r){return Object.assign({today:null,week:null,days:null},r)}):[];
-    },function(){hubRows=[]}).then(function(){busy=false;render();status(true)});
+    },function(){hubRows=[]}).then(function(){
+      return rpc(SUPA,KEY,"dash_ll_reading",{p_pass:pw,p_days:days}).then(function(r){llData=(r&&r.ok)?r:null},function(){llData=null});
+    }).then(function(){busy=false;render();status(true)});
   },function(){busy=false;status(false)});
 }
 function status(ok){
@@ -255,6 +268,8 @@ function render(){
   $("rows").innerHTML=html||'<tr><td colspan="6" class="empty">Nothing to show for this choice.</td></tr>';
   $("rowsNote").textContent=show.length+" "+(show.length===1?"row":"rows");
 
+  renderLL(fp,fs,days);
+
   // feed
   var hide=$("ftest").checked; var feed=(data.feed||[]).filter(function(e){return (!fp||e.program===fp)&&(!fs||e.student===fs)&&!(hide&&isTest(e.student))});
   $("feed").innerHTML=feed.length?feed.map(function(e){
@@ -262,6 +277,27 @@ function render(){
     :'<div class="empty">No activity in this time.</div>';
 }
 
+function renderLL(fp,fs,days){
+  var card=$("llCard"); if(!llData||!llData.rows||(fp&&fp!=="Lock & Launch")){card.hidden=true;return}
+  var hide=$("ftest").checked, today=llData.today;
+  var rows=llData.rows.filter(function(r){return (!fs||r.student===fs)&&!(hide&&isTest(r.student))});
+  if(!rows.length){card.hidden=true;return}
+  card.hidden=false; $("llHead").textContent="Right on first try, last "+days+" days";
+  function sum(list){var n=0,c=0,ts=0,tn=0,q=0,g=0,gn=0,fld=0;list.forEach(function(d){n+=d.n;c+=d.c;q+=d.quick;if(d.sec!=null&&d.n){ts+=d.sec*d.n;tn+=d.n}if(d.grid!=null){g+=d.grid*d.races;gn+=d.races;fld=Math.max(fld,d.field||0)}});
+    return {n:n,pct:n?Math.round(c/n*100):null,sec:tn?Math.round(ts/tn):null,q:q,grid:gn?Math.round(g/gn*10)/10:null,field:fld,races:gn}}
+  function cell(s){if(!s.n)return '<span class="muted">no questions</span>';
+    return '<span class="llstat"><b>'+s.pct+'%</b> first try · <b>'+s.sec+'</b> sec/question<br><span class="muted">'+s.n+' question'+(s.n===1?'':'s')+(s.q?' · '+s.q+' quick guess'+(s.q===1?'':'es'):'')+'</span></span>'}
+  var dayList=[]; for(var i=days-1;i>=0;i--){var dt=new Date(today+"T12:00:00");dt.setDate(dt.getDate()-i);dayList.push(dt.toISOString().slice(0,10))}
+  var cut7=dayList[Math.max(0,dayList.length-7)];
+  $("llRows").innerHTML=rows.map(function(r){
+    var by={}; r.days.forEach(function(d){by[d.day]=d});
+    var t=sum(r.days.filter(function(d){return d.day===today})), w=sum(r.days.filter(function(d){return d.day>=cut7}));
+    var bars='<div class="llbar" title="Each bar is one day: green 80%+, yellow 50–79%, red under 50%">'+dayList.map(function(k){var d=by[k];if(!d||!d.n)return '<i title="'+k+': no questions"></i>';var p=Math.round(d.c/d.n*100);
+      return '<i class="'+(p>=80?'g':p>=50?'m':'l')+'" style="height:'+Math.max(3,Math.round(26*p/100))+'px" title="'+k+': '+p+'% first try, '+d.n+' questions, '+(d.sec==null?'?':d.sec)+' sec each"></i>'}).join("")+'</div>';
+    var gs=t.races?t:w, grid=gs.races?('<b>P'+gs.grid+'</b> <span class="muted">of '+gs.field+(gs===t?' today':' this week')+'</span>'):'<span class="muted">no races yet</span>';
+    return '<tr><td><span class="who" data-stu="'+esc(r.student)+'">'+esc(r.student)+'</span></td><td>'+cell(t)+'</td><td class="hide-s">'+cell(w)+'</td><td>'+bars+'</td><td class="num">'+grid+'</td></tr>';
+  }).join("");
+}
 function saveFilters(){try{localStorage.setItem("dash.filters",JSON.stringify({fprog:$("fprog").value,fstu:$("fstu").value,fdays:$("fdays").value,ftest:$("ftest").checked}))}catch(e){}}
 if(saved.fdays)$("fdays").value=saved.fdays;
 if(saved.ftest===false)$("ftest").checked=false;

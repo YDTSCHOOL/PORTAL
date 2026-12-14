@@ -386,7 +386,7 @@ body:not(.in-session) #hdr,body:not(.in-session) #ftr{display:none}
 .adtools .small{font-size:1rem}
 .news ul{margin:6px 0 10px 20px;padding:0;line-height:1.5}.news li{margin:4px 0}.news h2{margin:4px 0 8px}
 .sbline{font-weight:700;background:rgba(10,127,160,.12);border:2px solid var(--cyan);border-radius:10px;padding:6px 12px;display:inline-block}
-.nitb{font-weight:800;font-size:.95rem;white-space:nowrap;color:var(--cyan)}
+.nitb{font-weight:800;font-size:.95rem;white-space:nowrap;color:var(--cyan)}.pinsnote .qchip{float:right;margin-left:8px}.qline{text-align:right;margin:2px 0 -4px}.qchip{font-weight:800;font-size:.95rem;white-space:nowrap;color:var(--ink);background:rgba(255,201,40,.16);border:1px solid rgba(255,201,40,.55);border-radius:999px;padding:1px 7px;transition:transform .25s}.qchip.pop{transform:scale(1.18);background:rgba(55,214,122,.28);border-color:#37d67a}.qnews ul{margin:8px 0 8px 20px;padding:0}.qnews li{margin:6px 0}
 .tset{display:grid;gap:10px}.tset input{font:inherit;font-size:1.3rem;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);letter-spacing:.2em}
 @media (min-width:860px) and (min-aspect-ratio:5/4) and (max-height:720px){
   .adprompt{font-size:clamp(1.45rem,.9rem + 1.2vw,1.85rem);margin:4px 0 8px}
@@ -2466,11 +2466,14 @@ function startGP(){
   GP={cv:cv,c:cv.getContext("2d"),segs:segs,len:segs.length*GSL,pos:0,x:0,spd:0,max:max,acc:max/5*(1+.02*upLv(g,"turbo")),nosMul:1.35+.004*aero,padMul:1.25+.003*aero,mag:.3+.012*upLv(g,"mag"),laps:laps,lap:1,t:0,cd:3.2,coins:0,nos:1,nosMax:3+upEff(upLv(g,"nos"),.8,.1),grip:1+upEff(upLv(g,"tire"),.12,.01),cars:[],done:false,dist:0,skyO:0,hillO:0,part:[],car:myCar(),last:0,lapT:0,best:0,bump:0,msg:"",msgT:0};
   var nbank=(typeof AD!=="undefined"&&AD&&AD.rw&&!AD.rw.bonusUsed)?(AD.rw.bonus||0):0;if(nbank){AD.rw.bonusUsed=true;GP.nos=1+nbank;GP.nosMax=Math.max(GP.nosMax,GP.nos)}
   var pz=GCAMH*(1/Math.tan(GFOV/2*Math.PI/180));GP.pz=pz;GP.camD=1/Math.tan(GFOV/2*Math.PI/180);
-  var NR=RD.n-1;for(var k=0;k<NR;k++){var z=(k+1)*GSL*(NR>5?4:5)+GP.pz;GP.cars.push({z:z,d:z-GP.pz,o:[-.55,.55,0][k%3]*(1-.08*Math.floor(k/3)),spd:12000*(.78+k*(.14/Math.max(1,NR-1)))*RD.skill*Math.min(1+.012*g.races,1.22+.75*Math.max(0,emul-1.25)),paint:AIPAINT[k%AIPAINT.length]})}Object.assign(GP,{th:RD.th,night:RD.night,tod:RD.tod,wx:RD.wx,tl:RD.tl,hl:RD.hl,payMul:RD.pay,payLbl:RD.lbl,fogMul:RD.fog,lamps:[],fw:[],flash:0,rech:1+.025*upLv(g,"rech"),sus:1+.02*upLv(g,"sus"),armor:Math.min(.97,.82+.0025*upLv(g,"armor")),padT:1.2+.02*upLv(g,"pads"),draft:.002*upLv(g,"draft"),dr:0});GP.grip*=(RD.grip<1?RD.grip+(1-RD.grip)*Math.min(1,upLv(g,"tire")/60):1);HZ=RD.hz;
+  var NR=RD.n-1,qsh=0,QR=(typeof AD!=="undefined"&&AD&&AD.rw&&AD.rw.qual&&!AD.rw.qualUsed)?AD.rw.qual:null;
+  if(QR){AD.rw.qualUsed=true;GP.qpos=qGrid(QR.p,RD.n);GP.qN=RD.n;GP.qnit=QR.p;qsh=RD.n-GP.qpos;if(QR.p){GP.nos+=QR.p*.5;GP.nosMax=Math.max(GP.nosMax,GP.nos)}}
+  for(var k=0;k<NR;k++){var qrel=k+1-qsh,z=(qrel>0?qrel:qrel-1)*GSL*(NR>5?4:5)+GP.pz;z=((z%GP.len)+GP.len)%GP.len;GP.cars.push({z:z,d:(qrel>0?qrel:qrel-1)*GSL*(NR>5?4:5),o:[-.55,.55,0][k%3]*(1-.08*Math.floor(k/3)),spd:12000*(.78+k*(.14/Math.max(1,NR-1)))*RD.skill*Math.min(1+.012*g.races,1.22+.75*Math.max(0,emul-1.25)),paint:AIPAINT[k%AIPAINT.length]})}Object.assign(GP,{th:RD.th,night:RD.night,tod:RD.tod,wx:RD.wx,tl:RD.tl,hl:RD.hl,payMul:RD.pay,payLbl:RD.lbl,fogMul:RD.fog,lamps:[],fw:[],flash:0,rech:1+.025*upLv(g,"rech"),sus:1+.02*upLv(g,"sus"),armor:Math.min(.97,.82+.0025*upLv(g,"armor")),padT:1.2+.02*upLv(g,"pads"),draft:.002*upLv(g,"draft"),dr:0});GP.grip*=(RD.grip<1?RD.grip+(1-RD.grip)*Math.min(1,upLv(g,"tire")/60):1);HZ=RD.hz;
   function size(){var r=wrap.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(320,Math.round(r.width*d));cv.height=Math.max(220,Math.round(r.height*d))}
   size();GP.size=size;window.addEventListener("resize",size);
   function hold(id,key){var b=el(id);var on=function(e){e.preventDefault();GPK[key]=1},off=function(e){GPK[key]=0};b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointerleave",off);b.addEventListener("pointercancel",off)}
   hold("gpl","l");hold("gpr","r");hold("gpn","n");
+  if(GP.qpos)setTimeout(function(){toast(GP.qpos===1?"🏁 Pole position!":"🏁 Qualified P"+GP.qpos)},300);
   gpEngine(true);GP.last=performance.now();raf=requestAnimationFrame(gpFrame);
 }
 function gpEngine(on){
@@ -2648,7 +2651,8 @@ function gpHud(G,c,W,H,U){
   rr(c,W-168*U,cy+10*U,144*U,12*U,6*U);c.fillStyle="#222";c.fill();var nw=144*U*G.nos/G.nosMax;if(nw>2){rr(c,W-168*U,cy+10*U,nw,12*U,6*U);var ng=c.createLinearGradient(W-168*U,0,W-24*U,0);ng.addColorStop(0,"#1e7bff");ng.addColorStop(1,"#7ff0ff");c.fillStyle=G.nosOn?"#ffffff":ng;c.fill()}
   c.fillStyle="#7ff0ff";c.font="800 "+Math.round(11*U)+"px Arial";c.fillText("NITRO",W-96*U,cy+36*U);
   if(G.cd>0){var cn=Math.ceil(G.cd);panel(W/2-130*U,H*.12,260*U,96*U);for(var li=0;li<3;li++){var on=(3-li)>=cn,lx=W/2-70*U+li*70*U,ly=H*.12+48*U;c.fillStyle=on?"#ff2d2d":"#3a1414";c.beginPath();c.arc(lx,ly,24*U,0,6.283);c.fill();if(on){var lg=c.createRadialGradient(lx,ly,0,lx,ly,48*U);lg.addColorStop(0,"rgba(255,60,60,.6)");lg.addColorStop(1,"rgba(255,60,60,0)");c.fillStyle=lg;c.fillRect(lx-48*U,ly-48*U,96*U,96*U)}}
-    c.fillStyle="#fff";c.font="800 "+Math.round(17*U)+"px Arial";c.textAlign="center";c.fillText("← → steer   ·   SPACE = nitro",W/2,H*.12+130*U)}
+    c.fillStyle="#fff";c.font="800 "+Math.round(17*U)+"px Arial";c.textAlign="center";c.fillText("← → steer   ·   SPACE = nitro",W/2,H*.12+130*U);
+    if(G.qpos){var qt=G.qpos===1?"🏁 POLE POSITION!":(G.qpos===G.qN?"🏁 STARTING P"+G.qpos+" · PASS THEM!":"🏁 QUALIFIED P"+G.qpos+" OF "+G.qN);if(G.qnit)qt+="   💨 +"+G.qnit+" NITRO";c.font="900 "+Math.round(22*U)+"px Arial";c.lineWidth=6*U;c.strokeStyle="#13181d";c.strokeText(qt,W/2,H*.12+162*U);c.fillStyle="#ffc928";c.fillText(qt,W/2,H*.12+162*U)}}
   if(G.msgT>0&&G.msg){c.textAlign="center";c.font="900 "+Math.round(H*.1)+"px Arial";c.lineWidth=8*U;c.strokeStyle="#13181d";c.strokeText(G.msg,W/2,H*.36);var mg=c.createLinearGradient(0,H*.28,0,H*.37);mg.addColorStop(0,"#fff3a8");mg.addColorStop(1,"#ff9f1a");c.fillStyle=mg;c.fillText(G.msg,W/2,H*.36)}
 }
 
@@ -2798,9 +2802,29 @@ function startAdaptive(){
   document.body.classList.add("in-session","adaptive");el("ftr").style.display="none";
   updateXp();adHeader();
   syncLog("session_start",{mode:"adaptive",placed:!!ad.placed,level:LE.level(ad)});
-  if(!ad.placed)adIntro();else if(!P.s2tut){P.s2tut=1;save();syncLog("notice",{k:"season2_tutorial"});s2Tutorial(function(){adNext()})}else if((P.newsSB||0)<3)adNews();else adNext();
+  if(!ad.placed)adIntro();else if(!P.s2tut){P.s2tut=1;save();syncLog("notice",{k:"season2_tutorial"});s2Tutorial(function(){adNext()})}else if(qOn()&&!P.qualTut)adQualNews();else if((P.newsSB||0)<3)adNews();else adNext();
 }
 var STREAK_SECS=10;
+/* ---- qualifying upgrade: clean laps move the student up the starting grid and load nitro (gain-only) ---- */
+function qOn(){return!(P.tset&&P.tset.qual===false)}
+function qState(){var q=P.qual;if(!q||typeof q!=="object")q=P.qual={n:0,c:0,p:0,miss:0,sec:0};return q}
+function qField(){var g=garage(),f=RFIELD[g.field||0]||RFIELD[0];return parseInt(f[1],10)||6}
+function qGrid(p,N){N=N||qField();return Math.max(1,N-Math.round(Math.min(LE.TK,p||0)/LE.TK*(N-1)))}
+function qChipTxt(){var q=qState();return"🏁 Grid P"+qGrid(q.p)+" · 💨 "+q.p+" nitro"}
+function qPop(){var c=el("qchip");if(!c)return;c.textContent=qChipTxt();c.classList.add("pop");setTimeout(function(){c.classList.remove("pop")},450);var r=c.getBoundingClientRect();floatTxt(r.left+r.width*.25,r.bottom+4,"⬆ Grid up · 💨 +1")}
+function adQualNews(){
+  AD.cur=null;adHeader();P.qualTut=1;save();syncLog("notice",{k:"qualifying"});
+  view().innerHTML='<div class="card solo news qnews"><div class="meta">Race upgrade unlocked!</div><h2>🏁 Real drivers have to qualify now</h2>'+
+    '<p>Your questions are your qualifying laps.</p>'+
+    '<ul><li>Right on the first try, again and again = <b>clean laps</b>.</li>'+
+    '<li>Every clean lap moves you <b>up the starting grid</b> 🏁 and loads <b>+1 nitro</b> 💨 for your next Grand Prix.</li>'+
+    '<li>All clean laps = you start on <b>pole position</b>.</li>'+
+    '<li>Watch <b>🏁 Grid · 💨 nitro</b> next to each question. It only goes up.</li></ul>'+
+    '<p class="meta">Your car, your garage, your coins and your races are all the same. This only adds to them.</p>'+
+    '<button class="primary" id="adgo">Let’s go 🏎️</button></div>';
+  FX.confetti(innerWidth/2,innerHeight*.3,70);sfx.win();
+  el("adgo").onclick=function(){if((P.newsSB||0)<3)adNews();else adNext()};
+}
 function adNews(){
   AD.cur=null;adHeader();P.newsSB=(P.newsSB||0)+1;save();syncLog("notice",{k:"streak_bonus",n:P.newsSB});
   view().innerHTML='<div class="card solo news"><div class="meta">New in Lock &amp; Launch</div><h2>Streak bonus 🔥</h2>'+
@@ -2819,7 +2843,7 @@ function adHeader(){
   else if(c){el("bIcon").textContent=c.kind==="placement"?"🔧":LE.STRANDS[c.strand].ico;el("bName").textContent=c.kind==="placement"?"Garage Check":LE.STRANDS[c.strand].n}
   else{el("bIcon").textContent="🎯";el("bName").textContent="Mission"}
   el("bStep").innerHTML=ad.placed?"Level "+LE.level(ad)+" of "+LE.TOTAL+lvpHTML():"";
-  el("segs").innerHTML=ad.placed?'<div class="energy" title="Every '+LE.TK+' right answers earns a game"><span>⚡</span><div class="ebar"><i id="ebar" style="width:'+Math.min(100,ad.en)+'%"></i><b class="ecar" id="ecar" style="left:'+ecarLeft(ad.en)+'">🏎️</b></div><span>🏁</span><span class="tk" id="tk">🎟️ '+(ad.tk||0)+'/'+LE.TK+' right</span><span class="nitb" id="nitb" title="Streak bonus saved for your next reward game">🔥 '+(P.nitro||0)+'</span></div>':'<div class="energy"><span>🔧</span><div class="ebar"><i id="plbar" style="width:'+Math.round(LE.placeProgress(ad)*100)+'%"></i></div></div>';
+  el("segs").innerHTML=ad.placed?'<div class="energy" title="Every '+LE.TK+' right answers earns a game"><span>⚡</span><div class="ebar"><i id="ebar" style="width:'+Math.min(100,ad.en)+'%"></i><b class="ecar" id="ecar" style="left:'+ecarLeft(ad.en)+'">🏎️</b></div><span>🏁</span><span class="tk" id="tk">🎟️ '+(ad.tk||0)+'/'+LE.TK+' right</span><span class="nitb" id="nitb" title="Streak bonus saved for your next reward game">🔥 '+(P.nitro||0)+'</span>'+'</div>':'<div class="energy"><span>🔧</span><div class="ebar"><i id="plbar" style="width:'+Math.round(LE.placeProgress(ad)*100)+'%"></i></div></div>';
   adPaintTimer();
 }
 function lvpStrand(){var c=AD&&AD.cur&&AD.cur.a;if(c&&c.strand&&c.kind!=="placement")return c.strand;return AD&&AD.last}
@@ -2831,7 +2855,7 @@ function adPaintTimer(){
   var tm=el("timer");if(!tm||!AD)return;
   tm.textContent=S.paused?"Paused":(AD.phase==="reward"&&AD.rw?fmt(Math.max(0,Math.ceil(AD.rw.left))):fmt(Math.max(0,Math.ceil(AD.goal-AD.elapsed))));
   tm.classList.toggle("up",AD.phase==="reward"&&AD.rw&&AD.rw.left<15);
-  var eb=el("ebar");if(eb)eb.style.width=Math.min(100,AD.ad.en)+"%";var ec=el("ecar");if(ec)ec.style.left=ecarLeft(AD.ad.en);coinsTxt();var tkk=el("tk");if(tkk)tkk.textContent="🎟️ "+(AD.ad.tk||0)+"/"+LE.TK+" right";var nbk=el("nitb");if(nbk)nbk.textContent="🔥 "+(P.nitro||0);var plb=el("plbar");if(plb)plb.style.width=Math.round(LE.placeProgress(AD.ad)*100)+"%";var lvb=el("lvpb");if(lvb){var lp=lvpVal(),ls=lvpStrand();if(lvb.getAttribute("data-s")!==ls){lvb.style.transition="none";lvb.setAttribute("data-s",ls||"");lvb.style.width=lp+"%";void lvb.offsetWidth;lvb.style.transition=""}else lvb.style.width=lp+"%";el("lvpt").textContent=lvpLabel(lp)}rwTimerPaint();
+  var eb=el("ebar");if(eb)eb.style.width=Math.min(100,AD.ad.en)+"%";var ec=el("ecar");if(ec)ec.style.left=ecarLeft(AD.ad.en);coinsTxt();var tkk=el("tk");if(tkk)tkk.textContent="🎟️ "+(AD.ad.tk||0)+"/"+LE.TK+" right";var nbk=el("nitb");if(nbk)nbk.textContent="🔥 "+(P.nitro||0);var qck=el("qchip");if(qck&&!qck.classList.contains("pop"))qck.textContent=qChipTxt();var plb=el("plbar");if(plb)plb.style.width=Math.round(LE.placeProgress(AD.ad)*100)+"%";var lvb=el("lvpb");if(lvb){var lp=lvpVal(),ls=lvpStrand();if(lvb.getAttribute("data-s")!==ls){lvb.style.transition="none";lvb.setAttribute("data-s",ls||"");lvb.style.width=lp+"%";void lvb.offsetWidth;lvb.style.transition=""}else lvb.style.width=lp+"%";el("lvpt").textContent=lvpLabel(lp)}rwTimerPaint();
   if(AD.phase==="reward"&&el("nextHint")){if(AD.rush)rushPaint();else rwTimerPaint()}
 }
 function adTick(){
@@ -2873,10 +2897,11 @@ function adShow(a){
   var ad=AD.ad,it=a.item,step=LE.stepAt(a.strand,a.i),ss=ad.st[a.id],col=scol(a.strand),pl=a.kind==="placement";
   AD.phase="learn";AD.answered=false;AD.hints=0;AD.t0=performance.now();adHeader();
   var tag=pl?"Garage Check":(a.again?"Back again: same idea, new example":(a.kind==="catchup"?"Catch-up skill · "+step.t:(a.kind==="review"?"Quick review":(a.kind==="reteach"?"Let’s strengthen this":"Skill "+(a.i+1)+" of "+LE.STEPS[a.strand].length+" · "+step.t))));
+  var qc=(qOn()&&!pl)?'<span class="qchip" id="qchip" title="Your starting spot and nitro for the next Grand Prix">'+qChipTxt()+'</span>':'';
   var mast=(!pl&&a.kind==="learn"&&ss)?Math.round(Math.min(100,(ss.p||.25)*100)):null;
   var opts=it.o.map(function(o,i){return'<button class="mcopt" data-i="'+i+'"><span class="kk">'+(i+1)+'</span><span class="mct">'+o.h+'</span></button>'}).join("");
   var h='<div class="card adcard'+(it.v?'':' solo')+'"><div class="meta adtop"><span class="chip2" style="background:'+col+'">'+LE.STRANDS[a.strand].ico+' '+LE.STRANDS[a.strand].n+'</span> <span>'+esc(tag)+'</span></div>'+
-    (mast!==null?(function(){var cc=Math.min(LE.MINC,ss&&ss.c||0),lit=Math.min(5,Math.floor(cc/LE.MINC*5));return'<div class="pins" title="Each right answer moves the pins. Open the lock to pass the level.">'+[0,1,2,3,4].map(function(k){return'<i class="'+(k<lit?'on':'')+'"></i>'}).join("")+'</div><div class="pinsnote">🔓 '+cc+'/'+LE.MINC+' right to open this lock</div>'})():'')+
+    (mast!==null?(function(){var cc=Math.min(LE.MINC,ss&&ss.c||0),lit=Math.min(5,Math.floor(cc/LE.MINC*5));return'<div class="pins" title="Each right answer moves the pins. Open the lock to pass the level.">'+[0,1,2,3,4].map(function(k){return'<i class="'+(k<lit?'on':'')+'"></i>'}).join("")+'</div><div class="pinsnote">🔓 '+cc+'/'+LE.MINC+' right to open this lock'+qc+'</div>'})():(qc?'<div class="qline">'+qc+'</div>':''))+
     '<p class="big adprompt">'+it.p+'</p>'+
     (it.v?'<div class="stage qstage">'+it.v+'</div>':'')+
     '<div class="mcopts'+(it.cols===1?' one':'')+'">'+opts+'</div>'+
@@ -2954,10 +2979,11 @@ function adPick(i){
   var res=LE.answer(AD.ad,a,{ok:ok,t:t,hints:AD.hints||0,opt:o,idk:idk});
   if(LE.STEPLESSON[a.id]&&a.kind!=="placement")AD.sciWrong=ok?0:(AD.sciWrong||0)+1;
   AD.items++;AD.n++;if(ok)AD.c++;
+  var qlap=0;if(!pl&&qOn()){var Q=qState();Q.n++;Q.sec+=Math.min(120,t);if(ok){Q.c++;if(!Q.miss&&Q.p<LE.TK){Q.p++;qlap=1}Q.miss=0}else Q.miss=1}
   if(a.kind!=="placement"){AD.cnt[a.strand]++;AD.run=(AD.last===a.strand)?AD.run+1:1;AD.last=a.strand;AD.by[a.strand].n++;if(ok)AD.by[a.strand].c++}
   syncLog("item",{id:a.id,k:a.kind,d:a.d,ok:ok?1:0,t:Math.round(t),h:AD.hints||0,e:o&&o.e||null,q:!pl&&!ok&&!idk&&tu<1.2?1:0});
   var fb=el("mcfb");
-  if(ok){AD.combo=(AD.combo||0)+1;var fast=t<(a.tf||15)*.45&&!AD.hints;sfx.good();vib(10);adQuiet(2+(fast?1:0));var cbr=btns[i].getBoundingClientRect();addCoins(5+(fast?3:0)+(AD.combo>=3?2:0),cbr.left+cbr.width/2,cbr.top);var bb=btns[i].getBoundingClientRect();FX.sparks(bb.left+bb.width/2,bb.top+bb.height/2,12,[scol(a.strand),"#fff","#ffc928"]);var SH=["Nice!","Boom!","Smooth!","Crushed it!","Locked in!","Perfect!"];fb.className="fb good";fb.textContent=(AD.combo>=3?"🔥 x"+AD.combo+" streak! ":(fast?"⚡ Fast! ":SH[Math.floor(Math.random()*SH.length)]+" "))+"✓ "+plain(it.w||"Yes!");if(!pl&&AD.combo%3===0&&(P.nitro||0)<6){P.nitro=(P.nitro||0)+1;fb.textContent+=" · 🔥 +1 streak bonus";syncLog("streak_bonus",{n:P.nitro})}if(AD.combo===5||AD.combo===10)FX.confetti(innerWidth/2,innerHeight*.3,50)}
+  if(ok){AD.combo=(AD.combo||0)+1;var fast=t<(a.tf||15)*.45&&!AD.hints;sfx.good();vib(10);adQuiet(2+(fast?1:0));var cbr=btns[i].getBoundingClientRect();addCoins(5+(fast?3:0)+(AD.combo>=3?2:0),cbr.left+cbr.width/2,cbr.top);var bb=btns[i].getBoundingClientRect();FX.sparks(bb.left+bb.width/2,bb.top+bb.height/2,12,[scol(a.strand),"#fff","#ffc928"]);var SH=["Nice!","Boom!","Smooth!","Crushed it!","Locked in!","Perfect!"];fb.className="fb good";fb.textContent=(AD.combo>=3?"🔥 x"+AD.combo+" streak! ":(fast?"⚡ Fast! ":SH[Math.floor(Math.random()*SH.length)]+" "))+"✓ "+plain(it.w||"Yes!");if(!pl&&AD.combo%3===0&&(P.nitro||0)<6){P.nitro=(P.nitro||0)+1;fb.textContent+=" · 🔥 +1 streak bonus";syncLog("streak_bonus",{n:P.nitro})}if(AD.combo===5||AD.combo===10)FX.confetti(innerWidth/2,innerHeight*.3,50);if(qlap)setTimeout(qPop,250)}
   else if(canRetry){AD.combo=0;sfx.bad();vib(25);fb.className="fb hint";fb.innerHTML="Not quite. "+(it.hn?"💡 "+esc(plain(it.hn))+" ":"")+"Try once more."}
   else{AD.combo=0;sfx.bad();vib(25);fb.className="fb bad";fb.innerHTML=(idk?"No problem! ":"Not quite. ")+"The answer is <b>"+rightHTML(it)+"</b>."+whyHTML(it)}
   var steps=[];
@@ -3016,10 +3042,11 @@ function rwTimerPaint(){if(!AD||AD.phase!=="reward"||!AD.rw||AD.rush)return;var 
 function adStartReward(n){
   if(!AD)return;var sb=Math.min(6,P.nitro||0);if(sb){n.secs+=sb*STREAK_SECS;P.nitro=0;save()}
   AD.phase="reward";AD.rw={game:n.game,left:n.secs,total:n.secs,rounds:0,why:n.why,bonus:sb};
+  var qd={};if(qOn()){var Q=qState();if(Q.n>0){AD.rw.qual={p:Q.p,n:Q.n,c:Q.c};qd={qp:Q.p,qn:Q.n,qc:Q.c,qs:Math.round(Q.sec)};if(n.game==="gp"){qd.grid=qGrid(Q.p);qd.field=qField()}}P.qual={n:0,c:0,p:0,miss:0,sec:0};save()}
   if(sb)setTimeout(function(){toast("🔥 Streak bonus: +"+sb*STREAK_SECS+" seconds"+(n.game==="gp"?" and +"+sb+" nitro":""))},400);
   B={};B.free=false;stopAnim();adHeader();
   el("ftr").style.display="";el("nextBtn").textContent="Back to missions ▶";el("nextBtn").disabled=false;el("nextBtn").classList.remove("ready");
-  syncLog("reward_start",{g:n.game,why:n.why,secs:n.secs});
+  syncLog("reward_start",Object.assign({g:n.game,why:n.why,secs:n.secs},qd));
   GBY[n.game].start();rushStart(n.game,n.secs);rwTimerShow();
 }
 function adEndReward(early){
@@ -3082,7 +3109,7 @@ function adSummary(){
   Object.keys(u.gameRounds).forEach(function(g){if(u.gameRounds[g])games[g]={n:u.gameRounds[g],c:u.gameRounds[g],cat:GBY[g].cat==="Math"||GBY[g].cat==="ELA"||GBY[g].cat==="Science"?GBY[g].cat:"Rewards"}});
   return{v:2,program:"workshop",mode:"adaptive",planned:Math.round(u.goal/60),activeSec:Math.round(u.learnSec+u.rwSec),learnSec:Math.round(u.learnSec),rewardSec:Math.round(u.rwSec),xp:S.st.xp,complete:!!S.recorded,
     items:{n:u.n,c:u.c,by:u.by},levels:lvs,prof:LE.profile,mastered:u.mastered.slice(0,12),stepbacks:u.stepbacks.slice(0,8),lessons:u.lessons.slice(0,8),
-    rewards:u.rewards.slice(0,10),unlocked:u.unlocked,breaks:u.breaks,placed:!!u.placedToday,games:games,acc:ad.tot.n?Math.round(ad.tot.c/ad.tot.n*100):0,lvl:LE.summary(ad),guessing:{flags:u.guessN||0,fast:u.fastN||0}};
+    rewards:u.rewards.slice(0,10),unlocked:u.unlocked,breaks:u.breaks,placed:!!u.placedToday,games:games,acc:ad.tot.n?Math.round(ad.tot.c/ad.tot.n*100):0,lvl:LE.summary(ad),guessing:{flags:u.guessN||0,fast:u.fastN||0},firstTry:u.n?Math.round(u.c/u.n*100):0};
 }
 function adFinish(){
   if(!AD||AD.ending)return;AD.ending=true;stopAnim();var ad=AD.ad;
@@ -3138,9 +3165,10 @@ function teachPaint(){
   b.innerHTML='<p class="meta">Settings for <b>'+who+'</b>. They are saved with this student’s progress.</p>'+
     row("tDiv","Division questions",t.div!==false,"Off: division skills are set aside. Switch on later and they come back as catch-up skills.")+
     row("tPic","Picture helpers for math",!!t.pics,"Number lines and dot arrays on basic add, subtract, times and divide questions.")+
-    row("tPau","Reading pause before answers",t.pause!==false,"Answers open after 2–4 seconds so the question gets read.");
+    row("tPau","Reading pause before answers",t.pause!==false,"Answers open after 2–4 seconds so the question gets read.")+
+    row("tQual","Qualifying (grid + nitro)",t.qual!==false,"Clean laps (right on the first try, in a row) move the student up the Grand Prix starting grid and load nitro. Off: races start like before.");
   var flip=function(k,def){t[k]=!(t[k]===undefined?def:t[k]);save();applyTset();syncLog("teacher_setting",{k:k,v:t[k]?1:0});teachPaint()};
-  el("tDiv").onclick=function(){flip("div",true)};el("tPic").onclick=function(){flip("pics",false)};el("tPau").onclick=function(){flip("pause",true)};
+  el("tDiv").onclick=function(){flip("div",true)};el("tPic").onclick=function(){flip("pics",false)};el("tPau").onclick=function(){flip("pause",true)};el("tQual").onclick=function(){flip("qual",true)};
 }
 el("aHelp").onclick=function(){el("adult").hidden=true;showHelp()};
 el("aTeach").onclick=function(){el("adult").hidden=true;TEACH_OK=false;el("teach").hidden=false;teachPaint()};
