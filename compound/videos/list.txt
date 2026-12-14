@@ -1,0 +1,70 @@
+# Khan Academy videos stored inside Compound (key youtube_id title). The Fetch videos workflow downloads any missing ones.
+1-1 GtaoP0skPWc Introduction to interest
+1-2 t4zfiBw0hwM Interest (part 2)
+1-3 mec-QpjQMXY The Rule of 72 for compound interest
+2-1 yahEP620480 What is inflation?
+2-2 cNm196bVE5A Real and nominal return
+2-3 RuPMsK0mQC8 Annual percentage rate (APR) and effective APR
+3-1 ks33lMoxst0 Introduction to present value
+3-2 733mgqrzNKs Time value of money
+3-3 2zfdtmlMNDs 401(k)s
+6-1 ImreruIbozU Schumer boxes and the things you should know about your credit cards
+6-2 6V2z_KtcfP0 Reading a credit card statement
+6-3 HrG9aFUgwmE Fixed, variable and introductory interest rates
+7-1 i05-okb1EJg Finite geometric series word problem: mortgage
+7-2 y-1Gh4ewklY Introduction to mortgage loans
+8-2 MqqXTrEEZ7Y Credit 101: What is APR and why does it matter?
+8-3 BHTMuHvmarU Payday loans
+10-1 98qfFzqDKR8 What it means to buy a company's stock
+11-3 cppxO67e6eo Introduction to the price-to-earnings ratio
+12-1 Qh-M3_L4xYk Introduction to bonds
+12-2 I7FDx4DPapw Relationship between bond prices and interest rates
+12-3 rs1md3e4aYU Bonds vs. stocks
+13-2 SFdsY9Rdh6w Exchange traded funds (ETFs)
+14-2 ro3v84swtZ4 How do I invest?
+16-2 bBQVaRnHqLs Fixed, variable, and marginal cost
+17-1 FfdpupKByiU Cash accounting
+17-2 iewvEGWARBY Depreciating the truck
+18-1 mxsYHiDVNlk Introduction to balance sheets
+18-3 hZvjH3Az87A Balance sheet and income statement relationship
+19-2 Udltkvm9HLc Total revenue and elasticity
+9-2 JNL6f1xkie4 Renting versus buying a home
+13-1 zqRxV9ICn4I Open-ended mutual funds
+13-3 Qb7tbWuDc2U Hedge funds intro
+14-1 mv5zucjq60k Risk and reward introduction
+15-2 th06SCNNZ60 Roth IRAs
+18-2 yQtUyBrRBx4 Equity vs. debt
+20-2 8OCjwBkMJ_E Raising money for a startup
+21-1 AhgR3X--bbY Tax brackets and progressive taxation
+21-3 GypHy3gnG5E Tax deductions introduction
+22-1 DJQrJuiVK60 Types of financial risks
+22-2 LMHxxvbzFqc Healthcare system overview
+22-3 cWEiafGi4QE Car insurance basics
+23-3 QA2TBiIsdT0 What happens when housing depreciates
+24-3 UV8kgqk_DAY Traditional IRAs
+4-2 iIBQm3me8cs Calculating state taxes and take‑home pay
+4-3 OGVJfcSckUs Basics of US income tax rate schedule
+26-2 3mUi9IZb4T4 Overview of fractional reserve banking
+26-3 wDuCOxDxMzY Fed open market operations
+26-4 kc_HjPT4NKo Quantitative easing
+26-5 EA0LkCkvUeU Bitcoin: what is it?
+27-1 Hfz1bwK5C4o Circular flow of income and expenditures
+27-2 lBDT2w5Wl84 Real GDP and nominal GDP
+27-5 bTz_tx460EY Stagflation
+28-2 -05OfTp6ZEE Deficit and debt ceiling
+28-3 b_cAxh44aNQ Introduction to the yield curve
+29-1 itoNb1lb5hY Currency exchange introduction
+29-4 P2IWGlR1SHs Speculative attack on a currency
+29-5 lA3sjWwu5-s Financial crisis in Thailand caused by speculative attack
+30-2 ZUEjRYe7MRk Bailout 1: Liquidity vs. solvency
+30-3 8IR5LefXVPY The housing price conundrum
+30-4 TEfyIsDRGCk Collateralized debt obligation overview
+30-5 ccaCl1GKdJ0 Credit default swaps (CDS) intro
+31-4 pa92UdJCaos Enterprise value
+32-2 jAOtWm_WZiE Basic shorting
+32-3 zAkMhEqWFF0 Is short selling bad?
+32-4 nnl3x1wo25g American call options
+32-5 3g6P0lRXotI Futures introduction
+34-2 ywOr4OYqXOs An IPO
+34-4 LVMLs2z1JYg Basic leveraged buyout (LBO)
+34-5 mxVWyzzMOXM Chapter 11: Bankruptcy restructuring

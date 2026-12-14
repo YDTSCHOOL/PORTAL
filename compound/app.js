@@ -448,6 +448,18 @@ function next(){
 
 /* ---------- Khan Academy video ---------- */
 let ytReady=null, player=null, vidPoll=null;
+/* Videos stored inside the site play first (videos/have.json lists them), so no outside site is needed. YouTube is only a fallback. */
+let haveP=null;
+function haveVids(){if(!haveP)haveP=fetch("videos/have.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).catch(()=>({}));return haveP}
+function localPlayer(el,src,events){
+  const v=document.createElement("video"); v.id=el; v.src=src; v.controls=true; v.preload="metadata"; v.playsInline=true;
+  v.setAttribute("controlslist","nodownload noplaybackrate"); v.disablePictureInPicture=true; v.oncontextmenu=e=>e.preventDefault();
+  v.style.cssText="position:absolute;inset:0;width:100%;height:100%;background:#000";
+  $(el).replaceWith(v);
+  const p={getCurrentTime:()=>v.currentTime,getDuration:()=>isFinite(v.duration)?v.duration:0,getPlayerState:()=>(!v.paused&&!v.ended)?1:2,destroy:()=>{v.pause();v.removeAttribute("src");v.load()}};
+  v.onloadedmetadata=()=>events.onReady&&events.onReady(); v.onerror=()=>events.onError&&events.onError();
+  return p;
+}
 function loadYT(){
   if(ytReady) return ytReady;
   ytReady=new Promise((res,rej)=>{
@@ -475,10 +487,11 @@ function renderVideo(){
   if(DEMO_FAST) unlock("fast");
   const blocked=(reason)=>{if(!$("vmsg")||L.phase!=="video")return; stopVideo(); $("vmsg").hidden=false; $("vmsg").innerHTML=`<b>This video can't play on this computer.</b><br>${reason}<br>${walkable(L.w,L.d)?`<button class="btn small" id="vWalk" style="margin-top:10px">Watch the walkthrough instead</button><br>`:""}Or go straight to the lesson.`; if($("vWalk")) $("vWalk").onclick=()=>{stopVideo(); L.phase="walk"; persistCur(); renderLesson()}; $("vtxt").textContent="Video unavailable here."; unlock("blocked");
     if(!L.vBlockedLogged){L.vBlockedLogged=true; save("video blocked",`Week ${L.w} day ${L.d}: ${V.title}`)}};
-  loadYT().then(()=>{
+  haveVids().then(h=>h[k]?h[k]:loadYT().then(()=>null)).then(file=>{
     if(L.phase!=="video") return;
     const watched=new Set(); let last=null;
-    player=new YT.Player("ytp",{videoId:V.id,host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",
+    const mk=o=>file?localPlayer("ytp",file,o.events):new YT.Player("ytp",o);
+    player=mk({videoId:V.id,host:"https://www.youtube-nocookie.com",width:"100%",height:"100%",
       playerVars:{rel:0,modestbranding:1,playsinline:1},
       events:{onReady:()=>{$("vmsg").hidden=true;
           vidPoll=setInterval(()=>{ if(!player||!player.getCurrentTime) return;
