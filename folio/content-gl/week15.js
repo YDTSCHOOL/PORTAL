@@ -179,7 +179,7 @@ FL(60, {
     ["tiny", "very small", "Ants are tiny."],
     ["dozen", "a group of twelve", "A colony might have a dozen ants."],
     ["queen", "a female ruler", "The queen lays eggs."],
-    ["nurses", "those who take care of the young or sick", "Nurse ants care for the eggs."],
+    ["nurses", "those who take care of the young or sick", "The nurses care for the eggs."],
     ["jaws", "the parts of the mouth that bite", "Soldier ants have big jaws."],
     ["trail", "a path", "Ants follow the scent trail."],
     ["follow", "to go after", "Other ants follow the trail."],
