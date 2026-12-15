@@ -340,6 +340,33 @@ svg.crate3d{width:210px;height:auto;display:block;margin:0 auto 10px;animation:s
 .rankcard{background:#1E2530;color:#fff;border-radius:6px;padding:10px 14px;margin-bottom:12px}
 .rankcard b{font-family:var(--disp);font-size:24px;color:#FFC400}
 .line.gold{background:#FFF6CC}
+/* live race: position badge, passing callouts, nitro and spin-out */
+.posb{position:absolute;right:38px;top:6px;z-index:8;font-family:var(--disp);font-weight:800;font-size:28px;line-height:1;background:#10151D;color:#fff;padding:5px 11px;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.posb.p1{background:var(--yellow);color:#1E2530}
+.rmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.75);z-index:9;font-family:var(--disp);font-weight:800;font-size:clamp(22px,3vw,34px);padding:6px 18px;border-radius:4px;background:rgba(16,21,29,.9);color:#fff;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;white-space:nowrap}
+.rmsg.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.rmsg.ok{color:#2EE06E}.rmsg.no{color:#FF7070}
+.lane .car.spin svg{animation:carspin .95s ease-out}
+@keyframes carspin{0%{transform:rotate(0)}70%{transform:rotate(-330deg)}100%{transform:rotate(-360deg)}}
+.lane .car .nitro{position:absolute;right:90%;top:32%;height:36%;width:0;border-radius:50% 10% 10% 50%/50%;background:linear-gradient(90deg,transparent,#2F7DE1 30%,#9FE8FF 70%,#fff);opacity:0;transition:width .15s,opacity .2s;pointer-events:none;z-index:0}
+.lane .car.boost .nitro{width:95%;opacity:1}
+/* race screen fits a Chromebook without scrolling, so his own car (top lane) stays in view */
+main.rm{padding:10px 16px 12px}
+.rm .racehead{margin-bottom:6px;align-items:center}.rm .racehead h2{font-size:28px}.rm .live{font-size:22px}
+.rm .scn.top{height:34px;background-size:auto 34px,128px 128px}.rm .scn.top .sc{display:none}.rm .scn.bot{display:none}
+.rm .bar{height:14px;margin:0}
+.rm .lanes .lane{height:52px}.rm .lanes{--cw:clamp(66px,7vw,88px)}
+.rm .qwrap{margin-top:10px}
+.rm .qcard{min-height:0;padding:12px 22px 12px}
+.rm .prompt{font-size:clamp(26px,3.6vw,42px);margin:6px 0 4px}
+.rm .psub{margin:0 14px 0 0;display:inline-block;vertical-align:middle}.rm .psub+.mini{display:inline-flex;margin:0;vertical-align:middle}.rm .psub:empty{display:none}.rm .mini .btn.sm{padding:4px 12px}
+.rm .opts{gap:8px;margin-top:8px}.rm .opt{padding:6px 12px;font-size:26px}
+.rm .ansrow{margin-top:6px}.rm .ansrow input{font-size:36px;padding:2px 12px}
+.rm .blanks{font-size:32px;margin:2px 0}
+.rm .mini{margin-top:6px}
+.rm .fb{min-height:36px;margin-top:6px;font-size:26px}
+.rm .cd{font-size:96px;padding:20px 0}
+.rm .passage{font-size:22px;line-height:1.6;margin:8px 0 12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="Pit Crew"><link rel="apple-touch-icon" href="../icons/pitcrew-apple.png"><link rel="icon" type="image/png" href="../icons/pitcrew-192.png"><script src="../app.js" data-lp></script></head>
 <body>
@@ -496,7 +523,10 @@ const snd={
  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.25,'triangle',.07,i*.12))},
  lose(){[392,349,330].forEach((f,i)=>tone(f,.25,'triangle',.06,i*.14))},
  open(){tone(200,.5,'sawtooth',.04,0,700);[1200,1500,1800].forEach((f,i)=>tone(f,.15,'triangle',.05,.4+i*.07))},
- buy(){tone(440,.1,'square',.04);tone(660,.1,'square',.04,.09);tone(880,.2,'square',.04,.18)}
+ buy(){tone(440,.1,'square',.04);tone(660,.1,'square',.04,.09);tone(880,.2,'square',.04,.18)},
+ pass(){tone(260,.28,'sawtooth',.04,0,520);tone(990,.14,'triangle',.06,.2)},
+ passed(){tone(520,.32,'sawtooth',.035,0,-280)},
+ boost(){tone(110,.4,'sawtooth',.045,0,420)}
 };
 
 /* ---------- confetti ---------- */
@@ -810,7 +840,7 @@ function custom(){
  app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:12px">Customize car</h1><div class="grid2">${heroHTML('','')}<div><div class="tabs">${tabs}</div><div class="parts">${parts}</div></div></div><div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
 function upgrades(){
  const rows='<div class="upgrid">'+UPG.map(([k,n,d])=>{const L=S.up[k]||0,c=COST[L];return `<div class="card up"><div class="upl"><div class="uic">${ICON[k]}</div><div><h3>${n} <span class="note">Lv ${L}</span></h3><div class="note">${d}</div><div class="pips">${Array.from({length:MAXU},(_,i)=>`<i class="${i<L?'f':''}"></i>`).join('')}</div></div></div>${L>=MAXU?'<span class="badge">Maxed</span>':`<button class="btn sm" data-act="buy" data-k="${k}" ${S.credits<c?'disabled':''}>${c} credits</button>`}</div>`}).join('')+'</div>';
- app.innerHTML=`${topbar()}<main style="max-width:1100px"><h1 style="font-size:46px;margin-bottom:6px">Upgrades</h1><p class="note">Spend credits to tune the car. You are a ${klass().toLowerCase()} now (${total()} of ${MAXT}). Every upgrade point also adds 2 bonus credits to every race!</p>${rows}<div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
+ app.innerHTML=`${topbar()}<main style="max-width:1100px"><h1 style="font-size:46px;margin-bottom:6px">Upgrades</h1><p class="note">Spend credits to tune the car. You are a ${klass().toLowerCase()} now (${total()} of ${MAXT}). Every upgrade point makes your car a little faster in races and adds 2 bonus credits to every race!</p>${rows}<div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
 function trophies(){
  const rows=TROPHIES.map(t=>{const g=S.trophies[t.id];return `<div class="card trophy ${g?'':'lock'}"><div class="ic">${g?CUP:LOCK}</div><div><h3 style="font-size:26px">${t.n}</h3><div class="note">${t.d}${g?' · '+g:''}</div></div></div>`}).join('');
  app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:4px">Trophy case</h1><p class="note" style="margin-bottom:10px">${Object.keys(S.trophies).length} of ${TROPHIES.length} trophies won. Each new trophy pays ${TBON} credits.</p><div class="tgrid">${rows}</div><div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
@@ -874,28 +904,49 @@ const barHTML=()=>`<div class="bar">${Array.from({length:14},(_,i)=>`<img src="$
 function startRace(k){clearAuto();
  const qs=buildQs(k),N=qs.filter(q=>q.kind!=='passage').length;
  const base=S.avg[k]*(S.best[k]?1:1.15);
- const rivals=RIV.map(r=>({...r,pace:Math.max(2.2,base*r.f*(.93+Math.random()*.14))}));
- R={k,pl:{math:{lv:30,i:0},spell:{lv:30,i:0},word:{lv:30,i:0}},qs,N,i:-1,ans:0,correct:0,misses:0,combo:0,bestCombo:0,accum:0,qs0:null,lock:true,rivals,cur:null,passage:false,live:false,wrong:[]};
+ const rivals=RIV.map(r=>({...r,pace:Math.max(2.2,base*r.f*(.93+Math.random()*.14)),ph:Math.random()*6.283,wob:.05+Math.random()*.04}));
+ rivals.forEach(r=>{r.T=N*r.pace+(N-1)*GAP});
+ R={k,pl:{math:{lv:30,i:0},spell:{lv:30,i:0},word:{lv:30,i:0}},qs,N,i:-1,ans:0,correct:0,misses:0,combo:0,bestCombo:0,accum:0,qs0:null,lock:true,rivals,cur:null,passage:false,live:false,wrong:[],
+  clk:0,cs:0,pen:0,tune:Math.max(.88,1-.0015*total()),spin:0,spinP:0,ahead:{},msgAt:0,fin:false,myT:0};
  screen='race';clearInterval(tick);
- app.innerHTML=`${topbar()}<main><div class="racehead"><h2>${EV[k].title}</h2><div class="revwrap"><div class="rev" id="rev">${"<i></i>".repeat(10)}</div><div class="live" id="live"></div></div></div>
- <section class="lanes tk-${trk()}" id="lanes">${sceneryHTML('top')}${barHTML()}${[{name:S.name||'You',me:1,eq:S.eq,num:carNo(),fl:S.up.turbo},...rivals.map(r=>({name:r.name,eq:r.eq,num:r.num,fl:0}))].map((r,i)=>`<div class="lane ${r.me?'me':''} ${i%2?'alt':''}"><div class="lname">${r.name}</div><i class="skid"></i><div class="car" id="car${i}">${carSVG(r.eq,{num:r.num,flames:r.fl,mini:1})}</div><div class="finish"></div></div>`).join('')}${barHTML()}${sceneryHTML('bot')}</section>
+ app.innerHTML=`${topbar()}<main class="rm"><div class="racehead"><h2>${EV[k].title}</h2><div class="revwrap"><div class="rev" id="rev">${"<i></i>".repeat(10)}</div><div class="live" id="live"></div></div></div>
+ <section class="lanes tk-${trk()}" id="lanes">${sceneryHTML('top')}${barHTML()}${[{name:S.name||'You',me:1,eq:S.eq,num:carNo(),fl:S.up.turbo},...rivals.map(r=>({name:r.name,eq:r.eq,num:r.num,fl:0}))].map((r,i)=>`<div class="lane ${r.me?'me':''} ${i%2?'alt':''}"><div class="lname">${r.name}</div><i class="skid"></i><div class="car" id="car${i}">${r.me?'<i class="nitro"></i>':''}${carSVG(r.eq,{num:r.num,flames:r.fl,mini:1})}</div><div class="finish"></div></div>`).join('')}${barHTML()}${sceneryHTML('bot')}<div class="posb" id="pos">P1</div><div class="rmsg" id="rmsg"></div></section>
  <section class="qwrap"><div class="qcard" id="q"><div class="cd" id="cd">3</div></div></section></main>`;
  if(k==='place'){const l=$('#lanes');if(l)l.remove()}
- let n=3;snd.beep();const t=setInterval(()=>{if(!R||R.k!==k||screen!=='race'){clearInterval(t);return}n--;if(n>0){$('#cd').textContent=n;snd.beep()}else{clearInterval(t);$('#cd').textContent='Go!';snd.go();setTimeout(()=>playHorn(),350);{const ln=$('#lanes');if(ln)ln.classList.add('racing')}R.live=true;setTimeout(()=>{if(R&&R.k===k)nextItem()},500);tick=setInterval(update,90)}},800)}
+ let n=3;snd.beep();const t=setInterval(()=>{if(!R||R.k!==k||screen!=='race'){clearInterval(t);return}n--;if(n>0){$('#cd').textContent=n;snd.beep()}else{clearInterval(t);$('#cd').textContent='Go!';snd.go();setTimeout(()=>playHorn(),350);{const ln=$('#lanes');if(ln)ln.classList.add('racing')}R.live=true;R.cs=Date.now();setTimeout(()=>{if(R&&R.k===k)nextItem()},500);tick=setInterval(update,90)}},800)}
 const elapsed=()=>R.accum+(R.qs0?(Date.now()-R.qs0)/1000:0);
+/* Race clock: runs the whole race (pauses only while he reads a story). Misses add time live, so what he sees on the track is the real result. */
+const GAP=.55;
+const raceT=()=>R.clk+(R.cs?(Date.now()-R.cs)/1000:0)+R.pen;
+function pauseClock(){if(R&&R.cs){R.clk+=(Date.now()-R.cs)/1000;R.cs=0}}
+function resumeClock(){if(R&&!R.cs&&!R.fin)R.cs=Date.now()}
+function rivalP(r,t){const u=Math.min(1,Math.max(0,t*R.tune/r.T));return u+r.wob*Math.sin(12.566*u+r.ph)*u*(1-u)}
+function myP(){if(R.spin&&Date.now()<R.spin)return R.spinP;let p=R.ans;
+ if(R.qs0&&!R.lock){const d=(Date.now()-R.qs0)/1000;p+=.6*(1-Math.exp(-d/Math.max(2,S.avg[R.k]||6)))}
+ return Math.min(1,p/R.N)}
+const lanePos=p=>`calc(70px + ${p}*(100% - 100px - var(--cw)))`;
+function raceMsg(t,c){const e=$('#rmsg');if(!e)return;R.msgAt=Date.now();e.textContent=t;e.className='rmsg show '+(c||'');clearTimeout(raceMsg.t);raceMsg.t=setTimeout(()=>{const x=$('#rmsg');if(x)x.className='rmsg'},1300)}
+function carFx(cls,ms){const c=$('#car0');if(!c)return;c.classList.remove(cls);void c.offsetWidth;c.classList.add(cls);setTimeout(()=>{const x=$('#car0');if(x)x.classList.remove(cls)},ms)}
 function update(){
- if(!R||!R.live)return;
- if(R.k==='place'){const lv0=$('#live');if(lv0)lv0.textContent='Question '+Math.min(R.ans+1,R.N)+' of '+R.N;setRev();return}const t=elapsed(),pp=R.ans/R.N;let ahead=0;
- R.rivals.forEach((r,i)=>{const p=Math.min(1,t/(R.N*r.pace));if(p>pp)ahead++;const c=$('#car'+(i+1));if(c)c.style.left=`calc(70px + ${p}*(100% - 100px - var(--cw)))`});
- const me=$('#car0');if(me)me.style.left=`calc(70px + ${pp}*(100% - 100px - var(--cw)))`;
- setRev();const lv=$('#live');if(lv)lv.innerHTML=`<span>${ord(ahead+1)}</span> · question ${Math.min(R.ans+1,R.N)} of ${R.N} · ${t.toFixed(1)}s`}
+ if(!R||!(R.live||R.fin))return;
+ if(R.k==='place'){const lv0=$('#live');if(lv0)lv0.textContent='Question '+Math.min(R.ans+1,R.N)+' of '+R.N;setRev();return}
+ const t=raceT(),pm=myP();let ahead=0,passed=null,lost=null;
+ R.rivals.forEach((r,i)=>{const p=rivalP(r,t),was=R.ahead[i];let now=was;
+  if(was===undefined||p>pm+.004)now=p>pm;else if(p<pm-.004)now=false;
+  if(was!==undefined&&now!==was&&R.live&&pm>.03){if(now)lost=r.name;else passed=r.name}
+  R.ahead[i]=now;if(now)ahead++;const c=$('#car'+(i+1));if(c)c.style.left=lanePos(p)});
+ if(passed){raceMsg('You passed '+passed+'!','ok');snd.pass()}else if(lost&&Date.now()-R.msgAt>900){raceMsg(lost+' passed you!','no');snd.passed()}
+ const me=$('#car0');if(me)me.style.left=lanePos(pm);
+ const pb=$('#pos');if(pb){pb.textContent='P'+(ahead+1);pb.className='posb p'+(ahead+1)}
+ setRev();const lv=$('#live');if(lv)lv.innerHTML=R.passage?'<span>Yellow flag</span> · cars hold while you read':`<span>${ord(ahead+1)}</span> · question ${Math.min(R.ans+1,R.N)} of ${R.N} · ${t.toFixed(1)}s`}
 function setRev(){const el=$('#rev');if(!el)return;const n=R?Math.min(R.combo,10):0;el.querySelectorAll('i').forEach((d,i)=>{d.className=i<n?(i<4?'g':i<7?'y':'r'):''})}
 function makeGen(it){const lv=R.pl[it.subj].lv;let q=it.subj==='math'?mathQ(lv):it.subj==='spell'?spellOne(lv):wordQ(lv);q.subj=it.subj;return q}
 function nextItem(){
  R.i++;if(R.i>=R.qs.length)return finishRace();
  let it=R.qs[R.i];if(it.kind==='gen')it=R.qs[R.i]=makeGen(it);R.cur=it;R.lock=false;const q=$('#q');
- if(it.kind==='passage'){R.passage=true;R.qs0=null;q.innerHTML=`<div class="qlabel"><span>Reading</span><span>Clock is paused</span></div><h2 style="font-size:40px;margin-top:10px">${it.title}</h2><p class="passage">${it.text}</p><div class="row"><button class="btn sm alt" data-act="listen">Listen to it</button><button class="btn" data-act="readgo">I’m ready. Race!</button></div>`;return}
- R.passage=false;R.qs0=Date.now();
+ if(it.kind==='passage'){R.passage=true;R.qs0=null;pauseClock();update();q.innerHTML=`<div class="qlabel"><span>Reading</span><span>Clock is paused</span></div><h2 style="font-size:40px;margin-top:10px">${it.title}</h2><p class="passage">${it.text}</p><div class="row"><button class="btn sm alt" data-act="listen">Listen to it</button><button class="btn" data-act="readgo">I’m ready. Race!</button></div>`;return}
+ R.passage=false;R.qs0=Date.now();resumeClock();
+ if(R.k!=='place'&&R.N>1&&R.ans===R.N-1)raceMsg('Final question!','ok');
  const head=`<div class="qlabel"><span>${it.label}</span><span>${R.ans+1} of ${R.N}</span></div>`;
  const showHint=!!(it.hints&&R.k!=='place');
  const btns=((it.kind==='choice'||it.small)?'<button class="btn sm alt" data-act="listen">Listen</button>':'')+(showHint?'<button class="btn sm alt" data-act="mhint" id="hb">Need a hint?</button>':'')+(it.passageText?'<button class="btn sm alt" data-act="peek">Peek at the story</button>':'');
@@ -919,17 +970,21 @@ function speakText(t){const parts=String(t).match(/[^.!?]+[.!?]*/g)||[String(t)]
 function say(it){const w=it||R.cur;if(!('speechSynthesis' in window)){const f=$('#fb');if(f){f.textContent=w.word;setTimeout(()=>{if(f)f.textContent=''},2200)}return}
  speakParts([{t:w.word+'.',r:.88,p:1.02},{t:w.sentence,r:1},{t:'Spell: '+w.word+'.',r:.86,p:1.02}])}
 function submit(given){
- if(!R||R.lock||R.passage||!R.cur)return;const it=R.cur;let ok;
+ if(!R||R.lock||R.passage||!R.cur)return;const it=R.cur;let ok;const p0=R.k!=='place'?myP():0;
  if(it.kind==='input'){const g=String(given).replace(/,/g,'').replace(/−/g,'-').replace(/\s+/g,'').trim();if(g==='')return;const na=Number(g),nb=Number(it.answer);ok=g===it.answer||(!g.includes('/')&&isFinite(na)&&isFinite(nb)&&Math.abs(na-nb)<1e-9)}
  else if(it.kind==='spell'){const g=String(given).trim().toLowerCase();if(g==='')return;ok=g===it.answer}
  else ok=given===it.answer;
  R.lock=true;R.accum+=(Date.now()-R.qs0)/1000;R.qs0=null;R.ans++;
+ const racing=R.k!=='place',last=R.ans>=R.N;
+ if(racing&&!ok){R.pen+=2;if(!last){R.spin=Date.now()+1400;R.spinP=p0;carFx('spin',1000)}}
+ if(racing&&ok){if(R.combo>=2){carFx('boost',800);snd.boost()}}
+ if(racing&&last)R.myT=raceT();
  if(R.k==='place'&&it.subj){const pl=R.pl[it.subj],st=[16,12,8,6,4,3,2,1][Math.min(pl.i,7)];pl.lv=Math.max(1,Math.min(100,pl.lv+(ok?st:-st)));pl.i++}
  const fb=$('#fb');
  if(ok){R.correct++;R.combo++;R.bestCombo=Math.max(R.bestCombo,R.combo);snd.ok();fb.className='fb ok';fb.textContent=R.combo>=3?`${pick(['Nitro boost','On fire','Flat out'])} · ${R.combo} in a row`:pick(['Vroom!','Nailed it!','Smooth shift!','Fast hands!','Boom!','Turbo!']);
   if(it.kind==='choice'){document.querySelectorAll('.opt').forEach(b=>{if(b.textContent.slice(1)===it.answer)b.classList.add('ok')})}
   update();setTimeout(nextItem,it.kind==='choice'?600:480)}
- else{R.misses++;R.combo=0;R.wrong.push(it.answer);snd.bad();fb.className='fb no';fb.textContent=`Oops, pit stop! It’s “${it.answer}”. +3 seconds`;
+ else{R.misses++;R.combo=0;R.wrong.push(it.answer);snd.bad();fb.className='fb no';fb.textContent=R.k==='place'?`Oops! It’s “${it.answer}”.`:`Spin-out! It’s “${it.answer}”. +2 seconds`;
   if(it.kind==='choice')document.querySelectorAll('.opt').forEach(b=>{if(b.textContent.slice(1)===it.answer)b.classList.add('ok');else if(b.textContent.slice(1)===given)b.classList.add('no')});
   update();setTimeout(nextItem,1700)}}
 function pickOpt(i){if(!R||R.lock||R.passage||!R.cur||R.cur.kind!=='choice')return;submit(R.cur.opts[i])}
@@ -940,9 +995,11 @@ function finishPlace(){
  S.lstreak={math:0,read:0,spell:0,word:0};S.placed=true;save();R=null;screen='results';
  app.innerHTML=`${topbar()}<main style="max-width:760px"><h1 class="big pop">Lineup complete!</h1><p style="font-size:22px">Here is your starting line. Every race you win moves you up!</p><div class="card" style="padding:18px;font-size:26px;font-family:var(--disp);font-weight:700;line-height:1.7">Math: level ${S.levels.math}<br>Reading: level ${S.levels.read}<br>Spelling: level ${S.levels.spell}<br>Word link: level ${S.levels.word}</div><div class="row" style="margin-top:16px"><button class="btn" data-act="home">Go to my garage</button></div></main>`;snd.win();confetti(160)}
 function finishRace(){
- clearInterval(tick);R.live=false;if(R.k==='place')return finishPlace();const k=R.k,N=R.N;
+ if(R.k==='place'){clearInterval(tick);R.live=false;return finishPlace()}
+ R.live=false;R.fin=true;const k=R.k,N=R.N;
  const eff=R.accum+3*R.misses,pace=eff/N,acc=R.correct/N;
- const field=[{name:S.name||'You',time:eff,me:1,eq:S.eq,num:carNo(),fl:S.up.turbo},...R.rivals.map(r=>({name:r.name,time:r.pace*N,eq:r.eq,num:r.num,fl:0}))].sort((a,b)=>a.time-b.time);
+ const myT=R.myT||raceT();
+ const field=[{name:S.name||'You',time:myT,me:1,eq:S.eq,num:carNo(),fl:S.up.turbo},...R.rivals.map(r=>({name:r.name,time:r.T/R.tune,eq:r.eq,num:r.num,fl:0}))].sort((a,b)=>a.time-b.time);
  const place=field.findIndex(f=>f.me)+1;
  const firstEver=S.log.length===0;
  let isPB=false;const prev=S.best[k];if(acc>=.7&&(!prev||pace<prev.pace)){S.best[k]={pace,date:today()};isPB=!!prev}
@@ -972,10 +1029,10 @@ function finishRace(){
  TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today();newT.push(t.n);S.credits+=TBON;S.earned+=TBON}});
  save();
  const res={k,field,place,eff,N,correct:R.correct,combo:R.bestCombo,lines,earned,lvNote,dailyNow,newT,fact,isPB,wrong:R.wrong,poster,xpGain,rankUps,lucky};
- const lanes=$('#lanes');if(lanes)lanes.classList.remove('racing');
- const q=$('#q');q.innerHTML=`<div class="cd" style="font-size:90px">Finish!</div>`;
+ const q=$('#q');q.innerHTML=`<div class="cd" style="font-size:90px">${place===1?'You win!':'Finish!'}</div>`;
+ raceMsg(place===1?'Checkered flag! 1st place!':'You finished '+ord(place),place===1?'ok':'');
  if(place<=3)snd.win();else snd.lose();
- setTimeout(()=>showResults(res),1100)}
+ setTimeout(()=>{clearInterval(tick);const lanes=$('#lanes');if(lanes)lanes.classList.remove('racing');if(screen==='race')showResults(res)},1700)}
 
 function showResults(r){
  screen='results';R=null;
@@ -1042,7 +1099,7 @@ const ACT={
  crateopen(){revealCrate()},
  cratenext(){if(S.crates.length)openCrates();else closeCrates()},
  equipnew(d){S.eq[partById(d.id).slot]=d.id;save();ACT.cratenext()},
- readgo(){if(!R||!R.passage)return;R.passage=false;nextItem()},
+ readgo(){if(!R||!R.passage)return;R.passage=false;resumeClock();nextItem()},
  submit(){const i=$('#ans');if(i)submit(i.value)},
  pick(d){pickOpt(+d.i)},
  say(){if(R&&R.cur)say(R.cur)},
