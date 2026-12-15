@@ -1,0 +1,86 @@
+# Folio 5 — project handoff
+
+*Updated December 14, 2026*
+
+## What Folio 5 is
+
+Folio 5 is an ELA program for 5th graders working at grade level (a 5th–6th grade reading level). It looks and plays exactly like **Folio**, the advanced program Elazar uses, but it is a **separate program with its own students**. You can sign up any 5th grader.
+
+- **First student:** Yaakov (username `yaakov`). His progress was copied over from Folio, so he still has his lesson, coins and history.
+- **Student page:** https://ydtschool.github.io/PORTAL/folio5/
+- **Teacher page:** https://ydtschool.github.io/PORTAL/folio5/teacher.html (same teacher code as Folio; the code is not written here because this file is on a public website)
+- **Portal:** there is a "Folio 5" tile, and it is ticked for Yaakov. His Folio tick was removed, so his old Folio account can't be used anymore.
+
+## Each session (same as Folio)
+
+There are 4 lessons a week, and each lesson has 6 rounds:
+
+1. **The Reading:** a passage of about 250–300 words, at a 5th–6th grade level, with tap-to-define vocabulary words.
+2. **Question Trail:** 6 comprehension questions: main idea, key detail, words in context, cause and effect, sequence, character and author's purpose.
+3. **Either True/False** (odd-numbered lessons) **or Timeline** (even-numbered lessons).
+4. **Spelling,** done one of two ways: Letter Lab builds the word from letter tiles with the "Hear it" read-aloud (odd days), and "Pick the correct spelling" chooses from options (even days).
+5. **Word Match:** match each vocabulary word to its meaning.
+6. **Grammar Fix-It:** a short rule card, then 5 practice items, either multiple choice or "rebuild the sentence."
+
+The game parts are the same as Folio: coins, a shop with power-ups, avatars and themes, a town to build, badges that keep leveling up, a daily challenge, a Boss Battle every 4th lesson, prize tickets every 5 buildings, and a hard stop at 4:00.
+
+**Read aloud** is optional. There is a 🔊 button on the reading pages, the questions, the grammar rule and spelling. Tapping it again stops the reading. It uses the voice built into the Chromebook first, and switches to another voice by itself if one fails.
+
+## Lessons written so far
+
+There are 96 lessons (weeks 1–24), in `content/week01.js` to `content/week24.js`. Folio can hold up to 30 weeks (120 lessons), so **weeks 25–30 (lessons 97–120) still need to be written**. Until then, a student who reaches lesson 97 sees "Lesson 97 is on its way."
+
+| Weeks | Lessons | Topics |
+|---|---|---|
+| 1–4 | 1–16 | Brooklyn Bridge, Molasses Flood, Shackleton, bee dance, Gutenberg, Apollo 13, transcontinental railroad, Louis Braille, Wright brothers, Panama Canal and mosquitoes, Mount St. Helens, telegraph, Great Fire of London, Venus flytrap, Erie Canal, Edison |
+| 5–8 | 17–32 | Lewis and Clark, octopus, Franklin's kite, Great Wall, Statue of Liberty, emperor penguins, Jackie Robinson, Hoover Dam, monarch migration, Pony Express, George Washington Carver, the race to Nome, earthquakes, Bell's telephone, fall leaves, Empire State Building |
+| 9–12 | 33–48 | Bald eagle comeback, Gold Rush, Nellie Bly, coral reefs, Everest, beavers, Liberty Bell, hot air balloon, Lewis Latimer, camels, Paul Revere, seasons, Oregon Trail, water cycle, Jonas Salk, glaciers |
+| 13–16 | 49–64 | Louisiana Purchase, bats, Golden Gate Bridge, tornadoes, Fulton's steamboat, elephants, young Abraham Lincoln, Mariana Trench, guide dogs, hurricanes, Amelia Earhart, ants, the U.S. Mint, polar bears, moon landing, how seeds travel |
+| 17–20 | 65–80 | Mount Rushmore, how ears hear, Wilma Rudolph, tides, Noah Webster, salmon, Blizzard of 1888, magnets, Washington crossing the Delaware, rainforest layers, Garrett Morgan, shark senses, first car trip across America, Hawaii's volcanoes, Sequoyah, owls |
+| 21–24 | 81–96 | Channel Tunnel, can recycling, Dr. Charles Drew, hummingbirds, Eiffel Tower, moon phases, Roberto Clemente, maple syrup, lighthouses, Hubble telescope, Johnny Appleseed, how glass is made, history of the bicycle, spider silk, Helen Keller, Snowflake Bentley |
+
+**Grammar** follows a 5th–6th grade sequence: sentences, fragments and run-ons; agreement; pronouns; verb tenses; commas (lists, introductions, compound sentences, dates, letters); quotation marks; apostrophes; commonly confused words (its/it's, their/there/they're, your/you're, to/too/two, than/then, lose/loose, accept/except, and others); prefixes and suffixes; and figurative language (simile, metaphor, personification, idioms, onomatopoeia). Week 24 is review.
+
+**Content rules:** every reading has to meet the school's standards. History is told plainly. There is no romance and no mythology, and passages avoid content built around other religions. For example, "churches" was written as "barns" or "bells." Sad events are mentioned gently, without graphic detail.
+
+## How to write more lessons
+
+Each week is one file holding four lessons. Lessons use the `FL(number, {...})` format. **List the correct answer first,** and the program shuffles the choices. Copy any lesson in `content/week24.js` as a model. The keys are:
+
+- `t` title, `g` genre
+- `p` paragraphs (5–6, about 250–300 words in total)
+- `v` 4 vocabulary words as `[word, meaning]`. **Each word must appear in the passage.**
+- `q` 6 questions as `[skill, question, [correct, wrong, wrong, wrong], hint, explanation]`
+- `sn` a spelling note
+- `s` 10 spelling words as `[word, meaning, sentence]`. Use lowercase letters only, 4 or more letters, and the word must appear in its sentence.
+- `gt` grammar topic, `gx` 2 rule lines, `ge` 2 `[wrong, right]` examples
+- `gi` 5 items: `["mc", question, [correct, ...], hint, explanation]` or `["fix", instruction, wrong sentence, right sentence, hint, explanation]`
+- `tf` 5 items as `[statement, true or false, explanation]`
+- `tl` 5 timeline events, in order
+
+Before publishing, run a check that every vocabulary word appears in its passage, every spelling word appears in its sentence, and the counts are right. The previous project did this with a small Node script.
+
+## Where everything lives
+
+- **GitHub:** account `YDTSCHOOL`, repository `PORTAL`, folder `folio5/`. Pushing to `main` publishes the site through GitHub Pages in about 2 minutes.
+  - `index.html`, `teacher.html`, `css/folio.css`
+  - `js/config.js`: settings (database address and public key, 4:00 stop, prize tickets, game settings)
+  - `js/app.js` (student program), `js/teacher.js`, `js/backend.js` (database calls; with an empty `SUPABASE_URL` it runs a demo stored in the browser, signed in as `demo` with PIN `1234`), `js/shared.js`, `js/game.js` (shop and badges), `js/speech.js` (read aloud)
+  - `content/`: the lessons
+  - `setup.sql`: the whole Folio 5 database (tables and functions). It has already been run.
+- **Supabase:** project **SCHOOL**. Folio 5 uses tables and functions that start with `f5_`: `f5_students`, `f5_results`, `f5_sessions`, `f5_tokens` and `f5_settings`. Folio uses `ela_`. The two never mix.
+- **Principal dashboard:** shows Folio 5 activity and progress. `dashboard/setup.sql` version 1.2 includes Folio 5.
+- **Portal list (`dashboard/students-setup.sql` v1.7):** Folio is now matched only by `/folio/`. Folio 5 is a plain portal link with its own sign-in. That means the dashboard's Students page does **not** create Folio 5 accounts by itself.
+
+## Adding a new 5th grader
+
+1. Open the teacher page, enter the teacher code, choose **Add a student**, and enter a name, a username and a 4-digit PIN.
+2. On the portal's Teacher page, tick **Folio 5** for that student. Use the same 4-digit code you use on the portal, so the student only has one code to remember.
+
+## Status and open items
+
+- **Done:** 96 lessons written and checked. The program is live, Yaakov has been moved over with his progress, the portal and dashboard are updated, and the read-aloud is fixed.
+- **Still to do:** write weeks 25–30 (lessons 97–120).
+- **Old account:** Yaakov's old Folio account still exists (paused, lesson 3), so he shows up twice on the dashboard. It can be deleted from the Folio teacher page once you're happy with Folio 5.
+- **Possible upgrade:** let the dashboard's Students page create Folio 5 accounts automatically, the way it does for Folio. That needs a new `f5` kind in `dashboard/students-setup.sql`.
+- **Watch the URL:** keep the address as `/folio5/`. Changing it would break the portal tile.
