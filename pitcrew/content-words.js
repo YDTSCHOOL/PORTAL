@@ -1,0 +1,153 @@
+/* PIT CREW – EXTRA QUESTION BANK (spelling, word link, math story problems)
+   Loaded before the main program. Everything here is ADDED to the built-in lists. */
+window.PC_MORE=window.PC_MORE||{};
+(function(M){
+/* ---------- SPELLING: five tiers, each word with a short, fun sentence ---------- */
+M.SP=[
+ [['car','My car is red and fast.'],['kart','The kart zips around the turn.'],['van','The van carries the tools.'],['bus','The bus stops at the corner.'],['jet','The jet flies over the track.'],['pit','The car pulls into the pit.'],['nut','Spin the nut onto the bolt.'],['oil','The engine needs fresh oil.'],['gas','Fill the tank with gas.'],['horn','Beep beep! Honk the horn.'],['seat','Sit in the driver seat.'],['belt','Click your seat belt.'],['road','The road is long and flat.'],['lap','One more lap to go!'],['win','I want to win the race.'],['flag','Wave the green flag. Go!'],['map','The map shows the track.'],['jump','The truck can jump the ramp.'],['zoom','Zoom! There goes the car.'],['dash','Make a dash to the finish.'],['spin','The wheels spin in the mud.'],['skid','The car did a skid on the ice.'],['ramp','Drive up the ramp.'],['hill','The kart rolls down the hill.'],['dirt','Dirt flew from the tires.'],['mud','The truck got stuck in the mud.'],['cone','Drive around the orange cone.'],['rope','Tie the rope to the truck.'],['tool','Grab a tool from the box.'],['saw','The saw cuts the board.'],['nail','Hit the nail with a hammer.'],['pump','Pump air into the tire.'],['hose','Wash the car with the hose.'],['tank','The tank is full of fuel.'],['lift','The crew will lift the car.'],['hood','Pop the hood and look inside.'],['roof','The car roof is shiny.'],['door','Shut the car door.'],['lock','Lock the garage at night.'],['key','Turn the key to start.'],['bike','I ride my bike to the park.'],['chain','The bike chain is oily.'],['bell','Ring the bell on your bike.'],['lane','Stay in your lane.'],['turn','Slow down for the turn.'],['stop','Red light means stop.'],['park','Park the car in the spot.'],['grip','New tires have good grip.'],['team','Our team works fast.'],['lead','He is in the lead!'],['crew','The crew fixed the car.'],['rim','The rim is shiny silver.'],['cap','Put the cap back on the tank.'],['gold','He won the gold cup.'],['star','You are a racing star.'],['path','The path goes up the hill.']],
+ [['piston','The piston moves up and down.'],['rubber','Tires are made of rubber.'],['gravel','Gravel crunched under the wheels.'],['muddy','The truck is very muddy.'],['rally','The rally car flew over the bump.'],['sticker','Put a number sticker on the car.'],['trophy','The winner holds the trophy.'],['ticket','I have a ticket for the race.'],['sprint','Sprint to the finish line!'],['signal','Use your signal before you turn.'],['tunnel','The track goes through a tunnel.'],['bridge','Drive over the long bridge.'],['button','Press the red button to start.'],['cable','Hook up the jumper cable.'],['gadget','This gadget checks tire air.'],['ladder','Climb the ladder to the roof.'],['magnet','The magnet picks up the bolts.'],['number','My race number is eight.'],['pocket','The wrench is in my pocket.'],['puddle','The car splashed through a puddle.'],['robot','A robot helps build cars.'],['rusty','That old truck is rusty.'],['shovel','Dig the truck out with a shovel.'],['siren','The fire truck siren is loud.'],['socket','Pick the right socket for the bolt.'],['toolbox','The toolbox is full of wrenches.'],['trailer','The kart rides on a trailer.'],['turbo','Hit the turbo for more speed!'],['wagon','Pull the tools in the wagon.'],['winner','The winner gets the gold cup.'],['racer','The racer waved to the crowd.'],['camper','We drove the camper to the lake.'],['bumper','The bumper keeps the car safe.'],['fender','There is mud on the fender.'],['lever','Pull the lever to open it.'],['pulley','A pulley helps lift heavy things.'],['spoiler','The spoiler is on the back of the car.'],['cockpit','The driver sits in the cockpit.'],['dipstick','Check the oil with the dipstick.'],['hubcap','A hubcap rolled down the road.'],['kickstand','Put down the kickstand.'],['stopwatch','The stopwatch timed the lap.'],['sunroof','Open the sunroof for fresh air.'],['highway','The highway has four lanes.'],['headlight','One headlight is out.'],['tailpipe','Smoke came out of the tailpipe.'],['seatbelt','Buckle your seatbelt first.'],['faster','This car is faster than mine.'],['sprocket','The chain wraps around the sprocket.'],['jumpstart','We had to jumpstart the truck.']],
+ [['screwdriver','Hand me the screwdriver, please.'],['champion','He is the racing champion.'],['computer','The computer checks the engine.'],['radiator','The radiator keeps the engine cool.'],['generator','The generator makes power.'],['motorcycle','The motorcycle leans into the turn.'],['adventure','The road trip was an adventure.'],['ambulance','The ambulance waits by the track.'],['astronaut','The astronaut drove a moon buggy.'],['excavator','The excavator digs a big hole.'],['bulldozer','The bulldozer pushes the dirt.'],['propeller','The plane propeller spins fast.'],['submarine','The submarine goes deep down.'],['satellite','A satellite helps the map work.'],['distance','What is the distance to the finish?'],['measurement','Write down each measurement.'],['inventor','The inventor built a new engine.'],['invention','The wheel was a great invention.'],['factory','Cars are built in a factory.'],['material','Steel is a strong material.'],['plastic','The bumper is made of plastic.'],['aluminum','The wheels are light aluminum.'],['dashboard','A light blinked on the dashboard.'],['windshield','Wipe the bugs off the windshield.'],['victory','The team cheered for the victory.'],['compass','The compass points north.'],['crankshaft','The crankshaft turns the pistons into spin.'],['carpenter','The carpenter built a workbench.'],['blueprint','The blueprint shows the plan.'],['workbench','Put the engine on the workbench.'],['overheat','Do not let the engine overheat.'],['tighten','Tighten every bolt on the wheel.'],['loosen','Loosen the nut with a wrench.'],['repair','We can repair the flat tire.'],['replace','Replace the old spark plug.'],['connect','Connect the red wire first.'],['control','Keep control on the wet road.'],['motion','The car is in motion.'],['gravity','Gravity pulls the kart down the hill.'],['friction','Friction helps the tires grip.'],['energy','Fuel gives the engine energy.'],['wheelbarrow','Fill the wheelbarrow with gravel.'],['conveyor','Parts ride on a conveyor belt.'],['robotic','A robotic arm paints the car.'],['lightning','That car is as fast as lightning.'],['thunder','The engines sound like thunder.'],['quarter','He is a quarter of a lap ahead.'],['minute','The pit stop took one minute.'],['hundred','The car went one hundred miles.'],['thousand','A thousand fans came to the race.']],
+ [['velocity','Velocity is speed in one direction.'],['momentum','The heavy truck had lots of momentum.'],['hydraulic','A hydraulic jack lifts the car.'],['mechanism','The lock has a tiny mechanism inside.'],['ignition','Turn the key in the ignition.'],['voltage','Check the voltage of the battery.'],['circuit','The race is on a city circuit.'],['instrument','Each instrument on the dashboard tells you something.'],['calculate','Calculate how much fuel we need.'],['estimate','Estimate how many laps are left.'],['scientist','The scientist tested the new tire.'],['experiment','Our experiment tested two ramps.'],['laboratory','The engine was tested in a laboratory.'],['improvement','The new wing was a big improvement.'],['adjustment','Make one small adjustment to the mirror.'],['alignment','The wheel alignment was crooked.'],['attention','Pay attention to the flags.'],['discovery','The mechanic made a discovery: a loose wire.'],['gigantic','The mining truck is gigantic.'],['incredible','That pass was incredible!'],['dangerous','Driving on ice can be dangerous.'],['enormous','The truck has enormous tires.'],['powerful','The engine is very powerful.'],['important','Safety is the most important rule.'],['operator','The crane operator lifted the car.'],['passenger','The passenger sat in the back.'],['throttle','Open the throttle on the straight.'],['chassis','The chassis is the frame of the car.'],['lubricate','Lubricate the chain with oil.'],['maximum','The maximum speed is on the sign.'],['minimum','Fill the tank past the minimum line.'],['average','His average lap time went down.'],['decimal','The lap time has a decimal point.'],['fraction','Half is a fraction.'],['perimeter','Measure the perimeter of the track.'],['diameter','The tire diameter is two feet.'],['kilometer','The track is one kilometer long.'],['millimeter','The gap is one millimeter wide.'],['thermometer','The thermometer shows the engine heat.'],['telescope','We saw the moon through a telescope.'],['microscope','Look at the metal under a microscope.'],['electricity','Electric cars run on electricity.'],['construction','The new track is under construction.'],['foundation','The garage needs a strong foundation.'],['structure','The bridge is a steel structure.'],['tornado','The tornado spun like a wheel.'],['volcano','The rally went near a volcano.'],['patience','Fixing an engine takes patience.'],['courage','It takes courage to race in the rain.']],
+ [['acceleration','The acceleration pushed him back in his seat.'],['carburetor','Old engines mix air and fuel in a carburetor.'],['pneumatic','The crew uses a pneumatic wrench.'],['combustion','Combustion inside the engine makes power.'],['lubrication','Good lubrication stops parts from grinding.'],['ventilation','The garage needs good ventilation.'],['calibration','The calibration made the gauge exact.'],['coordination','A pit stop needs perfect coordination.'],['concentration','Racing takes total concentration.'],['determination','His determination won the race.'],['specification','Every part must match the specification.'],['maintenance','Regular maintenance keeps a car healthy.'],['turbocharger','The turbocharger pushes in extra air.'],['differential','The differential lets the wheels turn at different speeds.'],['alternator','The alternator charges the battery.'],['speedometer','The speedometer shows how fast you go.'],['tachometer','The tachometer shows the engine speed.'],['exhilarating','The final lap was exhilarating.'],['extraordinary','That was an extraordinary pit stop.'],['sophisticated','Race cars have sophisticated computers.'],['manufacturer','The manufacturer built a new model.'],['aerospace','Aerospace engineers design rockets.'],['architecture','The architecture of the stadium is amazing.'],['infrastructure','Roads and bridges are infrastructure.'],['microprocessor','A microprocessor controls the engine.'],['electromagnet','An electromagnet lifts scrap cars.'],['precision','Engines are built with precision.'],['efficiency','Fuel efficiency saves money.'],['consistency','Consistency wins long races.'],['perseverance','Perseverance means never giving up.'],['independent','Each wheel has independent suspension.'],['accomplishment','Finishing the race was a big accomplishment.'],['encouragement','The crew shouted encouragement.'],['appreciation','He showed appreciation to his crew.'],['immediately','Stop the car immediately!'],['occasionally','Occasionally a tire goes flat.'],['unfortunately','Unfortunately, it started to rain.'],['approximately','The race is approximately two hours.'],['particularly','This turn is particularly sharp.'],['responsibility','Safety is everyone’s responsibility.'],['opportunity','He saw an opportunity to pass.'],['communication','Radio communication helps the driver.'],['experience','The old driver has lots of experience.'],['knowledge','A mechanic needs knowledge of engines.'],['millisecond','He won by one millisecond.'],['horizontal','The wing is horizontal.'],['vertical','The wall is vertical.'],['diagonal','Draw a diagonal line across the square.'],['parallel','The two lanes are parallel.'],['perpendicular','The roads meet at a perpendicular angle.']]
+];
+
+/* ---------- WORD LINK ---------- */
+M.CAT={
+ body:['hand','knee','elbow','shoulder','ankle','wrist'],
+ music:['drum','guitar','piano','violin','trumpet','flute'],
+ jobs:['pilot','mechanic','baker','farmer','doctor','plumber'],
+ space:['planet','comet','moon','star','rocket','galaxy'],
+ beach:['sand','shell','wave','towel','bucket','sandcastle'],
+ school:['pencil','eraser','notebook','backpack','crayon','marker'],
+ furniture:['table','chair','couch','bed','desk','shelf'],
+ kitchen:['spoon','fork','pot','pan','plate','cup'],
+ trees:['oak','maple','pine','birch','willow','cedar'],
+ metals:['iron','steel','copper','silver','tin','gold'],
+ measure:['inch','mile','meter','gallon','pound','ounce'],
+ buildings:['house','barn','castle','tower','school','hospital'],
+ time:['minute','hour','second','week','month','year'],
+ racing:['flag','lap','podium','pit lane','trophy','grid'],
+ feelings:['happy','sad','angry','proud','scared','calm'],
+ water:['river','lake','pond','ocean','stream','waterfall'],
+ land:['mountain','valley','desert','hill','canyon','island'],
+ numbers:['seven','twelve','forty','nine','three','sixty'],
+ shapes:['circle','square','triangle','oval','rectangle','hexagon'],
+ fruit:['banana','grape','lemon','pear','cherry','mango']
+};
+M.PAIRS=[['needle','thread'],['cup','saucer'],['salt','pepper'],['fork','knife'],['bow','arrow'],['nut','bolt'],['rain','umbrella'],['snow','sled'],['ice','skates'],['tent','camping'],['teeth','toothbrush'],['hair','comb'],['lamp','bulb'],['camera','photo'],['clock','time'],['scale','weight'],['radio','music'],['mail','stamp'],['wallet','money'],['mop','floor'],['soap','bubbles'],['tree','leaf'],['flower','petal'],['horse','saddle'],['dog','leash'],['bike','pedal'],['train','tracks'],['referee','whistle'],['plumber','pipe'],['electrician','wire'],['baker','flour'],['coach','team'],['king','crown'],['shoe','lace'],['belt','buckle'],['pillow','bed'],['window','glass'],['farmer','tractor'],['astronaut','spacesuit'],['mechanic','toolbox'],['ruler','inch']];
+M.OPP=[['tall','short'],['wet','dry'],['old','new'],['on','off'],['front','back'],['left','right'],['near','far'],['give','take'],['buy','sell'],['laugh','cry'],['sharp','dull'],['clean','dirty'],['thick','thin'],['deep','shallow'],['rich','poor'],['true','false'],['always','never'],['more','less'],['first','last'],['inside','outside'],['add','subtract'],['question','answer'],['remember','forget'],['arrive','leave'],['asleep','awake'],['hard','soft'],['sweet','sour'],['easy','difficult'],['freeze','melt'],['sink','float'],['enter','exit'],['forward','backward'],['before','after'],['wild','tame'],['healthy','sick'],['friend','enemy'],['lost','found'],['pass','fail'],['catch','throw'],['accept','reject'],['increase','decrease'],['maximum','minimum'],['horizontal','vertical'],['ancient','modern'],['giant','tiny']];
+M.SYN=[['angry','mad'],['scared','afraid'],['quiet','silent'],['jump','leap'],['rock','stone'],['road','street'],['car','automobile'],['speak','talk'],['sick','ill'],['close','shut'],['below','under'],['above','over'],['gift','present'],['correct','right'],['wrong','incorrect'],['loud','noisy'],['cold','chilly'],['easy','simple'],['idea','thought'],['job','task'],['mistake','error'],['quiz','test'],['calm','peaceful'],['beautiful','pretty'],['tidy','neat'],['dirty','filthy'],['wealthy','rich'],['whole','entire'],['hurry','rush'],['stop','halt'],['shove','push'],['tug','pull'],['toss','throw'],['grin','smile'],['sob','cry'],['gaze','stare'],['aid','help'],['buy','purchase'],['trip','journey'],['center','middle'],['edge','border'],['unhappy','sad'],['powerful','mighty'],['weak','feeble'],['protect','guard'],['battle','fight'],['locate','find'],['vanish','disappear'],['reply','answer'],['invent','create']];
+M.ANA=[
+ ['Bat','baseball','racket','tennis',['tennis','soccer','net','hockey']],
+ ['Cow','milk','hen','eggs',['eggs','feathers','farm','corn']],
+ ['Tire','rubber','window','glass',['glass','door','open','curtain']],
+ ['Car','road','train','tracks',['tracks','station','whistle','fast']],
+ ['Fish','swim','bird','fly',['fly','nest','tweet','feather']],
+ ['Cold','freezer','hot','oven',['oven','summer','spoon','snow']],
+ ['Gas pedal','faster','brake','slower',['slower','louder','higher','faster']],
+ ['Hammer','nail','screwdriver','screw',['screw','glue','saw','paint']],
+ ['Day','sun','night','moon',['moon','sleep','pillow','dream']],
+ ['Engine','car','sail','sailboat',['sailboat','wind','water','rope']],
+ ['Kitten','cat','calf','cow',['cow','horse','milk','barn']],
+ ['Up','down','in','out',['out','under','over','on']],
+ ['Wheel','round','box','square',['square','big','heavy','brown']],
+ ['Mechanic','wrench','painter','brush',['brush','house','color','wall']],
+ ['Baker','bread','carpenter','furniture',['furniture','flour','oven','nails']],
+ ['One','first','two','second',['second','third','twice','pair']],
+ ['Ear','hear','nose','smell',['smell','face','sneeze','tissue']],
+ ['Ice','cold','fire','hot',['hot','smoke','wood','red']],
+ ['Page','book','brick','wall',['wall','clay','heavy','red']],
+ ['Dog','bark','lion','roar',['roar','jungle','mane','cat']],
+ ['Second','minute','minute','hour',['hour','clock','second','time']],
+ ['Inch','foot','centimeter','meter',['meter','ruler','mile','gram']],
+ ['Speedometer','speed','thermometer','temperature',['temperature','time','weight','distance']],
+ ['Fuel','car','food','body',['body','kitchen','plate','hunger']],
+ ['Pilot','fly','driver','drive',['drive','car','road','seat']],
+ ['Small','tiny','big','huge',['huge','small','short','thin']],
+ ['Wing','bird','fin','fish',['fish','water','swim','scale']],
+ ['Rocket','space','submarine','ocean',['ocean','sky','cloud','metal']],
+ ['Hungry','eat','thirsty','drink',['drink','tired','cup','sleep']],
+ ['Morning','breakfast','evening','dinner',['dinner','lunch','night','plate']],
+ ['Garage','car','hangar','plane',['plane','truck','boat','train']],
+ ['Horse','gallop','snake','slither',['slither','hiss','scales','jump']],
+ ['Clock','time','scale','weight',['weight','fish','music','kitchen']],
+ ['Steering wheel','turn','horn','honk',['honk','listen','car','push']],
+ ['Seed','tree','egg','chicken',['chicken','nest','yolk','breakfast']],
+ ['Shovel','dig','broom','sweep',['sweep','dust','floor','handle']],
+ ['Lightning','thunder','fire','smoke',['smoke','heat','water','wood']],
+ ['Hot','summer','cold','winter',['winter','spring','fall','sun']],
+ ['Author','book','inventor','invention',['invention','idea','factory','money']],
+ ['Lock','key','password','computer',['computer','letter','number','door']]
+];
+/* Fill-in-the-blank: [sentence with ___, answer, three wrong choices] */
+M.CTX=[
+ ['The crew changed the flat ___.','tire',['cloud','spoon','song']],
+ ['Press the ___ to slow down.','brake',['radio','window','seat']],
+ ['The engine needs ___ to run.','fuel',['paint','paper','music']],
+ ['He wore a ___ to keep his head safe.','helmet',['scarf','sock','ring']],
+ ['The car crossed the finish ___ first.','line',['cake','shoe','pond']],
+ ['Turn the ___ to start the car.','key',['page','lamp','cup']],
+ ['The kart went ___ the hill very fast.','down',['inside','under','behind']],
+ ['A wrench is a kind of ___.','tool',['food','game','bird']],
+ ['The driver waved the ___ flag when he won.','checkered',['wet','sleepy','hungry']],
+ ['We put air in the tire with a ___.','pump',['brush','fork','bell']],
+ ['The truck was stuck in the ___ mud.','thick',['quiet','happy','sharp']],
+ ['It was raining, so the track was ___.','wet',['dry','hot','loud']],
+ ['The winner got a shiny gold ___.','trophy',['puddle','pillow','spoon']],
+ ['He was tired, so he went to ___.','sleep',['race','shout','swim']],
+ ['The mechanic ___ the broken engine.','fixed',['ate','sang','painted']],
+ ['A car has four ___.','wheels',['wings','legs','sails']],
+ ['The light turned green, so the cars ___.','went',['stopped','slept','cried']],
+ ['Oil keeps the engine parts from ___.','grinding',['singing','reading','sleeping']],
+ ['The pit crew works ___ to save time.','quickly',['slowly','sadly','quietly']],
+ ['Stay in your ___ on the highway.','lane',['pocket','closet','kitchen']],
+ ['The bike chain wraps around the ___.','gear',['moon','apple','shirt']],
+ ['The fans ___ when the cars zoomed by.','cheered',['slept','whispered','frowned']],
+ ['A ___ shows how fast you are going.','speedometer',['thermometer','telescope','calendar']],
+ ['Wings push the race car ___ onto the track.','down',['up','away','off']],
+ ['The hot engine needs time to cool ___.','down',['in','over','with']],
+ ['He measured the bolt with a ___.','ruler',['spoon','pillow','candle']],
+ ['The car with the ___ time wins the race.','fastest',['slowest','longest','loudest']],
+ ['The driver could not see because of the thick ___.','fog',['sun','grass','paint']],
+ ['First, second, and ___ place stand on the podium.','third',['last','zero','tenth']],
+ ['The tires lost ___ on the icy road.','grip',['color','sound','smell']],
+ ['A ___ lifts the car so the crew can change the tires.','jack',['ladder','spoon','bucket']],
+ ['The ___ keeps the engine from getting too hot.','radiator',['mirror','horn','seat']],
+ ['He used a ___ to tighten the screw.','screwdriver',['hammer','saw','brush']],
+ ['Brakes rub the wheel and make it ___ down.','slow',['speed','turn','float']],
+ ['Electric cars get power from a ___.','battery',['candle','fireplace','sail']],
+ ['The engineer drew a ___ before building the car.','plan',['song','joke','nap']],
+ ['To win, you must ___ all the laps.','finish',['forget','skip','lose']],
+ ['The road was bumpy, so the ride was ___.','rough',['smooth','soft','silent']],
+ ['The crowd was so ___ we could not hear the radio.','loud',['quiet','tiny','empty']],
+ ['He trained every day, so he got ___ and stronger.','faster',['slower','sleepier','smaller']],
+ ['The fuel tank was ___, so the car stopped.','empty',['full','shiny','heavy']],
+ ['Before a race, the crew ___ every bolt.','checks',['eats','hides','throws']],
+ ['The car slid on the ___ in the pit lane.','oil',['sand','rug','grass']],
+ ['A ___ tells you which way is north.','compass',['clock','scale','wrench']],
+ ['The team made a ___ to win next week.','plan',['mess','nap','noise']],
+ ['He was ___ because he lost the race by one second.','disappointed',['delighted','sleepy','hungry']],
+ ['The driver ___ the car around the sharp corner.','steered',['painted','folded','poured']],
+ ['Heat from the brakes made them ___ red.','glow',['freeze','melt','sing']],
+ ['The new part made the car much ___.','lighter',['older','sadder','louder']],
+ ['The rain stopped, and the track began to ___.','dry',['grow','freeze','shout']],
+ ['The truck pulled the trailer up the steep ___.','hill',['lake','cloud','tunnel']],
+ ['He read the ___ to learn how to build the kit.','directions',['dinner','weather','pillow']],
+ ['Racers wear gloves to protect their ___.','hands',['ears','knees','feet']],
+ ['The engine made a strange ___, so he stopped.','noise',['color','smell','picture']],
+ ['The kart is small, but the truck is ___.','huge',['tiny','short','thin']],
+ ['The crew was ___ after a long, hard day.','exhausted',['excited','early','empty']],
+ ['You can see the whole track from the top of the ___.','tower',['tunnel','basement','puddle']],
+ ['The car was so clean it ___ in the sun.','sparkled',['whispered','crumbled','melted']],
+ ['When two cars are side by side, they are ___.','parallel',['upside down','inside','behind']],
+ ['He could not ___ the bolt because it was rusted.','loosen',['paint','smell','hear']]
+];
+
+/* ---------- MATH STORY PROBLEMS: {a} and {b} are filled in by the program ---------- */
+M.WP={
+ '+':['The red car went {a} miles in the morning and {b} miles after lunch. How many miles in all?','The garage has {a} wrenches and {b} screwdrivers. How many tools in all?','{a} fans sat in the stands. Then {b} more fans came. How many fans now?','The crew used {a} bolts on one wheel and {b} bolts on another. How many bolts in all?','A racer scored {a} points in the first race and {b} points in the second. How many points in all?','The team has {a} red tires and {b} black tires. How many tires in all?','The kart drove {a} laps on Sunday and {b} laps on Monday. How many laps in all?','The shop sold {a} helmets last week and {b} helmets this week. How many helmets in all?','Max had {a} race stickers. He got {b} more at the race. How many stickers now?','A truck carried {a} boxes of parts. Another truck carried {b} boxes. How many boxes in all?'],
+ '−':['The track has {a} laps. The driver finished {b}. How many laps are left?','There were {a} cars in the race. {b} cars went into the pits. How many are still racing?','The crew had {a} bolts. They used {b}. How many bolts are left?','A tank held {a} gallons. The truck used {b} gallons. How many gallons are left?','The shop had {a} tires. It sold {b} tires. How many tires are left?','{a} fans were in the stands. {b} fans went home. How many fans stayed?','The race is {a} miles long. The driver has gone {b} miles. How many miles to go?','Sam had {a} credits. He spent {b} on a new wing. How many credits are left?','The garage had {a} cans of oil. The crew used {b}. How many cans are left?','A racer had {a} points. He lost {b} points for a penalty. How many points now?'],
+ '×':['Each car needs {b} new bolts. How many bolts for {a} cars?','Each toolbox holds {b} wrenches. How many wrenches in {a} toolboxes?','A driver does {b} laps every day. How many laps in {a} days?','Each pit crew has {b} people. How many people in {a} crews?','Each box has {b} spark plugs. How many spark plugs in {a} boxes?','A row in the stands has {b} seats. How many seats in {a} rows?','Each wheel needs {b} bolts. How many bolts for {a} wheels?','A truck carries {b} karts. How many karts on {a} trucks?','Each race pays {b} credits. How many credits for {a} races?','Each shelf holds {b} helmets. How many helmets on {a} shelves?'],
+ '÷':['{a} tires are stacked in piles of {b}. How many piles?','{a} laps are split evenly over {b} days. How many laps each day?','{a} bolts go into {b} equal bags. How many bolts in each bag?','{a} fans sit in {b} equal rows. How many fans in each row?','{a} credits are shared by {b} drivers. How many credits each?','{a} cans of oil fit {b} to a box. How many boxes?','The team drove {a} miles in {b} hours at the same speed. How many miles each hour?','{a} spark plugs go into engines with {b} each. How many engines?','{a} stickers are shared by {b} racers. How many stickers each?','{a} karts ride on trucks, {b} on each truck. How many trucks?']
+};
+})(window.PC_MORE);

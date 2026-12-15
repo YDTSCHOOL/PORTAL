@@ -283,6 +283,63 @@ svg.crate3d{width:210px;height:auto;display:block;margin:0 auto 10px;animation:s
 .lvtag{display:inline-block;background:var(--asphalt);color:var(--yellow);font-family:var(--disp);font-weight:700;font-size:16px;padding:0 8px;border-radius:3px;margin-top:4px}
 .hintbox{background:#FFF6CC;border-left:8px solid var(--yellow);padding:10px 14px;margin:10px 0;font-size:20px;line-height:1.5}
 .hintbox[hidden]{display:none}
+
+/* ===== v2 rewards ===== */
+.part .ppv{position:relative}
+.hero.garage{position:relative}
+.vc.paint-anim img{animation:huecycle 4s linear infinite}
+@keyframes huecycle{from{filter:hue-rotate(0deg) saturate(1.5) drop-shadow(0 0 5px #fff)}to{filter:hue-rotate(360deg) saturate(1.5) drop-shadow(0 0 5px #fff)}}
+.trail-purple{background:linear-gradient(90deg,transparent,#8A3FD1 60%,#E4CCFF);border-radius:50% 10% 10% 50%/50%;animation:flick .12s ease-in-out infinite alternate;transform-origin:right center}
+.trail-laser{top:42%;height:16%;background:linear-gradient(90deg,transparent,#FF2D2D 50%,#FFD1D1);box-shadow:0 0 10px #FF2D2D;animation:flick .1s infinite alternate;transform-origin:right center}
+.trail-plasma{background:linear-gradient(90deg,transparent,#00E5FF 40%,#B388FF 75%,#fff);border-radius:50% 10% 10% 50%/50%;box-shadow:0 0 14px #00E5FF;animation:flick .08s infinite alternate;transform-origin:right center}
+.trail-gold{background:radial-gradient(circle at 88% 40%,#FFE066 0 8%,transparent 10%),radial-gradient(circle at 72% 66%,#F0A500 0 7%,transparent 9%),radial-gradient(circle at 56% 34%,#FFF3B0 0 6%,transparent 8%),radial-gradient(circle at 40% 60%,#F0A500 0 6%,transparent 8%),radial-gradient(circle at 24% 42%,#FFE066 0 5%,transparent 7%),radial-gradient(circle at 8% 58%,#F0A500 0 4%,transparent 6%);animation:flick .15s infinite alternate}
+.trail-ice{background:radial-gradient(circle at 86% 50%,#fff 0 9%,transparent 11%),radial-gradient(circle at 68% 30%,#BFE8FF 0 8%,transparent 10%),radial-gradient(circle at 52% 66%,#fff 0 7%,transparent 9%),radial-gradient(circle at 34% 40%,#9ED8FF 0 6%,transparent 8%),radial-gradient(circle at 16% 60%,#fff 0 5%,transparent 7%);filter:drop-shadow(0 0 4px #9ED8FF)}
+.trail-lightning{background:#FFE066;clip-path:polygon(0 52%,18% 30%,32% 58%,50% 24%,66% 62%,100% 38%,100% 58%,66% 84%,50% 46%,32% 80%,18% 52%,0 72%);filter:drop-shadow(0 0 6px #fff);animation:flick .07s infinite alternate;transform-origin:right center}
+.trail-bubbles{background:radial-gradient(circle at 85% 40%,transparent 0 9%,rgba(255,255,255,.9) 10% 13%,transparent 14%),radial-gradient(circle at 62% 66%,transparent 0 8%,rgba(200,235,255,.9) 9% 12%,transparent 13%),radial-gradient(circle at 40% 36%,transparent 0 7%,rgba(255,255,255,.8) 8% 11%,transparent 12%),radial-gradient(circle at 18% 60%,transparent 0 6%,rgba(200,235,255,.7) 7% 10%,transparent 11%)}
+.trail-stars{background:radial-gradient(circle at 88% 30%,#fff 0 4%,transparent 6%),radial-gradient(circle at 74% 70%,#FFE066 0 5%,transparent 7%),radial-gradient(circle at 58% 44%,#fff 0 3%,transparent 5%),radial-gradient(circle at 44% 20%,#FFE066 0 4%,transparent 6%),radial-gradient(circle at 30% 64%,#fff 0 4%,transparent 6%),radial-gradient(circle at 12% 40%,#FFE066 0 3%,transparent 5%);animation:flick .2s infinite alternate}
+.trail-checker{top:26%;height:48%;background:repeating-conic-gradient(#111 0 25%,#fff 0 50%) 0 0/14px 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.trail-ember{background:radial-gradient(circle at 86% 40%,#FF5A1F 0 7%,transparent 9%),radial-gradient(circle at 70% 68%,#E0262D 0 7%,transparent 9%),radial-gradient(circle at 54% 30%,#FF9F1C 0 6%,transparent 8%),radial-gradient(circle at 36% 60%,#E0262D 0 5%,transparent 7%),radial-gradient(circle at 18% 42%,#FF5A1F 0 4%,transparent 6%);animation:flick .1s infinite alternate}
+.trail-aurora{top:18%;height:64%;background:linear-gradient(to bottom,#2EE06E,#00C2C7 50%,#8A3FD1);opacity:.85;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000);border-radius:40%;animation:flick .3s infinite alternate;transform-origin:right center}
+.trail-comet{top:30%;height:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));border-radius:50% 10% 10% 50%/50%;box-shadow:0 0 16px #fff;transform-origin:right center;animation:flick .15s infinite alternate}
+.trail-dust{background:radial-gradient(circle at 82% 50%,rgba(196,154,98,.8) 0 20%,transparent 22%),radial-gradient(circle at 56% 42%,rgba(196,154,98,.55) 0 22%,transparent 24%),radial-gradient(circle at 30% 58%,rgba(196,154,98,.35) 0 24%,transparent 26%),radial-gradient(circle at 8% 46%,rgba(196,154,98,.18) 0 22%,transparent 24%)}
+.trail-galaxy{top:20%;height:60%;background:radial-gradient(circle at 80% 30%,#fff 0 3%,transparent 4%),radial-gradient(circle at 60% 70%,#fff 0 2%,transparent 3%),radial-gradient(circle at 40% 40%,#fff 0 3%,transparent 4%),radial-gradient(circle at 20% 60%,#fff 0 2%,transparent 3%),linear-gradient(90deg,#1B1446,#5B2BA8 60%,#C77DFF);border-radius:50% 10% 10% 50%/50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000);mask-image:linear-gradient(90deg,transparent,#000)}
+.trail-confetti{background:radial-gradient(circle at 86% 36%,#E0262D 0 5%,transparent 6%),radial-gradient(circle at 74% 66%,#2F7DE1 0 5%,transparent 6%),radial-gradient(circle at 60% 30%,#FFC400 0 5%,transparent 6%),radial-gradient(circle at 46% 62%,#2EE06E 0 5%,transparent 6%),radial-gradient(circle at 32% 38%,#8A3FD1 0 4%,transparent 5%),radial-gradient(circle at 16% 60%,#FF7A1A 0 4%,transparent 5%);animation:flick .18s infinite alternate}
+.trail-water{background:radial-gradient(circle at 82% 50%,rgba(150,210,255,.8) 0 18%,transparent 20%),radial-gradient(circle at 56% 40%,rgba(150,210,255,.55) 0 20%,transparent 22%),radial-gradient(circle at 30% 60%,rgba(150,210,255,.35) 0 22%,transparent 24%)}
+.tk-sunset{--road:var(--i-asphalt);--land:var(--i-sandland)}
+.tk-snow{--road:var(--i-asphalt);--land:var(--i-sandland)}
+.tk-forest{--road:var(--i-asphalt);--land:var(--i-grass)}
+.tk-canyon{--road:var(--i-dirt);--land:var(--i-sandland)}
+.tk-neon{--road:var(--i-asphalt);--land:var(--i-grass)}
+.tk-dawn{--road:var(--i-dirt);--land:var(--i-grass)}
+.tk-storm{--road:var(--i-asphalt);--land:var(--i-grass)}
+.tk-autumn{--road:var(--i-asphalt);--land:var(--i-dirtland)}
+.tk-sunset:after,.tk-snow:after,.tk-forest:after,.tk-canyon:after,.tk-neon:after,.tk-dawn:after,.tk-storm:after,.tk-autumn:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4}
+.tk-sunset:after{background:linear-gradient(180deg,rgba(255,110,40,.38),rgba(255,50,110,.22))}
+.tk-snow:after{background:rgba(235,246,255,.5);mix-blend-mode:screen}
+.tk-forest:after{background:rgba(10,70,25,.3)}
+.tk-canyon:after{background:rgba(205,85,30,.25)}
+.tk-neon:after{background:linear-gradient(180deg,rgba(255,40,220,.28),rgba(20,0,60,.6) 40%,rgba(0,220,255,.25))}
+.tk-dawn:after{background:linear-gradient(180deg,rgba(255,180,200,.3),rgba(255,210,90,.2))}
+.tk-storm:after{background:repeating-linear-gradient(105deg,rgba(255,255,255,.16) 0 2px,transparent 2px 14px),rgba(25,35,55,.5);animation:rain .5s linear infinite}
+.tk-autumn:after{background:rgba(225,110,20,.24)}
+@keyframes rain{to{background-position:-14px 30px,0 0}}
+.tk-sunset .lane .car,.tk-snow .lane .car,.tk-forest .lane .car,.tk-canyon .lane .car,.tk-neon .lane .car,.tk-dawn .lane .car,.tk-storm .lane .car,.tk-autumn .lane .car{z-index:6}
+.tk-neon .lane .car:after{content:"";position:absolute;left:96%;top:12%;width:140%;height:76%;background:linear-gradient(90deg,rgba(255,60,240,.6),transparent);clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);pointer-events:none}
+.part .ppv.horn{background:#1E2530;color:#FFC400;font-family:var(--disp);font-weight:800;font-size:18px}
+.part .play{margin-top:6px}
+.upgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:10px}
+.upgrid .btn{white-space:nowrap}
+.rewards .line{padding:4px 0;font-size:17px}
+.upgrid .up{margin:0}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:16px;height:12px;background:#D4D9E0;border:2px solid var(--asphalt);border-radius:2px}.pips i.f{background:var(--yellow)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.tgrid .trophy{margin:0;padding:8px 10px}
+.tgrid .trophy h3{font-size:20px!important;line-height:1.1}
+.rankbar{height:12px;background:#2C3644;border-radius:6px;overflow:hidden;margin-top:6px;border:2px solid #1E2530}
+.rankbar i{display:block;height:100%;background:linear-gradient(90deg,#FFC400,#FF7A1A)}
+.rankcard{background:#1E2530;color:#fff;border-radius:6px;padding:10px 14px;margin-bottom:12px}
+.rankcard b{font-family:var(--disp);font-size:24px;color:#FFC400}
+.line.gold{background:#FFF6CC}
 </style>
 <link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="Pit Crew"><link rel="apple-touch-icon" href="../icons/pitcrew-apple.png"><link rel="icon" type="image/png" href="../icons/pitcrew-192.png"><script src="../app.js" data-lp></script></head>
 <body>
@@ -291,6 +348,8 @@ svg.crate3d{width:210px;height:auto;display:block;margin:0 auto 10px;animation:s
 <canvas id="fx"></canvas>
 <script src="config.js"></script>
 <script src="posters.js"></script>
+<script src="content-words.js?v=2"></script>
+<script src="content-read.js?v=2"></script>
 <script>
 (()=>{
 'use strict';
@@ -386,9 +445,10 @@ const IMG={'car_red_1':'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIMAAABHCA
 const KEY='pitcrew_v1';
 const DEF=()=>({name:'',pin:'2468',email:'RabbiWeingarden@gmail.com',
  levels:{math:1,read:1,spell:1,word:1},avg:{math:7,read:9,spell:10,word:6,mix:8},best:{},
- credits:0,owned:['car_red_1','trail_none','track_asphalt'],
- eq:{car:'car_red_1',trail:'trail_none',track:'track_asphalt'},
- up:{engine:0,tires:0,turbo:0,aero:0,brakes:0},crates:[],facts:[],seenRead:[],recentSpell:[],log:[],
+ credits:0,owned:['car_red_1','trail_none','track_asphalt','paint_factory','horn_classic'],
+ eq:{car:'car_red_1',trail:'trail_none',track:'track_asphalt',paint:'paint_factory',horn:'horn_classic'},
+ xp:0,rank:1,earned:0,perfects:0,lucky:0,
+ up:{engine:0,tires:0,turbo:0,aero:0,brakes:0,nitro:0,suspension:0,gearbox:0},crates:[],facts:[],seenRead:[],recentSpell:[],log:[],
  trophies:{},daily:{date:'',done:{}},streak:0,lastFull:'',fulls:0,wins:0,pbs:0,bestCombo:0,sound:true,guided:true,posters:[],voice:'',vrate:'normal',placed:false,lstreak:{math:0,read:0,spell:0,word:0},lvlog:[]});
 /* ---------- cloud accounts ---------- */
 const CL={on:false,user:'',pass:'',st:'idle',t:null,busy:false,pending:false,base:null};
@@ -415,7 +475,11 @@ window.addEventListener('pagehide',()=>{if(CL.on&&CL.pending&&navigator.sendBeac
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&CL.on&&CL.pending){clearTimeout(CL.t);doSave()}});
 let S;
 try{S=Object.assign(DEF(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=DEF()}
-function migrate(){if(!S.eq||!S.eq.car){S.eq={car:'car_red_1',trail:'trail_none',track:'track_asphalt'};S.owned=['car_red_1','trail_none','track_asphalt'];S.crates=(S.crates||[]).concat([1,1])}}
+function migrate(){if(!S.eq||!S.eq.car){S.eq={car:'car_red_1',trail:'trail_none',track:'track_asphalt'};S.owned=['car_red_1','trail_none','track_asphalt'];S.crates=(S.crates||[]).concat([1,1])}
+ if(!S.eq.paint)S.eq.paint='paint_factory';if(!S.eq.horn)S.eq.horn='horn_classic';['paint_factory','horn_classic'].forEach(x=>{if(!S.owned.includes(x))S.owned.push(x)});
+ S.up=Object.assign({engine:0,tires:0,turbo:0,aero:0,brakes:0,nitro:0,suspension:0,gearbox:0},S.up||{});
+ if(!S.rank){S.rank=1;S.xp=0;S.earned=S.credits||0;S.perfects=(S.log||[]).filter(l=>l.correct===l.total).length;S.crates=(S.crates||[]).concat([4,1,1])}
+ if(S.v2!==1){S.v2=1;S.credits=(S.credits||0)+250}}
 migrate();
 const save=()=>{if(CL.on){cloudSave();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(S.daily.date!==today()){S.daily={date:today(),done:{}};save()}
@@ -449,20 +513,39 @@ const PARTS=[];
 BODY.forEach(([n,bn,r])=>CCOL.forEach(([c,cn])=>PARTS.push({id:`car_${c}_${n}`,slot:'car',name:`${cn} ${bn}`,r,img:`car_${c}_${n}`})));
 [['purple','Violet',2],['silver','Silver',2],['pink','Pink',3]].forEach(([c,cn,r])=>BODY.forEach(([n,bn])=>PARTS.push({id:`car_${c}_${n}`,slot:'car',name:`${cn} ${bn}`,r,img:`car_${c}_${n}`})));
 CCOL.forEach(([c,cn])=>PARTS.push({id:`moto_${c}`,slot:'car',name:`${cn} motorbike`,r:3,img:`motorcycle_${c}`}));
-[['trail_none','No trail',0],['trail_smoke','Smoke trail',0],['trail_sparks','Spark trail',1],['trail_blue','Blue boost',1],['trail_green','Green boost',2],['trail_fire','Fire trail',2],['trail_rainbow','Rainbow trail',3]].forEach(([id,name,r])=>PARTS.push({id,slot:'trail',name,r}));
-[['track_asphalt','City circuit',0],['track_sand','Desert circuit',1],['track_dirt','Mud circuit',2],['track_night','Night race',3]].forEach(([id,name,r])=>PARTS.push({id,slot:'track',name,r}));
-const SLOTS=[['car','Cars'],['trail','Trails'],['track','Tracks']];
+[['trail_none','No trail',0],['trail_smoke','Smoke trail',0],['trail_bubbles','Bubbles',0],['trail_dust','Dust cloud',0],['trail_water','Water spray',0],['trail_purple','Violet boost',1],['trail_ember','Embers',1],['trail_laser','Red laser',1],['trail_confetti','Confetti',1],['trail_gold','Gold dust',2],['trail_ice','Ice crystals',2],['trail_stars','Star burst',2],['trail_checker','Checkered flag',2],['trail_comet','Comet tail',2],['trail_lightning','Lightning bolt',3],['trail_plasma','Plasma beam',3],['trail_aurora','Aurora',3],['trail_galaxy','Galaxy',3],['trail_sparks','Spark trail',1],['trail_blue','Blue boost',1],['trail_green','Green boost',2],['trail_fire','Fire trail',2],['trail_rainbow','Rainbow trail',3]].forEach(([id,name,r])=>PARTS.push({id,slot:'trail',name,r}));
+[['track_asphalt','City circuit',0],['track_sand','Desert circuit',1],['track_dirt','Mud circuit',2],['track_night','Night race',3],['track_forest','Forest circuit',1],['track_dawn','Dawn rally',1],['track_sunset','Sunset circuit',1],['track_autumn','Autumn circuit',2],['track_canyon','Canyon run',2],['track_snow','Snow circuit',2],['track_neon','Neon city',3],['track_storm','Storm race',3]].forEach(([id,name,r])=>PARTS.push({id,slot:'track',name,r}));
+[['paint_factory','Factory paint',0,''],['paint_gloss','Gloss coat',0,'saturate(1.35) contrast(1.08)'],['paint_matte','Matte finish',0,'saturate(.55) brightness(.92)'],['paint_sunset','Sunset orange',0,'hue-rotate(28deg) saturate(1.3)'],['paint_candy','Candy coat',1,'saturate(2) contrast(1.15)'],['paint_lime','Lime green',1,'hue-rotate(80deg) saturate(1.4)'],['paint_ocean','Ocean blue',1,'hue-rotate(195deg) saturate(1.2)'],['paint_grape','Grape',1,'hue-rotate(260deg) saturate(1.2)'],['paint_teal','Teal',1,'hue-rotate(150deg)'],['paint_midnight','Midnight',1,'brightness(.55) saturate(1.4)'],['paint_frost','Frost white',1,'saturate(.15) brightness(1.45)'],['paint_desert','Desert tan',1,'sepia(.7) saturate(.9) brightness(1.05)'],['paint_olive','Army olive',1,'sepia(.6) hue-rotate(40deg) saturate(1.1) brightness(.8)'],['paint_chrome','Chrome',2,'grayscale(1) brightness(1.3) contrast(1.35)'],['paint_bronze','Bronze',2,'sepia(1) saturate(1.8) brightness(.85)'],['paint_shadow','Shadow black',2,'brightness(.35) contrast(1.4)'],['paint_negative','Negative',2,'invert(1) hue-rotate(180deg)'],['paint_electric','Electric yellow',2,'hue-rotate(50deg) saturate(1.8) brightness(1.15)'],['paint_royal','Royal purple',2,'hue-rotate(230deg) saturate(1.6) brightness(.9)'],['paint_neon_g','Neon glow green',2,'saturate(1.6) drop-shadow(0 0 6px #39FF7A) drop-shadow(0 0 2px #39FF7A)'],['paint_neon_b','Neon glow blue',2,'saturate(1.5) drop-shadow(0 0 6px #3FA9FF) drop-shadow(0 0 2px #3FA9FF)'],['paint_gold','Solid gold',3,'sepia(1) saturate(3.2) brightness(1.08) hue-rotate(-8deg)'],['paint_inferno','Inferno glow',3,'saturate(1.6) drop-shadow(0 0 7px #FF5A1F) drop-shadow(0 0 3px #FFC400)'],['paint_ghost','Ghost',3,'saturate(.2) brightness(1.5) opacity(.72)'],['paint_rainbow','Rainbow shift',3,'ANIM']].forEach(([id,name,r,f])=>PARTS.push({id,slot:'paint',name,r,f}));
+[['horn_classic','Classic beep',0],['horn_double','Double honk',0],['horn_bike','Bike bell',0],['horn_robot','Robot beeps',1],['horn_laser','Laser zap',1],['horn_air','Air horn',1],['horn_truck','Big rig',1],['horn_train','Train whistle',2],['horn_siren','Siren',2],['horn_rocket','Rocket launch',2],['horn_fanfare','Fanfare',3],['horn_tune','Victory tune',3]].forEach(([id,name,r])=>PARTS.push({id,slot:'horn',name,r}));
+const HORNF={horn_classic:()=>{tone(440,.2,'square',.05);tone(554,.2,'square',.04)},
+ horn_double:()=>{[0,.24].forEach(w=>{tone(415,.17,'square',.05,w);tone(523,.17,'square',.04,w)})},
+ horn_bike:()=>{[0,.2].forEach(w=>{tone(2100,.28,'sine',.05,w);tone(2650,.22,'sine',.03,w)})},
+ horn_robot:()=>{[880,660,990,550,1320].forEach((f,i)=>tone(f,.08,'square',.04,i*.09))},
+ horn_laser:()=>{tone(1800,.4,'sawtooth',.04,0,-1500);tone(1500,.4,'square',.02,.15,-1200)},
+ horn_air:()=>{tone(311,.85,'sawtooth',.05);tone(370,.85,'sawtooth',.04)},
+ horn_truck:()=>{tone(110,.8,'sawtooth',.06);tone(139,.8,'sawtooth',.05);tone(165,.8,'sawtooth',.04)},
+ horn_train:()=>{tone(370,1,'triangle',.05);tone(466,1,'triangle',.05);tone(554,1,'triangle',.04)},
+ horn_siren:()=>{tone(600,.5,'sine',.06,0,400);tone(1000,.5,'sine',.06,.5,-400);tone(600,.5,'sine',.06,1,400)},
+ horn_rocket:()=>{tone(70,1.1,'sawtooth',.05,0,900);tone(140,1.1,'square',.02,0,1400)},
+ horn_fanfare:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.04,i*.1));tone(1047,.45,'square',.04,.42)},
+ horn_tune:()=>{[392,523,659,784,659,784].forEach((f,i)=>tone(f,.15,'triangle',.06,i*.13))}};
+const playHorn=id=>{const f=HORNF[id||(S.eq&&S.eq.horn)||'horn_classic'];if(f)f()};
+const SLOTS=[['car','Cars'],['paint','Paint'],['trail','Trails'],['track','Tracks'],['horn','Horns']];
 const partById=id=>PARTS.find(p=>p.id===id);
 function shade(h,p){const n=parseInt(h.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;const f=p<0?0:255,t=Math.abs(p);r=Math.round((f-r)*t+r);g=Math.round((f-g)*t+g);b=Math.round((f-b)*t+b);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
 function carSVG(eq,o={}){
  const pr=partById(eq.car),img=IMG[pr&&pr.img?pr.img:'car_red_1'];
  const tr=eq.trail&&eq.trail!=='trail_none'?`<i class="tr ${eq.trail.replace('_','-')}"></i>`:'';
- const fl=o.flames?`<i class="tr tr-turbo" style="width:${16+o.flames*8}%"></i>`:'';
- return `<span class="vc">${tr}${fl}<img src="${img}" alt="Race car" draggable="false"></span>`}
+ const fl=o.flames?`<i class="tr tr-turbo" style="width:${16+Math.min(o.flames,8)*8}%"></i>`:'';
+ const pt=eq.paint&&partById(eq.paint),anim=pt&&pt.f==='ANIM',pf=pt&&pt.f&&!anim?` style="filter:${pt.f} drop-shadow(2px 3px 2px rgba(20,30,40,.4))"`:'';
+ return `<span class="vc${anim?' paint-anim':''}">${tr}${fl}<img src="${img}" alt="Race car" draggable="false"${pf}></span>`}
 const trk=()=>String((S.eq&&S.eq.track)||'track_asphalt').slice(6);
 function previewHTML(tmp,flames){return `<div class="tkprev tk-${String(tmp.track||'track_asphalt').slice(6)}">${carSVG(tmp,{flames})}</div>`}
 const IC=x=>`<svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">${x}</svg>`;
 const ICON={
+ nitro:IC('<rect x="17" y="6" width="14" height="6" rx="2" fill="#F5F7F9"/><rect x="13" y="12" width="22" height="30" rx="7" fill="#2F7DE1"/><path d="M20 22h8l-5 8h6l-9 10 2-8h-5z" fill="#FFC400"/>'),
+ suspension:IC('<rect x="18" y="4" width="12" height="6" fill="#F5F7F9"/><rect x="18" y="38" width="12" height="6" fill="#F5F7F9"/><path d="M14 12 L34 16 L14 20 L34 24 L14 28 L34 32 L14 36" fill="none" stroke="#FFC400" stroke-width="4" stroke-linejoin="round"/>'),
+ gearbox:IC('<circle cx="24" cy="24" r="13" fill="#FFC400"/>'+[0,45,90,135,180,225,270,315].map(a=>`<rect x="21" y="5" width="6" height="8" fill="#FFC400" transform="rotate(${a} 24 24)"/>`).join('')+'<circle cx="24" cy="24" r="5" fill="#1E2530"/>'),
  engine:IC('<rect x="9" y="19" width="30" height="19" rx="3" fill="#FFC400"/><rect x="12" y="10" width="6" height="9" fill="#F5F7F9"/><rect x="21" y="10" width="6" height="9" fill="#F5F7F9"/><rect x="30" y="10" width="6" height="9" fill="#F5F7F9"/><rect x="3" y="25" width="6" height="8" fill="#F5F7F9"/><rect x="39" y="25" width="6" height="8" fill="#F5F7F9"/><circle cx="24" cy="28.5" r="5" fill="#1E2530"/>'),
  tires:IC('<circle cx="24" cy="24" r="19" fill="#F5F7F9"/><circle cx="24" cy="24" r="12" fill="#1E2530"/><circle cx="24" cy="24" r="8" fill="#FFC400"/><circle cx="24" cy="24" r="2.5" fill="#1E2530"/>'),
  turbo:IC('<circle cx="24" cy="24" r="19" fill="none" stroke="#F5F7F9" stroke-width="4"/>'+[0,60,120,180,240,300].map(a=>`<path d="M24 24 L20.5 7 L27.5 7Z" fill="#FFC400" transform="rotate(${a} 24 24)"/>`).join('')+'<circle cx="24" cy="24" r="4" fill="#F5F7F9"/>'),
@@ -474,10 +557,15 @@ const CRATE='<svg class="crate3d" viewBox="0 0 200 175" aria-hidden="true"><defs
 function heroHTML(sub,btns){
  const im=(k,c,st)=>`<img class="dc ${c}" src="${IMG[k]}" alt="" draggable="false" ${st?`style="${st}"`:''}>`;
  return `<div class="hero garage tk-${trk()}"><div class="plate"><div class="no">${carNo()}</div><h2>${klass()}${sub?`<small>${sub}</small>`:''}</h2></div><div class="bay"></div>${im('tires_red','d1')}${im('tires_white','d2')}${im('cone_straight','d3')}${im('barrel_blue','d4')}${im('oil','d5')}${im('character_blonde_blue','d6')}${im('character_brown_green','d7')}<div class="carbox">${carSVG(S.eq,{flames:S.up.turbo})}</div>${btns?`<div class="herobtns">${btns}</div>`:''}</div>`}
-const UPG=[['engine','Engine','More power on the straights'],['tires','Tires','Grip in the corners'],['turbo','Turbo','Bigger boost flames'],['aero','Aerodynamics','Cuts drag at speed'],['brakes','Brakes','Brake later, go faster']];
-const COST=[60,120,200,300,450];
+const UPG=[['nitro','Nitro','Extra burst off the start line'],['suspension','Suspension','Smooth over the bumps'],['gearbox','Gearbox','Lightning-fast shifts'],['engine','Engine','More power on the straights'],['tires','Tires','Grip in the corners'],['turbo','Turbo','Bigger boost flames'],['aero','Aerodynamics','Cuts drag at speed'],['brakes','Brakes','Brake later, go faster']];
+const COST=[60,120,200,300,450,600,800,1000,1300,1700],MAXU=10,MAXT=80;
 const total=()=>Object.values(S.up).reduce((a,b)=>a+b,0);
-const klass=()=>{const t=total();return t<3?'Go-kart':t<8?'Street racer':t<14?'Track day car':t<20?'Pro circuit car':t<25?'Formula car':'Hypercar'};
+const klass=()=>{const t=total();return t<3?'Go-kart':t<8?'Street racer':t<14?'Track day car':t<22?'Pro circuit car':t<32?'Formula car':t<45?'Hypercar':t<60?'Le Mans prototype':t<80?'Rocket car':'Legend machine'};
+/* driver rank */
+const RTN=['Rookie','Kart racer','Street racer','Rally driver','Track pro','Circuit star','Grand prix ace','Champion','Legend','Hall of famer'],ROM=['I','II','III','IV','V','VI'];
+const rankName=r=>r>60?'Hall of fame star '+(r-60):RTN[Math.floor((r-1)/6)]+' '+ROM[(r-1)%6];
+const xpNeed=r=>Math.min(2500,150+40*(r-1));
+function rankHTML(){const need=xpNeed(S.rank),p=Math.min(100,Math.round(100*S.xp/need));return `<div class="rankcard"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Driver rank ${S.rank}: <b>${rankName(S.rank)}</b></span><span>${S.xp} / ${need} XP</span></div><div class="rankbar"><i style="width:${p}%"></i></div><div class="note" style="color:#B5C0CF;margin-top:4px">Next rank: ${rankName(S.rank+1)} · prize: ${40+10*(S.rank+1)} credits and a ${(S.rank+1)%5===0?'gold':'race'} crate</div></div>`}
 const carNo=()=>{let h=0;for(const c of S.name)h=(h*31+c.charCodeAt(0))%97;return pad(h+2)};
 
 /* ---------- content: math ---------- */
@@ -548,14 +636,15 @@ function mathQ(L){
    else{const p=ri(2,5),q=ri(2,5)+p,k=ri(2,lerp(4,8));custom={prompt:`${p} : ${q} = ${p*k} : ?`,ans:q*k};hints=[`Find what you multiply ${p} by to get ${p*k}.`,`Multiply ${q} by that same number.`]}}
  }
  if(custom)return{kind:'input',label:'Math',prompt:custom.prompt,answer:String(custom.ans),mode,hints};
- const wp=band>=1&&band<=9&&Math.random()<.3;
+ const wp=band>=1&&band<=9&&Math.random()<.35;
  if(wp){const T={
   '+':`Zippy the race car did ${a} laps on Monday and ${b} laps on Tuesday. How many laps in all?`,
   '−':`The tank had ${a} liters of fuel. The car guzzled ${b}. How many liters are left?`,
   '×':`One pit crew has ${b} mechanics. How many mechanics are on ${a} crews?`,
   '÷':`${a} bolts go into ${b} toolboxes. Each box gets the same number. How many bolts in each box?`};
   const OH={'+':'Putting amounts together? That is adding.','−':'Taking some away? Start with the big amount and subtract.','×':'Equal groups! Think: groups times how many in each group.','÷':'Sharing equally! Think: how many go in each group?'};
-  return{kind:'input',label:'Math',prompt:T[op],answer:String(ans),small:true,mode,hints:[OH[op],hints[1]]}}
+  const WPL=(MORE.WP||{})[op],pr=WPL&&WPL.length&&Math.random()<.85?pick(WPL).replace(/\{a\}/g,a).replace(/\{b\}/g,b):T[op];
+  return{kind:'input',label:'Math',prompt:pr,answer:String(ans),small:true,mode,hints:[OH[op],hints[1]]}}
  return{kind:'input',label:'Math',prompt:`${a} ${op} ${b} = ?`,answer:String(ans),mode,hints}}
 
 /* ---------- content: spelling ---------- */
@@ -565,7 +654,7 @@ const SP=[
  [['machine','Every machine has moving parts.'],['tractor','The tractor pulled a heavy cart.'],['battery','The battery is fully charged.'],['exhaust','Smoke puffed out of the exhaust pipe.'],['steering','The steering wheel turned smoothly.'],['pressure','Check the air pressure in the tires.'],['bicycle','He fixed his bicycle chain.'],['engineer','The engineer designed a faster car.'],['mechanic','The mechanic fixed the brakes.'],['journey','The journey took three hours.'],['weight','Less weight means more speed.'],['strength','Lifting an engine takes strength.'],['practice','We practice every afternoon.'],['challenge','That hill is a big challenge!']],
  [['accelerate','The car can accelerate really fast.'],['vehicle','A bus is a big vehicle.'],['mechanical','There was a mechanical problem.'],['electric','The electric car is almost silent.'],['efficient','A small engine can be efficient.'],['gasoline','The truck runs on gasoline.'],['athlete','The athlete trained every morning.'],['determined','He was determined to finish.'],['equipment','Put the equipment back in the shed.'],['different','Every race track is different.'],['separate','Separate the big bolts from the small ones.'],['necessary','A helmet is necessary for safety.'],['favorite','Racing is my favorite sport.'],['imagine','Imagine building your own car!']],
  [['aerodynamic','An aerodynamic shape slices through the air.'],['transmission','The transmission changes the gears.'],['suspension','The suspension soaks up bumps.'],['horsepower','That engine makes huge horsepower.'],['temperature','Watch the engine temperature.'],['performance','The car’s performance got better.'],['cylinder','Each cylinder holds one piston.'],['championship','They won the championship!'],['competition','The competition was fierce.'],['definitely','He will definitely try again.'],['successful','A successful team works together.'],['environment','Cars affect the environment.'],['engineering','She loves engineering.'],['technology','Technology makes racing safer.']]];
-function spellPool(L){const T=Math.min(5,Math.ceil(L/20)),pos=(L-1)%20,k=Math.round(6+pos*8/19);let pool=SP[T-1].slice(0,k);if(T>1)pool=pool.concat(SP[T-2].slice(0,6));return pool}
+function spellPool(L){const T=Math.min(5,Math.ceil(L/20)),pos=(L-1)%20,arr=SP[T-1],k=Math.min(arr.length,Math.round(20+pos*(arr.length-20)/19));let pool=arr.slice(0,k);if(T>1)pool=pool.concat(SP[T-2].slice(-12));return pool}
 function spellOne(L){const w=pick(spellPool(L));return{kind:'spell',label:'Spelling',word:w[0],sentence:w[1],answer:w[0]}}
 function spellQs(n){const L=S.levels.spell;const pool=spellPool(L);
  let fresh=shuffle(pool.filter(w=>!S.recentSpell.includes(w[0])));if(fresh.length<n)fresh=fresh.concat(shuffle(pool.filter(w=>S.recentSpell.includes(w[0]))));
@@ -579,13 +668,14 @@ const OPP=[['fast','slow'],['hot','cold'],['up','down'],['loud','quiet'],['empty
 const SYN=[['big','large'],['fast','quick'],['begin','start'],['tired','sleepy'],['shout','yell'],['smart','clever'],['repair','fix'],['tiny','small'],['happy','glad'],['build','construct'],['difficult','hard'],['choose','pick'],['finish','complete'],['grab','seize'],['brave','bold'],['strange','odd']];
 const ANA=[['Wheel','car','wing','plane',['plane','boat','bicycle','truck']],['Pencil','write','knife','cut',['cut','eat','draw','hear']],['Hot','cold','day','night',['night','sun','moon','light']],['Foot','shoe','hand','glove',['glove','arm','finger','ring']],['Bird','nest','bee','hive',['hive','flower','honey','wing']],['Teacher','school','doctor','hospital',['hospital','nurse','medicine','patient']],['Fast','slow','loud','quiet',['quiet','noisy','music','sound']],['Chef','kitchen','mechanic','garage',['garage','tools','wrench','engine']],['Brake','stop','gas pedal','go',['go','fuel','engine','wheel']],['Puppy','dog','kitten','cat',['cat','mouse','milk','tail']],['Pilot','plane','captain','ship',['ship','sea','sail','crew']],['Eye','see','ear','hear',['hear','sound','listen','head']]];
 function wordQ(L){
- L=L||S.levels.word;const T=Math.min(5,Math.ceil(L/20));const W=[[3,3,0,0,0],[2,2,3,0,0],[1,1,2,3,0],[1,0,2,3,3],[0,0,2,3,4]][T-1];
- let x=Math.random()*W.reduce((a,b)=>a+b,0),t=0;for(;t<5;t++){if(x<W[t])break;x-=W[t]}t=Math.min(t,4);
+ L=L||S.levels.word;const T=Math.min(5,Math.ceil(L/20));const W=[[3,3,0,0,0,2],[2,2,3,0,0,3],[1,1,2,3,0,3],[1,0,2,3,3,3],[0,0,2,3,4,3]][T-1];
+ let x=Math.random()*W.reduce((a,b)=>a+b,0),t=0;for(;t<6;t++){if(x<W[t])break;x-=W[t]}t=Math.min(t,5);
  const mk=(prompt,sub,ans,wrong)=>({kind:'choice',label:'Word link',prompt,sub,answer:ans,opts:shuffle([ans,...shuffle(wrong).slice(0,3)])});
  if(t===0){const ks=shuffle(Object.keys(CAT));const A=shuffle(CAT[ks[0]]).slice(0,3),B=pick(CAT[ks[1]]);return mk('Odd one out! Which one does not belong?','Three go together. One does not fit.',B,A)}
  if(t===1){const p=pick(PAIRS),rev=Math.random()<.5,a=rev?p[1]:p[0],b=rev?p[0]:p[1];return mk(`Which word goes best with “${a}”?`,'Pick the best match.',b,PAIRS.filter(q=>q!==p).map(q=>rev?q[0]:q[1]).filter(w=>w!==a&&w!==b))}
  if(t===2){const p=pick(OPP),rev=Math.random()<.5,a=rev?p[1]:p[0],b=rev?p[0]:p[1];return mk(`What is the opposite of “${a}”?`,'Opposites are completely different.',b,OPP.filter(q=>q!==p).map(q=>rev?q[0]:q[1]).filter(w=>w!==a&&w!==b))}
  if(t===3){const p=pick(SYN),rev=Math.random()<.5,a=rev?p[1]:p[0],b=rev?p[0]:p[1];return mk(`Which word means the same as “${a}”?`,'Same meaning, different word.',b,SYN.filter(q=>q!==p).map(q=>rev?q[0]:q[1]).filter(w=>w!==a&&w!==b))}
+ if(t===5&&CTX.length){const c=pick(CTX);return mk(c[0].replace('___','______'),'Pick the word that fits in the blank.',c[1],c[2])}
  const p=pick(ANA);return mk(`${p[0]} is to ${p[1]} as ${p[2]} is to…`,'Find the same kind of connection.',p[3],p[4].filter(w=>w!==p[3]))}
 
 /* ---------- content: reading ---------- */
@@ -599,13 +689,29 @@ const RD=[
  [{t:'Wings that push down',x:'Air pushes on everything that moves. Engineers call that push drag. Race cars are low and smooth so the air slides right over them. Here is the weird part: a race car wing works the opposite of a plane wing. A plane wing lifts. A race car wing pushes the car down onto the road. That push is called downforce, and it helps the tires grip in fast turns.',q:[['What do engineers call the push of air?','Drag',['Lift','Grip','Torque']],['How is a race car wing different from a plane wing?','It pushes down instead of lifting up',['It is bigger','It is painted','It folds away']],['What does downforce help the tires do?','Grip in fast turns',['Spin faster','Stay cooler','Last forever']]]},
   {t:'Four steps inside the engine',x:'Most car engines work in four steps. Step one: a piston slides down and sucks in air and fuel. Step two: the piston slides up and squeezes it. Step three: a spark makes it burn, and BOOM, the piston gets pushed down hard. Step four: the piston slides up and pushes out the used gas. Then it starts all over again, thousands of times every minute!',q:[['What does the spark do?','Makes the mixture burn',['Cools the engine','Sucks in air','Cleans the piston']],['What happens in step two?','The piston squeezes the mixture',['The spark fires','Gas is pushed out','Fuel is poured in']],['How often does it repeat?','Thousands of times a minute',['Once an hour','Once a day','Only when parked']]]},
   {t:'A mechanic’s secret',x:'Great mechanics listen before they touch a tool. A rattle, a squeal, or a hum can show where the trouble is. Then they check the simple stuff first, like fluids and loose parts, because most problems are not tricky. Mechanics say patience is a secret weapon. A rushed repair often has to be done twice!',q:[['What do great mechanics do before touching a tool?','Listen',['Paint the car','Call a friend','Take a nap']],['What do they check first?','Simple stuff like fluids and loose parts',['The hardest part','The paint','The radio']],['Why does patience save time?','A rushed repair often has to be redone',['Tools work slower','Cars like patience','Repairs are free']]]}]];
-function readItems(){const L=S.levels.read,tier=L<=34?0:L<=67?1:2;let idx=[0,1,2].filter(i=>!S.seenRead.includes(tier+'-'+i));if(idx.length<2){S.seenRead=S.seenRead.filter(k=>k[0]!==String(tier));idx=[0,1,2]}
+function readItems(){const L=S.levels.read,tier=L<=34?0:L<=67?1:2;const all=RD[tier].map((_,i)=>i);let idx=all.filter(i=>!S.seenRead.includes(tier+'-'+i));if(idx.length<2){S.seenRead=S.seenRead.filter(k=>k[0]!==String(tier));idx=all}
  idx=shuffle(idx).slice(0,2);const items=[];idx.forEach(i=>{S.seenRead.push(tier+'-'+i);const p=RD[tier][i];items.push({kind:'passage',title:p.t,text:p.x});p.q.forEach(q=>items.push({kind:'choice',label:'Reading',prompt:q[0],sub:p.t,answer:q[1],opts:shuffle([q[1],...q[2]]),passageText:p.x}))});return items}
 
 /* ---------- facts & trophies ---------- */
 const POSTERS=(window.PIT_POSTERS||[]);
 function earnPoster(){S.posters=S.posters||[];const left=POSTERS.filter(p=>!S.posters.includes(p.id));if(!left.length)return null;const p=pick(left);S.posters.push(p.id);return p}
 const FACTS=['A pit crew can change all four tires in under three seconds. That is faster than you can say “pit crew”!','Race car brakes get so hot they can glow red.','A car engine has hundreds of moving parts, all working together like a team.','A small gear turning a big gear gives you more pushing power. That is how bike gears work!','Race tires are soft and sticky. They grip like glue, but they wear out fast.','Wings on a race car push it down onto the track. At top speed, that push is stronger than the car’s own weight!','Mechanics listen to engines. A new sound can tell them what is wrong.','Pistons in a car engine go up and down thousands of times every minute.','The very first car engines were built over 130 years ago.','Engineers test car shapes in wind tunnels to see how the air flows over them.','Tire grooves squish water out of the way so cars do not slide on wet roads.','The battery gives the starter motor its first big push to wake up the engine.','Engine oil is like slippery armor. It stops metal parts from grinding.','Race drivers train like athletes. A race can last for hours!','A torque wrench shows exactly how tight a bolt is. Too tight is just as bad as too loose.'];
+/* ---------- merge the extra question bank ---------- */
+const MORE=window.PC_MORE||{};
+(function mergeMore(){
+ const have=new Set(SP.flat().map(w=>w[0]));
+ (MORE.SP||[]).forEach((t,i)=>{if(!SP[i])return;t.forEach(w=>{if(!have.has(w[0])){SP[i].push(w);have.add(w[0])}})});
+ /* mix the new words in with the old ones so new words show up right away (same order every time) */
+ SP.forEach((t,i)=>{const old=t.slice(0,14),nw=t.slice(14),out=[];for(let j=0;j<Math.max(old.length,nw.length);j++){if(nw[j])out.push(nw[j]);if(old[j])out.push(old[j])}SP[i]=out});
+ Object.keys(MORE.CAT||{}).forEach(k=>{if(!CAT[k])CAT[k]=MORE.CAT[k]});
+ const addP=(A,B)=>{const seen=new Set(A.map(p=>p.join('|')));(B||[]).forEach(p=>{if(!seen.has(p.join('|'))){A.push(p);seen.add(p.join('|'))}})};
+ addP(PAIRS,MORE.PAIRS);addP(OPP,MORE.OPP);addP(SYN,MORE.SYN);
+ (MORE.ANA||[]).forEach(a=>ANA.push(a));
+ (MORE.RD||[]).forEach((t,i)=>{if(RD[i])t.forEach(p=>RD[i].push(p))});
+ (MORE.FACTS||[]).forEach(f=>{if(!FACTS.includes(f))FACTS.push(f)});
+})();
+const CTX=MORE.CTX||[];
+const TBON=75;
 const TROPHIES=[
  {id:'first',n:'First lap',d:'Finish your first race',ok:s=>s.log.length>=1},
  {id:'win',n:'Checkered flag',d:'Win a race',ok:s=>s.wins>=1},
@@ -619,7 +725,35 @@ const TROPHIES=[
  {id:'lv25',n:'Rising star',d:'Reach level 25 in any subject',ok:s=>Math.max(...Object.values(s.levels))>=25},
  {id:'lv50',n:'Halfway there',d:'Reach level 50 in any subject',ok:s=>Math.max(...Object.values(s.levels))>=50},
  {id:'lv100',n:'Master driver',d:'Reach level 100 in any subject',ok:s=>Math.max(...Object.values(s.levels))>=100},
- {id:'tuned',n:'Fully tuned',d:'Max out one upgrade',ok:s=>Object.values(s.up).some(v=>v>=5)}];
+ {id:'tuned',n:'Fully tuned',d:'Upgrade one part to level 5',ok:s=>Object.values(s.up).some(v=>v>=5)}];
+(function moreTrophies(){
+ const T=(id,n,d,ok)=>TROPHIES.push({id,n,d,ok});
+ const lv=(s,k)=>(s.levels||{})[k]||0,own=(s,sl)=>s.owned.filter(id=>{const p=partById(id);return p&&p.slot===sl}).length;
+ [[10,'Ten races'],[25,'Racing regular'],[50,'Fifty laps of fame'],[100,'Century racer'],[250,'Road warrior'],[500,'Iron driver']].forEach(([n,t])=>T('r'+n,t,`Finish ${n} races`,s=>s.log.length>=n));
+ [[10,'Ten wins'],[25,'Winning machine'],[50,'Fifty flags'],[100,'Hundred-win hero'],[250,'Unstoppable']].forEach(([n,t])=>T('w'+n,t,`Win ${n} races`,s=>s.wins>=n));
+ [[5,'Clean sweep'],[25,'Flawless'],[100,'Perfection machine']].forEach(([n,t])=>T('p'+n,t,`Get every question right in ${n} races`,s=>(s.perfects||0)>=n));
+ T('combo10','Turbo streak','Get 10 in a row in one race',s=>s.bestCombo>=10);
+ T('combo12','Nitro overload','Get 12 in a row in one race',s=>s.bestCombo>=12);
+ [[5,'Five-day streak'],[7,'Full week'],[10,'Ten-day streak'],[20,'Twenty-day streak'],[30,'Month of fire']].forEach(([n,t])=>T('s'+n,t,`Finish the race card ${n} days in a row`,s=>s.streak>=n));
+ [[5,'Champion x5'],[10,'Champion x10'],[25,'Champion x25'],[50,'Champion x50'],[100,'Champion x100']].forEach(([n,t])=>T('f'+n,t,`Be Daily Champion ${n} times`,s=>s.fulls>=n));
+ [[20,'Parts hunter'],[30,'Garage full'],[45,'Showroom'],[60,'Car museum'],[80,'Mega collector']].forEach(([n,t])=>T('own'+n,t,`Own ${n} car parts`,s=>s.owned.length>=n));
+ T('ownall','Every last bolt','Own every part in the game',s=>s.owned.length>=PARTS.length);
+ [['math','Math'],['read','Reading'],['spell','Spelling'],['word','Word link']].forEach(([k,nm])=>[20,40,60,80].forEach(n=>T(k+n,`${nm} level ${n}`,`Reach level ${n} in ${nm}`,s=>lv(s,k)>=n)));
+ [[10,'Tuner'],[25,'Gearhead'],[40,'Race engineer'],[60,'Chief mechanic'],[80,'Master builder']].forEach(([n,t])=>T('u'+n,t,`Reach ${n} upgrade points`,s=>Object.values(s.up).reduce((a,b)=>a+b,0)>=n));
+ T('umax','Maxed out','Upgrade one part all the way to level 10',s=>Object.values(s.up).some(v=>v>=10));
+ [5,10,20,30,40,50,60].forEach(n=>T('rank'+n,`Rank ${n}`,`Reach driver rank ${n}`,s=>(s.rank||1)>=n));
+ [[25,'Fact finder'],[50,'Walking encyclopedia'],[100,'Professor of motors']].forEach(([n,t])=>T('fact'+n,t,`Unlock ${n} mechanic’s facts`,s=>s.facts.length>=n));
+ [[1000,'Pocket money'],[5000,'Big bank'],[20000,'Credit king'],[50000,'Millionaire mechanic']].forEach(([n,t])=>T('cr'+n,t,`Earn ${n.toLocaleString()} credits in all`,s=>(s.earned||0)>=n));
+ T('gold','Gold standard','Find the Solid gold paint',s=>s.owned.includes('paint_gold'));
+ T('paint10','Paint shop','Own 10 paint jobs',s=>own(s,'paint')>=10);
+ T('trail10','Trail blazer','Own 10 trails',s=>own(s,'trail')>=10);
+ T('track8','World tour','Own 8 race tracks',s=>own(s,'track')>=8);
+ T('horn6','Horn section','Own 6 horns',s=>own(s,'horn')>=6);
+ T('moto','Two wheels','Find a motorbike',s=>s.owned.some(id=>id.startsWith('moto_')));
+ T('lucky','Lucky lap','Get a lucky lap bonus',s=>(s.lucky||0)>=1);
+ T('lucky10','Four-leaf clover','Get 10 lucky lap bonuses',s=>(s.lucky||0)>=10);
+ T('podium50','Podium pro','Finish in the top 3 fifty times',s=>s.log.filter(l=>l.place<=3).length>=50);
+})();
 
 /* ---------- events ---------- */
 let AU=null;
@@ -651,7 +785,7 @@ function buildQs(k){
 const app=$('#app');
 let screen='home',slotTab='car',R=null,tick=null,tpin=false;
 const displayStreak=()=>(S.lastFull===today()||S.lastFull===yday())?S.streak:0;
-function topbar(){return `<header class="top"><button class="brand" data-act="home" aria-label="Go to garage">Pit Crew<span>Race Garage</span></button><div class="chips"><div class="chip"><b>${S.credits}</b>credits</div><div class="chip"><b>${displayStreak()}</b>day streak</div>${CL.on?`<div class="chip sync ${CL.st}" id="sync">${syncText()}</div><button class="ghost" data-act="logout">Log out</button>`:''}<button class="ghost" data-act="mute">${S.sound?'Sound on':'Sound off'}</button></div></header><div class="hazard"></div>`}
+function topbar(){return `<header class="top"><button class="brand" data-act="home" aria-label="Go to garage">Pit Crew<span>Race Garage</span></button><div class="chips"><div class="chip"><b>${S.credits}</b>credits</div><div class="chip"><b>${displayStreak()}</b>day streak</div><div class="chip"><b>Rank ${S.rank||1}</b></div>${CL.on?`<div class="chip sync ${CL.st}" id="sync">${syncText()}</div><button class="ghost" data-act="logout">Log out</button>`:''}<button class="ghost" data-act="mute">${S.sound?'Sound on':'Sound off'}</button></div></header><div class="hazard"></div>`}
 function go(s){clearAuto();clearInterval(tick);screen=s;R=R&&s==='race'?R:null;({welcome,home,custom,upgrades,trophies,facts,teacher,login,tdash,wall})[s]();window.scrollTo(0,0)}
 
 /* ---------- screens ---------- */
@@ -665,21 +799,21 @@ function home(){
  app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:14px">${S.name?S.name+'’s garage':'Garage'}</h1>
  ${S.crates.length?`<div class="banner"><b>${S.crates.length} crate${S.crates.length>1?'s':''} waiting</b><button class="btn sm alt" data-act="crates">Open crate</button></div>`:''}
  ${lock&&dc>0?`<div class="banner"><div><b>Next up: ${EV[nextK].title}</b> <span class="note" id="autotxt" style="color:#1E2530"></span></div><button class="btn sm" data-act="race" data-k="${nextK}">Start now</button></div>`:''}
- <div class="grid2"><section>${heroHTML(`Upgrade points ${total()} of 25 · ${S.owned.length} of ${PARTS.length} parts found`,lock?`<span class="note" style="color:#B5C0CF">Customize and upgrades unlock when today’s race card is done.</span>`:`<button class="btn sm" data-act="go" data-s="custom">Customize car</button><button class="btn sm alt" data-act="go" data-s="upgrades">Upgrades</button>`)}
- <div class="nav"><button class="btn sm alt" data-act="go" data-s="trophies">Trophy case</button>${POSTERS.length?`<button class="btn sm alt" data-act="go" data-s="wall">Poster wall (${(S.posters||[]).length}/${POSTERS.length})</button>`:''}<button class="btn sm alt" data-act="go" data-s="facts">Mechanic’s facts</button><button class="btn sm alt" data-act="go" data-s="teacher">Teacher corner</button></div></section>
- <section><h2 class="sec-h">Today’s race card <span class="note" style="font-family:var(--body);font-size:17px;font-weight:400">${dc} of 5 done</span></h2><ol class="stages">${rows}</ol><p class="note">Win all five stages to be Daily Champion: +100 credits and a gold crate. Every race wins a crate!</p></section></div></main>`;if(lock&&dc>0)startAuto(15)}
+ <div class="grid2"><section>${rankHTML()}${heroHTML(`Upgrade points ${total()} of ${MAXT} · ${S.owned.length} of ${PARTS.length} parts found`,lock?`<span class="note" style="color:#B5C0CF">Customize and upgrades unlock when today’s race card is done.</span>`:`<button class="btn sm" data-act="go" data-s="custom">Customize car</button><button class="btn sm alt" data-act="go" data-s="upgrades">Upgrades</button>`)}
+ <div class="nav"><button class="btn sm alt" data-act="go" data-s="trophies">Trophy case (${Object.keys(S.trophies).length}/${TROPHIES.length})</button>${POSTERS.length?`<button class="btn sm alt" data-act="go" data-s="wall">Poster wall (${(S.posters||[]).length}/${POSTERS.length})</button>`:''}<button class="btn sm alt" data-act="go" data-s="facts">Mechanic’s facts</button><button class="btn sm alt" data-act="go" data-s="teacher">Teacher corner</button></div></section>
+ <section><h2 class="sec-h">Today’s race card <span class="note" style="font-family:var(--body);font-size:17px;font-weight:400">${dc} of 5 done</span></h2><ol class="stages">${rows}</ol><p class="note">Win all five stages to be Daily Champion: +150 credits and a gold crate. Every race wins a crate and XP. Trophies pay ${TBON} credits each!</p></section></div></main>`;if(lock&&dc>0)startAuto(15)}
 function custom(){
  const tabs=SLOTS.map(([k,n])=>`<button class="tab ${slotTab===k?'on':''}" data-act="slot" data-s="${k}">${n}</button>`).join('');
  const parts=PARTS.filter(p=>p.slot===slotTab).map(p=>{const own=S.owned.includes(p.id),on=S.eq[slotTab]===p.id;
-  const pv=p.slot==='car'?`<img class="pimg ${own?'':'dim'}" src="${IMG[p.img]}" alt="" draggable="false">`:p.slot==='trail'?`<div class="ppv ${own?'':'dim'}">${carSVG({car:S.eq.car,trail:p.id})}</div>`:`<div class="ppv tile tk-${p.id.slice(6)} ${own?'':'dim'}"></div>`;
+  const pv=p.slot==='car'?`<img class="pimg ${own?'':'dim'}" src="${IMG[p.img]}" alt="" draggable="false">`:p.slot==='trail'?`<div class="ppv ${own?'':'dim'}">${carSVG({car:S.eq.car,trail:p.id,paint:S.eq.paint})}</div>`:p.slot==='paint'?`<div class="ppv ${own?'':'dim'}">${carSVG({car:S.eq.car,paint:p.id})}</div>`:p.slot==='horn'?`<div class="ppv horn ${own?'':'dim'}">${own?'Tap to play':'?'}</div>`:`<div class="ppv tile tk-${p.id.slice(6)} ${own?'':'dim'}"></div>`;
   return own?`<button class="part ${on?'on':''}" style="border-bottom-color:${RC[p.r]}" data-act="equip" data-id="${p.id}">${pv}<b>${p.name}</b><small>${RN[p.r]}${on?' · using':''}</small></button>`:`<div class="part lock" style="border-bottom-color:${RC[p.r]}">${pv}<b>Locked</b><small>${RN[p.r]} · find it in a crate</small></div>`}).join('');
  app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:12px">Customize car</h1><div class="grid2">${heroHTML('','')}<div><div class="tabs">${tabs}</div><div class="parts">${parts}</div></div></div><div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
 function upgrades(){
- const rows=UPG.map(([k,n,d])=>{const L=S.up[k],c=COST[L];return `<div class="card up"><div class="upl"><div class="uic">${ICON[k]}</div><div><h3>${n}</h3><div class="note">${d}</div><div class="bar">${[0,1,2,3,4].map(i=>`<i class="${i<L?'f':''}"></i>`).join('')}</div></div></div>${L>=5?'<span class="badge">Maxed</span>':`<button class="btn sm" data-act="buy" data-k="${k}" ${S.credits<c?'disabled':''}>${c} credits</button>`}</div>`}).join('');
- app.innerHTML=`${topbar()}<main style="max-width:760px"><h1 style="font-size:46px;margin-bottom:6px">Upgrades</h1><p class="note">Spend credits to tune the car. You are a ${klass().toLowerCase()} now (${total()} of 25).</p>${rows}<div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
+ const rows='<div class="upgrid">'+UPG.map(([k,n,d])=>{const L=S.up[k]||0,c=COST[L];return `<div class="card up"><div class="upl"><div class="uic">${ICON[k]}</div><div><h3>${n} <span class="note">Lv ${L}</span></h3><div class="note">${d}</div><div class="pips">${Array.from({length:MAXU},(_,i)=>`<i class="${i<L?'f':''}"></i>`).join('')}</div></div></div>${L>=MAXU?'<span class="badge">Maxed</span>':`<button class="btn sm" data-act="buy" data-k="${k}" ${S.credits<c?'disabled':''}>${c} credits</button>`}</div>`}).join('')+'</div>';
+ app.innerHTML=`${topbar()}<main style="max-width:1100px"><h1 style="font-size:46px;margin-bottom:6px">Upgrades</h1><p class="note">Spend credits to tune the car. You are a ${klass().toLowerCase()} now (${total()} of ${MAXT}). Every upgrade point also adds 2 bonus credits to every race!</p>${rows}<div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
 function trophies(){
  const rows=TROPHIES.map(t=>{const g=S.trophies[t.id];return `<div class="card trophy ${g?'':'lock'}"><div class="ic">${g?CUP:LOCK}</div><div><h3 style="font-size:26px">${t.n}</h3><div class="note">${t.d}${g?' · '+g:''}</div></div></div>`}).join('');
- app.innerHTML=`${topbar()}<main style="max-width:760px"><h1 style="font-size:46px;margin-bottom:12px">Trophy case</h1>${rows}<div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
+ app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:4px">Trophy case</h1><p class="note" style="margin-bottom:10px">${Object.keys(S.trophies).length} of ${TROPHIES.length} trophies won. Each new trophy pays ${TBON} credits.</p><div class="tgrid">${rows}</div><div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
 function wall(){const own=S.posters||[];
  const cells=POSTERS.map(p=>own.includes(p.id)?`<button class="pcell" data-act="poster" data-id="${p.id}"><img src="${esc(p.file)}" alt="${esc(p.title)}" loading="lazy" draggable="false"><b>${esc(p.title)}</b></button>`:`<div class="pcell lock"><div class="pq">?</div><b>Locked</b><small>Win your first race, then finish all five stages in a day</small></div>`).join('');
  app.innerHTML=`${topbar()}<main><h1 style="font-size:46px;margin-bottom:6px">Poster wall</h1><p class="note">${own.length} of ${POSTERS.length} posters unlocked.</p><div class="pgrid">${cells||'<p class="note">Posters are coming soon.</p>'}</div><div class="nav"><button class="btn sm alt" data-act="home">Back to garage</button></div></main>`}
@@ -747,7 +881,7 @@ function startRace(k){clearAuto();
  <section class="lanes tk-${trk()}" id="lanes">${sceneryHTML('top')}${barHTML()}${[{name:S.name||'You',me:1,eq:S.eq,num:carNo(),fl:S.up.turbo},...rivals.map(r=>({name:r.name,eq:r.eq,num:r.num,fl:0}))].map((r,i)=>`<div class="lane ${r.me?'me':''} ${i%2?'alt':''}"><div class="lname">${r.name}</div><i class="skid"></i><div class="car" id="car${i}">${carSVG(r.eq,{num:r.num,flames:r.fl,mini:1})}</div><div class="finish"></div></div>`).join('')}${barHTML()}${sceneryHTML('bot')}</section>
  <section class="qwrap"><div class="qcard" id="q"><div class="cd" id="cd">3</div></div></section></main>`;
  if(k==='place'){const l=$('#lanes');if(l)l.remove()}
- let n=3;snd.beep();const t=setInterval(()=>{if(!R||R.k!==k||screen!=='race'){clearInterval(t);return}n--;if(n>0){$('#cd').textContent=n;snd.beep()}else{clearInterval(t);$('#cd').textContent='Go!';snd.go();{const ln=$('#lanes');if(ln)ln.classList.add('racing')}R.live=true;setTimeout(()=>{if(R&&R.k===k)nextItem()},500);tick=setInterval(update,90)}},800)}
+ let n=3;snd.beep();const t=setInterval(()=>{if(!R||R.k!==k||screen!=='race'){clearInterval(t);return}n--;if(n>0){$('#cd').textContent=n;snd.beep()}else{clearInterval(t);$('#cd').textContent='Go!';snd.go();setTimeout(()=>playHorn(),350);{const ln=$('#lanes');if(ln)ln.classList.add('racing')}R.live=true;setTimeout(()=>{if(R&&R.k===k)nextItem()},500);tick=setInterval(update,90)}},800)}
 const elapsed=()=>R.accum+(R.qs0?(Date.now()-R.qs0)/1000:0);
 function update(){
  if(!R||!R.live)return;
@@ -818,19 +952,26 @@ function finishRace(){
   if(acc>=.8){st+=(acc>=1?2:1);if(st>=2){n=Math.min(100,o+1);st=0}}else{st=0;if(acc<.5)n=Math.max(1,o-1)}
   S.lstreak[k]=st;S.levels[k]=n;
   if(n!==o){lvNote=`${LV[k]} ${n>o?'level up':'level adjusted'}: ${n}`;lvUp=n>o;S.lvlog=(S.lvlog||[]).concat([{date:today(),k,from:o,to:n}]).slice(-300)}}
- const lines=[['Correct answers ('+R.correct+')',R.correct*8],['Best streak ('+R.bestCombo+')',R.bestCombo*3],['Finished '+ord(place),[50,30,15,5][place-1]]];
- if(lvUp)lines.push(['Level up bonus',25]);if(isPB)lines.push(['New personal best pace',25]);if(firstEver)lines.push(['First race bonus',10]);
+ const perfect=R.correct===N;
+ const lines=[['Correct answers ('+R.correct+')',R.correct*10],['Best streak ('+R.bestCombo+')',R.bestCombo*5],['Finished '+ord(place),[80,50,30,15][place-1]]];
+ if(perfect)lines.push(['Perfect race bonus',40]);if(total()>0)lines.push(['Car tuning bonus ('+total()+' points)',total()*2]);
+ if(lvUp)lines.push(['Level up bonus',40]);if(isPB)lines.push(['New personal best pace',40]);if(firstEver)lines.push(['First race bonus',10]);
+ const lucky=Math.random()<.12;if(lucky){lines.push(['Lucky lap! Mystery bonus',rnd(40,150)]);S.crates.push(1);S.lucky=(S.lucky||0)+1}
  let dailyNow=false;
  S.daily.done[k]={place,correct:R.correct,total:N};
- if(ORD.every(x=>S.daily.done[x])&&S.lastFull!==today()){dailyNow=true;lines.push(['Daily champion bonus',100]);S.streak=S.lastFull===yday()?S.streak+1:1;S.lastFull=today();S.fulls++;S.crates.push(4)}
- const earned=lines.reduce((a,l)=>a+l[1],0);S.credits+=earned;S.crates.push(place-1);
+ if(ORD.every(x=>S.daily.done[x])&&S.lastFull!==today()){dailyNow=true;lines.push(['Daily champion bonus',150]);S.streak=S.lastFull===yday()?S.streak+1:1;S.lastFull=today();S.fulls++;S.crates.push(4)}
+ S.crates.push(place-1);if(perfect)S.perfects=(S.perfects||0)+1;
  const firstWinNow=place===1&&S.wins===0;const poster=(firstWinNow||dailyNow)?earnPoster():null;if(place===1)S.wins++;if(isPB)S.pbs++;S.bestCombo=Math.max(S.bestCombo,R.bestCombo);
  let fi=FACTS.map((_,i)=>i).filter(i=>!S.facts.includes(i));const fact=fi.length?pick(fi):rnd(0,FACTS.length-1);if(!S.facts.includes(fact))S.facts.push(fact);
  S.log.push({date:today(),k,level:lvUsed,correct:R.correct,total:N,secs:Math.round(eff),place,hints:R.hints||0});
  if(S.log.length>1500)S.log=S.log.slice(-1500);
- const newT=[];TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today();newT.push(t.n)}});
+ const xpGain=R.correct*10+[40,25,15,5][place-1]+(perfect?30:0)+(dailyNow?100:0);S.xp=(S.xp||0)+xpGain;S.rank=S.rank||1;const rankUps=[];
+ while(S.xp>=xpNeed(S.rank)){S.xp-=xpNeed(S.rank);S.rank++;rankUps.push(S.rank);lines.push(['Rank up prize: '+rankName(S.rank),40+10*S.rank]);S.crates.push(S.rank%5===0?4:0)}
+ const newT=[];TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today();newT.push(t.n);lines.push(['Trophy: '+t.n,TBON])}});
+ const earned=lines.reduce((a,l)=>a+l[1],0);S.credits+=earned;S.earned=(S.earned||0)+earned;
+ TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today();newT.push(t.n);S.credits+=TBON;S.earned+=TBON}});
  save();
- const res={k,field,place,eff,N,correct:R.correct,combo:R.bestCombo,lines,earned,lvNote,dailyNow,newT,fact,isPB,wrong:R.wrong,poster};
+ const res={k,field,place,eff,N,correct:R.correct,combo:R.bestCombo,lines,earned,lvNote,dailyNow,newT,fact,isPB,wrong:R.wrong,poster,xpGain,rankUps,lucky};
  const lanes=$('#lanes');if(lanes)lanes.classList.remove('racing');
  const q=$('#q');q.innerHTML=`<div class="cd" style="font-size:90px">Finish!</div>`;
  if(place<=3)snd.win();else snd.lose();
@@ -844,23 +985,23 @@ function showResults(r){
  const med=['#E8C14A','#C5CCD6','#C98B5A'],hts=[132,100,74],top3=r.field.slice(0,3);
  const podium=`<div class="podium">${[1,0,2].filter(i=>top3[i]).map(i=>{const f=top3[i];return `<div class="pcol ${f.me?'me':''}"><div class="pcar">${carSVG(f.eq,{num:f.num,flames:f.fl,mini:1})}</div><div class="pname">${f.name}${f.me?' <span class="you">You</span>':''}</div><div class="pblock" style="height:${hts[i]}px;background:linear-gradient(${shade(med[i],.3)},${med[i]} 45%,${shade(med[i],-.25)})"><b>${i+1}</b></div></div>`}).join('')}</div>`;
  const nextK=ORD.find(x=>!S.daily.done[x]);
- const lines=r.lines.map(l=>`<div class="line"><span>${l[0]}</span><b>+${l[1]}</b></div>`).join('');
+ const lines=r.lines.map(l=>`<div class="line${/^(Rank|Trophy|Lucky|Perfect|Daily)/.test(l[0])?' gold':''}"><span>${l[0]}</span><b>+${l[1]}</b></div>`).join('');
  app.innerHTML=`${topbar()}<main><div class="grid2"><section><h1 class="big pop">${head}</h1><p style="font-size:22px;margin:4px 0 18px">${sub}</p>${podium}<ol class="board">${board}</ol>
  <p class="note" style="margin-top:12px">${r.correct} of ${r.N} correct · Best streak ${r.combo} · Time ${r.eff.toFixed(1)}s including ${(r.N-r.correct)*3}s of penalties${r.isPB?' · <b>New personal best!</b>':''}</p>
  ${r.wrong.length?`<p class="note">Words and answers to remember: <b>${[...new Set(r.wrong)].join(', ')}</b></p>`:''}</section>
  <section class="card rewards" style="padding:18px"><h2 class="sec-h" style="margin-bottom:6px">Rewards</h2>${lines}<div class="line" style="border:0"><span>Total credits</span><span class="tot" id="tot">+0</span></div>
- ${r.lvNote?`<span class="pill y">${r.lvNote}</span>`:''}${r.dailyNow?'<span class="pill y">Daily champion! Gold crate added</span>':''}${r.newT.map(t=>`<span class="pill y">Trophy: ${t}</span>`).join('')}
+ <span class="pill">+${r.xpGain} XP</span>${r.rankUps.map(n=>`<span class="pill y">Rank up! ${rankName(n)}</span>`).join('')}${r.lucky?'<span class="pill y">Lucky lap! Bonus crate</span>':''}${r.lvNote?`<span class="pill y">${r.lvNote}</span>`:''}${r.dailyNow?'<span class="pill y">Daily champion! Gold crate added</span>':''}
  <div class="fact"><b>Mechanic’s fact unlocked</b>${FACTS[r.fact]}</div>${r.poster?`<div class="posterwin"><img src="${esc(r.poster.file)}" alt=""><div><b>New poster unlocked!</b><br>${esc(r.poster.title)}<br><button class="btn sm" data-act="poster" data-id="${r.poster.id}">See it</button></div></div>`:''}
  <div class="row" style="margin-top:16px"><button class="btn" data-act="crates">Open your crate</button></div>
  <div class="row" id="autobox">${nextK?`<button class="btn sm" data-act="race" data-k="${nextK}">Start now: ${EV[nextK].title}</button><span class="note" id="autotxt"></span>`:'<span class="note">All five stages done today. Great work!</span>'}${(!nextK||!S.guided)?'<button class="btn sm alt" data-act="home">Back to garage</button>':''}</div></section></div></main>`;
  let c=0;const step=Math.max(1,Math.round(r.earned/40)),t=setInterval(()=>{c=Math.min(r.earned,c+step);const e=$('#tot');if(e)e.textContent='+'+c;if(c>=r.earned)clearInterval(t)},35);
- if(r.place<=3)confetti(r.place===1?200:110);if(nextK&&S.guided)startAuto(40)}
+ if(r.place<=3||r.rankUps.length)confetti(r.place===1||r.rankUps.length?220:110);if(nextK&&S.guided)startAuto(40)}
 
 /* ---------- crates ---------- */
 const WT=[[40,35,20,5],[55,32,11,2],[65,28,6,1],[78,19,3,0],[0,0,70,30]];
 function roll(q){const w=WT[q];let x=Math.random()*100,r=0,a=0;for(r=0;r<4;r++){a+=w[r];if(x<a)break}r=Math.min(r,3);
  for(let d=0;d<4;d++)for(const rr of [r-d,r+d]){if(rr<0||rr>3)continue;const pool=PARTS.filter(p=>p.r===rr&&!S.owned.includes(p.id));if(pool.length)return{part:pick(pool)}}
- return{dup:[20,40,80,150][r],r}}
+ return{dup:[40,80,160,300][r],r}}
 function openCrates(){
  if(!S.crates.length){closeCrates();return}
  const q=S.crates[0];const gold=q===4;
@@ -869,8 +1010,8 @@ function closeCrates(){$('#modal').innerHTML='';const b=document.querySelector('
 function revealCrate(){
  const q=S.crates.shift();const r=roll(q);snd.open();let inner;
  if(r.part){S.owned.push(r.part.id);const p=r.part,tmp={...S.eq,[p.slot]:p.id};
-  inner=`<div class="reveal pop"><span class="rar" style="background:${RC[p.r]}">${RN[p.r]}</span><h2>${p.name}</h2><p class="note">${{car:'A new car for your garage!',trail:'A new trail for your car!',track:'A new race track!'}[p.slot]}</p><div class="stagebox" style="--rc:${RC[p.r]}"><div class="rays"></div>${previewHTML(tmp,S.up.turbo)}</div><div class="row" style="justify-content:center"><button class="btn" data-act="equipnew" data-id="${p.id}">Use it now</button><button class="btn sm alt" data-act="cratenext">Keep it in the garage</button></div></div>`;
-  if(p.r>=2)confetti(150);else confetti(50)}
+  inner=`<div class="reveal pop"><span class="rar" style="background:${RC[p.r]}">${RN[p.r]}</span><h2>${p.name}</h2><p class="note">${{car:'A new car for your garage!',trail:'A new trail for your car!',track:'A new race track!',paint:'A new paint job!',horn:'A new horn! Listen!'}[p.slot]}</p><div class="stagebox" style="--rc:${RC[p.r]}"><div class="rays"></div>${previewHTML(tmp,S.up.turbo)}</div><div class="row" style="justify-content:center"><button class="btn" data-act="equipnew" data-id="${p.id}">Use it now</button><button class="btn sm alt" data-act="cratenext">Keep it in the garage</button></div></div>`;
+  if(p.slot==='horn')setTimeout(()=>playHorn(p.id),500);if(p.r>=2)confetti(150);else confetti(50)}
  else{S.credits+=r.dup;inner=`<div class="reveal pop"><span class="rar" style="background:${RC[r.r]}">${RN[r.r]}</span><h2>Bonus credits</h2><p>You already own every ${RN[r.r].toLowerCase()} part, so this crate paid out <b>${r.dup} credits</b>.</p><button class="btn" data-act="cratenext">Nice</button></div>`}
  save();$('#modal').innerHTML=`<div class="modal"><div class="mbox">${inner}</div></div>`}
 
@@ -895,8 +1036,8 @@ const ACT={
  mute(){S.sound=!S.sound;save();document.querySelectorAll('[data-act=mute]').forEach(b=>b.textContent=S.sound?'Sound on':'Sound off')},
  race(d){ac();$('#modal').innerHTML='';startRace(d.k)},
  slot(d){slotTab=d.s;custom()},
- equip(d){S.eq[partById(d.id).slot]=d.id;save();custom()},
- buy(d){const L=S.up[d.k],c=COST[L];if(L>=5||S.credits<c)return;S.credits-=c;S.up[d.k]++;const n=[];TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today()}});save();snd.buy();confetti(40);upgrades()},
+ equip(d){const p=partById(d.id);S.eq[p.slot]=d.id;if(p.slot==='horn'){ac();playHorn(d.id)}save();custom()},
+ buy(d){const L=S.up[d.k]||0,c=COST[L];if(L>=MAXU||S.credits<c)return;S.credits-=c;S.up[d.k]=L+1;TROPHIES.forEach(t=>{if(!S.trophies[t.id]&&t.ok(S)){S.trophies[t.id]=today();S.credits+=TBON;S.earned=(S.earned||0)+TBON;alert('Trophy unlocked: '+t.n+'  (+'+TBON+' credits)')}});save();snd.buy();confetti(40);upgrades()},
  crates(){ac();openCrates()},
  crateopen(){revealCrate()},
  cratenext(){if(S.crates.length)openCrates();else closeCrates()},
@@ -906,7 +1047,7 @@ const ACT={
  pick(d){pickOpt(+d.i)},
  say(){if(R&&R.cur)say(R.cur)},
  mhint(){const it=R&&R.cur;if(!it||!it.hints||R.lock)return;it.hn=it.hn||0;if(it.hn>=it.hints.length)return;const box=$('#hintbox'),btn=$('#hb');it.hn++;R.hints=(R.hints||0)+1;box.hidden=false;box.innerHTML=it.hints.slice(0,it.hn).map((h,i)=>`<b>Hint ${i+1}:</b> ${h}`).join('<br>');if(btn){if(it.hn>=it.hints.length){btn.disabled=true;btn.textContent='No more hints'}else btn.textContent='Another hint'}const a=$('#ans');if(a)a.focus()},
- listen(){if(!R||!R.cur)return;const it=R.cur;let t;if(it.kind==='passage')t=it.title+'. '+it.text;else if(it.kind==='choice')t=it.prompt+' '+it.opts.map((o,i)=>'Number '+(i+1)+'. '+o+'.').join(' ');else t=it.prompt.replace('−',' minus ').replace('×',' times ').replace('÷',' divided by ').replace('=',' equals ');speakText(t)},
+ listen(){if(!R||!R.cur)return;const it=R.cur;let t;if(it.kind==='passage')t=it.title+'. '+it.text;else if(it.kind==='choice')t=it.prompt.replace(/_+/g,' blank ')+' '+it.opts.map((o,i)=>'Number '+(i+1)+'. '+o+'.').join(' ');else t=it.prompt.replace('−',' minus ').replace('×',' times ').replace('÷',' divided by ').replace('=',' equals ');speakText(t)},
  peek(){const e=$('#peek');if(e)e.hidden=!e.hidden},
  hint(){const i=$('#ans');if(R&&R.cur){const f=$('#fb');f.className='fb';f.textContent='Starts with “'+R.cur.word[0]+'”';i.focus()}},
  pin(){const v=$('#pin').value;if(v===S.pin){tpin=true;teacher()}else{$('#pe').textContent='That PIN is not right.'}},
