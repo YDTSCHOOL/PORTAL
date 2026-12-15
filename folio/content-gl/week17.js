@@ -184,7 +184,7 @@ FL(68, {
     ["lowest", "the most low", "Low tide is when water is lowest."],
     ["pulls", "draws toward itself", "The moon pulls on the oceans."],
     ["smaller", "less big", "Sometimes the tides are smaller."],
-    ["mud", "wet, soft earth", "Boats sit on the mud at low tide."],
+    ["muddy", "covered with wet, soft earth", "Boats sit on the muddy bottom at low tide."],
     ["snails", "small animals with spiral shells", "Snails live in tide pools."]
   ],
   gt: "Comma splices",
