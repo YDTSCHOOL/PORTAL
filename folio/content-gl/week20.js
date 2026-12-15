@@ -22,7 +22,7 @@ FL(77, {
   s: [
     ["noisy", "making lots of noise", "People thought cars were noisy toys."],
     ["doctor", "a person who treats sick people", "Jackson was a doctor."],
-    ["rented", "paid to use something for a while", "He did not want a rented car; he bought a used one."],
+    ["popping", "bursting with a sharp sound", "The tires kept popping on the rocky roads."],
     ["mechanic", "a person who fixes engines", "He hired a mechanic."],
     ["tires", "rubber rings around wheels", "The tires kept popping."],
     ["directions", "instructions on how to get somewhere", "A woman gave them wrong directions."],
