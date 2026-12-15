@@ -1,4 +1,6 @@
--- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.6, Dec 2026).
+-- PRINCIPAL DASHBOARD + PORTAL: add and remove students in every program (version 1.7, Dec 2026).
+-- 1.7: Folio matches only /folio/ (not /folio5/). Folio 5 is a plain portal link with its own sign-in;
+--      add Folio 5 students on folio5/teacher.html.
 -- 1.1: the portal's Teacher page uses these too, and a new code changes it in every program.
 -- 1.6: unticking a program pauses it (no access, saved work kept); Folio, Investor Academy, Math Studio check ticks too.
 -- 1.5: The Workshop is retired; Lock & Launch is the program (it uses the Workshop's sign-in and saved work).
@@ -40,7 +42,7 @@ language sql immutable as $$
     ('passage-west',     'Passage West',     'portal',   'kirsten_',      '%passage-west%',      'passage west%'),
     ('winter',           'Winter',           'portal',   'winter_',       '%winter%',            'winter%'),
     ('schoolhouse',      'Schoolhouse Days', 'portal',   'schoolhouse_',  '%schoolhouse%',       'schoolhouse%'),
-    ('folio',            'Folio',            'ela',      'ela_',          '%/folio%',            'folio%'),
+    ('folio',            'Folio',            'ela',      'ela_',          '%/folio/%',           'folio'),
     ('investor-academy', 'Investor Academy', 'ia2',      'ia2_',          '%investor-academy%',  'investor%'),
     ('math-studio',      'Math Studio',      'ms',       'ms_',           '%math-studio%',       'math studio%'),
     ('hub',              'Learning Hub',     'external', null,            '%/hub/%',             '%learning hub%'),

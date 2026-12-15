@@ -1,8 +1,8 @@
--- PRINCIPAL DASHBOARD: setup for the SCHOOL Supabase project (version 1.1: Lock & Launch saves under "workshop", so that activity is labeled Lock & Launch).
+-- PRINCIPAL DASHBOARD: setup for the SCHOOL Supabase project (version 1.2: Folio 5 added; 1.1: Lock & Launch saves under "workshop", so that activity is labeled Lock & Launch).
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds read-only functions that start with dash_. They read every program's saved data; they change nothing.
 -- Only the portal's teacher password opens it.
--- Run investor-academy/dashboard-log.sql first (it creates ia2_log).
+-- Run investor-academy/dashboard-log.sql first (it creates ia2_log), and folio5/setup.sql (it creates the f5_ tables).
 
 set search_path = public, extensions;
 
@@ -45,8 +45,15 @@ language sql stable security definer set search_path = public, extensions as $$
   union all
   select 'Folio', st.display_name, x.last_seen_at, null from ela_sessions x join ela_students st on st.id = x.student_id where x.last_seen_at >= p_since
   union all
+  select 'Folio 5', st.display_name, x.signed_in_at, 'signed in' from f5_sessions x join f5_students st on st.id = x.student_id where x.signed_in_at >= p_since
+  union all
+  select 'Folio 5', st.display_name, x.last_seen_at, null from f5_sessions x join f5_students st on st.id = x.student_id where x.last_seen_at >= p_since
+  union all
   select 'Folio', st.display_name, r.completed_at, 'finished lesson ' || r.lesson_num || coalesce(' (score ' || r.score || ')', '')
   from ela_results r join ela_students st on st.id = r.student_id where r.completed_at >= p_since
+  union all
+  select 'Folio 5', st.display_name, r.completed_at, 'finished lesson ' || r.lesson_num || coalesce(' (score ' || r.score || ')', '')
+  from f5_results r join f5_students st on st.id = r.student_id where r.completed_at >= p_since
   union all
   select 'Investor Academy', coalesce(i.display_name, i.username), g.at, g.what from ia2_log g join ia2_students i on i.username = g.username where g.at >= p_since
   union all
@@ -106,6 +113,8 @@ language sql stable security definer set search_path = public, extensions as $$
   from sp.progress p left join sp.students s on s.id = p.student_id
   union all
   select 'Folio', display_name, 'Lesson ' || current_lesson || ' of 120 · ' || coalesce(total_score,0) || ' points', null from ela_students
+  union all
+  select 'Folio 5', display_name, 'Lesson ' || current_lesson || ' of 96 · ' || coalesce(total_score,0) || ' points', null from f5_students
   union all
   select 'Investor Academy', coalesce(display_name, username),
     concat_ws(' · ', _dash_num(data->'xp')::int || ' XP', 'portfolio $' || to_char(_dash_num(data->'lastValue'), 'FM999,999,990')), updated_at from ia2_students
