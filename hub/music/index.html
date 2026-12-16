@@ -476,7 +476,7 @@ function decodeInst(id,cb){
     Eng.extPend[id]=[cb];
     fetch(new URL("samples/"+id+".json",document.baseURI).href).then(function(r){if(!r.ok)throw new Error("missing");return r.json()}).then(function(d){Eng.meta[id]=d.meta;Eng.ext=Eng.ext||{};Eng.ext[id]=d.s;decodeFrom(id,d.s)}).catch(function(){
       var q=Eng.extPend[id];delete Eng.extPend[id];Eng.buf[id]=Eng.buf[id]||{};Eng.buf[id].__done=true;Eng.packFail=Eng.packFail||{};
-      if(!Eng.packFail[id]){Eng.packFail[id]=1;if(typeof toast==="function")toast("That sound needs the internet the first time you use it.")}
+      if(!Eng.packFail[id]){Eng.packFail[id]=1;if(typeof toast==="function")toast("That sound file is missing from the website. Tell your teacher.")}
       setTimeout(function(){var b=Eng.buf[id];if(b&&Object.keys(b).length<=1)delete Eng.buf[id];if(Eng.packFail)delete Eng.packFail[id]},20000);
       (q||[]).forEach(function(f){try{if(f)f()}catch(e){}});
     });
@@ -4256,7 +4256,7 @@ function decodeInst(id,cb){
     Eng.extPend[id]=[cb];
     fetch(new URL("samples/"+id+".json",document.baseURI).href).then(function(r){if(!r.ok)throw new Error("missing");return r.json()}).then(function(d){Eng.meta[id]=d.meta;Eng.ext=Eng.ext||{};Eng.ext[id]=d.s;decodeFrom(id,d.s)}).catch(function(){
       var q=Eng.extPend[id];delete Eng.extPend[id];Eng.buf[id]=Eng.buf[id]||{};Eng.buf[id].__done=true;Eng.packFail=Eng.packFail||{};
-      if(!Eng.packFail[id]){Eng.packFail[id]=1;toast("That sound needs the internet the first time you use it.")}
+      if(!Eng.packFail[id]){Eng.packFail[id]=1;toast("That sound file is missing from the website. Tell your teacher.")}
       setTimeout(function(){var b=Eng.buf[id];if(b&&Object.keys(b).length<=1)delete Eng.buf[id];if(Eng.packFail)delete Eng.packFail[id]},20000);
       (q||[]).forEach(function(f){try{if(f)f()}catch(e){}});
     });
@@ -6781,6 +6781,7 @@ A("v15_renstyle",function(){var m=/^my:(\d+)$/.exec(WSV.styleKey||""),my=myStyle
  var hm=HELP.filter(function(x){return x.id==="mix"})[0];if(hm)hm.b.push("To rename a saved piece, open My pieces and press Rename. To rename a Studio song, open My songs in the Studio and press Rename.")})();
 
 
+try{window.__nlSampleFiles=INST_LIST.filter(function(x){return x.s==="pack"||x.s==="ext"}).map(function(x){return "samples/"+x.id+".json"})}catch(e){}
 Eng.vol=(saved.set&&saved.set.vol!=null)?saved.set.vol:0.7;loadSamples();render();if(typeof autoCatchUp==="function")autoCatchUp();document.addEventListener("pointerdown",function(){engResume()},{once:true});
 })();</script><script>
 (function(){
@@ -6795,5 +6796,10 @@ Eng.vol=(saved.set&&saved.set.vol!=null)?saved.set.vol:0.7;loadSamples();render(
     b.querySelector("button").onclick=function(){location.reload()};document.body.appendChild(b);
   });
   window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").then(function(r){try{r.update()}catch(e){}}).catch(function(){})});
+  /* Keep every instrument on the Chromebook: once the program is open, quietly save all sound files so they play with no internet later. */
+  navigator.serviceWorker.ready.then(function(r){setTimeout(function(){try{
+    var ids=window.__nlSampleFiles||[];
+    var w=navigator.serviceWorker.controller||r.active;if(w&&ids.length)w.postMessage({type:"cache-samples",files:ids});
+  }catch(e){}},3000)});
 })();
 </script></body></html>
