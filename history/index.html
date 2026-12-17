@@ -272,6 +272,7 @@ body.live.trial #vd{display:none}
 .reveal{animation:rin .6s cubic-bezier(.2,1.2,.4,1)}
 @keyframes rin{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .scene{animation:rin .5s ease}
+.go.wait{opacity:.55}
 .read h3.sh{font-family:var(--hf,inherit);font-size:17px;letter-spacing:.02em;margin:18px 0 6px;color:var(--acc,#1f3b73)}
 .psrc{border-left:4px solid var(--line);padding:4px 0 4px 16px;margin:14px 0;font-family:var(--rf),serif;font-size:18px;line-height:1.6}
 .psrc cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-bottom:4px;font-family:inherit}
@@ -375,6 +376,8 @@ function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
  s.push({step:5,tr:"ch",kick:()=>"Extra mission",h:EXTRA.title,L:[{t:"xsrc"}],R:[{t:"xmc"},wr("xm",()=>EXTRA.w,"Extra mission",{q:()=>EXTRA.w.q,needs:"xmc"})]});
  s.push({step:5,done:true});return s}
 const wcount=t=>String(t).replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
+function krLeft(st){const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(25000,wcount(cur)/8*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
+function krLabel(st){const n=st.scene||1,len=storyOf(st).length,l=krLeft(st);return l>0?`Keep reading in ${l}s (${n} of ${len})`:`Keep reading (${n} of ${len})`}
 function storyOf(st){return L["story"+st.g]||L.story}
 function byG(st,d,k){return d[k+st.g]||d[k]}
 function sceneHTML(p,last){let h="",t=p;if(t.startsWith("#")){const i=t.indexOf("\n");h=t.slice(1,i).trim();t=t.slice(i+1)}return `<div class="${last?"scene":""}">${h?`<h3 class="sh">${h}</h3>`:""}${t.split("\n\n").map(x=>`<p>${x}</p>`).join("")}</div>`}
@@ -406,7 +409,7 @@ const A=(st,id,init)=>st.a[id]||(st.a[id]=init());
 const station=(name,font)=>`<div class="station ${font||""}">${name}</div>`;
 function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class="gr g${f.g}">${f.g==="R"?"!":f.g}</span>${esc(f.msg)}</div>`:""}
 const B={
- story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go" data-act="scene">Keep reading (${n} of ${sc.length})</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
+ story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go" data-act="scene" id="kr">${krLabel(st)}</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
  psrc:{r:st=>{const P=L.source,g=st.g,items=P["items"+g]||P.items;return `<article class="card src">${station("Primary source","f-quote")}<p class="note">${P["intro"+g]||P.intro}</p>${items.map(x=>`<div class="psrc"><cite>${x.src}</cite>${x.text.split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note"><b>Words:</b> ${P["gloss"+g]||P.gloss}</p>`:""}</article>`},done:()=>true},
  poll:{r:(st,b)=>{const v=st.ans[b.id];return `<section class="card poll">${station("Quick vote","f-cond")}<p class="opq">${b.q}</p><div class="opts">${b.o.map((o,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div><p class="note">${v!==undefined?"Vote counted.":"No wrong answer. Tap one."}</p></section>`},done:(st,b)=>st.ans[b.id]!==undefined},
  tap:{r:(st,b)=>{const c=b.cfg,a=A(st,b.id,()=>({o:shuffle(c.o.map((_,j)=>j))}));return `<section class="card">${station(c.station,"f-cond")}<div class="q"><p>${c.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="${b.id}" data-o="${j}" ${a.ok?"disabled":""}>${c.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>${c.yes}</div>`:a.w?`<div class="fb C">Not that one. ${c.no}</div>`:""}</div></section>`},done:(st,b)=>A(st,b.id,()=>({})).ok},
@@ -629,7 +632,7 @@ document.addEventListener("click",e=>{
   if(act==="ordchk"){const a=st.a[id];a.tries=(a.tries||0)+1;a.bad=a.cur.map((k,p)=>k===p?-1:p).filter(p=>p>=0);a.ok=!a.bad.length;
     if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();if(!a.ok&&a.tries>=3)lockout("Quick timeout","Open the Library's Key dates article when this ends.",10)}
   if(act==="choose"){const first=st.ans[id]===undefined;st.ans[id]=+t.dataset.v;render()}
-  if(act==="scene"){const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(40000,wcount(cur)/6*1000));if(Date.now()-(st.sceneAt||st.start)<need){toast("READ IT FIRST!","combo");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
+  if(act==="scene"){if(krLeft(st)>0){toast("Finish reading this part first","combo");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
   if(act==="wchk"){const b=findBlock(st,id);
     if(st.needTeacher){flash("Your teacher has been notified. Wait for him to unlock you.");return}
     if(!needsMet(st,b)){flash(b.needs==="code"?"Crack the code first.":(b.needs==="dmc"||b.needs==="xmc")?"Answer the source questions first.":"Make your choice first.");return}
@@ -4388,7 +4391,7 @@ $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("t
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze){const p=P();p.leaves++;p.away=true;$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display="";$("over").classList.add("show")}});
-setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:(screenDone(st,SCR[0])?"":"Finish everything on this page to go on.")}},1000);
+setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:(screenDone(st,SCR[0])?"":"Finish everything on this page to go on.")}},1000);
 if(!window.HIST_LIVE){setInterval(simTick,2500);render()}
 }
 
