@@ -29,6 +29,8 @@ create table if not exists public.hist_log(
 create table if not exists public.hist_tlog(
   id bigserial primary key, at timestamptz not null default now(), grade text, who text, kind text, detail text);
 create table if not exists public.hist_settings(key text primary key, val jsonb);
+-- trial accounts for staff: always open, any lesson, nothing saved, not shown on the class dashboard
+alter table public.hist_students add column if not exists demo boolean not null default false;
 -- each boy's sign-in code, so the teacher and principal can look it up on the teacher page.
 -- No one can read this table directly; only hist_t_codes can, and only with the teacher or principal password.
 create table if not exists public.hist_codes(student_id text primary key, code text not null, updated_at timestamptz not null default now());
@@ -70,6 +72,18 @@ begin
     'today', to_char(loc, 'YYYY-MM-DD'));
 end $$;
 
+-- the class status a student sees: his grade's class, or always-open for a staff trial account
+create or replace function public.hist_cls(p_student text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare h record;
+begin
+  select grade, demo into h from public.hist_students where student_id = p_student;
+  if h.demo then
+    return public.hist_class(h.grade) || jsonb_build_object('open',true,'freeze',false,'lesson',70,'demo',true);
+  end if;
+  return public.hist_class(h.grade);
+end $$;
+
 create or replace function public._hist_sid(p_token uuid) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 declare sid text;
@@ -101,7 +115,7 @@ begin
       select * into h from public.hist_students where student_id = s.id::text;
       insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
       return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
-        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_class(h.grade));
+        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id));
     end if;
     update public.portal_students set
       fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
@@ -120,7 +134,7 @@ begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
   select * into h from public.hist_students where student_id = sid;
   select name into nm from public.portal_students where id::text = sid;
-  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_class(h.grade));
+  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id));
 end $$;
 
 -- saves his work. Finished lessons and points never go backwards from his computer.
@@ -161,7 +175,7 @@ begin
   update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
     returning * into h;
   update public.hist_students set inbox = inbox - 'fb' - 'unstick' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick');
-  return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_class(h.grade));
+  return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_cls(h.student_id));
 end $$;
 
 create or replace function public.hist_signout(p_token uuid) returns json
@@ -201,7 +215,7 @@ begin
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
-        where hs.grade = p_grade) x),
+        where hs.grade = p_grade and not hs.demo) x),
     'tlog', case when r = 'principal' then (select coalesce(json_agg(y),'[]'::json) from (
        select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end);
 end $$;
@@ -231,7 +245,7 @@ begin
       from public.hist_students hs
       join public.portal_students ps on ps.id::text = hs.student_id
       left join public.hist_codes hc on hc.student_id = hs.student_id
-     where hs.grade = p_grade) x));
+     where hs.grade = p_grade and not hs.demo) x));
 end $$;
 
 -- every teacher action goes through here and is written to the log the principal sees

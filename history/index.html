@@ -251,6 +251,8 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.prog div{background:var(--soft);border-radius:12px;padding:12px}.prog b{display:block;font-family:"Bebas Neue",sans-serif;font-size:40px;font-weight:400;line-height:1}
 .youvs{margin-bottom:20px}
 body.live .demo{display:none}
+body.live.trial .demo{display:flex}
+body.live.trial #vd{display:none}
 .signin{max-width:460px;margin:40px auto}.signin h1{font-size:40px}.signin label{display:block;font-weight:700;margin:14px 0 0}
 .signin input{display:block;width:100%;margin-top:6px;font:18px var(--hf),sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:50px}
 .signin #sp{letter-spacing:.5em}.signin .go{margin-top:18px;width:100%}.fbmsg{color:var(--bad);font-weight:700;min-height:1.5em}
@@ -4098,7 +4100,7 @@ LESSONS.sort((a,b)=>a.n-b.n);
 loadLesson(LESSONS[0].n);
 /* ---------- LIVE: sign-in, saving, and the teacher link (only on the real site) ---------- */
 const CFG=window.HIST_CFG||{};
-const LV={tok:"",name:"",grade:"",state:null,cls:null,ov:{},msgid:0,lastInput:Date.now(),events:[],lesson:null,caught:false,saveT:0,polling:0,started:false,lastSig:""};
+const LV={trial:false,tok:"",name:"",grade:"",state:null,cls:null,ov:{},msgid:0,lastInput:Date.now(),events:[],lesson:null,caught:false,saveT:0,polling:0,started:false,lastSig:""};
 async function hrpc(fn,args,opts){
   const hd={"Content-Type":"application/json","apikey":CFG.key};
   if(String(CFG.key).startsWith("eyJ"))hd.Authorization="Bearer "+CFG.key;
@@ -4110,7 +4112,7 @@ async function hrpc(fn,args,opts){
 const t12=s=>{if(!s)return"";let[h,m]=s.split(":").map(Number);h=h>12?h-12:h;return h+":"+String(m).padStart(2,"0")};
 const DAYN=["","Monday","Tuesday","Wednesday","Thursday","Friday","Sunday"];
 function dayList(a){a=(a||[]).map(d=>["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][d]);return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:(a[0]||"")}
-function applyClass(c){if(!c)return;LV.cls=c;const g=LV.grade;S.open[g]=!!c.open;S.freeze=!!c.freeze;SCHED[g]={days:dayList(c.days),start:t12(c.start),end:t12(c.end)}}
+function applyClass(c){if(!c)return;LV.cls=c;const g=LV.grade;S.open[g]=!!c.open;if(LV.trial){S.open['7']=S.open['8']=true}S.freeze=!!c.freeze;SCHED[g]={days:dayList(c.days),start:t12(c.start),end:t12(c.end)}}
 function normState(s){s=s&&typeof s==="object"?s:{};s.profile=s.profile||{pts:0,dives:0};s.lessons=s.lessons||{};s.done=s.done||[];return s}
 
 function signInScreen(msg){
@@ -4131,10 +4133,25 @@ function signInScreen(msg){
 }
 function start(j){
   LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
+  LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
   applyClass(j.class);LV.started=true;pickLesson();render();
   clearInterval(LV.polling);LV.polling=setInterval(poll,4000);setTimeout(poll,500);
 }
+function zero(){["7","8"].forEach(g=>{if(ST[g]){ST[g].dives=0;ST[g].pts=0}})}
+function trialBar(){
+  document.body.classList.add("trial");if(LV.trialWired)return;LV.trialWired=true;
+  const bar=document.querySelector(".demo");bar.querySelector("b").textContent="Trial account";
+  bar.querySelector("small").textContent="For staff. Pick any lesson, grade or type of student. Nothing is saved, and the class dashboard doesn't show this account.";
+  $("v7").textContent="7th grade";$("v8").textContent="8th grade";
+  $("lessonPick").innerHTML=LESSONS.map(x=>`<option value="${x.n}">${x.n}. ${esc(x.L.title)}</option>`).join("");
+  $("lessonPick").onchange=e=>{LV.lesson=+e.target.value;loadLesson(LV.lesson);zero();window.scrollTo(0,0);render()};
+  const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);zero();window.scrollTo(0,0);render()};
+  $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
+  const setG=g=>{LV.grade=g;S.view=g;window.scrollTo(0,0);render()};
+  $("v7").onclick=()=>setG("7");$("v8").onclick=()=>setG("8");
+}
 function pickLesson(){
+  if(LV.trial){LV.caught=false;if(!LV.lesson){LV.lesson=1;loadLesson(1);zero();$("lessonPick").value="1"}return}
   const c=LV.cls||{lesson:1},s=LV.state,done=new Set(s.done);
   const avail=LESSONS.map(x=>x.n).filter(n=>n<=c.lesson);
   const inProg=avail.find(n=>!done.has(n)&&s.lessons[n]);
@@ -4184,7 +4201,7 @@ async function poll(){
   let j;try{j=await hrpc("poll",{p_token:LV.tok,p_live:livePayload()})}catch(e){return}
   if(!j||!j.ok){if(j&&j.error==="session")signOut(true);return}
   const before=sig(),g=LV.grade;applyClass(j.class);
-  if(j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson)P().tr=j.track}
+  if(!LV.trial&&j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson)P().tr=j.track}
   LV.ov=j.overrides||{};
   if(LV.lesson){const st=P();st.tlock=!!j.locked;const ib=j.inbox||{};
     if(ib.fb)st.fb=ib.fb;
@@ -4197,7 +4214,7 @@ async function poll(){
 }
 function queueSave(){clearTimeout(LV.saveT);LV.saveT=setTimeout(save,1200)}
 async function save(keep){
-  if(!LV.tok||!LV.state)return;
+  if(!LV.tok||!LV.state||LV.trial)return;
   const s=LV.state;
   if(LV.lesson){const st=P();s.lessons[LV.lesson]=st;
     s.profile.pts=Math.max(s.profile.pts||0,st.pts||0);s.profile.dives=Math.max(s.profile.dives||0,st.dives||0);
@@ -4207,7 +4224,7 @@ async function save(keep){
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;try{sessionStorage.removeItem("hist_tok")}catch(e){}
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok")}catch(e){}
   $("over").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
 }
 function liveStart(){
