@@ -272,6 +272,10 @@ body.live.trial #vd{display:none}
 .reveal{animation:rin .6s cubic-bezier(.2,1.2,.4,1)}
 @keyframes rin{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .scene{animation:rin .5s ease}
+.read h3.sh{font-family:var(--hf,inherit);font-size:17px;letter-spacing:.02em;margin:18px 0 6px;color:var(--acc,#1f3b73)}
+.psrc{border-left:4px solid var(--line);padding:4px 0 4px 16px;margin:14px 0;font-family:var(--rf),serif;font-size:18px;line-height:1.6}
+.psrc cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-bottom:4px;font-family:inherit}
+.psrc p{margin:0 0 10px}
 .poll .opts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .stamp{display:inline-grid;place-items:center;width:110px;height:110px;border-radius:50%;border:4px dashed var(--acc);color:var(--acc);font:400 20px "Bebas Neue",sans-serif;text-align:center;line-height:1.05;transform:rotate(-8deg);animation:sealin .8s cubic-bezier(.2,1.4,.4,1) both;flex:none}
 </style>
@@ -355,8 +359,10 @@ const realW=i=>({t:"poll",id:"s"+i,q:"Would your decision have turned out better
 /* standard lesson layout: briefing, warm-up, 3 decisions, verdict, deep dive, extra mission */
 const VQ={"7":"My verdict. Give two pieces of evidence from today, then answer the best argument against you:","8":"My verdict. Use evidence from two different decisions, then state the strongest argument against you and answer it:"};
 function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
- const s=[{step:0,kick:()=>`Lesson ${L.n} ${K} ${o.kind} ${K} ${o.years}`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]},
-  {step:0,kick:()=>"Warm-up",h:"Words and dates",L:[{t:"match",id:"vocab",name:"Word match",font:"f-vocab",cfg:()=>({items:L.words,prompt:"Match each word to its meaning."})}],R:[{t:"order",id:"tl",name:"Timeline",cfg:()=>({items:X.order.items})}]}];
+ const s=[{step:0,kick:()=>`Lesson ${L.n} ${K} ${o.kind} ${K} ${o.years}`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]}];
+ if(L.source)s.push({step:0,kick:()=>"Briefing \u00b7 Primary source",h:L.source.t,L:[{t:"psrc"}],R:L.source.qs.map((q,i)=>({t:"tap",id:"ps"+i,g:q.g,cfg:{station:"Source check",q:q.q,o:q.o,yes:"Right. +2",no:"Read the source again."}}))});
+ s.push(
+  {step:0,kick:()=>"Warm-up",h:"Words and dates",L:[{t:"match",id:"vocab",name:"Word match",font:"f-vocab",cfg:()=>({items:L.words,prompt:"Match each word to its meaning."})}],R:[{t:"order",id:"tl",name:"Timeline",cfg:()=>({items:X.order.items})}]});
  D.forEach((d,i)=>{
   s.push({step:i+1,kick:()=>`Decision ${i+1} ${K} ${d.when} ${K} Investigate`,h:d.name,L:[ev(i)],R:[{t:"mc",d:i}]});
   (o.pages[i]||[]).forEach(p=>s.push(Object.assign({step:i+1},p,{kick:()=>`Decision ${i+1} ${K} ${d.when} ${K} ${p.label}`})));
@@ -368,6 +374,10 @@ function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
  s.push({step:5,kick:()=>`Deep Dive ${K} required today`,h:()=>L.deep[G()].title,deep:true,L:[{t:"source"}],R:[{t:"dmc"},wr("dd",g=>L.deep[g].w,"Deep Dive",{q:g=>L.deep[g].w.q,needs:"dmc"})]});
  s.push({step:5,tr:"ch",kick:()=>"Extra mission",h:EXTRA.title,L:[{t:"xsrc"}],R:[{t:"xmc"},wr("xm",()=>EXTRA.w,"Extra mission",{q:()=>EXTRA.w.q,needs:"xmc"})]});
  s.push({step:5,done:true});return s}
+const wcount=t=>String(t).replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
+function storyOf(st){return L["story"+st.g]||L.story}
+function byG(st,d,k){return d[k+st.g]||d[k]}
+function sceneHTML(p,last){let h="",t=p;if(t.startsWith("#")){const i=t.indexOf("\n");h=t.slice(1,i).trim();t=t.slice(i+1)}return `<div class="${last?"scene":""}">${h?`<h3 class="sh">${h}</h3>`:""}${t.split("\n\n").map(x=>`<p>${x}</p>`).join("")}</div>`}
 const sortPage=(i,h,extra)=>Object.assign({label:"Analyze",h,L:[{t:"sort",id:"so"+i,name:"Card sort",cfg:()=>({sides:D[i].side,cards:D[i].sort})}],R:[ev(i)]},extra||{});
 const tapQ=(id,station,q,o,yes,no,extra)=>Object.assign({t:"tap",id,cfg:{station,q,o,yes:yes||"Right. +2",no:no||"Check the numbers again."}},extra||{});
 const OPIN=["Strongly disagree","Disagree","Not sure","Agree","Strongly agree"];
@@ -396,12 +406,13 @@ const A=(st,id,init)=>st.a[id]||(st.a[id]=init());
 const station=(name,font)=>`<div class="station ${font||""}">${name}</div>`;
 function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class="gr g${f.g}">${f.g==="R"?"!":f.g}</span>${esc(f.msg)}</div>`:""}
 const B={
- story:{r:st=>{const n=st.scene||1;return `<article class="card read"><h2>The story</h2>${L.story.slice(0,n).map((p,i)=>`<p class="${i===n-1?"scene":""}">${p}</p>`).join("")}${n<L.story.length?`<button class="go" data-act="scene">Keep reading (${n} of ${L.story.length})</button>`:""}</article>`},done:st=>(st.scene||1)>=L.story.length},
+ story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go" data-act="scene">Keep reading (${n} of ${sc.length})</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
+ psrc:{r:st=>{const P=L.source,g=st.g,items=P["items"+g]||P.items;return `<article class="card src">${station("Primary source","f-quote")}<p class="note">${P["intro"+g]||P.intro}</p>${items.map(x=>`<div class="psrc"><cite>${x.src}</cite>${x.text.split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note"><b>Words:</b> ${P["gloss"+g]||P.gloss}</p>`:""}</article>`},done:()=>true},
  poll:{r:(st,b)=>{const v=st.ans[b.id];return `<section class="card poll">${station("Quick vote","f-cond")}<p class="opq">${b.q}</p><div class="opts">${b.o.map((o,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div><p class="note">${v!==undefined?"Vote counted.":"No wrong answer. Tap one."}</p></section>`},done:(st,b)=>st.ans[b.id]!==undefined},
  tap:{r:(st,b)=>{const c=b.cfg,a=A(st,b.id,()=>({o:shuffle(c.o.map((_,j)=>j))}));return `<section class="card">${station(c.station,"f-cond")}<div class="q"><p>${c.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="${b.id}" data-o="${j}" ${a.ok?"disabled":""}>${c.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>${c.yes}</div>`:a.w?`<div class="fb C">Not that one. ${c.no}</div>`:""}</div></section>`},done:(st,b)=>A(st,b.id,()=>({})).ok},
  words:{r:()=>`<aside class="card"><h2>Words to know</h2><dl class="words">${L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl></aside>`,done:()=>true},
  evidence:{r:(st,b)=>{const d=D[b.i],evs=d.ev.concat(d.ev8||[]);
-   return `<article class="card ev">${station("The evidence","f-cond")}<p class="setup">${d.setup}</p>
+   return `<article class="card ev">${station("The evidence","f-cond")}${byG(st,d,"setup").split("\n\n").map(t=>`<p class="setup">${t}</p>`).join("")}
    ${d.stats?`<div class="stats">${d.stats.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`:""}
    ${d.quote?`<div class="quote f-quote"><cite>${d.quote[0]}</cite>${d.quote[1]}</div>`:""}
    ${d.doc?`<div class="tgram f-tel"><div class="th1">${d.doc[0]}</div><div class="th2">${d.doc[1]}</div><p>${d.doc[2]}</p></div>`:""}
@@ -418,7 +429,7 @@ const B={
     ${m.done[s]?`<div class="fb A"><span class="gr gA">\u2713</span>Correct${m.wrong[s]?(st.tr==="boost"?". Comeback +2":""):". +2"}</div>`:m.wrong[s]?`<div class="fb C">Not right. Here's a new question. Check the evidence, or open <button class="ilib" data-lib="${q.lib}">Library: ${libById(q.lib).t}</button></div>`:""}</div>`}).join("")}</section>`},
   done:(st,b)=>st.mc[b.d].done.every(Boolean)},
  rq:{r:(st,b)=>{const d=D[b.d],rq=d.rq,a=A(st,"rq"+b.d,()=>({o:shuffle(rq.o.map((_,j)=>j))})),m=st.ans["c"+b.d]===d.hist;
-   return `<div class="reveal"><div class="match">${m?"Your decision matched history":"Your decision did not match history. Your reasoning is what's graded."}</div><div class="read"><p>${d.real}</p></div></div>
+   return `<div class="reveal"><div class="match">${m?"Your decision matched history":"Your decision did not match history. Your reasoning is what's graded."}</div><div class="read">${byG(st,d,"real").split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div></div>
    <section class="card" style="margin-top:16px">${station("Reading check","f-cond")}<div class="q"><p>${rq.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="rq${b.d}" data-o="${j}" ${a.ok?"disabled":""}>${rq.o[j]}</button>`).join("")}</div>
    ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Correct.</div>`:a.w?`<div class="fb C">Not right. Read the card again.</div>`:""}</div></section>`},
   done:(st,b)=>A(st,"rq"+b.d,()=>({})).ok},
@@ -472,7 +483,7 @@ const B={
    ${okd(f)?"":`<div class="row"><button class="go" data-act="wchk" data-id="${b.id}">Check my answer</button></div>`}</div></section>`},
   done:(st,b)=>okd(st.ans[b.id+"fb"])},
  mine:{r:st=>`<section class="card">${station("Your decisions today","f-cond")}<ul class="mine">${D.map((d,i)=>`<li><b>${d.name}:</b> you chose ${esc((d.ch[st.ans["c"+i]]||"").toLowerCase())}. History: ${d.ht.toLowerCase()}.</li>`).join("")}</ul></section>`,done:()=>true},
- quick:{r:st=>{const a=A(st,"qk",()=>({o:shuffle(QUICK.o.map((_,j)=>j))}));return `<section class="card">${station("Quick start","f-vocab")}<div class="q"><p>${QUICK.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="qk" data-o="${j}" ${a.ok?"disabled":""}>${QUICK.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>You're on the board. +2</div>`:a.w?`<div class="fb C">Not that one. The first line of the story tells you.</div>`:""}</div></section>`},done:st=>A(st,"qk",()=>({})).ok},
+ quick:{r:st=>{const a=A(st,"qk",()=>({o:shuffle(QUICK.o.map((_,j)=>j))}));return `<section class="card">${station("Quick start","f-vocab")}<div class="q"><p>${QUICK.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="qk" data-o="${j}" ${a.ok?"disabled":""}>${QUICK.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>You're on the board. +2</div>`:a.w?`<div class="fb C">Not that one. The story tells you.</div>`:""}</div></section>`},done:st=>A(st,"qk",()=>({})).ok},
  xsrc:{r:()=>`<article class="card"><div class="tgram f-quote"><div class="th1">PRIMARY SOURCES</div><div class="th2">${EXTRA.src}</div><p>${EXTRA.text}</p></div><p class="note">Extra missions are for boys who finish the Deep Dive. Your answer is saved to your Historian's Journal for this unit.</p></article>`,done:()=>true},
  xmc:{r:st=>{const q=EXTRA.mc,a=A(st,"xm0",()=>({o:shuffle(q.o.map((_,j)=>j))}));return `<section class="card">${station("Source question","f-cond")}<div class="q"><p>${q.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="xm0" data-o="${j}" ${a.ok?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Correct.</div>`:a.w?`<div class="fb C">Not right. Check the two dates.</div>`:""}</div></section>`},done:st=>A(st,"xm0",()=>({})).ok},
  doc:{r:(st,b)=>`<article class="card">${station(b.label||"Document",b.font||"f-tel")}<div class="tgram ${b.font||"f-tel"}"><div class="th1">${b.doc[0]}</div><div class="th2">${b.doc[1]}</div><p>${b.doc[2]}</p></div>${b.note?`<p class="note">${b.note}</p>`:""}</article>`,done:()=>true},
@@ -618,7 +629,7 @@ document.addEventListener("click",e=>{
   if(act==="ordchk"){const a=st.a[id];a.tries=(a.tries||0)+1;a.bad=a.cur.map((k,p)=>k===p?-1:p).filter(p=>p>=0);a.ok=!a.bad.length;
     if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();if(!a.ok&&a.tries>=3)lockout("Quick timeout","Open the Library's Key dates article when this ends.",10)}
   if(act==="choose"){const first=st.ans[id]===undefined;st.ans[id]=+t.dataset.v;render()}
-  if(act==="scene"){if(Date.now()-(st.sceneAt||st.start)<4000){toast("READ IT FIRST!","combo");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
+  if(act==="scene"){const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(40000,wcount(cur)/6*1000));if(Date.now()-(st.sceneAt||st.start)<need){toast("READ IT FIRST!","combo");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
   if(act==="wchk"){const b=findBlock(st,id);
     if(st.needTeacher){flash("Your teacher has been notified. Wait for him to unlock you.");return}
     if(!needsMet(st,b)){flash(b.needs==="code"?"Crack the code first.":(b.needs==="dmc"||b.needs==="xmc")?"Answer the source questions first.":"Make your choice first.");return}
@@ -4094,6 +4105,123 @@ return {n:35,L,LIB,ART,X,QUICK,EXTRA,screens:()=>makeScreens({L,X,kind:"Decision
   [sortPage(2,"Trial, or no trial?")]],
  after:[[],[],[{t:"match",id:"cause",name:"Chain reaction",font:"f-cause",cfg:()=>({items:[["World War I veterans got little help.","Congress passes the GI Bill."],["The League failed without America.","The Senate approves the UN 89 to 2."],["The Nazis kept records of their crimes.","Nuremberg proves the crimes in court."],["Millions of veterans go to college and buy homes.","A new middle class grows."]],prompt:"Match each cause to the effect it led to."})}]]})};
 })());
+
+(()=>{const M=LESSONS.find(x=>x.n===1);if(!M)return;const L=M.L;
+L.story7=[
+`#A country of farms
+When the Civil War ended in 1865, most Americans lived on farms and worked with their hands and their horses. A farm family grew most of its own food, made many of its own clothes and sold a few crops for cash. Towns were small. A trip from New York to California meant months by wagon, or a long and dangerous voyage by ship.
+
+Factories existed, but most were small shops with a few dozen workers. Many were powered by water wheels, so they had to be built beside rivers. Only about one American in five lived in a city.`,
+`#The railroads tie the country together
+Then everything sped up. In 1869, workers finished the first railroad across the continent. Other lines followed. In 1865 the country had about 35,000 miles of track; by 1900 it had about 190,000 miles, more than all of Europe combined.
+
+The railroads changed what a business could do. A factory in Chicago could now sell to customers in Boston, Atlanta and San Francisco. A farmer in Kansas could ship wheat to New York. For the first time, the whole country became one giant market.`,
+`#Raw materials and new machines
+America had raw materials in huge amounts. Pennsylvania had coal. Michigan and Minnesota had iron ore. In 1859, oil was struck in Titusville, Pennsylvania, and by the 1870s oil lamps lit homes around the world.
+
+Inventors turned these materials into new products. Between 1860 and 1890, the government granted more than 400,000 patents. New ways of making steel, a metal much stronger than iron, made it cheap enough to use for rails, bridges and buildings. The telephone, the electric light and the typewriter all came out of these years.`,
+`#Workers from everywhere
+Factories needed millions of workers, and they came. Farm boys left home for steady city wages. Between 1870 and 1900, about 12 million immigrants arrived from Europe, many from Ireland, Germany, Italy and eastern Europe.
+
+The cities exploded. Chicago grew from about 300,000 people in 1870 to about 1.7 million in 1900. The whole country grew from about 31 million people in 1860 to about 76 million in 1900. By then, America made more steel than any other country on earth.`,
+`#The age of big business
+As the country grew, some businesses grew bigger than anything Americans had ever seen. Andrew Carnegie, who came to America as a poor boy from Scotland, built steel mills in Pittsburgh that made more steel than all of Britain. John D. Rockefeller's Standard Oil Company came to control about nine of every ten barrels of oil refined in the country.
+
+These men became some of the richest people in history. Some Americans admired them as builders who made goods cheaper for everyone. Others called them robber barons, who grew rich by crushing their competitors and paying their workers as little as possible. You will meet them both later this year.`,
+`#Winners and losers
+Not everyone shared in the boom. Factory work meant 10 to 12 hours a day, six days a week, near dangerous machines. Wages were low, and there was no help from the government if a man got hurt or lost his job.
+
+The new economy also moved in sudden jumps. Good years brought new factories and jobs. Then a bank would fail, and a panic would spread. Factories closed, and workers were thrown out of work for months or years.
+
+The government mostly stayed out of business. Its biggest decision was how much to tax goods from other countries. In this lesson you will face three choices that Americans faced as the boom began: where to work, what to do when hard times hit, and how to protect American factories.`];
+L.story8=[
+`#A country of farms
+When the Civil War ended in 1865, the United States was still overwhelmingly a nation of farmers. A typical family raised most of its own food, made much of its own clothing and sold a small surplus of crops for cash. Most Americans lived in villages or on scattered farms, and only about one in five lived in a city. Travel was slow and expensive: crossing the continent meant months by wagon or a dangerous voyage around South America.
+
+Manufacturing existed, especially in New England, but most factories were modest workshops employing a few dozen people. Many depended on water wheels for power and had to be built beside fast rivers, which limited where industry could grow.`,
+`#The railroad revolution
+The railroads changed this almost overnight. In May 1869, the first transcontinental line was completed in Utah. Others soon followed. The nation had about 35,000 miles of track in 1865 and about 190,000 miles by 1900, more than all of Europe combined.
+
+Railroads created something new: a national market. A meatpacker in Chicago could ship refrigerated beef to New York; a Kansas farmer could sell wheat in Liverpool. Businesses that once sold only to their own region could now sell to the whole country, so the most efficient producers grew enormous while small local shops struggled to compete.`,
+`#Resources, technology and capital
+Three ingredients fed this growth. The first was raw materials: coal in Pennsylvania, iron ore in Michigan and Minnesota, copper in Montana, and oil, first struck at Titusville, Pennsylvania, in 1859. The second was technology. Between 1860 and 1890, the government issued more than 400,000 patents. The Bessemer process made steel cheap enough for rails and bridges, and the telephone (1876) and practical electric light (1879) reshaped daily life.
+
+The third was capital: money to invest. Banks and wealthy investors in New York and in Europe poured money into railroads, mines and mills, hoping for large profits. Corporations, which could raise money by selling shares to many investors, became the main way of organizing big business.
+
+The result was a new scale of enterprise. Andrew Carnegie, a Scottish immigrant who started as a bobbin boy in a cotton mill, built a steel empire in Pittsburgh. John D. Rockefeller's Standard Oil came to refine about nine of every ten barrels of oil in the country. Admirers called such men captains of industry, whose efficiency lowered prices for everyone; critics called them robber barons, who crushed competitors and kept wages low. Both labels contained some truth, and the argument over them runs through this entire course.`,
+`#A flood of workers
+Industry needed labor on a scale America had never seen. Rural young people left the farms, where new machines like the mechanical reaper meant fewer hands were needed. And between 1870 and 1900, roughly 12 million immigrants arrived, first mostly from Ireland, Germany and Britain, and later increasingly from Italy, Russia and Austria-Hungary.
+
+Cities grew at astonishing speed. Chicago rose from about 300,000 people in 1870 to about 1.7 million in 1900. The national population climbed from about 31 million in 1860 to about 76 million in 1900. By the 1890s, the United States had passed Britain to become the world's leading producer of steel and its largest industrial economy.`,
+`#The price of progress
+The boom was real, but its rewards were unevenly shared. A small number of business owners built vast fortunes, while most industrial workers labored 10 to 12 hours a day, six days a week, for low wages in dangerous conditions. There was no workers' compensation for injuries, no unemployment insurance and no minimum wage. One well-known estimate from the 1890s found that the richest one percent of American families owned about half of the nation's wealth.
+
+Growth was also unstable. The new economy moved in a cycle of booms and busts. When a major bank or railroad failed, panic could spread through the financial system, as it did in 1873 and again in 1893, closing businesses and throwing millions out of work.
+
+Government's role was limited. Most Americans believed in laissez-faire, the idea that government should leave business alone. One major exception was the tariff, a tax on imports that protected American industry from foreign competition. In this lesson you will make three decisions that defined the age: whether to leave the farm, how to survive a depression, and whether to protect American factories with high tariffs.`];
+L.source={t:"Two views of the boom",
+ intro7:"A primary source is something written by a person who lived through the events. Andrew Carnegie came to America as a poor boy from Scotland and became one of the richest men in the world by making steel. In 1886 he wrote a book praising America's growth.",
+ intro8:"Read both sources. Andrew Carnegie, a Scottish immigrant who became a steel millionaire, celebrated America's growth. Henry George, a journalist and economist, asked why so many people stayed poor while the country grew rich. His book sold millions of copies.",
+ items7:[{src:"Andrew Carnegie, Triumphant Democracy, 1886",text:"\u201cThe old nations of the earth creep on at a snail's pace; the Republic thunders past with the rush of the express. The United States, the growth of a single century, has already reached the foremost rank among nations, and is destined soon to out-distance all others in the race.\u201d"}],
+ items8:[{src:"Andrew Carnegie, Triumphant Democracy, 1886",text:"\u201cThe old nations of the earth creep on at a snail's pace; the Republic thunders past with the rush of the express. The United States, the growth of a single century, has already reached the foremost rank among nations, and is destined soon to out-distance all others in the race.\u201d"},
+  {src:"Henry George, Progress and Poverty, 1879",text:"\u201cThis association of poverty with progress is the great enigma of our times.\u201d\n\n\u201cSo long as all the increased wealth which modern progress brings goes but to build up great fortunes, to increase luxury and make sharper the contrast between the House of Have and the House of Want, progress is not real and cannot be permanent.\u201d"}],
+ gloss7:"<i>the Republic</i> = the United States; <i>the express</i> = a fast train; <i>destined</i> = sure to happen; <i>out-distance</i> = get far ahead of.",
+ gloss8:"<i>the express</i> = a fast train; <i>destined</i> = sure to happen; <i>enigma</i> = a puzzle or mystery; <i>luxury</i> = expensive comforts.",
+ qs:[{q:"Carnegie compares the old nations of Europe to a snail. What does he compare the United States to?",o:["A fast express train","A slow wagon","A sinking ship","A snail"]},
+  {g:"7",q:"What does Carnegie predict?",o:["The United States will soon pass every other nation","Europe will catch up with America","America's growth will stop soon","America will become a nation of farms again"]},
+  {g:"8",q:"What is the 'great enigma' Henry George describes?",o:["Poverty growing alongside progress","Why railroads were built","Why Europe grew so slowly","Why inventors filed patents"]},
+  {g:"8",q:"How would Henry George most likely answer Carnegie?",o:["Growth means little if the new wealth goes only to the rich","America is growing too slowly","Europe is richer than America","Railroads should be banned"]}]};
+[
+ {setup7:`You are 17 years old and live on your family's farm in Ohio. You have worked beside your father since you were a small boy: plowing in spring, weeding all summer and bringing in the harvest in the fall. The farm earns money only when the crop is sold, and last year's prices were low.
+
+Your older brother left two years ago. He now works in a factory in Cleveland, and he writes that the factory is hiring. He earns a wage every Saturday, whether it rains or not, and he says there is room for you in his boarding house. But the hours are long, the machines are loud and dangerous, and the city air is thick with smoke.
+
+Your father needs you for this year's harvest. He also bought a new mechanical reaper, which does the work of several men. What do you do?`,
+ setup8:`It is 1870. You are 17 and live on your family's farm in Ohio. Farming is hard and uncertain: your family's income depends on the weather and on crop prices you cannot control, and last year's prices were low. Your father recently bought a mechanical reaper on credit; it lets one man harvest what used to take several, but the payments are due whether the crop is good or not.
+
+Your older brother left two years ago for Cleveland, a booming lake port full of oil refineries, iron works and machine shops. He writes that his factory is hiring and pays a wage every Saturday, rain or shine. He also warns that the work is ten to twelve hours a day, six days a week, beside machines that can take a man's hand, and that a worker who is hurt is simply replaced.
+
+There is a third path: the Homestead Act offers 160 acres of free land in the West to any settler who farms it for five years. Your father needs you for this year's harvest. What do you do?`,
+ real7:`Millions of young Americans made the same choice and left the farm for the city. In 1860, about one American in five lived in a city. By 1900, it was about two in five.
+
+Cities like Chicago, Cleveland and Pittsburgh grew so fast that housing could not keep up, and many new workers crowded into small, dark apartments. Others went west to claim free land under the Homestead Act. Life on the Great Plains was so hard, with little rain, bitter winters and swarms of grasshoppers, that many homesteaders gave up, and a lot of them ended up in the cities anyway.`,
+ real8:`Millions of rural Americans made the same choice. The share of Americans living in cities doubled, from about one in five in 1860 to about two in five in 1900. Farm machinery made this possible: fewer workers could now feed a growing nation, freeing young people to take industrial jobs.
+
+The cities could not absorb them comfortably. Housing was crowded, sanitation was poor and disease spread quickly. Others tried the West. Over the following decades, about 1.6 million homesteads were successfully claimed, but drought, harsh winters and grasshopper plagues drove many other settlers off the land before they earned their titles. For many families, the factory turned out to be the only choice that paid.`},
+ {setup7:`You own a small iron works in Pittsburgh. Your 40 workers turn iron into bars and plates that you sell to railroads and machine shops. Business has been good for years, and you have saved some money.
+
+In September 1873, Jay Cooke and Company, one of the biggest banks in America, suddenly collapses. It had loaned huge sums to build a railroad that was not making money. Panic spreads. People rush to take their savings out of other banks, and many banks close their doors.
+
+Within weeks, the railroads stop buying iron. Your orders dry up, but your wage bill is still $600 a week. Every week you lose money. Your men have families, and there is no government help for anyone who loses a job. What do you do?`,
+ setup8:`You own a small iron works in Pittsburgh employing 40 men, who roll iron into bars and plates for railroads and machine shops. After years of rapid railroad building, business has been strong, and you have built up some savings.
+
+In September 1873, Jay Cooke and Company, one of the most famous banks in America, collapses. It had poured money into the Northern Pacific Railroad, which could not pay its debts. The failure sets off a financial panic: depositors rush to withdraw their money, banks close, the New York Stock Exchange shuts for ten days and railroads stop building.
+
+Because railroads were your biggest customers, your orders vanish. Your wage bill is still $600 a week. If you keep paying everyone, your savings will run out in a few months and the whole company could fail. If you cut wages or let men go, families who depend on you will suffer, and in 1873 there is no unemployment insurance or government relief. What do you do?`,
+ real7:`Most owners cut wages, cut hours or let men go, and many did all three. The hard times lasted until about 1879, and for years people called it the Great Depression, until a worse one came in the 1930s. Thousands of businesses failed.
+
+Angry workers struck back. In July 1877, after railroads cut wages again, a great railroad strike began in West Virginia and spread from city to city, all the way to Chicago and St. Louis. Federal troops were sent in, and about 100 people were killed. Americans learned that the new industrial economy moved in a cycle: booms, then busts.`,
+ real8:`Most owners cut wages, cut hours or laid men off, and many did all three. The depression lasted until about 1879, making it the longest economic slump the country had yet known; Americans called it the Great Depression until the 1930s gave that name to something worse. Thousands of businesses went bankrupt.
+
+The suffering led to conflict. In July 1877, the Baltimore and Ohio Railroad announced another wage cut, and workers in Martinsburg, West Virginia, walked off the job. The Great Railroad Strike spread to Pittsburgh, Chicago, St. Louis and beyond. President Rutherford B. Hayes sent federal troops, and about 100 people were killed. It was the first nationwide strike in American history, and it showed how closely the fates of owners and workers were now tied to the booms and busts of the national economy.`},
+ {setup7:`You are a member of Congress in 1890. There is no income tax, so most of the government's money comes from tariffs, taxes on goods brought in from other countries.
+
+A new bill, written by Congressman William McKinley of Ohio, would raise the tariff on many goods to about half of what they are worth. That would make British steel, cloth and tin much more expensive in American stores.
+
+Factory owners love the bill. They say it will protect American factories and American jobs from cheaper foreign goods. Farmers hate it. They sell their crops around the world, and they will have to pay more for everything they buy. How do you vote?`,
+ setup8:`You are a member of Congress in 1890. With no income tax, the federal government depends on tariffs for most of its revenue. The Republican Party has long argued that high tariffs protect American industry and the wages of American workers from cheaper foreign goods, especially British goods.
+
+Congressman William McKinley of Ohio has written a bill that would raise the average tariff to about half the value of imported goods, among the highest rates in the nation's history. It would also protect new industries, such as tin plate, by making imports so expensive that American factories could compete.
+
+Manufacturers strongly support the bill. Farmers, especially in the South and West, oppose it: they sell their crops on the world market at world prices, but would pay higher prices for tools, clothing and other goods. Other countries may also raise tariffs on American crops in return. How do you vote?`,
+ real7:`Congress passed the McKinley Tariff in October 1890, raising taxes on many imports to about half their value. Store prices rose within weeks, and voters were angry.
+
+One month later, voters punished the party that passed it: the Republicans lost more than half their seats in the House of Representatives. Even so, high tariffs stayed for most of the next forty years, and American factories kept growing. McKinley himself was elected president in 1896.`,
+ real8:`Congress passed the McKinley Tariff in October 1890, raising average rates on dutiable imports to about half their value. Merchants raised prices quickly, sometimes even before the new duties took effect, and Democrats blamed the tariff for the higher cost of living.
+
+The political price was immediate. In the November 1890 elections, Republicans lost more than half their seats in the House of Representatives. Yet the protective principle survived: tariffs were lowered slightly in 1894 and raised again in 1897, and they stayed high for most of the next four decades while American industry continued to grow. McKinley recovered from the defeat and was elected president in 1896.`}
+].forEach((r,i)=>Object.assign(L.D[i],r));
+})();
 
 function loadLesson(n){const M=LESSONS.find(x=>x.n===n)||LESSONS[0];L=M.L;D=L.D;LIB=M.LIB;ART=M.ART;X=M.X||{};QUICK=M.QUICK;EXTRA=M.EXTRA;SCR=M.screens();CPI=SCR.findIndex(s=>s.step===5);ST["7"]=fresh("7",S.tr);ST["8"]=fresh("8",S.tr);S.lesson=M.n}
 LESSONS.sort((a,b)=>a.n-b.n);
