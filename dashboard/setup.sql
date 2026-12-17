@@ -74,10 +74,10 @@ language sql stable security definer set search_path = public, extensions as $$
   union all
   select 'Compound', ps.name, x.last_seen, null from finance_sessions x left join portal_students ps on ps.id::text = x.student_id where x.last_seen >= p_since
   union all
-  select 'Gizmo', ps.name, g.at, g.event || coalesce(': ' || left(g.detail, 80), '')
+  select 'Forge', ps.name, g.at, g.event || coalesce(': ' || left(g.detail, 80), '')
   from gizmo_log g left join portal_students ps on ps.id::text = g.student_id where g.at >= p_since
   union all
-  select 'Gizmo', ps.name, x.last_seen, null from gizmo_sessions x left join portal_students ps on ps.id::text = x.student_id where x.last_seen >= p_since
+  select 'Forge', ps.name, x.last_seen, null from gizmo_sessions x left join portal_students ps on ps.id::text = x.student_id where x.last_seen >= p_since
   union all
   select 'Margin', ps.name, m.at, m.event || coalesce(': ' || left(m.detail, 80), '')
   from margin_log m left join portal_students ps on ps.id::text = m.student_id where m.at >= p_since
@@ -128,7 +128,7 @@ language sql stable security definer set search_path = public, extensions as $$
   select 'Compound', ps.name, concat_ws(' · ', _dash_count(f.state->'done') || ' lessons done', _dash_num(f.state->'xp')::int || ' XP'), f.updated_at
   from finance_progress f left join portal_students ps on ps.id::text = f.student_id
   union all
-  select 'Gizmo', ps.name, concat_ws(' · ', _dash_count(g.state->'done') || ' done', _dash_num(g.state->'points')::int || ' points'), g.updated_at
+  select 'Forge', ps.name, concat_ws(' · ', _dash_count(g.state->'done') || ' done', _dash_num(g.state->'points')::int || ' points'), g.updated_at
   from gizmo_progress g left join portal_students ps on ps.id::text = g.student_id
   union all
   select 'Margin', ps.name, concat_ws(' · ', 'Week ' || _dash_num(m.state->'week')::int, 'profit $' || to_char(_dash_num(m.state->'totalProfit'), 'FM999,999,990')), m.updated_at

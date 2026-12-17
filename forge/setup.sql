@@ -1,4 +1,5 @@
--- GIZMO LAB (8th grade ELA): setup for the SCHOOL Supabase project (version 1.0).
+-- FORGE LAB (8th grade ELA, formerly Gizmo Lab): setup for the SCHOOL Supabase project (version 1.1).
+-- Table and function names still start with gizmo_ so saved progress is kept.
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds tables and functions that start with gizmo_. It does not change any other program.
 -- Sign-in uses the portal's students and 4-digit codes. The teacher password is the portal's.
@@ -113,7 +114,7 @@ begin
 end $$;
 -- END OF PART 1 --
 
--- teacher page: every portal student, with Gizmo progress if he has any
+-- teacher page: every portal student, with Forge Lab progress if he has any
 create or replace function public.gizmo_admin_data(p_pass text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 begin
@@ -162,7 +163,7 @@ begin
   insert into public.gizmo_progress(student_id, state) values (p_student, '{}'::jsonb)
     on conflict (student_id) do update set state = '{}'::jsonb, updated_at = now();
   delete from public.gizmo_sessions where student_id = p_student;
-  insert into public.gizmo_log(student_id, event, detail) values (p_student, 'teacher', 'Teacher reset Gizmo Lab');
+  insert into public.gizmo_log(student_id, event, detail) values (p_student, 'teacher', 'Teacher reset Forge Lab');
   return json_build_object('ok',true);
 end $$;
 
@@ -177,10 +178,10 @@ grant execute on function public.gizmo_admin_reset(text,text) to anon, authentic
 
 -- Forge Lab button on the portal (only if there isn't one)
 do $$ begin
-  update public.portal_programs set name = 'Forge Lab' where url ilike '%/gizmo/%' or name ilike 'gizmo%';
-  if not exists (select 1 from public.portal_programs where url ilike '%/gizmo/%' or name ilike 'forge lab%') then
+  update public.portal_programs set name = 'Forge Lab', url = 'https://ydtschool.github.io/PORTAL/forge/' where url ilike '%/gizmo/%' or name ilike 'gizmo%';
+  if not exists (select 1 from public.portal_programs where url ilike '%/forge/%' or name ilike 'forge lab%') then
     insert into public.portal_programs(id, name, url, icon, sort)
-      values (gen_random_uuid(), 'Forge Lab', 'https://ydtschool.github.io/PORTAL/gizmo/', '🏎️',
+      values (gen_random_uuid(), 'Forge Lab', 'https://ydtschool.github.io/PORTAL/forge/', '🏎️',
               coalesce((select max(sort) from public.portal_programs), 0) + 1);
   end if;
 end $$;
