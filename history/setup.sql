@@ -29,6 +29,11 @@ create table if not exists public.hist_log(
 create table if not exists public.hist_tlog(
   id bigserial primary key, at timestamptz not null default now(), grade text, who text, kind text, detail text);
 create table if not exists public.hist_settings(key text primary key, val jsonb);
+-- each boy's sign-in code, so the teacher and principal can look it up on the teacher page.
+-- No one can read this table directly; only hist_t_codes can, and only with the teacher or principal password.
+create table if not exists public.hist_codes(student_id text primary key, code text not null, updated_at timestamptz not null default now());
+alter table public.hist_codes enable row level security;
+revoke all on public.hist_codes from anon, authenticated;
 alter table public.hist_students enable row level security;
 alter table public.hist_sessions enable row level security;
 alter table public.hist_log enable row level security;
@@ -212,6 +217,23 @@ begin
        select at, event, detail from public.hist_log where student_id = p_student order by at desc limit 200) y));
 end $$;
 
+-- sign-in code lookup for the teacher page. Every lookup is written to the log the principal sees.
+-- A code is shown only if it still matches the boy's portal code (so a code changed elsewhere never shows wrong).
+create or replace function public.hist_t_codes(p_pass text, p_grade text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare r text := public.hist_role(p_pass);
+begin
+  if r is null then return json_build_object('ok',false,'error','pass'); end if;
+  insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'codes', 'Looked up the '||p_grade||'th grade sign-in codes');
+  return json_build_object('ok',true,'codes',(select coalesce(json_agg(x order by x.name),'[]'::json) from (
+    select ps.name,
+           case when hc.code is not null and ps.pin_hash = crypt(hc.code, ps.pin_hash) then hc.code else null end as code
+      from public.hist_students hs
+      join public.portal_students ps on ps.id::text = hs.student_id
+      left join public.hist_codes hc on hc.student_id = hs.student_id
+     where hs.grade = p_grade) x));
+end $$;
+
 -- every teacher action goes through here and is written to the log the principal sees
 create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
@@ -288,6 +310,7 @@ grant execute on function public.hist_signout(uuid) to anon, authenticated;
 grant execute on function public.hist_t_data(text,text) to anon, authenticated;
 grant execute on function public.hist_t_student(text,text) to anon, authenticated;
 grant execute on function public.hist_t_act(text,text,text,text,jsonb) to anon, authenticated;
+grant execute on function public.hist_t_codes(text,text) to anon, authenticated;
 revoke all on function public.hist_class(text) from anon, authenticated;
 revoke all on function public._hist_sid(uuid) from anon, authenticated;
 revoke all on function public.hist_role(text) from anon, authenticated;

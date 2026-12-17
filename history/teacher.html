@@ -60,11 +60,25 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 .err{color:var(--bad);font-weight:700;min-height:1.4em}
 .toast{position:fixed;right:20px;bottom:20px;background:#16202A;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s}
 .toast.show{opacity:1}
+.cmodal{position:fixed;inset:0;background:rgba(10,20,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:8;overflow:auto}
+.cbox{background:var(--card);color:var(--ink);border-radius:14px;max-width:520px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.cbox h2{margin:0 0 4px;font-size:22px}
+.chead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.chead input{flex:1 1 180px;border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:42px;font-size:15px;background:var(--bg);color:var(--ink)}
+.chead button,.cfoot button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:42px;font-weight:700}
+.chead button.on{background:#1f3b73;color:#fff;border-color:#1f3b73}
+.ctab{width:100%;border-collapse:collapse;font-size:16px}
+.ctab td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.ctab td.cd{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:.12em;text-align:right;white-space:nowrap}
+.ctab td.cd em{font-family:inherit;font-size:13px;font-weight:400;letter-spacing:0;font-style:normal;color:var(--mut,#667)}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+@media print{#root,.toast{display:none!important}.cmodal{position:static;background:none;padding:0}.cbox{box-shadow:none;max-width:none}.chead,.cfoot{display:none}}
 </style>
 </head>
 <body>
 <div id="root"></div>
 <div class="toast" id="toast"></div>
+<div id="cmodal"></div>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -107,7 +121,29 @@ async function act(action,student,val,msg){
     if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":"That didn't work.");return false}
     if(msg)toast(msg);await refresh();return true}catch(e){toast("Could not reach the school server.");return false}
 }
-function signOut(m){clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
+const CD={g:"7",list:null,q:"",err:""};
+function closeCodes(){CD.list=null;CD.q="";$("cmodal").innerHTML="";document.removeEventListener("keydown",codesKey)}
+function codesKey(e){if(e.key==="Escape")closeCodes()}
+async function openCodes(g){
+  CD.g=g;CD.list=null;CD.err="";drawCodes();document.addEventListener("keydown",codesKey);
+  try{const d=await rpc("t_codes",{p_pass:ST.pass,p_grade:g});if(!d.ok){CD.err="Couldn't load the codes. Sign out and sign in again.";}else CD.list=d.codes||[];}
+  catch(e){CD.err="Couldn't reach the school server."}
+  if($("cbox"))drawCodes();
+}
+function drawCodes(){
+  const q=CD.q.trim().toLowerCase(),list=(CD.list||[]).filter(x=>!q||x.name.toLowerCase().includes(q));
+  const rows=CD.list?(list.length?list.map(x=>`<tr><td>${esc(x.name)}</td><td class="cd">${x.code?esc(x.code):"<em>his regular portal code</em>"}</td></tr>`).join(""):`<tr><td colspan="2" class="note">No boy matches “${esc(CD.q)}”.</td></tr>`):`<tr><td colspan="2" class="note">${CD.err?esc(CD.err):"Loading…"}</td></tr>`;
+  $("cmodal").innerHTML=`<div class="cmodal" id="cbg"><div class="cbox" id="cbox" role="dialog" aria-modal="true" aria-label="Sign-in codes">
+   <h2>${CD.g}th grade sign-in codes</h2><p class="note" style="margin:0">Boys sign in with their name and this code. Keep this screen away from the boys. ${ST.role==="teacher"?"The principal sees each time the codes are opened.":"Each time the codes are opened is logged."}</p>
+   <div class="chead"><button data-cg="7" class="${CD.g==="7"?"on":""}">7th</button><button data-cg="8" class="${CD.g==="8"?"on":""}">8th</button><input id="cq" placeholder="Find a boy" value="${esc(CD.q)}" autocomplete="off" aria-label="Find a boy"></div>
+   <table class="ctab"><tbody>${rows}</tbody></table>
+   <div class="cfoot"><span class="note">${CD.list?CD.list.length+" boys":""}</span><span><button id="cpr">Print</button> <button id="ccl">Close</button></span></div></div></div>`;
+  $("ccl").onclick=closeCodes;$("cbg").onclick=e=>{if(e.target.id==="cbg")closeCodes()};
+  $("cpr").onclick=()=>window.print();
+  document.querySelectorAll("[data-cg]").forEach(b=>b.onclick=()=>{CD.q="";openCodes(b.dataset.cg)});
+  const i=$("cq");i.oninput=()=>{CD.q=i.value;const p=i.selectionStart;drawCodes();const j=$("cq");j.focus();j.setSelectionRange(p,p)};
+}
+function signOut(m){closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
 function status(s){
   const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
   if(!fresh||L.status==="off")return "off";
@@ -136,7 +172,7 @@ function draw(soft){
   const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
-  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
@@ -184,6 +220,7 @@ function bind(s){
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
+  $("codes").onclick=()=>openCodes(ST.grade);
   $("frz").onclick=()=>act(ST.data.class.freeze?"unfreeze":"freeze",null,null,ST.data.class.freeze?"Screens unfrozen":"All screens frozen");
   $("nudall").onclick=()=>act("nudge_idle",null,null,"Sent to every idle boy");
   $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Today's lesson changed");
