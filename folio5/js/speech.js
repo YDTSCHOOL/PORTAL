@@ -1,4 +1,6 @@
 // Folio read-aloud.
+// Folio 5 first plays recorded clips (audio/, natural voice, every sentence of every lesson) when a line has them
+// and the student has not picked a live voice; everything below is the live voice used otherwise.
 // Tries, in order, until one of them is actually heard:
 //   1. the Chromebook's built-in speech voice (best voice it can find)
 //   2. a spoken audio file streamed from the internet (works even when the
@@ -78,7 +80,8 @@
   }
 
   // Short pieces are far more reliable than one long one (and the audio files allow at most 200 letters).
-  function pieces(text) {
+  // rawPieces: the sentence pieces (the recorded clips are named after these).
+  function rawPieces(text) {
     const t = String(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return [];
     const out = [];
@@ -88,12 +91,58 @@
       while (s.length > 180) { let i = s.lastIndexOf(' ', 180); if (i < 40) i = 180; out.push(s.slice(0, i)); s = s.slice(i).trim(); }
       if (s) out.push(s);
     });
+    return out;
+  }
+  function pieces(text) {
+    const out = rawPieces(text);
     // A short first piece starts speaking sooner.
     if (out.length && out[0].length > 70) {
       const f = out[0], i = f.indexOf(', ', 25);
       if (i > 0 && i < f.length - 15) out.splice(0, 1, f.slice(0, i + 1), f.slice(i + 2));
     }
     return out;
+  }
+
+  // ---------- recorded clips (Folio 5) ----------
+  // audio/index.js sets window.FOLIO_AUDIO = { base: 'audio/', ext: '.ogg', keys: 'k1,k2,...' }.
+  // Each clip is named after its piece of text (a 53-bit hash in base 36), so a changed sentence simply has no clip.
+  function clipKey(text) {
+    const s = String(text).replace(/\s+/g, ' ').trim();
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  let clipSet = null, clipBase = 'audio/', clipExt = '.ogg', clipPlayer = null;
+  function clips() {
+    if (clipSet) return clipSet;
+    const A = window.FOLIO_AUDIO;
+    if (!A || !A.keys) return null;
+    clipSet = new Set(String(A.keys).split(','));
+    clipBase = A.base || clipBase; clipExt = A.ext || clipExt;
+    return clipSet;
+  }
+  // Clips are used unless he picked a live voice in the voice chooser.
+  const clipsOn = () => hasAudio && !wanted && !!clips();
+  const clipUrl = k => clipBase + k.slice(0, 2) + '/' + k + clipExt;
+  // Clips loaded early are kept, so they play at once without being fetched again.
+  const cache = new Map();
+  function loaded(url) {
+    let a = cache.get(url);
+    if (!a) {
+      a = new Audio(); a.preload = 'auto'; a.src = url; cache.set(url, a);
+      if (cache.size > 40) cache.delete(cache.keys().next().value);
+    }
+    return a;
+  }
+  // The pieces of one part, with their clips when every piece of the part has one.
+  function partPieces(text) {
+    if (clipsOn()) {
+      const raw = rawPieces(text), set = clips();
+      if (raw.length && raw.every(t => set.has(clipKey(t)))) return raw.map(t => ({ t, k: clipKey(t) }));
+    }
+    return pieces(text).map(t => ({ t, k: null }));
   }
 
   // ---------- small message when nothing can be heard ----------
@@ -127,6 +176,11 @@
   }
   function silence() {
     if (hasTTS) { try { synth.cancel(); } catch (e) { /* ignore */ } }
+    if (clipPlayer) {
+      clipPlayer.onplaying = clipPlayer.onended = clipPlayer.onerror = null;
+      try { clipPlayer.pause(); clipPlayer.currentTime = 0; } catch (e) { /* ignore */ }
+      clipPlayer = null;
+    }
     if (player) {
       player.onplaying = player.onended = player.onerror = null;
       try { player.pause(); } catch (e) { /* ignore */ }
@@ -189,6 +243,32 @@
     }, 4000);
   }
 
+  // ---------- way 0: recorded clips ----------
+  function runClips(J, list, from, fail) {
+    const run = ++J.run;
+    let n = from;
+    const next = () => {
+      if (!J.alive || run !== J.run) return;
+      if (n >= list.length) { J.finish(); return; }
+      const item = list[n];
+      if (!item.k) { fail(); return; }                 // a part with no clips: the live voice reads from here on
+      const a = loaded(clipUrl(item.k));
+      clipPlayer = a;
+      a.onplaying = () => { if (!J.alive || run !== J.run) return; J.at = n; J.heard = true; mark(item.el); clearTimeout(guard); };
+      a.onended = () => { if (!J.alive || run !== J.run) return; cache.delete(a.src); n++; next(); };
+      a.onerror = () => { if (!J.alive || run !== J.run) return; cache.delete(a.src); fail(); };
+      a.playbackRate = 1; a.volume = 1; a.muted = false;
+      try { a.currentTime = 0; } catch (e) { /* ignore */ }
+      const p = a.play();
+      if (p && p.catch) p.catch(err => { if (J.alive && run === J.run && !(err && err.name === 'AbortError')) fail(); });
+      // Load the next two clips now so they follow with no gap.
+      for (let m = n + 1; m <= n + 2 && m < list.length; m++) if (list[m].k) loaded(clipUrl(list[m].k));
+      clearTimeout(guard);
+      guard = setTimeout(() => { if (J.alive && run === J.run && !a.currentTime) fail(); }, 5000);
+    };
+    next();
+  }
+
   // ---------- way 2: spoken audio from the internet ----------
   function audioUrl(t) {
     return 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + encodeURIComponent(t);
@@ -230,7 +310,7 @@
     const list = [];
     (parts || []).forEach(p => {
       const text = typeof p === 'string' ? p : p && p.text, el = p && p.el;
-      pieces(text).forEach(t => list.push({ t, el }));
+      partPieces(text).forEach(x => list.push({ t: x.t, k: x.k, el }));
     });
     if (!list.length) return false;
     const J = job = { alive: true, run: 0, started: false, heard: false, at: 0, opts: opts || {} };
@@ -239,6 +319,7 @@
 
     // The ways to try, starting with the one that worked last time on this Chromebook.
     const all = {
+      clips: (from, fail) => runClips(J, list, from, fail),
       tts: (from, fail) => runTTS(J, list, from, true, fail),
       audio: (from, fail) => runAudio(J, list, from, fail),
       'tts-default': (from, fail) => runTTS(J, list, from, false, fail)
@@ -247,6 +328,7 @@
     const last = getMode();
     // A natural voice on this Chromebook always goes first; otherwise start with what worked last time.
     if (!(voice && score(voice) >= 60) && all[last]) order = [last].concat(order.filter(x => x !== last));
+    if (list[0].k) order = ['clips'].concat(order);   // recorded clips go first when the reading starts with one
 
     let step = 0;
     const tryNext = () => {
@@ -262,13 +344,18 @@
       }
       const way = order[step++];
       let used = false;
-      const fail = () => { if (used) return; used = true; tryNext(); };   // each way can give up only once
+      const fail = () => {                      // each way can give up only once
+        if (used) return; used = true;
+        // Clips reached a part without clips: the live voice goes on from that part.
+        if (way === 'clips' && J.heard && list[J.at + 1] && !list[J.at + 1].k) J.at++;
+        tryNext();
+      };
       // Keep going from the piece that was being read, not from the start.
       // The first way starts at once; a fallback waits a moment so the old one can stop.
       if (step === 1) all[way](J.at, fail);
       else setTimeout(() => { if (J.alive) all[way](J.at, fail); }, 150);
     };
-    if (hasTTS && !voices.length) whenVoices(1200).then(() => { if (J.alive) tryNext(); });
+    if (hasTTS && !voices.length && !list[0].k) whenVoices(1200).then(() => { if (J.alive) tryNext(); });
     else tryNext();
     return true;
   }
@@ -322,8 +409,14 @@
   }
   // Wire a button: click reads, click again stops.
   function wire(k, getParts, opts) {
+    let warmed = false;
     document.querySelectorAll('[data-say="' + k + '"]').forEach(b => {
       if (b._sayWired) return; b._sayWired = true;
+      // Load the first clips before the tap, so the reading starts at once.
+      if (!warmed && clipsOn()) {
+        warmed = true;
+        setTimeout(() => { try { const ps = getParts() || []; const first = ps.length ? partPieces(typeof ps[0] === 'string' ? ps[0] : ps[0].text) : []; first.slice(0, 2).forEach(x => { if (x.k) loaded(clipUrl(x.k)); }); } catch (e) { /* ignore */ } }, 300);
+      }
       b.addEventListener('click', e => {
         e.stopPropagation();
         if (key === k) { stop(); return; }
@@ -333,5 +426,6 @@
   }
 
   window.FolioSpeak = { ok, say, stop, button, wire, active: () => key, mode: getMode, voiceName: () => (voice ? voice.name : 'default'),
-    voices: list, setVoice, wanted: () => wanted, whenVoices: () => whenVoices(1500) };
+    voices: list, setVoice, wanted: () => wanted, whenVoices: () => whenVoices(1500),
+    recorded: () => hasAudio && !!clips(), clipPieces: rawPieces, clipKey };
 })();

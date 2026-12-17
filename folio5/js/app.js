@@ -136,7 +136,7 @@
     S.shopOn = Object.prototype.hasOwnProperty.call(p, 'shop');
     S.shop = G.norm(p.shop);
     // He now chooses what to build. Everything his coins already built stays, free.
-    if (S.shop.voice && SAY.setVoice) SAY.setVoice(S.shop.voice);
+    if (S.shop.voice != null && SAY.setVoice) SAY.setVoice(S.shop.voice);
     if (S.shopOn && !F.townChosen(S.shop)) { S.shop.town = F.townAuto(coinsSaved()); S.shop.townV = 2; saveShop(); }
     applyTheme();
     sessionStorage.setItem('folio5_token', p.token);
@@ -515,7 +515,10 @@
     if (!SAY.voices) return;
     SAY.stop();
     await SAY.whenVoices();
-    const vs = SAY.voices().slice(0, 10), cur = SAY.voiceName();
+    // The recorded voice (natural, starts at once) is first when this program has recordings.
+    const REC = '__recorded__', rec = SAY.recorded && SAY.recorded();
+    const vs = (rec ? [{ name: REC, label: 'Recorded reader', natural: true }] : []).concat(SAY.voices().slice(0, rec ? 9 : 10));
+    const cur = rec && !SAY.wanted() ? REC : SAY.voiceName();
     const o = document.createElement('div'); o.className = 'overlay';
     o.innerHTML = `<div class="intro-card modal-card vc-card"><div class="intro-i">\u{1F5E3}\uFE0F</div><h1>Pick a reading voice</h1>
       <p class="muted">Tap \u25B6 to hear a voice, then tap "Use it". The best-sounding voices are at the top.</p>
@@ -529,12 +532,13 @@
     o.querySelector('#vcClose').addEventListener('click', close);
     o.querySelectorAll('.vc-try').forEach(b => b.addEventListener('click', () => {
       const v = vs[+b.dataset.i], keep = SAY.wanted();
+      if (v.name === REC) { SAY.setVoice(''); SAY.say('vc-try', ['Hi! This is how I sound when I read to you.']); SAY.setVoice(keep); return; }
       SAY.setVoice(v.name); SAY.say('vc-try', ['Hi ' + (S.name || 'there') + '! This is how I sound when I read to you.']); SAY.setVoice(keep);
     }));
     o.querySelectorAll('.vc-use').forEach(b => b.addEventListener('click', () => {
-      const v = vs[+b.dataset.i];
-      SAY.setVoice(v.name);
-      if (S.shopOn) { S.shop.voice = v.name; saveShop(); }
+      const v = vs[+b.dataset.i], name = v.name === REC ? '' : v.name;
+      SAY.setVoice(name);
+      if (S.shopOn) { S.shop.voice = name; saveShop(); }
       close(); toast('\u{1F5E3}\uFE0F New reading voice: ' + v.label, 'good');
     }));
   }
@@ -843,7 +847,8 @@
     const parts = [];
     if (lead) parts.push(lead);
     parts.push(String(prompt).replace(/_{2,}/g, ' blank '));
-    (opts || []).forEach((o, i) => parts.push('ABCD'[i] + ', ' + o + '.'));
+    // The letter is its own piece so each choice has one recorded clip, whatever its letter.
+    (opts || []).forEach((o, i) => { parts.push('ABCD'[i] + '.'); parts.push(String(o) + '.'); });
     return parts;
   }
 

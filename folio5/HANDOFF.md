@@ -1,6 +1,6 @@
 # Folio 5 — project handoff
 
-*Updated December 14, 2026*
+*Updated December 17, 2026*
 
 ## What Folio 5 is
 
@@ -24,7 +24,9 @@ There are 4 lessons a week, and each lesson has 6 rounds:
 
 The game parts are the same as Folio: coins, a shop with power-ups, avatars and themes, a town to build, badges that keep leveling up, a daily challenge, a Boss Battle every 4th lesson, prize tickets every 5 buildings, and a hard stop at 4:00.
 
-**Read aloud** is optional. There is a 🔊 button on the reading pages, the questions, the grammar rule and spelling. Tapping it again stops the reading. It uses the voice built into the Chromebook first, and switches to another voice by itself if one fails.
+**The town:** since December 17, 2026 the student chooses what to build. He opens My Town and buys any of the 35 buildings, in any order, with his coins (84 to 203 coins each), from the same wallet as the shop. Every 5th building still earns a prize ticket. Buildings already built before the change stay, free. Owned buildings are saved in the shop data (`shop.town`).
+
+**Read aloud** is optional. There is a 🔊 button on the reading pages, the questions, the grammar rule and spelling. Tapping it again stops the reading. Since December 17, 2026 it plays **recorded clips**: every sentence of all 120 lessons was recorded ahead of time with a natural-sounding voice (Piper "Lessac") and is stored in `audio/` (list of clips in `audio/index.js`). A clip starts at once and the next one is loaded while it plays. The 🗣️ voice chooser lists "Recorded reader" first; if a student picks one of the Chromebook's live voices instead, that voice is used. A line without a clip is read by the live voice. After changing or adding lesson text, run `node tools/read-aloud-lines.js > /tmp/lines.tsv`, then `python3 tools/make-audio.py /tmp/lines.tsv en-us-lessac-medium.onnx` (needs `pip install piper-tts`, `ffmpeg`, and `voice-en-us-lessac-medium.tar.gz` from the rhasspy/piper v0.0.2 release on GitHub). It records only the missing clips. If you change what a 🔊 button reads in `js/app.js`, make the same change in `tools/read-aloud-lines.js`.
 
 ## Lessons written so far
 
