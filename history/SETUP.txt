@@ -1,0 +1,41 @@
+AMERICAN HISTORY (7th and 8th grade) - LAUNCH CHECKLIST (about 10 minutes)
+Sign-in and saving work the same way as Gizmo Lab, Margin and Compound, in the same SCHOOL
+Supabase project. Boys sign in with their portal name and 4-digit code.
+
+1. SUPABASE (your SCHOOL project)
+   SQL Editor > New query: paste ALL of history/setup.sql and click Run. It should end with
+   "American History is set up". Safe to run again any time. If the paste gets cut off, run it
+   in two parts at the "END OF PART 1" line.
+   This also adds an American History button to the portal.
+
+2. THE BOYS
+   SQL Editor > New query: paste the private roster file (history-roster.sql, sent to the
+   principal separately, never uploaded here) and click Run. It adds every 7th and 8th grade boy
+   to the portal with his code and ticks American History for him. A boy who is already on the
+   portal keeps his current code. The table at the end lists every boy and his result.
+
+3. TEACHER PASSWORD
+   Open https://ydtschool.github.io/PORTAL/history/teacher.html, sign in with the portal's
+   teacher password (this opens the principal view), and set the history teacher's own password
+   in the Teacher activity panel. The teacher has no access to the portal's admin pages.
+
+4. ADDRESSES FOR IT (allow both)
+   ydtschool.github.io                   the program, the teacher page and its fonts
+   belathxxgwayxdmiqvpd.supabase.co      sign-in and saved work (the portal already uses it)
+
+5. BEFORE THE FIRST CLASS
+   On the teacher page, pick each grade's lesson under "Today's lesson". Class times are
+   7th grade Mon and Wed 3:10-3:55 PM, 8th grade Mon and Wed 4:25-5:10 PM. Outside those times
+   the boys see "History is closed right now". The teacher can open, lock or extend a class;
+   only the principal can change the schedule.
+
+GOOD TO KNOW
+  Saves after every page. Boys can't go back, can't skip ahead of today's lesson, and start at
+  most one new lesson per class. The teacher page refreshes every 3 seconds.
+  Student page:  https://ydtschool.github.io/PORTAL/history/
+  Teacher page:  https://ydtschool.github.io/PORTAL/history/teacher.html
+FILES
+  index.html  the program   teacher.html  teacher and principal page   setup.sql  the database setup
+  fonts/      the program's fonts, so nothing loads from Google
+  The program is built from the lesson files in Claude's workspace; ask Claude to rebuild it rather
+  than editing index.html by hand.

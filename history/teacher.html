@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>American History · Teacher</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--bg:#f3f4f6;--card:#fff;--ink:#121417;--mute:#5b6270;--line:#dde0e5;--ok:#1f8a4c;--warn:#c98a06;--bad:#c8372d;--acc:#3b6fd8;--gold:#b8892b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Lexend",system-ui,sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;margin:0}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 16px 48px}
+.kicker{color:var(--acc);font-weight:700;font-size:14px;margin:0 0 2px}
+.dhead{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px}
+.tab.on{background:var(--ink);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+.ctl button,.ctl select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:700}
+.ctl .freeze{background:var(--bad);color:#fff;border-color:var(--bad)}.ctl .freeze.on{background:var(--ok);border-color:var(--ok)}
+.note{font-size:13px;color:var(--mute)}
+.dbody{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
+@media(max-width:1050px){.dbody{grid-template-columns:minmax(0,1fr)}}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;align-content:start}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:6px}
+.tile.sel{outline:3px solid var(--acc)}.tile.idle,.tile.away{border-color:var(--bad);background:#fdeeed}.tile.off{opacity:.6}
+.th{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;white-space:nowrap}
+.th em{margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-weight:600;color:var(--mute);font-size:11px;text-transform:uppercase}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:#9aa2ae}
+.d-work{background:var(--ok)}.d-idle{background:var(--warn)}.d-away,.d-help,.d-locked{background:var(--bad)}.d-done,.d-caught{background:#3b6fd8}
+.mini{background:var(--bg);border-radius:8px;padding:8px;font-size:12px;line-height:1.4;height:78px;overflow:hidden;border:1px solid var(--line)}
+.mini b{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.tf{display:flex;gap:5px;flex-wrap:wrap;font-size:12px}
+.chip{border-radius:6px;padding:1px 7px;background:var(--bg);border:1px solid var(--line)}
+.chip.f{background:#fdeeed;border-color:transparent;color:var(--bad)}.chip.gold{background:var(--gold);color:#fff6d8;border-color:var(--gold);font-weight:700}
+.side{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.panel h3{margin:0 0 8px;font-size:17px}
+.big{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;max-height:220px;overflow:auto}
+.big p{margin:0 0 6px}
+.pbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pbtn button,.pbtn input,.pbtn select{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:40px;font-size:14px}
+.pbtn input{flex:1 1 140px;font-size:15px}
+.pbtn .good{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:700}.pbtn .warn{background:#b45309;color:#fff;border-color:#b45309;font-weight:700}
+.flag{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.flag:last-child{border:0}
+.ans{font-size:14px;border-bottom:1px solid var(--line);padding:8px 0}.ans:last-child{border:0}
+.ans .tx{background:var(--bg);border-radius:8px;padding:6px 8px;margin:4px 0;white-space:pre-wrap}
+.g{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:6px;color:#fff;font-weight:800;font-size:13px;padding:0 5px}
+.gA{background:var(--ok)}.gB{background:#6f9a1f}.gC{background:var(--warn)}
+.login{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+.login input{display:block;width:100%;margin:8px 0 14px;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:17px}
+.login button{width:100%;background:#1f3b73;color:#fff;border:0;border-radius:10px;padding:13px;font-weight:700;min-height:48px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.toast{position:fixed;right:20px;bottom:20px;background:#16202A;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9;opacity:0;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+const LESSONS=[{"n": 1, "t": "Why Did America Boom?"}, {"n": 2, "t": "The Race Across the Continent"}, {"n": 3, "t": "The Railroads Change Everything"}, {"n": 4, "t": "Oil, Railroads and Power"}, {"n": 5, "t": "Carnegie, Steel and the Gilded Age"}, {"n": 6, "t": "The Age of Invention"}, {"n": 7, "t": "Working in a Factory"}, {"n": 17, "t": "Should America Go to War?"}];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
+const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
+const TRN={core:"Core",boost:"Support",ch:"Challenge"};
+const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0};
+async function rpc(fn,args){
+  const hd={"Content-Type":"application/json","apikey":KEY};if(KEY.startsWith("eyJ"))hd.Authorization="Bearer "+KEY;
+  const r=await fetch(URL0+"/rest/v1/rpc/hist_"+fn,{method:"POST",headers:hd,body:JSON.stringify(args||{})});
+  const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+  if(!r.ok)throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status));return d;
+}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),2200)}
+const t12=s=>{if(!s)return"";let[h,m]=s.split(":").map(Number);const pm=h>=12;h=h>12?h-12:h||12;return h+":"+String(m).padStart(2,"0")+(pm?" PM":" AM")};
+const DN=["","Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+
+function loginScreen(msg){
+  $("root").innerHTML=`<div class="login"><p class="kicker">YDT \u00b7 American History</p><h1>Teacher page</h1>
+  <form id="lf"><label for="pw" style="display:block;margin-top:14px;font-weight:700">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <button>Open the class</button><p class="err" id="le">${msg||""}</p></form>
+  <p class="note">The history teacher uses his own password. The principal uses the portal's teacher password.</p></div>`;
+  $("pw").focus();
+  $("lf").onsubmit=async e=>{e.preventDefault();const p=$("pw").value;if(!p)return;$("le").textContent="Checking...";
+    try{const d=await rpc("t_data",{p_pass:p,p_grade:ST.grade});if(!d.ok){$("le").textContent="That password isn't right.";return}
+      ST.pass=p;try{sessionStorage.setItem("hist_tp",p)}catch(x){}ST.role=d.role;ST.data=d;draw();clearInterval(ST.timer);ST.timer=setInterval(refresh,3000)}
+    catch(x){$("le").textContent="Could not reach the school server."}};
+}
+async function refresh(){
+  if(!ST.pass||ST.busy)return;
+  try{const d=await rpc("t_data",{p_pass:ST.pass,p_grade:ST.grade});if(!d.ok){signOut("Please sign in again.");return}ST.role=d.role;ST.data=d;
+    if(ST.sel&&ST.detailFor!==ST.sel)loadDetail();draw(true)}catch(e){}
+}
+async function loadDetail(){const id=ST.sel;ST.detailFor=id;try{const d=await rpc("t_student",{p_pass:ST.pass,p_student:id});if(ST.sel===id){ST.detail=d;draw()}}catch(e){}}
+async function act(action,student,val,msg){
+  try{const d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:action,p_student:student||null,p_val:val||null});
+    if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":"That didn't work.");return false}
+    if(msg)toast(msg);await refresh();return true}catch(e){toast("Could not reach the school server.");return false}
+}
+function signOut(m){clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
+function status(s){
+  const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
+  if(!fresh||L.status==="off")return "off";
+  if(s.locked)return "locked";return L.status||"work";
+}
+const SL={off:"not signed in",work:"working",idle:"idle",away:"left the program",help:"needs teacher",done:"finished",caught:"caught up",locked:"locked by teacher"};
+function flagsOf(list,c){
+  const out=[],soon=c.open&&c.until&&(new Date(c.until)-Date.now()<10*60000);
+  list.forEach(s=>{const L=s.live||{},st=status(s);
+    if(st==="help")out.push(`<b>${esc(s.name)}</b> is stuck: three answers with no evidence. Go to his desk, then press Unstick.`);
+    if((L.leaves||0)>=2)out.push(`<b>${esc(s.name)}</b> left the program ${L.leaves} times this lesson.`);
+    if((L.fast||0)>=3)out.push(`<b>${esc(s.name)}</b> is guessing: ${L.fast} answers too fast to have read them.`);
+    if(L.quiet)out.push(`<b>${esc(s.name)}</b> (Support) needed step-by-step help on ${L.quiet} answer${L.quiet>1?"s":""}. Check in quietly.`);
+    if(s.track==="boost"&&(L.tot||0)>=6&&(L.ft||0)/(L.tot||1)<.4)out.push(`<b>${esc(s.name)}</b> (Support) is missing most first tries and may be discouraged. A quick word helps.`);
+    if(soon&&st!=="off"&&L.of&&L.lesson&&L.step/L.of<.75)out.push(`<b>${esc(s.name)}</b> is behind today's checkpoint with under 10 minutes left. If he misses it, Deep Dive and the Elite are off until he catches up.`)});
+  return out;
+}
+function draw(soft){
+  const d=ST.data;if(!d)return;
+  const a=document.activeElement;if(soft&&a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))return;
+  const c=d.class||{},list=d.students||[],cnt=k=>list.filter(s=>status(s)===k).length,on=list.filter(s=>status(s)!=="off").length;
+  if(!ST.sel&&list.length)ST.sel=list[0].id;
+  const s=list.find(x=>x.id===ST.sel)||list[0]||null;const flags=flagsOf(list,c);
+  const L=s?(s.live||{}):{};
+  const lessonOpts=LESSONS.map(x=>`<option value="${x.n}" ${x.n===c.lesson?"selected":""}>Lesson ${x.n}: ${esc(x.t)}</option>`).join("");
+  const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
+  const gcount=k=>list.filter(x=>x.track===k).length;
+  $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
+  <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
+  <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
+  <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button><button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
+  <label class="note" style="font-size:14px">Today's lesson <select id="lsn">${lessonOpts}</select></label></div>
+  ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Boys see only lessons up to today's lesson, and start one new lesson per class at most.</p>`}
+  <div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0),last=(Lx.grades||[]).slice(-1)[0];
+    return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
+    ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?("Lesson "+Lx.lesson+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
+    <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
+    ${Lx.leaves?`<span class="chip f">left ${Lx.leaves}\u00d7</span>`:""}${(Lx.fast||0)>=3?`<span class="chip f">guessing</span>`:""}${x.locked?`<span class="chip f">locked</span>`:""}${t?`<span class="chip gold">\u2605 ${t[1]}</span>`:""}</div></button>`}).join(""):`<p class="note">No boys on this class list yet.</p>`}</div>
+  <aside class="side">${s?studentPanel(s,L):""}
+  <div class="panel"><h3>Class time \u00b7 ${ST.grade}th grade</h3><p style="margin:0"><b>${(c.days||[]).map(x=>DN[x]).join(" and ")}, ${t12(c.start)} to ${t12(c.end)}</b></p>
+   <p class="note" style="margin-top:4px">${c.open?`Open now${c.until?". Locks automatically at "+new Date(c.until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}.`:"Locked. The boys see \u201cHistory is closed right now.\u201d"}</p>
+   <div class="pbtn"><button id="ctO">${c.open?"Lock the class now":"Open the class now"}</button><button id="ctX" ${c.open?"":"disabled"}>Add 10 minutes</button></div>
+   ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${(c.days||[]).join(",")}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" value="${esc(c.start)}" aria-label="Start" style="flex:0 1 80px"><input id="ctE" value="${esc(c.end)}" aria-label="End" style="flex:0 1 80px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday), times as 24-hour (15:10). The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}</div>
+  ${ST.role==="principal"?activityPanel(d):""}
+  <div class="panel"><h3>Flags</h3>${flags.length?flags.map(f=>`<div class="flag">${f}</div>`).join(""):"<p class='note' style='margin:0'>Nothing to check.</p>"}</div>
+  <div class="panel"><h3>\u2605 The Elite</h3><p class="note" style="margin-top:0">Boys who finished a lesson correctly and earned an A or B on a Deep Dive.</p>${elite.length?elite.map(x=>`<div class="flag"><b>${esc(x.name)}</b> \u00b7 ${tierOf(x.profile.dives)[1]} <span class="note">(${x.profile.dives} Deep Dive${x.profile.dives>1?"s":""})</span></div>`).join(""):"<p class='note' style='margin:0'>No members yet.</p>"}</div>
+  <div class="panel"><h3>Groups</h3><p style="margin:0">Core <b>${gcount("core")}</b> \u00b7 Support <b>${gcount("boost")}</b> \u00b7 Challenge <b>${gcount("ch")}</b></p><p class="note">Core: the main path. Support: smaller card sorts, word banks, sentence starters, easier retries, step-by-step help instead of a lockout. Challenge: more questions, longer writing, one hint per page, a bonus argument round and Extra missions. If a boy asks why his screen looks different: \u201cEveryone's lesson changes based on how you answer.\u201d</p></div>
+  </aside></div></div>`;
+  bind(s);
+}
+function studentPanel(s,L){
+  const det=ST.detail&&ST.detailFor===s.id?ST.detail:null,st=det&&det.state,ln=L.lesson||(st&&st.done&&st.done.slice(-1)[0]),les=st&&st.lessons&&st.lessons[ln],ov=(det&&det.overrides)||{};
+  const ans=les?(les.grades||[]).map(g=>{const k=ln+":"+g.key,cur=ov[k]||g.g;return `<div class="ans"><b>${esc(g.n)}</b> <span class="g g${cur}">${esc(cur)}</span>${ov[k]?` <span class="note">(changed by teacher)</span>`:""}${g.locked?` <span class="note">(accepted after three tries)</span>`:""}<div class="tx">${esc((les.ans||{})[g.key]||"")}</div><label class="note">Change to <select data-gr="${esc(g.key)}" data-ln="${ln}" data-lb="${esc(g.n)}"><option value="">keep</option><option>A</option><option>B</option><option>C</option></select></label></div>`}).join(""):"";
+  const pr=s.profile||{};
+  return `<div class="panel"><h3>${esc(s.name)} \u00b7 live screen</h3><div class="big"><p><b>${esc(L.lesson?("Lesson "+L.lesson+" \u00b7 "+(L.label||"")):(L.label||"Not signed in"))}</b></p><p>${esc(L.snip||"")}</p>
+   <p class="note">Today: ${L.lp||0} points \u00b7 right on first try ${L.tot?Math.round((L.ft||0)/L.tot*100):0}% \u00b7 ${L.hints||0} hints \u00b7 ${L.libs||0} library visits \u00b7 ${L.lk||0} timeouts \u00b7 Year: ${pr.pts||0} points, ${(s.done||[]).length} lessons finished</p></div>
+   <div class="pbtn"><button class="good" id="thu">\ud83d\udc4d Good work</button><button class="warn" id="nud">Get back to work</button><button id="lck">${s.locked?"Unlock his screen":"Lock his screen"}</button>${status(s)==="help"?`<button id="uns">Unstick him</button>`:""}</div>
+   <div class="pbtn"><input id="msg" placeholder="Message to ${esc(s.name)}'s screen" maxlength="200"><button id="snd">Send</button></div>
+   <div class="pbtn"><label class="note" style="font-size:14px">Group <select id="grp">${Object.keys(TRN).map(k=>`<option value="${k}" ${s.track===k?"selected":""}>${TRN[k]}</option>`).join("")}</select></label></div>
+   <p class="note">Groups are set by you. Boys never see their group.</p></div>
+   <div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">Every grade change is written to the log.</p></div>`;
+}
+function activityPanel(d){
+  const log=d.tlog||[],c=k=>log.filter(l=>l.kind===k).length,last=log.find(l=>l.who==="teacher");
+  const ago=last?Math.round((Date.now()-new Date(last.at))/60000):null;
+  return `<div class="panel"><h3>Teacher activity</h3><p class="note" style="margin-top:0">Principal view only. Teacher's last action: ${ago===null?"none yet":ago<1?"just now":ago+" min ago"}. Recent: ${c("up")} thumbs up, ${c("nudge")+c("nudge_idle")} nudges, ${c("msg")} messages, ${c("lock")} screen locks, ${c("grade")} grade changes.</p>
+  ${log.slice(0,12).map(l=>`<div class="flag"><span class="note">${new Date(l.at).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})} \u00b7 ${l.who}</span><br>${esc(l.detail)}</div>`).join("")||"<p class='note'>Nothing yet.</p>"}
+  <h3 style="margin-top:14px">Teacher password</h3><p class="note" style="margin-top:0">${d.teacherSet?"Set. Type a new one to change it.":"Not set yet. The teacher can't sign in until you set one."}</p>
+  <div class="pbtn"><input id="tpw" type="text" placeholder="New teacher password" autocomplete="off"><button id="tpwS">Save</button></div></div>`;
+}
+function bind(s){
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
+  document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
+  $("out").onclick=()=>signOut("Signed out.");
+  $("frz").onclick=()=>act(ST.data.class.freeze?"unfreeze":"freeze",null,null,ST.data.class.freeze?"Screens unfrozen":"All screens frozen");
+  $("nudall").onclick=()=>act("nudge_idle",null,null,"Sent to every idle boy");
+  $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Today's lesson changed");
+  $("ctO").onclick=()=>act(ST.data.class.open?"close":"open",null,null,ST.data.class.open?"Class locked":"Class opened");
+  $("ctX").onclick=()=>act("extend",null,null,"Added 10 minutes");
+  if($("ctSave"))$("ctSave").onclick=()=>{const days=$("ctD").value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=7),st=$("ctS").value.trim(),en=$("ctE").value.trim();
+    if(!days.length||!/^\d{1,2}:\d{2}$/.test(st)||!/^\d{1,2}:\d{2}$/.test(en)){toast("Check the days and times.");return}act("schedule",null,{days,start:st.padStart(5,"0"),end:en.padStart(5,"0")},"Schedule saved")};
+  if($("tpwS"))$("tpwS").onclick=async()=>{const v=$("tpw").value.trim();if(await act("teacher_pw",null,{pw:v},"Teacher password saved"))$("tpw").value=""};
+  if(!s)return;
+  $("thu").onclick=()=>act("up",s.id,null,"Thumbs up sent");
+  $("nud").onclick=()=>act("nudge",s.id,null,"Sent: Get back to work");
+  $("lck").onclick=()=>act(s.locked?"unlock":"lock",s.id,null,s.locked?"Screen unlocked":"Screen locked");
+  if($("uns"))$("uns").onclick=()=>act("unstick",s.id,null,"He can rewrite his answer now");
+  $("snd").onclick=()=>{const v=$("msg").value.trim();if(!v)return;act("msg",s.id,{text:v},"Message sent");$("msg").value=""};
+  $("msg").onkeydown=e=>{if(e.key==="Enter")$("snd").click()};
+  $("grp").onchange=e=>act("track",s.id,{track:e.target.value},"Group changed");
+  document.querySelectorAll("[data-gr]").forEach(el=>el.onchange=async()=>{if(!el.value)return;if(await act("grade",s.id,{lesson:+el.dataset.ln,key:el.dataset.gr,g:el.value,label:el.dataset.lb},"Grade changed")){ST.detailFor=null;loadDetail()}});
+}
+const saved=(()=>{try{return sessionStorage.getItem("hist_tp")||""}catch(e){return ""}})();
+if(saved){ST.pass=saved;rpc("t_data",{p_pass:saved,p_grade:ST.grade}).then(d=>{if(d&&d.ok){ST.role=d.role;ST.data=d;draw();ST.timer=setInterval(refresh,3000)}else signOut()}).catch(()=>loginScreen("Could not reach the school server."))}
+else loginScreen();
+}
+</script>
+</body>
+</html>

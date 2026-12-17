@@ -1,0 +1,305 @@
+-- AMERICAN HISTORY (7th and 8th grade): setup for the SCHOOL Supabase project (version 1.0, Dec 2026).
+-- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
+-- Adds tables and functions that start with hist_. It does not change any other program.
+-- Students sign in with their portal name and 4-digit code. The principal uses the portal's teacher
+-- password. The history teacher gets his own password, which the principal sets on the teacher page.
+-- Also adds an American History button to the portal if there isn't one yet.
+
+set search_path = public, extensions;
+create extension if not exists pgcrypto with schema extensions;
+
+create table if not exists public.hist_students(
+  student_id text primary key,
+  grade text not null check (grade in ('7','8')),
+  track text not null default 'core',
+  state jsonb not null default '{}'::jsonb,
+  live jsonb not null default '{}'::jsonb,
+  last_seen timestamptz,
+  locked boolean not null default false,
+  inbox jsonb not null default '{}'::jsonb,
+  overrides jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now());
+create table if not exists public.hist_sessions(
+  token uuid primary key default gen_random_uuid(),
+  student_id text not null,
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now());
+create table if not exists public.hist_log(
+  id bigserial primary key, student_id text not null, at timestamptz not null default now(), event text, detail text);
+create table if not exists public.hist_tlog(
+  id bigserial primary key, at timestamptz not null default now(), grade text, who text, kind text, detail text);
+create table if not exists public.hist_settings(key text primary key, val jsonb);
+alter table public.hist_students enable row level security;
+alter table public.hist_sessions enable row level security;
+alter table public.hist_log enable row level security;
+alter table public.hist_tlog enable row level security;
+alter table public.hist_settings enable row level security;
+revoke all on public.hist_students, public.hist_sessions, public.hist_log, public.hist_tlog, public.hist_settings from anon, authenticated;
+create index if not exists hist_log_student_at on public.hist_log(student_id, at desc);
+create index if not exists hist_tlog_at on public.hist_tlog(at desc);
+
+-- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
+insert into public.hist_settings(key, val) values
+  ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
+  ('class', '{"7":{"lesson":1,"freeze":false,"open_until":null,"closed_until":null},"8":{"lesson":1,"freeze":false,"open_until":null,"closed_until":null}}'::jsonb)
+on conflict (key) do nothing;
+
+create or replace function public.hist_norm(t text) returns text language sql immutable as $$
+  select trim(regexp_replace(regexp_replace(lower(coalesce(t,'')), '[^a-z0-9 ]', ' ', 'g'), '\s+', ' ', 'g')) $$;
+
+create or replace function public.hist_class(g text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare sc jsonb; cl jsonb; loc timestamp := (now() at time zone 'America/Detroit'); d int; t text; op boolean; until timestamptz;
+begin
+  select val->g into sc from public.hist_settings where key = 'schedule';
+  select val->g into cl from public.hist_settings where key = 'class';
+  d := extract(isodow from loc)::int; t := to_char(loc, 'HH24:MI');
+  op := (sc->'days') @> to_jsonb(d) and t >= (sc->>'start') and t < (sc->>'end');
+  if op then until := ((loc::date + (sc->>'end')::time) at time zone 'America/Detroit'); end if;
+  if (cl->>'open_until') is not null and (cl->>'open_until')::timestamptz > now() then
+    op := true; until := greatest(coalesce(until, (cl->>'open_until')::timestamptz), (cl->>'open_until')::timestamptz);
+  end if;
+  if (cl->>'closed_until') is not null and (cl->>'closed_until')::timestamptz > now() then op := false; end if;
+  return jsonb_build_object('open', op, 'until', until, 'lesson', coalesce((cl->>'lesson')::int, 1),
+    'freeze', coalesce((cl->>'freeze')::boolean, false), 'days', sc->'days', 'start', sc->>'start', 'end', sc->>'end',
+    'today', to_char(loc, 'YYYY-MM-DD'));
+end $$;
+
+create or replace function public._hist_sid(p_token uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid text;
+begin
+  select student_id into sid from public.hist_sessions where token = p_token and last_seen > now() - interval '12 hours';
+  if sid is not null then update public.hist_sessions set last_seen = now() where token = p_token; end if;
+  return sid;
+end $$;
+
+-- sign in with the portal name and code. Accepts small differences in how the name is typed,
+-- and first + last name when that matches only one history student.
+create or replace function public.hist_login(p_name text, p_pin text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false;
+begin
+  for s in
+    select ps.*, hs.grade from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
+     where public.hist_norm(ps.name) = n
+        or (split_part(public.hist_norm(ps.name),' ',1) = split_part(n,' ',1)
+            and regexp_replace(public.hist_norm(ps.name),'^.* ','') = regexp_replace(n,'^.* ',''))
+     order by (public.hist_norm(ps.name) = n) desc
+  loop
+    cnt := cnt + 1;
+    if s.locked_until is not null and s.locked_until > now() then tried := true; continue; end if;
+    if s.pin_hash is not null and s.pin_hash = crypt(p_pin, s.pin_hash) then
+      update public.portal_students set fails = 0, locked_until = null where id = s.id;
+      delete from public.hist_sessions where last_seen < now() - interval '2 days';
+      insert into public.hist_sessions(student_id) values (s.id::text) returning token into tok;
+      select * into h from public.hist_students where student_id = s.id::text;
+      insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
+      return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
+        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_class(h.grade));
+    end if;
+    update public.portal_students set
+      fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
+      locked_until = case when coalesce(fails,0)+1 >= 5 then now() + interval '5 minutes' else locked_until end
+      where id = s.id;
+    tried := true;
+  end loop;
+  if cnt = 0 then return json_build_object('ok',false,'error','name'); end if;
+  return json_build_object('ok',false,'error', case when tried then 'pin' else 'locked' end);
+end $$;
+
+create or replace function public.hist_resume(p_token uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid text := public._hist_sid(p_token); h record; nm text;
+begin
+  if sid is null then return json_build_object('ok',false,'error','session'); end if;
+  select * into h from public.hist_students where student_id = sid;
+  select name into nm from public.portal_students where id::text = sid;
+  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_class(h.grade));
+end $$;
+
+-- saves his work. Finished lessons and points never go backwards from his computer.
+create or replace function public.hist_save(p_token uuid, p_state jsonb, p_events jsonb default null) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid text := public._hist_sid(p_token); old jsonb; nw jsonb; e jsonb; done jsonb;
+begin
+  if sid is null then return json_build_object('ok',false,'error','session'); end if;
+  if p_state is not null and jsonb_typeof(p_state) = 'object' then
+    select state into old from public.hist_students where student_id = sid;
+    nw := p_state;
+    if old is not null and old <> '{}'::jsonb then
+      select coalesce(jsonb_agg(distinct x), '[]'::jsonb) into done
+        from (select jsonb_array_elements(coalesce(old->'done','[]'::jsonb)) x
+              union select jsonb_array_elements(coalesce(nw->'done','[]'::jsonb))) q;
+      nw := jsonb_set(nw, '{done}', done);
+      if coalesce((old#>>'{profile,pts}')::numeric,0) > coalesce((nw#>>'{profile,pts}')::numeric,0) then
+        nw := jsonb_set(nw, '{profile,pts}', old#>'{profile,pts}', true); end if;
+      if coalesce((old#>>'{profile,dives}')::numeric,0) > coalesce((nw#>>'{profile,dives}')::numeric,0) then
+        nw := jsonb_set(nw, '{profile,dives}', old#>'{profile,dives}', true); end if;
+    end if;
+    update public.hist_students set state = nw, updated_at = now() where student_id = sid;
+  end if;
+  if p_events is not null and jsonb_typeof(p_events) = 'array' then
+    for e in select * from jsonb_array_elements(p_events) loop
+      insert into public.hist_log(student_id, event, detail) values (sid, left(e->>'e',40), left(e->>'d',400));
+    end loop;
+  end if;
+  return json_build_object('ok',true);
+end $$;
+
+-- every few seconds: he reports where he is, and gets the teacher's messages, locks and class status.
+create or replace function public.hist_poll(p_token uuid, p_live jsonb) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid text := public._hist_sid(p_token); h record;
+begin
+  if sid is null then return json_build_object('ok',false,'error','session'); end if;
+  update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
+    returning * into h;
+  update public.hist_students set inbox = inbox - 'fb' - 'unstick' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick');
+  return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_class(h.grade));
+end $$;
+
+create or replace function public.hist_signout(p_token uuid) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare sid text;
+begin
+  select student_id into sid from public.hist_sessions where token = p_token;
+  if sid is not null then
+    insert into public.hist_log(student_id, event) values (sid, 'sign out');
+    update public.hist_students set live = live || '{"status":"off"}'::jsonb where student_id = sid;
+    delete from public.hist_sessions where token = p_token;
+  end if;
+  return json_build_object('ok',true);
+end $$;
+-- END OF PART 1 --
+
+-- who is signing in to the teacher page: the principal (portal teacher password) or the history teacher
+create or replace function public.hist_role(p_pass text) returns text
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare h text;
+begin
+  if p_pass is null or p_pass = '' then return null; end if;
+  if public._portal_is_admin(p_pass) then return 'principal'; end if;
+  select val->>'hash' into h from public.hist_settings where key = 'teacher_pw';
+  if h is not null and h = crypt(p_pass, h) then return 'teacher'; end if;
+  return null;
+end $$;
+
+create or replace function public.hist_t_data(p_pass text, p_grade text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare r text := public.hist_role(p_pass);
+begin
+  if r is null then return json_build_object('ok',false,'error','pass'); end if;
+  return json_build_object('ok',true,'role',r,'class',public.hist_class(p_grade),
+    'teacherSet', exists(select 1 from public.hist_settings where key = 'teacher_pw'),
+    'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
+       select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
+              coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile
+         from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
+        where hs.grade = p_grade) x),
+    'tlog', case when r = 'principal' then (select coalesce(json_agg(y),'[]'::json) from (
+       select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end);
+end $$;
+
+create or replace function public.hist_t_student(p_pass text, p_student text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if public.hist_role(p_pass) is null then return json_build_object('ok',false,'error','pass'); end if;
+  return json_build_object('ok',true,
+    'state', (select state from public.hist_students where student_id = p_student),
+    'overrides', (select overrides from public.hist_students where student_id = p_student),
+    'log', (select coalesce(json_agg(y order by y.at desc),'[]'::json) from (
+       select at, event, detail from public.hist_log where student_id = p_student order by at desc limit 200) y));
+end $$;
+
+-- every teacher action goes through here and is written to the log the principal sees
+create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit');
+begin
+  if r is null then return json_build_object('ok',false,'error','pass'); end if;
+  if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
+  if p_action = 'up' then
+    update public.hist_students set inbox = inbox || '{"fb":"up"}'::jsonb where student_id = p_student; d := 'Good work: '||nm;
+  elsif p_action = 'nudge' then
+    update public.hist_students set inbox = inbox || '{"fb":"nudge"}'::jsonb where student_id = p_student; d := 'Get back to work: '||nm;
+  elsif p_action = 'nudge_idle' then
+    update public.hist_students set inbox = inbox || '{"fb":"nudge"}'::jsonb
+     where grade = p_grade and last_seen > now() - interval '30 seconds' and coalesce(live->>'status','') in ('idle','away');
+    d := 'Get back to work: every idle boy';
+  elsif p_action = 'msg' then
+    update public.hist_students set inbox = inbox || jsonb_build_object('msg', left(p_val->>'text',200), 'msgid', extract(epoch from now())::bigint)
+     where student_id = p_student; d := 'Message to '||nm||': "'||left(p_val->>'text',200)||'"';
+  elsif p_action = 'lock' then
+    update public.hist_students set locked = true where student_id = p_student; d := 'Locked '||nm||'''s screen';
+  elsif p_action = 'unlock' then
+    update public.hist_students set locked = false where student_id = p_student; d := 'Unlocked '||nm||'''s screen';
+  elsif p_action = 'unstick' then
+    update public.hist_students set inbox = inbox || '{"unstick":true}'::jsonb where student_id = p_student; d := 'Unlocked '||nm||' after three tries';
+  elsif p_action = 'track' then
+    if p_val->>'track' not in ('core','boost','ch') then return json_build_object('ok',false,'error','track'); end if;
+    update public.hist_students set track = p_val->>'track' where student_id = p_student; d := 'Moved '||nm||' to group '||(p_val->>'track');
+  elsif p_action = 'grade' then
+    if p_val->>'g' not in ('A','B','C') then return json_build_object('ok',false,'error','grade'); end if;
+    update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')
+     where student_id = p_student;
+    d := 'Changed '||nm||'''s grade on '||coalesce(p_val->>'label',p_val->>'key')||' (Lesson '||(p_val->>'lesson')||') to '||(p_val->>'g');
+  elsif p_action in ('freeze','unfreeze','open','close','extend','lesson') then
+    select val into cl from public.hist_settings where key = 'class';
+    if p_action = 'freeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'true'); d := 'Froze all screens';
+    elsif p_action = 'unfreeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'false'); d := 'Unfroze all screens';
+    elsif p_action = 'open' then
+      cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(now() + interval '45 minutes'));
+      cl := jsonb_set(cl, array[p_grade,'closed_until'], 'null'); d := 'Opened the class';
+    elsif p_action = 'close' then
+      cl := jsonb_set(cl, array[p_grade,'closed_until'], to_jsonb(((loc::date + 1)::timestamp) at time zone 'America/Detroit'));
+      cl := jsonb_set(cl, array[p_grade,'open_until'], 'null'); d := 'Locked the class for the rest of today';
+    elsif p_action = 'extend' then
+      cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(coalesce((public.hist_class(p_grade)->>'until')::timestamptz, now()) + interval '10 minutes'));
+      d := 'Added 10 minutes';
+    else
+      if (p_val->>'lesson')::int < 1 or (p_val->>'lesson')::int > 70 then return json_build_object('ok',false,'error','lesson'); end if;
+      cl := jsonb_set(cl, array[p_grade,'lesson'], to_jsonb((p_val->>'lesson')::int)); d := 'Set today''s lesson to Lesson '||(p_val->>'lesson');
+    end if;
+    update public.hist_settings set val = cl where key = 'class';
+  elsif p_action = 'schedule' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    update public.hist_settings set val = jsonb_set(val, array[p_grade], jsonb_build_object('days', p_val->'days', 'start', p_val->>'start', 'end', p_val->>'end'))
+     where key = 'schedule';
+    d := 'Principal set the schedule';
+  elsif p_action = 'teacher_pw' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if length(coalesce(p_val->>'pw','')) < 6 then return json_build_object('ok',false,'error','short'); end if;
+    insert into public.hist_settings(key, val) values ('teacher_pw', jsonb_build_object('hash', crypt(p_val->>'pw', gen_salt('bf'))))
+      on conflict (key) do update set val = excluded.val;
+    d := 'Principal set the teacher password';
+  else
+    return json_build_object('ok',false,'error','action');
+  end if;
+  insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, p_action, d);
+  return json_build_object('ok',true);
+end $$;
+
+grant execute on function public.hist_login(text,text) to anon, authenticated;
+grant execute on function public.hist_resume(uuid) to anon, authenticated;
+grant execute on function public.hist_save(uuid,jsonb,jsonb) to anon, authenticated;
+grant execute on function public.hist_poll(uuid,jsonb) to anon, authenticated;
+grant execute on function public.hist_signout(uuid) to anon, authenticated;
+grant execute on function public.hist_t_data(text,text) to anon, authenticated;
+grant execute on function public.hist_t_student(text,text) to anon, authenticated;
+grant execute on function public.hist_t_act(text,text,text,text,jsonb) to anon, authenticated;
+revoke all on function public.hist_class(text) from anon, authenticated;
+revoke all on function public._hist_sid(uuid) from anon, authenticated;
+revoke all on function public.hist_role(text) from anon, authenticated;
+
+-- American History button on the portal (only if there isn't one)
+do $$ begin
+  if not exists (select 1 from public.portal_programs where url ilike '%/history/%') then
+    insert into public.portal_programs(id, name, url, icon, sort)
+      values (gen_random_uuid(), 'American History', 'https://ydtschool.github.io/PORTAL/history/', '🏛️',
+              coalesce((select max(sort) from public.portal_programs), 0) + 1);
+  end if;
+end $$;
+
+select 'American History is set up' as result;
+-- END OF PART 2 --
