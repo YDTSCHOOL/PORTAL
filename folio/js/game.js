@@ -12,17 +12,27 @@
   // ---------- the shop ----------
   // cat: power (used up when he uses it), avatar, theme, title, town (extra things for his town).
   // lvl: the level he needs before he can buy it. Prices are in coins.
+  // Prices were rebalanced in Dec 2026 so every power-up can pay for itself.
+  // gem: true means it is bought with gems in the Gem Vault, not with coins (price is in gems).
   G.POWER = {
-    hint:   { icon: '\u{1F4A1}', name: 'Hint Scroll',    price: 20, desc: 'Shows a hint before you answer. In Letter Lab it places the first letter for you.', where: 'Reading questions, spelling, words, and grammar' },
-    fifty:  { icon: '✂️', name: 'Fifty-Fifty',  price: 35, desc: 'Takes away two wrong answers.', where: 'Questions with 3 or more choices' },
-    second: { icon: '\u{1F504}', name: 'Second Chance',   price: 25, desc: 'Gives you a second try on a True or False question.', where: 'True or False' },
-    shield: { icon: '\u{1F6E1}️', name: 'Streak Shield', price: 30, desc: 'Your next miss will not break your streak.', where: 'Use it at the start of any round' },
-    double: { icon: '\u{1F4B0}', name: 'Double Coins',    price: 60, desc: 'Every coin in the next round counts twice.', where: 'Use it at the start of any round with questions' },
-    freeze: { icon: '❄️', name: 'Time Freeze',  price: 25, desc: 'Adds 15 seconds to the clock.', where: 'Lightning Round and Boss Battle' }
+    hint:    { icon: '\u{1F4A1}', name: 'Hint Scroll',       price: 10, desc: 'Shows a hint before you answer. In Letter Lab it places the first letter for you.', where: 'Reading questions, spelling, words, and grammar' },
+    fifty:   { icon: '\u2702\uFE0F', name: 'Fifty-Fifty',   price: 12, desc: 'Takes away two wrong answers.', where: 'Questions with 3 or more choices' },
+    second:  { icon: '\u{1F504}', name: 'Second Chance',     price: 8,  desc: 'Gives you a second try on a True or False question.', where: 'True or False' },
+    shield:  { icon: '\u{1F6E1}\uFE0F', name: 'Streak Shield', price: 10, desc: 'Your next miss will not break your streak.', where: 'Use it at the start of any round' },
+    double:  { icon: '\u{1F4B0}', name: 'Double Coins',      price: 30, desc: 'Every coin from this round to the END of the mission counts twice. Use it early and do well, and you win back way more than it costs!', where: 'Start of any round with questions' },
+    freeze:  { icon: '\u2744\uFE0F', name: 'Time Freeze',   price: 10, desc: 'Adds 15 seconds to the clock.', where: 'Lightning Round and Boss Battle' },
+    magnet:  { icon: '\u{1F9F2}', name: 'Coin Magnet',       price: 12, desc: 'For one round, fixing a mistake on your second try still earns a coin.', where: 'Start of any round with questions' },
+    booster: { icon: '\u{1F4E3}', name: 'Challenge Booster', price: 15, desc: 'Win today\u2019s challenge and it pays 45 coins instead of 15.', where: 'Start of any round' },
+    charge:  { icon: '\u{1F50B}', name: 'Overcharge',        price: 12, desc: 'Raises the Lightning Round limit from 15 to 25 coins (Boss Battle: 30 to 50).', where: 'Lightning Round and Boss Battle' },
+    map:     { icon: '\u{1F5FA}\uFE0F', name: 'Treasure Map', price: 20, desc: 'Score 90 or more on this mission and you find a treasure chest with 2 power-ups.', where: 'Start of any round' },
+    triple:  { icon: '\u{1F451}', name: 'Triple Coins',      price: 6, gem: true, desc: 'Every coin from this round to the END of the mission counts THREE times.', where: 'Start of any round with questions' },
+    mega:    { icon: '\u{1F530}', name: 'Mega Shield',       price: 3, gem: true, desc: 'For one whole round, no miss can break your streak.', where: 'Start of any round with questions' }
   };
+  // Power-ups that come free in chests and badge rewards (never the gem ones).
+  G.COIN_POWERS = Object.keys(G.POWER).filter(id => !G.POWER[id].gem);
   const item = (cat, id, icon, name, price, lvl, extra) => Object.assign({ cat, id, icon, name, price, lvl: lvl || 1 }, extra || {});
   G.CATALOG = [
-    ...Object.keys(G.POWER).map(id => item('power', id, G.POWER[id].icon, G.POWER[id].name, G.POWER[id].price, 1, { desc: G.POWER[id].desc })),
+    ...Object.keys(G.POWER).map(id => item('power', id, G.POWER[id].icon, G.POWER[id].name, G.POWER[id].price, 1, { desc: G.POWER[id].desc, gem: !!G.POWER[id].gem })),
     // avatars: shown next to his name and level
     item('avatar', 'av-owl', '\u{1F989}', 'Owl', 80), item('avatar', 'av-fox', '\u{1F98A}', 'Fox', 80), item('avatar', 'av-turtle', '\u{1F422}', 'Turtle', 80),
     item('avatar', 'av-panda', '\u{1F43C}', 'Panda', 120, 3), item('avatar', 'av-penguin', '\u{1F427}', 'Penguin', 120, 3), item('avatar', 'av-bear', '\u{1F43B}', 'Bear', 150, 5),
@@ -47,10 +57,23 @@
     item('town', 'tw-carousel', '\u{1F3A0}', 'Carousel', 350, 9, { x: 26, y: 46, s: .9 }), item('town', 'tw-island', '\u{1F3DD}️', 'Island', 400, 11, { x: 62, y: 46, s: 1.0 }),
     item('town', 'tw-volcano', '\u{1F30B}', 'Volcano', 500, 14, { x: 3, y: 46, s: 1.4 }), item('town', 'tw-moon', '\u{1F319}', 'Moon', 500, 15, { x: 80, y: 78, s: .8 }),
     item('town', 'tw-satellite', '\u{1F6F0}️', 'Satellite', 600, 17, { x: 46, y: 86, s: .7 }), item('town', 'tw-fireworks', '\u{1F386}', 'Fireworks', 700, 19, { x: 24, y: 70, s: 1.0 }),
-    item('town', 'tw-trophy', '\u{1F3C6}', 'Golden Trophy', 1000, 23, { x: 50, y: 15, s: .9 })
+    item('town', 'tw-trophy', '\u{1F3C6}', 'Golden Trophy', 1000, 23, { x: 50, y: 15, s: .9 }),
+    // ---------- the Gem Vault: things only gems can buy (price is in gems) ----------
+    item('chest', 'gm-chest', '\u{1F381}', 'Mystery Chest', 3, 1, { gem: true, desc: 'Open it right away for 3 surprise power-ups.' }),
+    item('avatar', 'gm-trex', '\u{1F996}', 'T-Rex', 8, 1, { gem: true }), item('avatar', 'gm-dragon', '\u{1F409}', 'Dragon', 12, 1, { gem: true }),
+    item('avatar', 'gm-ufo', '\u{1F6F8}', 'UFO', 15, 1, { gem: true }), item('avatar', 'gm-diamond', '\u{1F48E}', 'Diamond', 25, 1, { gem: true }),
+    item('title', 'gm-ti-hunter', '\u{1F48E}', 'Gem Hunter', 6, 1, { gem: true }), item('title', 'gm-ti-star', '\u{1F31F}', 'Superstar Reader', 15, 1, { gem: true }),
+    item('title', 'gm-ti-grand', '\u{1F3C5}', 'Grand Champion', 30, 1, { gem: true }),
+    item('theme', 'th-crystal', '\u{1F9CA}', 'Crystal', 20, 1, { gem: true, desc: 'Icy blue and pink crystal colors.', sw: ['#0A1A2A', '#7FF0FF'] }),
+    item('theme', 'th-ruby', '\u2764\uFE0F', 'Ruby', 20, 1, { gem: true, desc: 'Deep red gem colors.', sw: ['#1E0A10', '#FF5C7A'] }),
+    item('town', 'gm-tw-star', '\u{1F320}', 'Shooting Star', 8, 1, { gem: true, x: 60, y: 86, s: .7 }),
+    item('town', 'gm-tw-dino', '\u{1F995}', 'Dinosaur', 10, 1, { gem: true, x: 44, y: 3, s: .75 }),
+    item('town', 'gm-tw-coaster', '\u{1F3A2}', 'Roller Coaster', 14, 1, { gem: true, x: 1, y: 20, s: 1.1 }),
+    item('town', 'gm-tw-gem', '\u{1F48E}', 'Giant Gem', 20, 1, { gem: true, x: 97, y: 20, s: .9 })
   ];
   G.byId = id => G.CATALOG.find(x => x.id === id);
-  G.CATS = [['power', '⚡ Power-ups'], ['avatar', '\u{1F9D1} Avatars'], ['theme', '\u{1F3A8} Themes'], ['title', '\u{1F3F7}️ Titles'], ['town', '\u{1F3D8}️ Town']];
+  G.CATS = [['power', '⚡ Power-ups'], ['avatar', '\u{1F9D1} Avatars'], ['theme', '\u{1F3A8} Themes'], ['title', '\u{1F3F7}️ Titles'], ['town', '\u{1F3D8}️ Town'], ['gem', '\u{1F48E} Gem Vault']];
+  G.inTab = (x, tab) => tab === 'gem' ? !!x.gem : (!x.gem && x.cat === tab);
 
   // Make sure a saved shop has every part we need.
   G.norm = shop => {
@@ -61,12 +84,26 @@
     s.equip = Object.assign({}, s.equip || {});
     s.stats = Object.assign({ bought: 0, used: 0, challenges: 0, bosses: 0, chests: 0 }, s.stats || {});
     s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];
+    s.gems = Number(s.gems) || 0;            // gems earned, ever
+    s.gemSpent = Number(s.gemSpent) || 0;    // gems spent in the Gem Vault
+    s.gemLog = Array.isArray(s.gemLog) ? s.gemLog.slice(-30) : [];
     return s;
   };
   G.earned = results => F.coins(results);
   G.balance = (results, shop) => Math.max(0, G.earned(results) - G.norm(shop).spent);
   G.puCount = shop => Object.values(G.norm(shop).inv).reduce((t, n) => t + (n || 0), 0);
-  G.randomPower = () => { const ids = Object.keys(G.POWER); return ids[Math.floor(Math.random() * ids.length)]; };
+  G.randomPower = () => { const ids = G.COIN_POWERS; return ids[Math.floor(Math.random() * ids.length)]; };
+  G.gemWallet = shop => { const s = G.norm(shop); return Math.max(0, s.gems - s.gemSpent); };
+
+  // ---------- gems: a rare second money, earned only by doing something special ----------
+  G.GEMS = { challenge: 1, perfect: 2, boss: 2, streak10: 1, badge: 1, welcome: 5 };
+  G.GEM_RULES = [
+    ['\u{1F3AF}', 'Win the daily challenge', G.GEMS.challenge],
+    ['\u{1F4AF}', 'Score a perfect 100', G.GEMS.perfect],
+    ['\u2694\uFE0F', 'Beat the Boss Bot', G.GEMS.boss],
+    ['\u{1F525}', 'Get 10 right in a row in one mission', G.GEMS.streak10],
+    ['\u{1F3C5}', 'Reach a new badge level', G.GEMS.badge]
+  ];
 
   // ---------- levels: every coin he ever earned counts, spending never lowers it ----------
   // Level L needs 100 + 10*(L-1) more coins than the level before.
