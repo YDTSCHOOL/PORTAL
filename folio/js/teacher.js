@@ -87,7 +87,7 @@
 
   function detailHTML() {
     if (!detail) return '<div class="empty"><p>Choose a student to see his progress.</p></div>';
-    const s = detail.student, rs = detail.results, av = F.skillAverages(rs), coins = F.coins(rs), ts = F.townState(coins);
+    const s = detail.student, rs = detail.results, av = F.skillAverages(rs), coins = F.coins(rs), ts = F.townState(coins, s.shop && s.shop.townV === 2 ? s.shop : null);
     const loaded = Object.keys(F.lessons()).length;
     const cur = s.current_lesson > 120 ? 'Finished' : s.current_lesson + (s.state ? ', in progress' : '');
     const warn = s.current_lesson <= 120 && !F.lessons()[s.current_lesson]
@@ -98,7 +98,8 @@
       <div class="stats">${F.statHTML('Current lesson', cur)}${F.statHTML('Coins', coins.toLocaleString(), `${ts.built} of ${F.TOWN.length} built` + (F.PRIZE_EVERY ? ` · \u{1F39F}️ ${ts.prizes} prize ticket${ts.prizes === 1 ? '' : 's'}` : ''))}${F.statHTML('Lessons finished', rs.length + ' of 120')}${F.statHTML('Average score', av ? av.avg + '%' : 'None yet')}</div>
       <div class="t-grid"><div>${F.townHTML(coins, s.shop)}</div>${F.skillBarsHTML(av)}</div>
       ${gameHTML(s, rs, coins)}
-      ${ts.next ? `<p class="muted">Next for him to build: ${ts.next.icon} ${esc(ts.next.name)}, ${ts.need} coins away.${F.isPrize(ts.next) ? ' That one comes with a prize ticket.' : ''}</p>` : ''}
+      ${!ts.next ? '' : ts.choose ? `<p class="muted">He chooses what to build. He has ${ts.wallet.toLocaleString()} coins to spend${ts.canBuild ? ` and can afford ${ts.canBuild} of the ${ts.left} things left` : `; the cheapest thing left is the ${ts.next.icon} ${esc(ts.next.name)} at ${ts.next.cost}`}.${ts.prizeNext ? ' The next thing he builds comes with a prize ticket.' : ''}</p>`
+        : `<p class="muted">Next for him to build: ${ts.next.icon} ${esc(ts.next.name)}, ${ts.need} coins away.${ts.prizeNext ? ' That one comes with a prize ticket.' : ''}</p>`}
       <div>${F.shelfHTML(rs, s.current_lesson)}</div>
       <div><h2 class="sec-h">Badges earned</h2>${F.badgesHTML(rs)}</div>
       <div class="tabs"><button class="tab ${tab === 'lessons' ? 'on' : ''}" data-tab="lessons">Lessons</button><button class="tab ${tab === 'sessions' ? 'on' : ''}" data-tab="sessions">Sign-ins</button></div>

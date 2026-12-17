@@ -116,23 +116,41 @@
   ].map(([icon, name, x, y, s], i) => ({ icon, name, x, y, s, i, cost: 80 + Math.round(3.5 * (i + 1)) }));
   let acc = 0; F.TOWN.forEach(t => { acc += t.cost; t.at = acc; });
   F.PRIZE_EVERY = (window.FOLIO_CONFIG && window.FOLIO_CONFIG.PRIZE_EVERY != null) ? window.FOLIO_CONFIG.PRIZE_EVERY : 5;
-  F.townState = coins => {
-    const built = F.TOWN.filter(t => coins >= t.at).length;
+  // Old way: the town built itself as coins were earned. Used only when the shop is not set up.
+  F.townAuto = coins => F.TOWN.filter(t => coins >= t.at).map(t => t.i);
+  // He chooses: shop.town lists what he built, in the order he built it (shop.townV = 2).
+  F.townChosen = shop => !!(shop && shop.townV === 2);
+  F.townBuilt = (coins, shop) => {
+    if (!F.townChosen(shop)) return F.townAuto(coins);
+    const seen = new Set();
+    return (Array.isArray(shop.town) ? shop.town : []).map(Number).filter(i => F.TOWN[i] && !seen.has(i) && seen.add(i));
+  };
+  // wallet: coins he can spend now (left out = earned minus spent).
+  F.townState = (coins, shop, wallet) => {
+    const list = F.townBuilt(coins, shop), built = list.length;
+    const prizes = F.PRIZE_EVERY ? Math.floor(built / F.PRIZE_EVERY) : 0;
+    if (F.townChosen(shop)) {
+      const w = wallet != null ? wallet : Math.max(0, coins - (Number(shop.spent) || 0));
+      const has = new Set(list), left = F.TOWN.filter(t => !has.has(t.i));
+      const next = left.slice().sort((a, b) => a.cost - b.cost)[0] || null;   // the cheapest one he can still build
+      return { built, list, next, choose: true, wallet: w, left: left.length, canBuild: left.filter(t => t.cost <= w).length,
+        need: next ? Math.max(0, next.cost - w) : 0, pct: next ? Math.min(100, Math.round(100 * w / next.cost)) : 100, prizes,
+        prizeNext: !!(F.PRIZE_EVERY && (built + 1) % F.PRIZE_EVERY === 0) };
+    }
     const next = F.TOWN[built] || null, prev = built ? F.TOWN[built - 1].at : 0;
     const pct = next ? Math.round(100 * (coins - prev) / (next.at - prev)) : 100;
-    const prizes = F.PRIZE_EVERY ? Math.floor(built / F.PRIZE_EVERY) : 0;
-    return { built, next, need: next ? next.at - coins : 0, pct, prizes };
+    return { built, list, next, choose: false, need: next ? next.at - coins : 0, pct, prizes, prizeNext: !!(next && F.isPrize(next)) };
   };
   F.isPrize = t => F.PRIZE_EVERY && (t.i + 1) % F.PRIZE_EVERY === 0;
   // shop: his shop data; things he bought for his town appear too.
   F.townHTML = (coins, shop) => {
-    const ts = F.townState(coins);
+    const ts = F.townState(coins, shop);
     const G = window.FolioGame, own = (shop && Array.isArray(shop.own)) ? shop.own : [];
     const extras = G ? G.CATALOG.filter(x => x.cat === 'town' && own.includes(x.id)) : [];
-    const items = F.TOWN.slice(0, ts.built).concat(extras).map(t => `<span class="ti${t.cat ? ' extra' : ''}" style="left:${t.x}%;bottom:${t.y}%;font-size:calc(${t.s} * 17cqh);z-index:${100 - t.y}" title="${F.esc(t.name)}">${t.icon}</span>`).join('');
-    const ghost = ts.next ? `<span class="ti ghost" style="left:${ts.next.x}%;bottom:${ts.next.y}%;font-size:calc(${ts.next.s} * 17cqh);z-index:${100 - ts.next.y}" title="Coming next: ${F.esc(ts.next.name)}">${ts.next.icon}</span>` : '';
+    const items = ts.list.map(i => F.TOWN[i]).concat(extras).map(t => `<span class="ti${t.cat ? ' extra' : ''}" style="left:${t.x}%;bottom:${t.y}%;font-size:calc(${t.s} * 17cqh);z-index:${100 - t.y}" title="${F.esc(t.name)}">${t.icon}</span>`).join('');
+    const ghost = ts.next && !ts.choose ? `<span class="ti ghost" style="left:${ts.next.x}%;bottom:${ts.next.y}%;font-size:calc(${ts.next.s} * 17cqh);z-index:${100 - ts.next.y}" title="Coming next: ${F.esc(ts.next.name)}">${ts.next.icon}</span>` : '';
     return `<div class="town"><span class="sun">\u2600\uFE0F</span><div class="hills"></div><div class="ground"></div><div class="road"></div>${items}${ghost}
-      ${ts.built === 0 ? '<p class="town-empty">Your town is empty. Earn coins to build it!</p>' : ''}</div>`;
+      ${ts.built === 0 && !extras.length ? `<p class="town-empty">${ts.choose ? 'Your town is empty. Pick something to build!' : 'Your town is empty. Earn coins to build it!'}</p>` : ''}</div>`;
   };
 
   F.barHTML = (label, v, max, pct) => {

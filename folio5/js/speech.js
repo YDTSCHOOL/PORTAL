@@ -16,25 +16,65 @@
   const hasAudio = typeof window.Audio === 'function';
   const ok = hasTTS || hasAudio;
   const synth = hasTTS ? window.speechSynthesis : null;
-  const MODE_KEY = 'folio_read_mode';
+  const MODE_KEY = 'folio_read_mode', VOICE_KEY = 'folio_voice';
   let voices = [], voice = null, bad = new Set(), keep = [], key = null, guard = null, watchdog = null;
+  let wanted = '';   // the voice the student picked (by name), if any
 
   function getMode() { try { return localStorage.getItem(MODE_KEY) || ''; } catch (e) { return ''; } }
   function setMode(m) { try { localStorage.setItem(MODE_KEY, m); } catch (e) { /* ignore */ } }
+  try { wanted = localStorage.getItem(VOICE_KEY) || ''; } catch (e) { /* ignore */ }
 
   function loadVoices() {
     if (!hasTTS) return;
     try { voices = synth.getVoices() || []; } catch (e) { voices = []; }
     voice = pickVoice();
   }
+  // How natural a voice sounds. Natural and online voices sound like a person;
+  // the old built-in voices (eSpeak and similar) sound like a robot.
+  function score(v) {
+    const n = (v.name || '') + ' ' + (v.voiceURI || '');
+    let s = 0;
+    if (/natural|neural|online|enhanced|premium|wavenet|studio/i.test(n)) s += 100;
+    if (/^Google (US|UK) English/i.test(v.name || '')) s += 80;
+    if (/samantha|aria|jenny|ava|allison|emma|andrew|brian|michelle|ana\b|guy|libby|sonia|serena|karen|daniel|moira|tessa/i.test(n)) s += 60;
+    if (/espeak|robot|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/i.test(n)) s -= 200;
+    if (/en[-_]us/i.test(v.lang || '')) s += 10; else if (/en[-_](gb|au|ca|ie)/i.test(v.lang || '')) s += 5;
+    if (v.default) s += 2;
+    return s;
+  }
+  function english() {
+    return voices.filter(v => /^en([-_]|$)/i.test(v.lang || '') && !bad.has(v.voiceURI || v.name));
+  }
   function pickVoice() {
-    const en = voices.filter(v => /^en([-_]|$)/i.test(v.lang || '') && !bad.has(v.voiceURI || v.name));
-    const us = v => /en[-_]us/i.test(v.lang);
-    return en.find(v => v.localService && us(v)) || en.find(v => v.localService) || en.find(us) || en[0] || null;
+    const en = english();
+    const mine = wanted && en.find(v => v.name === wanted);
+    if (mine) return mine;
+    return en.slice().sort((a, b) => score(b) - score(a))[0] || null;
+  }
+  // Voices often show up a moment after the page opens; wait a little for them instead of giving up.
+  function whenVoices(ms) {
+    return new Promise(res => {
+      if (!hasTTS) { res(); return; }
+      loadVoices();
+      if (voices.length) { res(); return; }
+      let done = false;
+      const fin = () => { if (done) return; done = true; loadVoices(); res(); };
+      try { synth.addEventListener('voiceschanged', fin, { once: true }); } catch (e) { /* ignore */ }
+      const t0 = Date.now(), poll = setInterval(() => { try { if ((synth.getVoices() || []).length || Date.now() - t0 > ms) { clearInterval(poll); fin(); } } catch (e) { clearInterval(poll); fin(); } }, 50);
+    });
   }
   if (hasTTS) {
     loadVoices();
     try { synth.addEventListener('voiceschanged', loadVoices); } catch (e) { synth.onvoiceschanged = loadVoices; }
+    // Wake the speech engine up on the first tap, so the first reading starts right away.
+    let warmed = false;
+    const warm = () => {
+      if (warmed) return; warmed = true;
+      loadVoices();
+      if (key !== null) return;
+      try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; if (voice) { u.voice = voice; u.lang = voice.lang; } synth.speak(u); } catch (e) { /* ignore */ }
+    };
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, warm, { once: true, capture: true, passive: true }));
   }
 
   // Short pieces are far more reliable than one long one (and the audio files allow at most 200 letters).
@@ -48,6 +88,11 @@
       while (s.length > 180) { let i = s.lastIndexOf(' ', 180); if (i < 40) i = 180; out.push(s.slice(0, i)); s = s.slice(i).trim(); }
       if (s) out.push(s);
     });
+    // A short first piece starts speaking sooner.
+    if (out.length && out[0].length > 70) {
+      const f = out[0], i = f.indexOf(', ', 25);
+      if (i > 0 && i < f.length - 15) out.splice(0, 1, f.slice(0, i + 1), f.slice(i + 2));
+    }
     return out;
   }
 
@@ -105,7 +150,7 @@
     for (let n = from; n < list.length; n++) {
       const item = list[n], u = new SpeechSynthesisUtterance(item.t);
       if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
-      u.rate = J.opts.rate || 0.9; u.pitch = 1; u.volume = 1;
+      u.rate = J.opts.rate || (v && score(v) >= 60 ? 0.97 : 0.92); u.pitch = 1; u.volume = 1;
       u.onstart = () => {
         if (!J.alive || run !== J.run) return;
         J.started = true; J.at = n; J.heard = true; mark(item.el);
@@ -128,11 +173,11 @@
       try { synth.speak(u); } catch (e) { fail(); return; }
     }
     clearTimeout(guard);
-    // Nothing started within 3 seconds: this way is not working here.
+    // Nothing started in time: this way is not working here. Online voices get a little longer.
     guard = setTimeout(() => {
       if (!J.alive || run !== J.run || J.started) return;
       fail();
-    }, 3000);
+    }, v && !v.localService ? 4000 : 2500);
   }
   // Between pieces: if the next piece never starts, Chrome has stalled.
   function armWatchdog(J, run, fail) {
@@ -200,7 +245,8 @@
     };
     let order = ['tts', 'audio', 'tts-default'];
     const last = getMode();
-    if (all[last]) order = [last].concat(order.filter(x => x !== last));
+    // A natural voice on this Chromebook always goes first; otherwise start with what worked last time.
+    if (!(voice && score(voice) >= 60) && all[last]) order = [last].concat(order.filter(x => x !== last));
 
     let step = 0;
     const tryNext = () => {
@@ -218,10 +264,29 @@
       let used = false;
       const fail = () => { if (used) return; used = true; tryNext(); };   // each way can give up only once
       // Keep going from the piece that was being read, not from the start.
-      setTimeout(() => { if (J.alive) all[way](J.at, fail); }, 180);
+      // The first way starts at once; a fallback waits a moment so the old one can stop.
+      if (step === 1) all[way](J.at, fail);
+      else setTimeout(() => { if (J.alive) all[way](J.at, fail); }, 150);
     };
-    tryNext();
+    if (hasTTS && !voices.length) whenVoices(1200).then(() => { if (J.alive) tryNext(); });
+    else tryNext();
     return true;
+  }
+
+  // ---------- choosing a voice ----------
+  // English voices on this Chromebook, most natural first.
+  function list() {
+    loadVoices();
+    return english().slice().sort((a, b) => score(b) - score(a)).map(v => ({
+      name: v.name, lang: v.lang, natural: score(v) >= 60, online: !v.localService,
+      label: v.name.replace(/^(Microsoft|Google|Chrome OS|Apple)\s+/i, '').replace(/\s*\((Natural|Online)\)/gi, '').replace(/\s+-\s+English.*$/i, '')
+    }));
+  }
+  function setVoice(name) {
+    wanted = name || '';
+    try { if (wanted) localStorage.setItem(VOICE_KEY, wanted); else localStorage.removeItem(VOICE_KEY); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(MODE_KEY); } catch (e) { /* ignore */ }
+    bad.delete(wanted); loadVoices();
   }
 
   // Update every read-aloud button on screen, and stop if the active one is gone.
@@ -267,5 +332,6 @@
     });
   }
 
-  window.FolioSpeak = { ok, say, stop, button, wire, active: () => key, mode: getMode, voiceName: () => (voice ? voice.name : 'default') };
+  window.FolioSpeak = { ok, say, stop, button, wire, active: () => key, mode: getMode, voiceName: () => (voice ? voice.name : 'default'),
+    voices: list, setVoice, wanted: () => wanted, whenVoices: () => whenVoices(1500) };
 })();

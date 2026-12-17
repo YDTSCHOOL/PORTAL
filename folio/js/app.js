@@ -135,6 +135,9 @@
     if (S.st && !S.st.pu) S.st.pu = { used: [] };
     S.shopOn = Object.prototype.hasOwnProperty.call(p, 'shop');
     S.shop = G.norm(p.shop);
+    // He now chooses what to build. Everything his coins already built stays, free.
+    if (S.shop.voice && SAY.setVoice) SAY.setVoice(S.shop.voice);
+    if (S.shopOn && !F.townChosen(S.shop)) { S.shop.town = F.townAuto(coinsSaved()); S.shop.townV = 2; saveShop(); }
     applyTheme();
     sessionStorage.setItem('folio_token', p.token);
   }
@@ -287,17 +290,20 @@
 
   // ---------- home ----------
   function topbar(inLesson) {
-    const c = coinsNow(), ts = F.townState(c);
+    const c = coinsNow(), ts = townNow();
     return `<header class="topbar"><span class="brand"><span class="logo-mark sm">F</span>Folio</span>${meChip()}
       ${inLesson ? `<div class="roundbar" id="roundbar"></div>` : ''}
       <div class="top-right">${inLesson ? `<span id="saveStatus" class="save">${esc(saveState)}</span>` : ''}${clockHTML()}
         ${coinPill(c, ts)}
+        ${SAY.ok && SAY.voices ? '<button class="icon-btn" id="voiceBtn" title="Choose the read-aloud voice">\u{1F5E3}\uFE0F</button>' : ''}
         <button class="icon-btn" id="sound" title="Sound on or off">${soundOn ? '\u{1F50A}' : '\u{1F507}'}</button>
         ${inLesson ? '<button class="btn small ghost" id="exit">Save and exit</button>' : '<button class="btn small ghost" id="signout">Sign out</button>'}</div></header>`;
   }
+  function townNow() { return F.townState(coinsNow(), S.shopOn ? S.shop : null, S.shopOn ? walletNow() : null); }
   function coinPill(c, ts) {
     const w = S.shopOn ? walletNow() : c;
-    return `<span class="coin-pill" id="coins" title="${S.shopOn ? 'Coins you can spend in the shop. ' : ''}${ts.next ? `${ts.need} more coins to build the ${esc(ts.next.name)}` : 'Your town is complete!'}">\u{1FA99} <b>${w.toLocaleString()}</b>${ts.next ? `<span class="cp-next"><span class="cp-bar"><span style="width:${ts.pct}%"></span></span>${ts.next.icon}</span>` : ' \u{1F3C6}'}</span>`;
+    const tip = !ts.next ? 'Your town is complete!' : ts.choose ? (ts.canBuild ? `You can build ${ts.canBuild === 1 ? 'something' : ts.canBuild + ' things'} in your town now!` : `${ts.need} more coins to build the ${esc(ts.next.name)}`) : `${ts.need} more coins to build the ${esc(ts.next.name)}`;
+    return `<span class="coin-pill" id="coins" title="${S.shopOn ? 'Coins you can spend in the shop or your town. ' : ''}${tip}">\u{1FA99} <b>${w.toLocaleString()}</b>${ts.next ? `<span class="cp-next"><span class="cp-bar"><span style="width:${ts.pct}%"></span></span>${ts.next.icon}</span>` : ' \u{1F3C6}'}</span>`;
   }
   function meChip() {
     if (!S.token) return '';
@@ -313,18 +319,19 @@
   }
   function refreshCoins() {
     const el = document.getElementById('coins'); if (!el) return;
-    el.outerHTML = coinPill(coinsNow(), F.townState(coinsNow()));
+    el.outerHTML = coinPill(coinsNow(), townNow());
     const n = document.getElementById('coins'); if (n) { n.classList.add('bump'); setTimeout(() => n.classList.remove('bump'), 400); }
     refreshMe();
   }
   function wireTop() {
     bind('#sound', () => { soundOn = !soundOn; localStorage.setItem('folio_sound', soundOn ? 'on' : 'off'); const b = document.getElementById('sound'); if (b) b.textContent = soundOn ? '\u{1F50A}' : '\u{1F507}'; });
     bind('#signout', signOut);
+    bind('#voiceBtn', renderVoices);
     bind('#exit', () => { if (lightning) { clearInterval(lightning.timer); lightning = null; } save(true); renderHome(); });
   }
   function renderHome() {
     S.view = 'home';
-    const n = S.current, L = lessonOf(n), c = coinsSaved(), ts = F.townState(c), av = F.skillAverages(S.results);
+    const n = S.current, L = lessonOf(n), c = coinsSaved(), ts = townNow(), av = F.skillAverages(S.results);
     const wk = Math.ceil(n / 4), day = ((n - 1) % 4) + 1;
     let mission;
     if (n > F.TOTAL) mission = `<p class="kicker">School year complete</p><h1 class="m-title">You finished all ${F.TOTAL} lessons!</h1><p class="m-sub">You earned ${c.toLocaleString()} coins. Show your teacher your town!</p>`;
@@ -345,9 +352,13 @@
       <section class="mission">${mission}</section>
       <section class="records">
         <div class="goal"><div class="goal-top"><span class="goal-coins">\u{1FA99} ${(S.shopOn ? walletNow() : c).toLocaleString()} coins${S.shopOn ? ' to spend' : ''}</span>
-            ${ts.next ? `<span class="goal-next">Next to build: <b>${ts.next.icon} ${esc(ts.next.name)}</b>${F.isPrize(ts.next) ? ' <span class="prize-tag">+ \u{1F39F}️ prize ticket</span>' : ''}</span>` : '<span class="goal-next"><b>Your town is complete!</b></span>'}</div>
-          ${ts.next ? `<div class="goal-bar"><span style="width:${ts.pct}%"></span></div><p class="goal-s">${ts.need} more coins earned builds it. You have built ${ts.built} of ${F.TOWN.length}.${S.shopOn ? ' Spending in the shop never shrinks your town.' : ''}</p>` : ''}</div>
-        <button class="town-btn" id="townBtn" title="See all of your town">${F.townHTML(c, S.shop)}<span class="town-tap">Tap to see your town</span></button>
+            ${!ts.next ? '<span class="goal-next"><b>Your town is complete!</b></span>'
+              : ts.choose ? `<span class="goal-next">${ts.canBuild ? `<b>\u{1F528} You can build ${ts.canBuild === 1 ? '1 thing' : ts.canBuild + ' things'}!</b>` : `Cheapest to build: <b>${ts.next.icon} ${esc(ts.next.name)}</b>`}${ts.prizeNext ? ' <span class="prize-tag">+ \u{1F39F}️ prize ticket</span>' : ''}</span>`
+              : `<span class="goal-next">Next to build: <b>${ts.next.icon} ${esc(ts.next.name)}</b>${ts.prizeNext ? ' <span class="prize-tag">+ \u{1F39F}️ prize ticket</span>' : ''}</span>`}</div>
+          ${!ts.next ? '' : ts.choose
+            ? `<div class="goal-bar"><span style="width:${ts.pct}%"></span></div><p class="goal-s">${ts.canBuild ? 'Tap your town to choose what to build.' : `${ts.need} more coins and you can build the ${esc(ts.next.name)}.`} You have built ${ts.built} of ${F.TOWN.length}. You decide how to spend your coins.</p>`
+            : `<div class="goal-bar"><span style="width:${ts.pct}%"></span></div><p class="goal-s">${ts.need} more coins earned builds it. You have built ${ts.built} of ${F.TOWN.length}.</p>`}</div>
+        <button class="town-btn" id="townBtn" title="See all of your town">${F.townHTML(c, S.shop)}<span class="town-tap">${ts.choose && ts.canBuild ? '\u{1F528} Tap to build' : 'Tap to see your town'}</span></button>
         <div class="hub">
           <button class="hub-b shop-b" id="shopBtn"><span class="hub-i">\u{1F6D2}</span><span><b>Shop</b><span>${S.shopOn ? `${bag} power-up${bag === 1 ? '' : 's'} in your bag` : 'Opening soon'}</span></span></button>
           <button class="hub-b" id="badgeBtn"><span class="hub-i">${near ? G.medalHTML(near, true) : '\u{1F3C5}'}</span><span><b>Badges</b><span>${tiers} earned${near ? ` · ${esc(near.t.name)} ${near.pct}%` : ''}</span></span></button>
@@ -499,20 +510,90 @@
     wireTop(); bind('#back', renderHome);
   }
 
+  // ---------- read-aloud voice chooser ----------
+  async function renderVoices() {
+    if (!SAY.voices) return;
+    SAY.stop();
+    await SAY.whenVoices();
+    const vs = SAY.voices().slice(0, 10), cur = SAY.voiceName();
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="intro-card modal-card vc-card"><div class="intro-i">\u{1F5E3}\uFE0F</div><h1>Pick a reading voice</h1>
+      <p class="muted">Tap \u25B6 to hear a voice, then tap "Use it". The best-sounding voices are at the top.</p>
+      ${vs.length ? `<ul class="vc-list">${vs.map((v, i) => `<li class="${v.name === cur ? 'on' : ''}"><button class="btn small vc-try" data-say="vc-try" data-i="${i}" title="Hear it">\u25B6</button>
+        <span class="vc-n"><b>${esc(v.label)}</b>${v.natural ? ' <span class="vc-tag">\u2B50 sounds natural</span>' : ''}</span>
+        ${v.name === cur ? '<span class="sh-own">\u2714 Using it</span>' : `<button class="btn small primary vc-use" data-i="${i}">Use it</button>`}</li>`).join('')}</ul>`
+        : '<p>This Chromebook has no reading voices right now, so Folio will use an online voice.</p>'}
+      <div class="actions"><button class="btn big" id="vcClose">Done</button></div></div>`;
+    document.body.appendChild(o);
+    const close = () => { SAY.stop(); o.remove(); };
+    o.querySelector('#vcClose').addEventListener('click', close);
+    o.querySelectorAll('.vc-try').forEach(b => b.addEventListener('click', () => {
+      const v = vs[+b.dataset.i], keep = SAY.wanted();
+      SAY.setVoice(v.name); SAY.say('vc-try', ['Hi ' + (S.name || 'there') + '! This is how I sound when I read to you.']); SAY.setVoice(keep);
+    }));
+    o.querySelectorAll('.vc-use').forEach(b => b.addEventListener('click', () => {
+      const v = vs[+b.dataset.i];
+      SAY.setVoice(v.name);
+      if (S.shopOn) { S.shop.voice = v.name; saveShop(); }
+      close(); toast('\u{1F5E3}\uFE0F New reading voice: ' + v.label, 'good');
+    }));
+  }
+
   // ---------- town page ----------
+  // He picks what to build and pays for it with his coins (the same coins as the shop).
   function renderTown() {
     S.view = 'town';
-    const c = coinsSaved(), ts = F.townState(c);
+    const c = coinsSaved(), ts = townNow(), has = new Set(ts.list);
+    const items = ts.choose
+      ? F.TOWN.slice().sort((x, y) => (has.has(x.i) - has.has(y.i)) || (x.cost - y.cost)).map(t => {
+          if (has.has(t.i)) return `<li class="built"><span class="tp-i">${t.icon}</span><span class="tp-n">${esc(t.name)}</span><span class="tp-c">\u2714 Built</span></li>`;
+          const can = ts.wallet >= t.cost;
+          return `<li class="${can ? 'can' : 'cant'}"><span class="tp-i">${t.icon}</span><span class="tp-n">${esc(t.name)}</span><button class="btn small ${can ? 'primary' : ''} build" data-i="${t.i}" ${can ? '' : 'disabled'}>\u{1FA99} ${t.cost}</button></li>`;
+        }).join('')
+      : F.TOWN.map((t, i) => {
+          const k = i < ts.built ? 'built' : i === ts.built ? 'next' : i <= ts.built + 2 ? 'soon' : 'locked';
+          return `<li class="${k}"><span class="tp-i">${k === 'locked' ? '\u2753' : t.icon}</span><span class="tp-n">${k === 'locked' ? 'Mystery' : esc(t.name)}${F.isPrize(t) ? ' \u{1F39F}\uFE0F' : ''}</span><span class="tp-c">${k === 'built' ? '\u2714' : `\u{1FA99} ${t.at.toLocaleString()}`}</span></li>`; }).join('');
+    const note = ts.choose
+      ? `You choose what to build! Pick anything you have enough coins for. Your coins pay for the shop and your town, so spend them wisely. Things you build stay forever.${F.PRIZE_EVERY ? ` Every ${F.PRIZE_EVERY}th thing you build comes with a prize ticket \u{1F39F}\uFE0F. Show your teacher!` : ''}`
+      : `Every answer you get right on the first try earns a coin. Your town grows with every coin you earn.${F.PRIZE_EVERY ? ` Every ${F.PRIZE_EVERY}th thing you build comes with a prize ticket \u{1F39F}\uFE0F. Show your teacher!` : ''}`;
     app.innerHTML = topbar(false) + `<main class="main townpage">
       <section class="tp-scene">${F.townHTML(c, S.shop)}</section>
       <section class="tp-list"><div class="tp-head"><h2>My Town</h2><p>${ts.built} of ${F.TOWN.length} built${F.PRIZE_EVERY ? ` \u00B7 \u{1F39F}\uFE0F ${ts.prizes} prize ticket${ts.prizes === 1 ? '' : 's'} earned` : ''}</p></div>
-        <ol class="tp-items">${F.TOWN.map((t, i) => {
-          const k = i < ts.built ? 'built' : i === ts.built ? 'next' : i <= ts.built + 2 ? 'soon' : 'locked';
-          return `<li class="${k}"><span class="tp-i">${k === 'locked' ? '\u2753' : t.icon}</span><span class="tp-n">${k === 'locked' ? 'Mystery' : esc(t.name)}${F.isPrize(t) ? ' \u{1F39F}\uFE0F' : ''}</span><span class="tp-c">${k === 'built' ? '\u2714' : `\u{1FA99} ${t.at.toLocaleString()}`}</span></li>`; }).join('')}</ol>
-        <p class="tp-note">Every answer you get right on the first try earns a coin. Streaks, the Lightning Round, and perfect lessons earn extra. Your town grows with every coin you earn, and spending coins in the shop never shrinks it. You can also buy extra things for your town in the shop.${F.PRIZE_EVERY ? ` Every ${F.PRIZE_EVERY}th thing you build comes with a prize ticket \u{1F39F}\uFE0F. Show your teacher!` : ''}</p>
+        ${ts.choose ? `<p class="tp-wallet">You have <b class="amber">\u{1FA99} ${ts.wallet.toLocaleString()}</b> to spend.${ts.prizeNext && ts.next ? ' The next thing you build comes with a \u{1F39F}\uFE0F prize ticket!' : ''}</p>` : ''}
+        <ol class="tp-items">${items}</ol>
+        <p class="tp-note">${note}</p>
         <button class="btn primary" id="back">\u2190 Back</button></section></main>`;
     wireTop(); bind('#back', renderHome);
-    const nx = document.querySelector('.tp-items li.next'); if (nx) nx.scrollIntoView({ block: 'center' });
+    document.querySelectorAll('.build').forEach(b => b.addEventListener('click', () => confirmBuild(+b.dataset.i)));
+    if (!ts.choose) { const nx = document.querySelector('.tp-items li.next'); if (nx) nx.scrollIntoView({ block: 'center' }); }
+  }
+  function confirmBuild(i) {
+    const t = F.TOWN[i], ts = townNow();
+    if (!t || ts.wallet < t.cost) return;
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="intro-card modal-card"><div class="intro-i">${t.icon}</div><h1>Build the ${esc(t.name)}?</h1><p>It costs <b>\u{1FA99} ${t.cost}</b>. You will have \u{1FA99} ${(ts.wallet - t.cost).toLocaleString()} left.</p>${ts.prizeNext ? '<p><b>\u{1F39F}\uFE0F It comes with a prize ticket!</b></p>' : ''}
+      <div class="actions"><button class="btn big" id="no">Not now</button><button class="btn primary big" id="yes">Build it!</button></div></div>`;
+    document.body.appendChild(o);
+    o.querySelector('#no').addEventListener('click', () => o.remove());
+    o.querySelector('#yes').addEventListener('click', async () => { o.querySelector('#yes').disabled = true; await build(i); o.remove(); });
+    o.querySelector('#yes').focus();
+  }
+  async function build(i) {
+    const t = F.TOWN[i], ts = townNow();
+    if (!t || ts.list.includes(i) || ts.wallet < t.cost) return;
+    const before = JSON.parse(JSON.stringify(S.shop));
+    S.shop.spent += t.cost; S.shop.stats.bought++; S.shop.stats.built = (S.shop.stats.built || 0) + 1;
+    S.shop.town = ts.list.concat(i);
+    S.shop.log.push({ id: 'town-' + i, c: t.cost, at: new Date().toISOString() }); S.shop.log = S.shop.log.slice(-40);
+    const r = await saveShop();
+    if (!r || r.ok === false) { if (!(r && r.shop)) S.shop = G.norm(before); toast(r && r.error ? r.error : 'Could not build it. Check the internet.', 'info'); renderTown(); return; }
+    beep('star'); setTimeout(confetti, 50);
+    const after = townNow();
+    if (after.prizes > ts.prizes) {
+      renderTown();
+      modal(`<div class="intro-i">\u{1F39F}\uFE0F</div><h1>You earned a prize ticket!</h1><p>You built the ${t.icon} <b>${esc(t.name)}</b>. Show this screen to your teacher.</p>`);
+    } else { toast(`${t.icon} You built the ${t.name}!`, 'good'); renderTown(); }
+    checkRewards(); refreshMe();
   }
 
   // ---------- lesson flow ----------
@@ -1045,7 +1126,7 @@
   function renderSummary(L, sc, total, misses, before, coinsBefore, perfect, x) {
     S.view = 'summary';
     x = x || { chests: [], newTiers: [] };
-    const c = coinsSaved(), gained = c - coinsBefore, tb = F.townState(coinsBefore), ta = F.townState(c);
+    const c = coinsSaved(), gained = c - coinsBefore, tsNow = townNow(), tb = tsNow.choose ? tsNow : F.townState(coinsBefore), ta = tsNow.choose ? tsNow : F.townState(c);
     const lvB = G.level(coinsBefore).lv, lvA = G.level(c).lv;
     const newBuilt = F.TOWN.slice(tb.built, ta.built), newPrizes = ta.prizes - tb.prizes;
     const had = new Set(F.badgesEarned(before).map(b => b.id)), newB = F.badgesEarned(S.results).filter(b => !had.has(b.id));
@@ -1067,12 +1148,13 @@
       <div class="sum-bars">${F.barHTML('Reading', sc.read, 35)}${F.barHTML('Words and spelling', sc.word, 35)}${F.barHTML('Grammar', sc.gram, 30)}</div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
       ${newBuilt.length ? `<div class="built-new">${newBuilt.map(t => `<span class="bn-i">${t.icon}</span>`).join('')}<div><b>New in your town: ${newBuilt.map(t => esc(t.name)).join(' and ')}!</b><br><span class="muted">Tap your town on the home screen to see it.</span></div></div>` : ''}
+      ${tsNow.choose && tsNow.canBuild ? `<div class="built-new"><span class="bn-i">\u{1F528}</span><div><b>You have enough coins to build ${tsNow.canBuild === 1 ? 'something' : tsNow.canBuild + ' things'} in your town!</b><br><span class="muted">Go to your town and choose what to build.</span></div><button class="btn small primary" id="toTown">\u{1F3D8}\uFE0F My Town</button></div>` : ''}
       ${newPrizes > 0 ? `<div class="ticket"><span class="tk-i">\u{1F39F}️</span><div><b>You earned a prize ticket!</b><br>Show this screen to your teacher.</div></div>` : ''}
       ${practice.length ? `<p class="practice"><b>Words to practice:</b> ${practice.map(esc).join(', ')}</p>` : ''}
       <div class="actions">${next && S.current <= F.TOTAL && left > 10 ? `<button class="btn primary big" id="nextL">Start mission ${S.current} →</button>` : ''}<button class="btn big" id="home">Back to home</button>${S.shopOn ? '<button class="btn big" id="toShop">\u{1F6D2} Shop</button>' : ''}</div>
       ${left <= 10 && left > 0 ? `<p class="muted">Only ${Math.max(1, Math.floor(left))} minutes left today. Mission ${S.current} will be waiting next time!</p>` : ''}
       </section></main>`;
-    wireTop(); bind('#home', renderHome); bind('#nextL', startLesson); bind('#toShop', () => renderShop());
+    wireTop(); bind('#home', renderHome); bind('#nextL', startLesson); bind('#toShop', () => renderShop()); bind('#toTown', renderTown);
     if (total >= 90 || newB.length || newBuilt.length || x.chests.length || lvA > lvB) { setTimeout(confetti, 100); beep('star'); }
   }
 
