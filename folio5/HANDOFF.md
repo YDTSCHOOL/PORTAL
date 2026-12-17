@@ -28,7 +28,7 @@ The game parts are the same as Folio: coins, a shop with power-ups, avatars and 
 
 ## Lessons written so far
 
-There are 96 lessons (weeks 1–24), in `content/week01.js` to `content/week24.js`. Folio can hold up to 30 weeks (120 lessons), so **weeks 25–30 (lessons 97–120) still need to be written**. Until then, a student who reaches lesson 97 sees "Lesson 97 is on its way."
+All 120 lessons (weeks 1–30) are written, in `content/week01.js` to `content/week30.js`. That is the full year; Folio holds at most 30 weeks. A student who finishes lesson 120 has finished the year.
 
 | Weeks | Lessons | Topics |
 |---|---|---|
@@ -38,8 +38,10 @@ There are 96 lessons (weeks 1–24), in `content/week01.js` to `content/week24.j
 | 13–16 | 49–64 | Louisiana Purchase, bats, Golden Gate Bridge, tornadoes, Fulton's steamboat, elephants, young Abraham Lincoln, Mariana Trench, guide dogs, hurricanes, Amelia Earhart, ants, the U.S. Mint, polar bears, moon landing, how seeds travel |
 | 17–20 | 65–80 | Mount Rushmore, how ears hear, Wilma Rudolph, tides, Noah Webster, salmon, Blizzard of 1888, magnets, Washington crossing the Delaware, rainforest layers, Garrett Morgan, shark senses, first car trip across America, Hawaii's volcanoes, Sequoyah, owls |
 | 21–24 | 81–96 | Channel Tunnel, can recycling, Dr. Charles Drew, hummingbirds, Eiffel Tower, moon phases, Roberto Clemente, maple syrup, lighthouses, Hubble telescope, Johnny Appleseed, how glass is made, history of the bicycle, spider silk, Helen Keller, Snowflake Bentley |
+| 25–28 | 97–112 | Mackinac Bridge, lightning, Benjamin Banneker, sea turtles, Velcro, northern lights, the Star-Spangled Banner, woodpeckers, Ford's assembly line, caves, Matthew Henson, cheetahs, time zones, Old Faithful, Jim Thorpe, the heart |
+| 29–30 | 113–120 | Soo Locks, Arctic tern, the microwave oven, saguaro cactus, Niagara Falls, sloths, Carnegie libraries, the Great Lakes |
 
-**Grammar** follows a 5th–6th grade sequence: sentences, fragments and run-ons; agreement; pronouns; verb tenses; commas (lists, introductions, compound sentences, dates, letters); quotation marks; apostrophes; commonly confused words (its/it's, their/there/they're, your/you're, to/too/two, than/then, lose/loose, accept/except, and others); prefixes and suffixes; and figurative language (simile, metaphor, personification, idioms, onomatopoeia). Week 24 is review.
+**Grammar** follows a 5th–6th grade sequence: sentences, fragments and run-ons; agreement; pronouns; verb tenses; commas (lists, introductions, compound sentences, dates, letters); quotation marks; apostrophes; commonly confused words (its/it's, their/there/they're, your/you're, to/too/two, than/then, lose/loose, accept/except, and others); prefixes and suffixes; and figurative language (simile, metaphor, personification, idioms, onomatopoeia). Weeks 25–29 add perfect tenses, tag questions, -self pronouns, who/whom, consistent pronouns, prepositional phrases, coordinating conjunctions, parentheses, semicolons, affect/effect, breath/breathe and advice/advise, prefixes dis- and non-, suffixes -able and -ible, Greek and Latin roots, synonyms and antonyms, homographs, connotation, hyperbole, and adages and proverbs. Weeks 24 and 30 are review.
 
 **Content rules:** every reading has to meet the school's standards. History is told plainly. There is no romance and no mythology, and passages avoid content built around other religions. For example, "churches" was written as "barns" or "bells." Sad events are mentioned gently, without graphic detail.
 
@@ -79,8 +81,7 @@ Before publishing, run a check that every vocabulary word appears in its passage
 
 ## Status and open items
 
-- **Done:** 96 lessons written and checked. The program is live, Yaakov has been moved over with his progress, the portal and dashboard are updated, and the read-aloud is fixed.
-- **Still to do:** write weeks 25–30 (lessons 97–120).
+- **Done:** all 120 lessons written and checked (weeks 25–30 added December 14, 2026). The program is live, Yaakov has been moved over with his progress, the portal and dashboard are updated, and the read-aloud is fixed.
 - **Old account:** Yaakov's old Folio account still exists (paused, lesson 3), so he shows up twice on the dashboard. It can be deleted from the Folio teacher page once you're happy with Folio 5.
 - **Possible upgrade:** let the dashboard's Students page create Folio 5 accounts automatically, the way it does for Folio. That needs a new `f5` kind in `dashboard/students-setup.sql`.
 - **Watch the URL:** keep the address as `/folio5/`. Changing it would break the portal tile.
