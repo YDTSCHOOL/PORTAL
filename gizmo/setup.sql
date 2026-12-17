@@ -2,7 +2,7 @@
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds tables and functions that start with gizmo_. It does not change any other program.
 -- Sign-in uses the portal's students and 4-digit codes. The teacher password is the portal's.
--- Also adds a Gizmo Lab button to the portal if there isn't one yet.
+-- Also adds a Forge Lab button to the portal if there isn't one yet.
 
 set search_path = public, extensions;
 
@@ -175,14 +175,15 @@ grant execute on function public.gizmo_admin_student(text,text) to anon, authent
 grant execute on function public.gizmo_admin_set_level(text,text,int) to anon, authenticated;
 grant execute on function public.gizmo_admin_reset(text,text) to anon, authenticated;
 
--- Gizmo Lab button on the portal (only if there isn't one)
+-- Forge Lab button on the portal (only if there isn't one)
 do $$ begin
-  if not exists (select 1 from public.portal_programs where url ilike '%/gizmo/%' or name ilike 'gizmo%') then
+  update public.portal_programs set name = 'Forge Lab' where url ilike '%/gizmo/%' or name ilike 'gizmo%';
+  if not exists (select 1 from public.portal_programs where url ilike '%/gizmo/%' or name ilike 'forge lab%') then
     insert into public.portal_programs(id, name, url, icon, sort)
-      values (gen_random_uuid(), 'Gizmo Lab', 'https://ydtschool.github.io/PORTAL/gizmo/', '🏎️',
+      values (gen_random_uuid(), 'Forge Lab', 'https://ydtschool.github.io/PORTAL/gizmo/', '🏎️',
               coalesce((select max(sort) from public.portal_programs), 0) + 1);
   end if;
 end $$;
 
-select 'Gizmo Lab is set up' as result;
+select 'Forge Lab is set up' as result;
 -- END OF PART 2 --

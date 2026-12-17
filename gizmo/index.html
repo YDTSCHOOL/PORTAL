@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gizmo Lab</title>
+<title>Forge Lab</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -361,11 +361,11 @@ button.gi:hover{border-color:var(--blue)}
 .tbar.low i{background:#F04438}
 .verdict div div b{display:inline;font:inherit;font-weight:700}
 </style>
-<link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="Gizmo Lab"><link rel="apple-touch-icon" href="../icons/gizmo-apple.png"><link rel="icon" type="image/png" href="../icons/gizmo-192.png"><script src="../app.js" data-lp></script></head>
+<link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="Forge Lab"><link rel="apple-touch-icon" href="../icons/gizmo-apple.png"><link rel="icon" type="image/png" href="../icons/gizmo-192.png"><script src="../app.js" data-lp></script></head>
 <body>
 <div id="app">
   <header class="hdr nohud" id="top">
-    <button class="brand" data-act="home" aria-label="Gizmo Lab home"><span id="brandIc"></span><span>Gizmo <b>Lab</b></span></button>
+    <button class="brand" data-act="home" aria-label="Forge Lab home"><span id="brandIc"></span><span>Forge <b>Lab</b></span></button>
     <div class="sp"></div>
     <div class="hud">
       <div class="chip rank"><span id="cRank">Tinkerer</span></div>
@@ -938,7 +938,7 @@ function miniCar(ci,cls){
 }
 
 /* ================================================================
-   Gizmo Lab: helpers, state, progress
+   Forge Lab: helpers, state, progress
    ================================================================ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1204,7 +1204,7 @@ window.addEventListener("pagehide",()=>{
 function viewLogin(){
   const mode="in",online=Acct.on;
   shell(`<div class="login"><div class="mascot bob">${bolt("happy")}</div><div class="card">
-   <h1>Gizmo <b>Lab</b></h1><p class="muted">Build gadgets and cars by mastering words. Every job you finish adds a part.</p>
+   <h1>Forge <b>Lab</b></h1><p class="muted">Build gadgets and cars by mastering words. Every job you finish adds a part.</p>
    ${online?`<p class="small muted" style="margin:0">Use the same name and 4-digit code as the school portal.</p>`:""}
    <form id="lgForm"><label class="field"><span>${online?"Your name":"What should we call you?"}</span><input type="text" id="lgName" maxlength="24" autocomplete="username" required></label>
    ${online?`<label class="field"><span>Your code (4 numbers)</span><input type="password" id="lgPin" inputmode="numeric" maxlength="4" autocomplete="current-password" required></label>`:""}
@@ -1603,7 +1603,7 @@ function settingsOverlay(){
   $("#sSfx").onchange=e=>{S.settings.sfx=e.target.checked;save();Snd.apply();};
   $("#sSay").onchange=e=>{S.settings.autoSpeak=e.target.checked;save();};
   $("#sVol").oninput=e=>{S.settings.volume=+e.target.value;save();Snd.apply();};
-  $("#sTest").onclick=()=>{Say.failed=false;Say.retry=false;Say.noVoice=false;Say.play([["Gizmo Lab voice test.",0.9]]);$("#sTestOut").textContent="Listening...";setTimeout(()=>{const n=Say.ok?(speechSynthesis.getVoices()||[]).length:0;$("#sTestOut").textContent=Say.started?"The voice works.":(Say.ok?"No voice started (voices found: "+n+"). This computer or browser may have speech turned off. Try the volume, or another browser.":"This browser has no speech feature.");},5600);};
+  $("#sTest").onclick=()=>{Say.failed=false;Say.retry=false;Say.noVoice=false;Say.play([["Forge Lab voice test.",0.9]]);$("#sTestOut").textContent="Listening...";setTimeout(()=>{const n=Say.ok?(speechSynthesis.getVoices()||[]).length:0;$("#sTestOut").textContent=Say.started?"The voice works.":(Say.ok?"No voice started (voices found: "+n+"). This computer or browser may have speech turned off. Try the volume, or another browser.":"This browser has no speech feature.");},5600);};
 }
 function passageOverlay(){const c=CAMPS[A.ci].reading;overlay(`<h2>${c.title}</h2><div class="passbox" style="text-align:left">${c.text.map(p=>`<p>${p}</p>`).join("")}</div><div class="row" style="justify-content:center;margin-top:.6rem"><button class="btn go" id="ovGo">Back to the question</button></div>`,null,true);$("#ovl .ovbox").classList.add("wide");}
 
@@ -1661,7 +1661,7 @@ const Sess={start:Date.now(),events:[],timer:0,pts0:0};
 function sessStart(){Sess.start=Date.now();Sess.events=[];Sess.pts0=S.points;clearTimeout(Sess.timer);if(Acct.on&&Acct.token&&S.settings.reportMin>0)Sess.timer=setTimeout(sessEnd,S.settings.reportMin*60000);}
 function reportText(){
   const cleared=CAMPS.reduce((n,_,i)=>n+campDoneCount(i),0),weak=[],restart=[];
-  let t=`Gizmo Lab progress report\nStudent: ${S.name}\nDate: ${new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}\nCoins: ${S.points} (${RANKS[rankIdx()][1]})\nStops complete: ${cleared} of ${TOTAL}\nDay streak: ${S.streak.n}\nRaces: ${RS().races} (${RS().wins} wins), tickets waiting: ${RS().tickets}\n\n`;
+  let t=`Forge Lab progress report\nStudent: ${S.name}\nDate: ${new Date().toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"})}\nCoins: ${S.points} (${RANKS[rankIdx()][1]})\nStops complete: ${cleared} of ${TOTAL}\nDay streak: ${S.streak.n}\nRaces: ${RS().races} (${RS().wins} wins), tickets waiting: ${RS().tickets}\n\n`;
   CAMPS.forEach((c,ci)=>{
     t+=`Level ${ci+1}, ${theme().LV[ci].name}: ${campDoneCount(ci)} of 7${S.fast[ci]?" (fast-tracked)":""}${ci<S.placement.start?" (placed out by level check)":S.skips[ci]?" (skipped after a 90%+ level)":""}\n`;
     STOPS.forEach(s=>{const k=stopKey(ci,s.k),r=S.done[k];
@@ -1736,7 +1736,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ovl").hidden&&
 
 async function boot(){
   $("#coinIc").innerHTML=IC.coin;$("#flameIc").innerHTML=IC.flame;$("#shelfBtn").innerHTML=IC.shelf;$("#setBtn").innerHTML=IC.gear;$("#outBtn").innerHTML=IC.out;$("#brandIc").innerHTML=IC.bolt;$("#tixIc").innerHTML=IC.ticket;
-  view.innerHTML='<p class="muted" style="padding:2rem">Loading…</p>';if(DEMO)document.title="Gizmo Lab (demo, not saved)";
+  view.innerHTML='<p class="muted" style="padding:2rem">Loading…</p>';if(DEMO)document.title="Forge Lab (demo, not saved)";
   Acct.on=await health();
   if(Acct.on){
     const t=(()=>{try{return sessionStorage.getItem("gz_tok")||"";}catch(e){return "";}})();
@@ -1780,7 +1780,7 @@ const TRACKS=[
  {n:"Snow Peak",sky:["#8ED0FF","#F3FAFF"],grass:["#F3F7FD","#E7EEF9"],rumble:["#FFFFFF","#F04438"],road:["#6E7788","#677081"],far:"#C9DAF0",hill:"#DCE7F6",scen:["pinesnow","pinesnow","rock","bill"],curvy:.95,hilly:.9},
  {n:"Sunset Strip",sky:["#FF9B5E","#FFE3A6"],grass:["#7DC96E","#73BE64"],rumble:["#FFFFFF","#7C3AED"],road:["#7C7A8C","#757385"],far:"#F6B98A",hill:"#69B95E",scen:["palm","bldg","lamp","bill"],curvy:.8,hilly:.45},
  {n:"Grand Prix",sky:["#58AFFF","#E1F3FF"],grass:["#4FC15C","#47B554"],rumble:["#FFFFFF","#F04438"],road:["#6F7889","#68717F"],far:"#A3C4E6",hill:"#53B160",scen:["tire","bill","stand","tire"],curvy:1,hilly:.6}];
-const BILLS=["GIZMO LAB","BOLT MOTORS","NITRO FUEL","READ. RACE. WIN.","TURBO TIRES","SPELL IT RIGHT"];
+const BILLS=["FORGE LAB","BOLT MOTORS","NITRO FUEL","READ. RACE. WIN.","TURBO TIRES","SPELL IT RIGHT"];
 
 function RS(){
   const d={tickets:0,cash:0,car:0,cars:[0],paints:[0],glows:[0],look:{},up:{eng:0,tire:0,nitro:0,turbo:0},best:{},blap:{},trophy:{},wins:0,pod:0,races:0,track:0,earned:0};
@@ -1845,7 +1845,7 @@ function drawCar(g,x,y,w,o){
   g.fillStyle=o.brake?"#FF6464":"#C81E1E";rr(g,-w*.45,ly,lw,lh,lh*.4);g.fill();rr(g,w*.45-lw,ly,lw,lh,lh*.4);g.fill();
   g.fillStyle="rgba(255,255,255,.55)";rr(g,-w*.43,ly+lh*.18,lw*.45,lh*.22,1);g.fill();rr(g,w*.45-lw+w*.02,ly+lh*.18,lw*.45,lh*.22,1);g.fill();
   g.fillStyle="#F8FAFF";rr(g,-w*.085,ly+lh*.05,w*.17,lh*1.15,w*.012);g.fill();
-  if(w>70){g.fillStyle="#1B2233";g.font=`700 ${Math.max(7,lh*.72)}px 'Space Grotesk',sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(o.plate||"GZ 01",0,ly+lh*.66);}
+  if(w>70){g.fillStyle="#1B2233";g.font=`700 ${Math.max(7,lh*.72)}px 'Space Grotesk',sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText(o.plate||"FL 01",0,ly+lh*.66);}
   g.fillStyle="#1F2537";rr(g,-w*.46,yb-bh*.24,w*.92,bh*.22,w*.03);g.fill();
   g.fillStyle="#AEB8CC";[-.26,.26].forEach(e=>{g.beginPath();g.arc(w*e,yb-bh*.13,Math.max(1,w*.027),0,Math.PI*2);g.fill();});
   if(o.nitro)[-.26,.26].forEach(e=>{const r0=w*(.06+Math.random()*.05),gr=g.createRadialGradient(w*e,yb-bh*.13,0,w*e,yb-bh*.13,r0);gr.addColorStop(0,"#FFFFFF");gr.addColorStop(.35,"#7DD3FC");gr.addColorStop(1,"rgba(124,92,255,0)");g.fillStyle=gr;g.beginPath();g.arc(w*e,yb-bh*.13,r0,0,Math.PI*2);g.fill();});
@@ -1883,7 +1883,7 @@ function drawProp(g,t,x,y,w,v){
     g.fillStyle="#1B2233";const d=v>0?1:-1;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(i*w*.26-d*w*.08,-w*.97);g.lineTo(i*w*.26+d*w*.08,-w*.78);g.lineTo(i*w*.26-d*w*.08,-w*.58);g.lineTo(i*w*.26-d*w*.0,-w*.58);g.lineTo(i*w*.26+d*w*.16,-w*.78);g.lineTo(i*w*.26-d*w*.0,-w*.97);g.closePath();g.fill();}}
   else if(t==="gate"){const h=w*.32,pw=w*.025;g.fillStyle="#1B2233";g.fillRect(-w/2,-h,pw,h);g.fillRect(w/2-pw,-h,pw,h);
     const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,"#3D5AFE");gr.addColorStop(1,"#7C5CFF");g.fillStyle=gr;g.fillRect(-w/2,-h,w,h*.22);
-    if(w>60){g.fillStyle="#FFFFFF";g.font=`700 ${h*.14}px 'Space Grotesk',sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("GIZMO LAB GRAND PRIX",0,-h*.89);}
+    if(w>60){g.fillStyle="#FFFFFF";g.font=`700 ${h*.14}px 'Space Grotesk',sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillText("FORGE LAB GRAND PRIX",0,-h*.89);}
     const n=24,sw=w/n;for(let i=0;i<n;i++){g.fillStyle=i%2?"#FFFFFF":"#0F172A";g.fillRect(-w/2+i*sw,-h*.78,sw,h*.05);}}
   g.restore();
 }
@@ -1976,7 +1976,7 @@ function rRender(){
   if(R.boost){g.strokeStyle="rgba(255,255,255,.55)";g.lineWidth=2;for(let i=0;i<14;i++){const a=Math.random()*Math.PI*2,r0=Math.min(W,H)*(.42+Math.random()*.1),r1=r0+Math.min(W,H)*(.12+Math.random()*.15);g.beginPath();g.moveTo(W/2+Math.cos(a)*r0,H*.45+Math.sin(a)*r0*.7);g.lineTo(W/2+Math.cos(a)*r1,H*.45+Math.sin(a)*r1*.7);g.stroke();}}
 }
 function drawPlayer(g,W,H){const sh=R.shake>0?(Math.random()-.5)*R.shake*W*.012:0,bounce=R.spd>100?Math.sin(R.t*38)*.0025*W*(R.spd/VMAX):0;
-  drawCar(g,W/2+sh,H-H*.012+bounce,CARW/CAMH*W/2,{col:R.col,st:R.st,steer:R.steer,brake:R.keys.d||(R.phase!=="go"&&R.phase!=="fin"),glow:R.glow,nitro:R.boost,plate:(S.name||"GZ").slice(0,7).toUpperCase()});}
+  drawCar(g,W/2+sh,H-H*.012+bounce,CARW/CAMH*W/2,{col:R.col,st:R.st,steer:R.steer,brake:R.keys.d||(R.phase!=="go"&&R.phase!=="fin"),glow:R.glow,nitro:R.boost,plate:(S.name||"FL").slice(0,7).toUpperCase()});}
 
 function rUpdate(dt){
   const len=R.L*SEG;
@@ -2148,7 +2148,7 @@ function drawPreview(){const c=$("#gcv");if(!c)return;const ci=RS().car,d=Math.m
   const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#EEF2FF");bg.addColorStop(.62,"#DCE3F5");bg.addColorStop(.63,"#C9D2E8");bg.addColorStop(1,"#E9EDF7");g.fillStyle=bg;g.fillRect(0,0,w,h);
   const sp=g.createRadialGradient(w/2,h*.8,0,w/2,h*.8,w*.45);sp.addColorStop(0,"rgba(255,255,255,.95)");sp.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=sp;g.fillRect(0,0,w,h);
   g.strokeStyle="rgba(61,90,254,.12)";g.lineWidth=1;for(let i=-6;i<=6;i++){g.beginPath();g.moveTo(w/2+i*w*.04,h*.63);g.lineTo(w/2+i*w*.22,h);g.stroke();}
-  drawCar(g,w/2,h*.94,Math.min(w*.5,h*.92),{col:paintOf(ci),st:RCARS[ci].st,glow:glowOf(ci),brake:true,plate:(S.name||"GZ").slice(0,7).toUpperCase()});}
+  drawCar(g,w/2,h*.94,Math.min(w*.5,h*.92),{col:paintOf(ci),st:RCARS[ci].st,glow:glowOf(ci),brake:true,plate:(S.name||"FL").slice(0,7).toUpperCase()});}
 function gMsg(t){const m=$("#gmsg");if(m){m.textContent=t;m.classList.add("warn");}}
 function garageAct(a,t){
   const r=RS(),ci=r.car;

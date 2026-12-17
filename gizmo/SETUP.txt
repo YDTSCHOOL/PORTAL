@@ -1,12 +1,12 @@
-GIZMO LAB - LAUNCH CHECKLIST (about 5 minutes)
+FORGE LAB - LAUNCH CHECKLIST (about 5 minutes)
 Sign-in, saving and the teacher page work the same way as Margin and Compound,
 in the same SCHOOL Supabase project. He uses his school portal name and 4-digit code.
 
 1. SUPABASE (your SCHOOL project)
    SQL Editor > New query: paste ALL of setup.sql and click Run. It should end with
-   "Gizmo Lab is set up". Safe to run again any time. If the paste gets cut off, run it
+   "Forge Lab is set up". Safe to run again any time. If the paste gets cut off, run it
    in two parts at the "END OF PART 1" line.
-   This also adds a Gizmo Lab button to the portal.
+   This also adds a Forge Lab button to the portal.
 
 2. PUT THE FILES ONLINE
    Open the YDTSCHOOL / PORTAL repository on GitHub > Add file > Upload files, drag in the
@@ -14,7 +14,7 @@ in the same SCHOOL Supabase project. He uses his school portal name and 4-digit 
    After a minute or two the address is  https://ydtschool.github.io/PORTAL/gizmo/
 
 3. SCHOOL PORTAL (Teacher page)
-   Make sure he is a student in the portal, and tick Gizmo Lab in his programs.
+   Make sure he is a student in the portal, and tick Forge Lab in his programs.
 
 4. TEACHER PAGE   https://ydtschool.github.io/PORTAL/gizmo/teacher.html
    Use the portal's teacher password. You see every student's level, every job score

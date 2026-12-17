@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Gizmo Lab",
-  "short_name": "Gizmo Lab",
+  "name": "Forge Lab",
+  "short_name": "Forge Lab",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
