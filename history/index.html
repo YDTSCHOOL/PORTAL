@@ -272,7 +272,8 @@ body.live.trial #vd{display:none}
 .reveal{animation:rin .6s cubic-bezier(.2,1.2,.4,1)}
 @keyframes rin{from{transform:translateY(16px) scale(.97);opacity:0}to{transform:none;opacity:1}}
 .scene{animation:rin .5s ease}
-.go.wait{opacity:.55}
+.gut{border:2px solid var(--ink,#222)}
+.go.wait{opacity:0;pointer-events:none}#kr{transition:opacity .6s}
 .read h3.sh{font-family:var(--hf,inherit);font-size:17px;letter-spacing:.02em;margin:18px 0 6px;color:var(--acc,#1f3b73)}
 .psrc{border-left:4px solid var(--line);padding:4px 0 4px 16px;margin:14px 0;font-family:var(--rf),serif;font-size:18px;line-height:1.6}
 .psrc cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-bottom:4px;font-family:inherit}
@@ -334,6 +335,13 @@ function junk(t,minW,qText){
   if(qText){const qw=new Set(words(qText));if(w.filter(x=>qw.has(x)).length/w.length>0.75)return "You copied the question. Now answer it.";}
   return null;
 }
+const STOPW=new Set("the and for with your their them they this that from into more than over keep take make give have will what when then just also only about other some each every same".split(" "));
+const stem=w=>w.length>=5?w.slice(0,5):w;
+function optWords(opts){const sets=opts.map(o=>new Set(words(o).filter(w=>w.length>3&&!STOPW.has(w)).map(stem)));
+  return sets.map((st,i)=>new Set([...st].filter(w=>!sets.some((o,j)=>j!==i&&o.has(w)))))}
+function mismatch(text,opts,pick){if(pick===undefined||!opts)return null;const sets=optWords(opts),mine=sets[pick];if(!mine||!mine.size)return null;
+  const w=new Set(words(text).map(stem));if([...mine].some(x=>w.has(x)))return null;
+  const other=sets.findIndex((o,i)=>i!==pick&&[...o].some(x=>w.has(x)));return other<0?null:other}
 function grade(t,spec,qText){
   const j=junk(t,spec.min,qText); if(j)return {g:"R",msg:j,hit:0};
   const low=" "+t.toLowerCase()+" ";
@@ -360,7 +368,7 @@ const realW=i=>({t:"poll",id:"s"+i,q:"Would your decision have turned out better
 /* standard lesson layout: briefing, warm-up, 3 decisions, verdict, deep dive, extra mission */
 const VQ={"7":"My verdict. Give two pieces of evidence from today, then answer the best argument against you:","8":"My verdict. Use evidence from two different decisions, then state the strongest argument against you and answer it:"};
 function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
- const s=[{step:0,kick:()=>`Lesson ${L.n} ${K} ${o.kind} ${K} ${o.years}`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]}];
+ const s=[{step:0,kick:()=>`Lesson ${L.n} ${K} ${o.kind} ${K} ${o.years}`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"gut",id:"gut"},{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]}];
  if(L.source)s.push({step:0,kick:()=>"Briefing \u00b7 Primary source",h:L.source.t,L:[{t:"psrc"}],R:L.source.qs.map((q,i)=>({t:"tap",id:"ps"+i,g:q.g,cfg:{station:"Source check",q:q.q,o:q.o,yes:"Right. +2",no:"Read the source again."}}))});
  s.push(
   {step:0,kick:()=>"Warm-up",h:"Words and dates",L:[{t:"match",id:"vocab",name:"Word match",font:"f-vocab",cfg:()=>({items:L.words,prompt:"Match each word to its meaning."})}],R:[{t:"order",id:"tl",name:"Timeline",cfg:()=>({items:X.order.items})}]});
@@ -376,8 +384,8 @@ function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
  s.push({step:5,tr:"ch",kick:()=>"Extra mission",h:EXTRA.title,L:[{t:"xsrc"}],R:[{t:"xmc"},wr("xm",()=>EXTRA.w,"Extra mission",{q:()=>EXTRA.w.q,needs:"xmc"})]});
  s.push({step:5,done:true});return s}
 const wcount=t=>String(t).replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
-function krLeft(st){if(window.HIST_TE)return 0;const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(25000,wcount(cur)/8*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
-function krLabel(st){const n=st.scene||1,len=storyOf(st).length,l=krLeft(st);return l>0?`Keep reading in ${l}s (${n} of ${len})`:`Keep reading (${n} of ${len})`}
+function krLeft(st){if(window.HIST_TE)return 0;const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(3000,Math.min(20000,wcount(cur)/9*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
+function krLabel(st){const n=st.scene||1,len=storyOf(st).length;return `Keep reading (${n} of ${len})`}
 function storyOf(st){return L["story"+st.g]||L.story}
 function byG(st,d,k){return d[k+st.g]||d[k]}
 function sceneHTML(p,last){let h="",t=p;if(t.startsWith("#")){const i=t.indexOf("\n");h=t.slice(1,i).trim();t=t.slice(i+1)}return `<div class="${last?"scene":""}">${h?`<h3 class="sh">${h}</h3>`:""}${t.split("\n\n").map(x=>`<p>${x}</p>`).join("")}</div>`}
@@ -409,7 +417,7 @@ const A=(st,id,init)=>st.a[id]||(st.a[id]=init());
 const station=(name,font)=>`<div class="station ${font||""}">${name}</div>`;
 function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class="gr g${f.g}">${f.g==="R"?"!":f.g}</span>${esc(f.msg)}</div>`:""}
 const B={
- story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go" data-act="scene" id="kr">${krLabel(st)}</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
+ story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go ${krLeft(st)>0?"wait":""}" data-act="scene" id="kr">${krLabel(st)}</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
  psrc:{r:st=>{const P=L.source,g=st.g,items=P["items"+g]||P.items;return `<article class="card src">${station("Primary source","f-quote")}<p class="note">${P["intro"+g]||P.intro}</p>${items.map(x=>`<div class="psrc"><cite>${x.src}</cite>${x.text.split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note"><b>Words:</b> ${P["gloss"+g]||P.gloss}</p>`:""}</article>`},done:()=>true},
  poll:{r:(st,b)=>{const v=st.ans[b.id];return `<section class="card poll">${station("Quick vote","f-cond")}<p class="opq">${b.q}</p><div class="opts">${b.o.map((o,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div><p class="note">${v!==undefined?"Vote counted.":"No wrong answer. Tap one."}</p></section>`},done:(st,b)=>st.ans[b.id]!==undefined},
  tap:{r:(st,b)=>{const c=b.cfg,a=A(st,b.id,()=>({o:shuffle(c.o.map((_,j)=>j))}));return `<section class="card">${station(c.station,"f-cond")}<div class="q"><p>${c.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="${b.id}" data-o="${j}" ${a.ok?"disabled":""}>${c.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>${c.yes}</div>`:a.w?`<div class="fb C">Not that one. ${c.no}</div>`:""}</div></section>`},done:(st,b)=>A(st,b.id,()=>({})).ok},
@@ -478,14 +486,15 @@ const B={
  codeintro:{r:(st,b)=>`<section class="card f-tel">${station(b.label||"Intercepted","f-tel")}<p>${b.text}</p></section>`,done:()=>true},
  plain:{r:(st,b)=>{const ok=A(st,"code",()=>({})).ok;return ok?`<section class="card"><div class="tgram f-tel"><div class="th1">FULL TEXT, DECODED</div><div class="th2">${b.doc[1]}</div><p>${b.doc[2]}</p></div></section>`:`<section class="card"><p class="note">The full decoded text appears here once you crack the code.</p></section>`},done:()=>true},
  choose:{r:(st,b)=>{const v=st.ans[b.id],lock=b.id==="vs"?okd(st.ans.vfb):okd(st.ans["r"+b.id.slice(1)+"fb"]);
-   return `<section class="card">${station(b.label,"f-cond")}<div class="opts">${b.opts.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}" ${lock?"disabled":""}>${c}</button>`).join("")}</div>${b.note?`<p class="note">${b.note}</p>`:""}</section>`},
+   return `<section class="card">${station(b.label,"f-cond")}<div class="opts">${b.opts.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}" ${lock?"disabled":""}>${c}</button>`).join("")}</div>${b.note?`<p class="note">${b.note}</p>`:""}${b.id==="c0"&&st.ans.gut!==undefined?`<p class="note"><b>Your first call:</b> ${D[0].ch[st.ans.gut]}. Did the evidence change your mind? Either way is fine.</p>`:""}</section>`},
   done:(st,b)=>st.ans[b.id]!==undefined},
  write:{r:(st,b)=>{const f=st.ans[b.id+"fb"],sp=adj(st,b.spec(st.g));
-   return `<section class="card">${station("Write","f-cond")}<div class="q"><p>${b.q(st.g)}</p>${st.tr==="boost"&&!okd(f)?helpers(st,b,sp):""}<textarea id="tx_${b.id}" data-w="${b.id}" ${okd(f)?"readonly":""} placeholder="${b.ph||"Write in full sentences."}" ${b.big?'style="min-height:170px"':""}>${esc(st.ans[b.id]||"")}</textarea>
+   return `<section class="card">${station("Write","f-cond")}<div class="q"><p>${b.q(st.g)}</p>${!okd(f)&&(st.tr==="boost"||(st.tries[b.id]||0)>=1)?helpers(st,b,sp):""}<textarea id="tx_${b.id}" data-w="${b.id}" ${okd(f)?"readonly":""} placeholder="${b.ph||"Write in full sentences."}" ${b.big?'style="min-height:170px"':""}>${esc(st.ans[b.id]||"")}</textarea>
    <div class="meta"><span class="wc" data-wc="${b.id}">${words(st.ans[b.id]||"").length} words</span><span>At least ${sp.min} words</span></div>${gfb(f)}
    ${okd(f)?"":`<div class="row"><button class="go" data-act="wchk" data-id="${b.id}">Check my answer</button></div>`}</div></section>`},
   done:(st,b)=>okd(st.ans[b.id+"fb"])},
  mine:{r:st=>`<section class="card">${station("Your decisions today","f-cond")}<ul class="mine">${D.map((d,i)=>`<li><b>${d.name}:</b> you chose ${esc((d.ch[st.ans["c"+i]]||"").toLowerCase())}. History: ${d.ht.toLowerCase()}.</li>`).join("")}</ul></section>`,done:()=>true},
+ gut:{r:st=>{const d=D[0],v=st.ans.gut;return `<section class="card gut">${station("First call","f-cond")}<p class="opq"><b>${d.name}${/[?.!]$/.test(d.name)?"":"."}</b> ${(d.setup||byG(st,d,"setup")).split("\n\n")[0]}</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="gut" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Go with your gut. No wrong answer. You'll make your real decision later, after the evidence.":"<b>Your mission while you read:</b> find one fact that could change your mind."}</p></section>`},done:st=>st.ans.gut!==undefined},
  quick:{r:st=>{const a=A(st,"qk",()=>({o:shuffle(QUICK.o.map((_,j)=>j))}));return `<section class="card">${station("Quick start","f-vocab")}<div class="q"><p>${QUICK.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="qk" data-o="${j}" ${a.ok?"disabled":""}>${QUICK.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>You're on the board. +2</div>`:a.w?`<div class="fb C">Not that one. The story tells you.</div>`:""}</div></section>`},done:st=>A(st,"qk",()=>({})).ok},
  xsrc:{r:()=>`<article class="card"><div class="tgram f-quote"><div class="th1">PRIMARY SOURCES</div><div class="th2">${EXTRA.src}</div><p>${EXTRA.text}</p></div><p class="note">Extra missions are for boys who finish the Deep Dive. Your answer is saved to your Historian's Journal for this unit.</p></article>`,done:()=>true},
  xmc:{r:st=>{const q=EXTRA.mc,a=A(st,"xm0",()=>({o:shuffle(q.o.map((_,j)=>j))}));return `<section class="card">${station("Source question","f-cond")}<div class="q"><p>${q.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="xm0" data-o="${j}" ${a.ok?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Correct.</div>`:a.w?`<div class="fb C">Not right. Check the two dates.</div>`:""}</div></section>`},done:st=>A(st,"xm0",()=>({})).ok},
@@ -509,7 +518,7 @@ function renderStudent(){
     const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));
     const h=typeof sc.h==="function"?sc.h():sc.h;
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
-    ${sc.hero?`<div class="hero"><div><h1>${h}</h1><p class="why">${L.why}</p></div><div><p class="kicker" style="color:#fff;opacity:.85">Today's job</p><div class="hstats"><div><b>1</b><span>Read the briefing and the story</span></div><div><b>2</b><span>Investigate and make 3 decisions ${L.role}</span></div><div><b>3</b><span>Write your reasons and your final verdict</span></div></div><p style="margin:10px 0 0;opacity:.85;font-size:14px">Some of today is hard work. Do it carefully: your teacher sees every answer.</p></div></div>`:`<h1>${h}</h1>`}
+    ${sc.hero?`<div class="hero"><div><h1>${h}</h1><p class="why">${L.why}</p></div><div><p class="kicker" style="color:#fff;opacity:.85">Today's job</p><div class="hstats"><div><b>1</b><span>Make your first call, then read the story</span></div><div><b>2</b><span>Investigate and make 3 decisions ${L.role}</span></div><div><b>3</b><span>Write your reasons and your final verdict</span></div></div><p style="margin:10px 0 0;opacity:.85;font-size:14px">Some of today is hard work. Do it carefully: your teacher sees every answer.</p></div></div>`:`<h1>${h}</h1>`}
     ${sc.deep?`<div class="invite">${seal(st.dives,84)}<div><b>Your shot at the Elite</b><p>You finished every part of today's lesson. Only boys who get here get the chance. Finish this Deep Dive with an A or B and ${tierOf(st.dives)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p></div></div>`:""}
     <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>B[b.t].r(st,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)).map(b=>B[b.t].r(st,b)).join("")}</div></div>
     <div class="row next"><button class="go xl" id="next" ${screenDone(st,sc)?"":"disabled"}>${nextLabel(st)}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:screenDone(st,sc)?"":"Finish everything on this page to go on."}</span></div>`;
@@ -559,16 +568,8 @@ function setGrade(st,name,res,key){
   if(res.g==="R")return res;
   st.tries[key]=(st.tries[key]||0)+1;
   if(res.g==="C"){const n=st.tries[key];
-    if(st.tr==="boost"){
-      if(n>=2)st.ans[key+"frame"]=true;
-      if(n>=3&&res.hit>=1)res={g:"C",msg:"Accepted as a C. Your teacher will look at this answer.",locked:true,hit:res.hit};
-      else if(n>=3){if(!st.ans[key+"q"]){st.ans[key+"q"]=1;st.quiet=(st.quiet||0)+1}res={g:"R",msg:"Let's build it step by step. Follow the three steps above and use a word from the word bank.",hit:0}}
-      else res.msg+=n>=2?" Use the step-by-step frame above.":` (Try ${n} of 3.)`;
-    }
-    else 
-    if(st.tries[key]>=3&&res.hit>=1)res={g:"C",msg:"Accepted as a C after three tries. Your teacher will look at this answer.",locked:true,hit:res.hit};
-    else if(st.tries[key]>=3){st.needTeacher=true;res={g:"R",teacher:true,msg:"Your teacher has been notified and will come to help you. You can't move on until this answer uses the evidence."}}
-    else res.msg+=` (Try ${st.tries[key]} of 3.)`;
+    if(n>=2){if(st.tr==="boost"&&!st.ans[key+"q"]){st.ans[key+"q"]=1;st.quiet=(st.quiet||0)+1}res={g:"C",msg:"Accepted. Your teacher will read this answer.",locked:true,hit:res.hit}}
+    else{if(st.tr==="boost")st.ans[key+"frame"]=true;res.msg+=" Use the word bank and the sentence starter above, then check again."}
   }
   if(okd(res)&&key==="dd"&&(res.g==="A"||res.g==="B")){const before=tierOf(st.dives);st.dives++;st.fellowNew=tierOf(st.dives)!==before;st.diveEarned=true}
   if(okd(res)){st.grades.push({n:name,g:res.g,locked:!!res.locked,key});addPts(st,res.g==="A"?4:res.g==="B"?3:1,st.tries[key]===1)}
@@ -577,8 +578,8 @@ function setGrade(st,name,res,key){
 }
 function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("sheet").classList.add("show")}
 let lockT;
-function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";P().lastMc=Date.now()}},1000)}
-function guess(st){if(window.HIST_TE)return false;if(Date.now()-Math.max(st.shownAt,st.lastMc)<2500){st.fast++;if(st.fast===1){toast("WHOA, TOO FAST! READ IT FIRST","combo");return true}lockout("Speed racer!","Nobody reads that fast. Take five seconds and read the question.",5);return true}st.lastMc=Date.now();return false}
+function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0}},1000)}
+function guess(st,right){if(window.HIST_TE)return false;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
@@ -611,12 +612,12 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t||S.view==="d")return;
   const st=P(),act=t.dataset.act,id=t.dataset.id;
   if(act==="op"){st.ans[id]=+t.dataset.v;render()}
-  if(act==="mc"){if(guess(st))return;const d=+t.dataset.d,s=+t.dataset.s,o=+t.dataset.o,m=st.mc[d];
+  if(act==="mc"){if(guess(st,+t.dataset.o===0))return;const d=+t.dataset.d,s=+t.dataset.s,o=+t.dataset.o,m=st.mc[d];
     if(o===0){m.done[s]=true;const cb=m.wrong[s]&&st.tr==="boost";if(cb)st.comeback=(st.comeback||0)+2;addPts(st,m.wrong[s]?(cb?2:1):2,!m.wrong[s]);render();return}
     m.wrong[s]++;st.streak=0;if(m.unused.length){const old=m.slots[s];m.slots[s]=m.unused.shift();m.unused.push(old)}else delete m.order[m.slots[s]];if(st.tr==="boost")(m.trim=m.trim||{})[m.slots[s]]=true;
     render();if(m.wrong[s]>=2)lockout("Timeout!","Two misses. The answer is in the evidence: find it while the clock runs.",12)}
-  if(act==="one"){if(guess(st))return;const a=st.a[id];if(+t.dataset.o===0){a.ok=1;addPts(st,a.w?1:2,!a.w);render()}else{a.w=1;st.streak=0;render();if(id!=="qk")lockout("Try again in a sec","The answer is right there in the reading.",5)}}
-  if(act==="mapspot"){if(guess(st))return;const a=A(st,"map",()=>({}));const i=+t.dataset.i;if(a.ok)return;if(i===X.map.correct){a.ok=1;addPts(st,a.w!==undefined?1:2,a.w===undefined)}else{a.w=i;st.streak=0}render()}
+  if(act==="one"){if(guess(st,+t.dataset.o===0))return;const a=st.a[id];if(+t.dataset.o===0){a.ok=1;addPts(st,a.w?1:2,!a.w);render()}else{a.w=1;st.streak=0;render();if(id!=="qk")lockout("Try again in a sec","The answer is right there in the reading.",5)}}
+  if(act==="mapspot"){if(guess(st,+t.dataset.i===X.map.correct))return;const a=A(st,"map",()=>({}));const i=+t.dataset.i;if(a.ok)return;if(i===X.map.correct){a.ok=1;addPts(st,a.w!==undefined?1:2,a.w===undefined)}else{a.w=i;st.streak=0}render()}
   if(act==="sortpick"){const a=st.a[id];a.pos[+t.dataset.k]=+t.dataset.sd;a.bad=a.bad.filter(x=>x!==+t.dataset.k);render()}
   if(act==="sortchk"){const b=findBlock(st,id),c=cut(st,b,b.cfg(st.g)),a=st.a[id];
     if(c.cards.some((_,k)=>a.pos[k]===undefined)){flash("Place every card first.");return}
@@ -632,11 +633,14 @@ document.addEventListener("click",e=>{
   if(act==="ordchk"){const a=st.a[id];a.tries=(a.tries||0)+1;a.bad=a.cur.map((k,p)=>k===p?-1:p).filter(p=>p>=0);a.ok=!a.bad.length;
     if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();if(!a.ok&&a.tries>=3)lockout("Quick timeout","Open the Library's Key dates article when this ends.",10)}
   if(act==="choose"){const first=st.ans[id]===undefined;st.ans[id]=+t.dataset.v;render()}
-  if(act==="scene"){if(krLeft(st)>0){toast("Finish reading this part first","combo");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
+  if(act==="scene"){if(krLeft(st)>0)return;st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
   if(act==="wchk"){const b=findBlock(st,id);
     if(st.needTeacher){flash("Your teacher has been notified. Wait for him to unlock you.");return}
     if(!needsMet(st,b)){flash(b.needs==="code"?"Crack the code first.":(b.needs==="dmc"||b.needs==="xmc")?"Answer the source questions first.":"Make your choice first.");return}
-    const sp=adj(st,b.spec(st.g));st.ans[id+"fb"]=setGrade(st,b.name,grade(st.ans[id]||"",sp,b.q(st.g)),id);render()}
+    const sp=adj(st,b.spec(st.g)),txt=st.ans[id]||"";
+    const opts=/^r\d$/.test(id)?D[+id[1]].ch:id==="v"?L.verdict.sides:null,pick=opts?st.ans[b.needs]:undefined;
+    if(opts&&!st.ans[id+"mm"]&&!junk(txt,sp.min,b.q(st.g))){const o=mismatch(txt,opts,pick);if(o!==null){st.ans[id+"mm"]=1;st.ans[id+"fb"]={g:"R",msg:`Quick check: you chose ${opts[pick]}, but your reason sounds like it's about ${opts[o]}. If your reason really supports your choice, make that clear and check again.`};render();return}}
+    st.ans[id+"fb"]=setGrade(st,b.name,grade(txt,sp,b.q(st.g)),id);render()}
 });
 function teacherUnlock(g){const st=ST[g];st.needTeacher=false;for(const k of Object.keys(st.ans))if(k.endsWith("fb")&&st.ans[k]&&st.ans[k].teacher){st.ans[k]={g:"R",msg:"Your teacher unlocked you. Rewrite this answer using a fact from the evidence."};st.tries[k.slice(0,-2)]=1}render()}
 
@@ -702,7 +706,7 @@ function renderDash(soft){
    ${s.you?`<p class="note">This is the preview student. Use the student buttons at the top, then come back: his screen updates here.</p>`:""}</div>
   <div class="panel"><h3>Written answers and grades</h3>${s.answers.length?s.answers.map((a,j)=>`<div class="ans"><b>${esc(a.q)}</b><br>${esc(a.t)}<br>Program grade: <b>${a.g}</b>${a.copy?` <span class="chip f">copy match</span>`:""}<label>Change to<select data-a="${j}" ${s.you?"":"disabled"}><option>keep</option><option>A</option><option>B</option><option>C</option></select></label></div>`).join(""):"<p class='note'>No answers yet.</p>"}<p class="note">Every grade change is logged with the teacher's name and time.</p></div>
   <div class="panel"><h3>★ The Elite</h3><p class="note" style="margin-top:0">Boys who finished the lesson correctly and earned an A or B on a Deep Dive. Good names to recognize in class.</p>${list.filter(x=>tierOf(x.dives)).sort((a,b)=>b.dives-a.dives).map(x=>`<div class="flag"><b>${esc(x.n)}</b> · ${tierOf(x.dives)[1]} <span class="note">(${x.dives} Deep Dive${x.dives>1?"s":""})</span></div>`).join("")||"<p class='note'>No members yet.</p>"}</div>
-  <div class="panel"><h3>Groups</h3><p style="margin:0">${Object.keys(TRN).map(k=>`${TRN[k]} <b>${list.filter(x=>x.tr===k).length}</b>`).join(" \u00b7 ")}</p><p class="note">Core: the main path. Support: smaller card sorts, word banks, sentence starters, three-choice retries, Comeback points, step-by-step frames instead of a lockout. Challenge: all five questions, longer writing, one hint per page, a bonus argument round and Extra missions. If a boy asks why his screen looks different, the answer is: \u201cEveryone's lesson changes based on how you answer.\u201d</p></div>
+  <div class="panel"><h3>Groups</h3><p style="margin:0">${Object.keys(TRN).map(k=>`${TRN[k]} <b>${list.filter(x=>x.tr===k).length}</b>`).join(" \u00b7 ")}</p><p class="note">Core: the main path. Support: smaller card sorts, word banks and sentence starters from the start, three-choice retries and Comeback points for fixing answers. Challenge: all five questions, longer writing, one hint per page, a bonus argument round and Extra missions. If a boy asks why his screen looks different, the answer is: \u201cEveryone's lesson changes based on how you answer.\u201d</p></div>
   <div class="panel"><h3>Flags</h3>${flags.length?flags.map(f=>`<div class="flag">${f}</div>`).join(""):"<p class='note'>Nothing to check.</p>"}</div></aside></div></div>`;
   const keep=document.activeElement&&document.activeElement.tagName==="INPUT"?1:null;
   if(soft&&keep!==null)return;
@@ -775,7 +779,7 @@ D:[
   rq:{q:"About how long did the hard times that began in 1873 last?",o:["Until about 1879","About three weeks","Until 1900","They never ended"]}},
  {name:"Protect American Factories?",when:"1890",side:["For a high tariff","Against a high tariff"],decideH:"Your vote, Congressman",
   setup:"You are a member of Congress in 1890. A new bill would raise the tariff, the tax on goods brought in from other countries, to about half of what the goods are worth. Factory owners love it. Farmers hate it. How do you vote?",
-  stats:[["About 50%","tax on many imported goods under the new bill"],["76 million","Americans who would pay the prices"],["No income tax","the government's money comes mostly from tariffs"]],
+  stats:[["About 50%","tax on many imported goods under the new bill"],["About 63 million","Americans who would pay the prices"],["No income tax","the government's money comes mostly from tariffs"]],
   ev:["Factories in Britain have been making cheap goods for longer. A high tariff makes British goods cost more, so Americans buy American.","A tariff raises prices. A farmer pays more for tools and clothing, but he sells his wheat on the world market, where no tariff protects him.","Factory owners say the tariff protects American jobs and wages.","In 1890 there is no income tax. Tariffs pay for most of what the government does."],
   quote:["William McKinley, the congressman who wrote the bill, 1890","“We lead all nations in agriculture; we lead all nations in mining; we lead all nations in manufacturing.”"],
   mc:[{q:"What is a tariff?",o:["A tax on goods brought in from other countries","A tax on a worker's wages","A law that limits working hours","A loan from the government"],lib:"tariff"},
@@ -1567,7 +1571,7 @@ deep:{
 const LIB=[
  {id:"homestead",t:"Homestead, 1892",b:"Carnegie's Homestead works near Pittsburgh was one of the largest steel mills in the world. Its skilled workers belonged to the Amalgamated Association of Iron and Steel Workers. In 1892, with the contract ending, Henry Clay Frick decided to break the union.",after:"On July 6, 1892, a battle between workers and Pinkerton guards killed seven workers and three Pinkertons. About 8,000 state militia then took control, and the union was destroyed.",afterD:0},
  {id:"pullman",t:"Pullman, 1894",b:"George Pullman built a company town south of Chicago where his workers rented houses from him. When the depression of 1893 hit, he cut wages by about a quarter but kept rents the same. His workers struck in May 1894, and Eugene Debs's American Railway Union refused to handle Pullman cars.",after:"President Cleveland sent federal troops in July 1894. About thirty people were killed in the riots that followed, and Debs was jailed for six months.",afterD:1},
- {id:"laborday",t:"Labor Day",b:"The first Labor Day parade was held in New York City on September 5, 1882, by about 10,000 workers. Oregon made it a state holiday in 1887, and by 1894 about 30 states had one.",after:"Congress made Labor Day a national holiday, and President Cleveland signed it on June 28, 1894.",afterD:2},
+ {id:"laborday",t:"Labor Day",b:"The first Labor Day parade was held in New York City on September 5, 1882, by about 10,000 workers. Oregon made it a state holiday in 1887, and by 1894 more than 20 states had one.",after:"Congress made Labor Day a national holiday, and President Cleveland signed it on June 28, 1894.",afterD:2},
  {id:"panic",t:"The Panic of 1893",b:"In 1893, railroads went bankrupt, banks failed and the stock market crashed. It was the worst depression America had yet seen. Thousands of businesses closed, and in some cities as many as one worker in five lost his job."},
  {id:"dates",t:"Key dates",b:"1882: the first Labor Day parade in New York.<br>1892: the battle at Homestead.<br>1893: the economy crashes.<br>May 1894: Pullman workers strike.<br>June 28, 1894: Labor Day becomes a national holiday.<br>July 1894: federal troops are sent to Chicago."}];
 const ART={name:"A Homestead worker's notice, 1892",text:"NOTICE\n\nTHE MILL IS CLOSED UNTIL FURTHER NOTICE.\nEMPLOYEES WILL APPLY INDIVIDUALLY\nFOR WORK.\n\n(an example of the notices posted during the lockout)"};
@@ -1660,7 +1664,7 @@ deep:{
   mc:[{q:"Which group would the 1924 law most affect?",o:["Immigrants from southern and eastern Europe","Immigrants from Britain","People born in America","Immigrants from Germany only"]},{q:"Why might a nation's laws not match its poem?",o:["Laws are made by voters and politicians responding to fears of the moment","Poems are always law","The poem came after the law","Lawmakers never read poems"]}],
   w:{q:"Which better describes what America was in these years: the poem or the laws? Use both sources and one fact from today.",min:40,g:[["poem","lazarus","tired","poor","statue","free"],["quota","1924","1890","chinese","exclusion","law"],["america","describe","better","because","both"]],why:true}}}};
 const LIB=[
- {id:"newimm",t:"The new immigrants",b:"From about 1880, most immigrants came from southern and eastern Europe, not from northern Europe as before. Italians came to escape poverty. Jews came from the Russian Empire, where laws limited where they could live and work, and where violent attacks called pogroms broke out after 1881. Most crossed in steerage, in about two weeks.",after:"Between 1880 and 1924, about two and a half million Jews came to America from eastern Europe, along with millions of Italians, Poles, Greeks and others.",afterD:0},
+ {id:"newimm",t:"The new immigrants",b:"From about 1880, most immigrants came from southern and eastern Europe, not from northern Europe as before. Italians came to escape poverty. Jews came from the Russian Empire, where laws limited where they could live and work, and where violent attacks called pogroms broke out after 1881. Most crossed in steerage, a trip of one to two weeks.",after:"Between 1880 and 1924, about two and a half million Jews came to America from eastern Europe, along with millions of Italians, Poles, Greeks and others.",afterD:0},
  {id:"ellis",t:"Ellis Island",b:"Ellis Island in New York Harbor opened as an immigration station in 1892. Inspectors checked newcomers for disease and asked questions about work and money. Most passed through in a few hours. About 2 in 100 were sent back, usually for serious illness or because inspectors thought they could not support themselves."},
  {id:"exclusion",t:"The Chinese Exclusion Act",b:"Chinese immigrants came to California during the Gold Rush and built much of the Central Pacific Railroad. In the 1870s, during hard times, white workers' groups blamed them for low wages, and there were riots against them.",after:"The Chinese Exclusion Act of 1882 banned Chinese workers. It was renewed, made permanent in 1902, and repealed in 1943.",afterD:1},
  {id:"quota",t:"The quotas of 1924",b:"After World War I, many Americans wanted fewer immigrants, especially from southern and eastern Europe. A 1921 law set temporary quotas. The 1924 law made them much stricter by basing them on the census of 1890.",after:"The 1924 quotas stayed until 1965. In the 1930s they kept most Jewish refugees from Nazi Germany out.",afterD:2},
@@ -2388,7 +2392,7 @@ const EXTRA={title:"Extra mission: the turnaround",
 const NQ={station:"Why so different?",q:"Both headlines are true. So why do they sound so different?",o:["Each paper put first the facts its own readers cared about","One of the newspapers made up the whole story","The German paper didn't know anyone had died","The American paper was printed a year later"],yes:"Right. Same event, different facts up front. +2",no:"Both are true. Think about who reads each paper."};
 const CQ={station:"What did you find?",q:"Now that it's decoded: what was Germany offering Mexico?",o:["Help winning back Texas, New Mexico and Arizona if Mexico joined the war","Money to stay out of the war","Part of Canada","A peace treaty with the United States"],yes:"You cracked it. +2",no:"Read the decoded telegram on this page."};
 return {n:17,L,LIB,ART,X,QUICK,EXTRA,screens:()=>{const D=L.D;return [
- {step:0,kick:()=>`Lesson ${L.n} \u00b7 Decision Points \u00b7 1914 to 1917`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]},
+ {step:0,kick:()=>`Lesson ${L.n} \u00b7 Decision Points \u00b7 1914 to 1917`,h:L.title,hero:true,L:[{t:"story"}],R:[{t:"gut",id:"gut"},{t:"quick",id:"qk"},{t:"words"},{t:"opinion",id:"op1"}]},
  {step:0,kick:()=>"Warm-up",h:"Words and dates",L:[{t:"match",id:"vocab",name:"Word match",font:"f-vocab",cfg:()=>({items:L.words,prompt:"Match each word to its meaning."})}],R:[{t:"order",id:"tl",name:"Timeline",cfg:()=>({items:X.order.items})}]},
  {step:1,kick:()=>`Decision 1 \u00b7 ${D[0].when} \u00b7 Investigate`,h:D[0].name,L:[ev(0)],R:[{t:"mc",d:0}]},
  {step:1,kick:()=>`Decision 1 \u00b7 ${D[0].when} \u00b7 Analyze`,h:"Who is pulling Wilson which way?",L:[{t:"sort",id:"so0",name:"Card sort",cfg:()=>({sides:D[0].side,cards:D[0].sort})}],R:[ev(0)]},

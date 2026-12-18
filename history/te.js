@@ -123,7 +123,7 @@ function writeKey(b,g,D){
   return `<div class="q"><p>${esc(q)}</p>
    <div class="note">At least <b>${b.tr==="ch"?min+8:min} words</b>${b.tr==="ch"?"":` (Advanced boys: ${min+8})`}. For an <b>A</b> it must touch <b>${need}</b> of these ideas${extra.length?" and include "+extra.join(" and "):""}:</div>
    <ul class="know">${id.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-   <div class="note">Fewer ideas: B or C (C means rewrite). After three real tries, a C with one piece of evidence is accepted and flagged for you. You can change any grade on the teacher page.</div></div>`;
+   <div class="note">Fewer ideas: B or C (C means rewrite). The free checker is only a first pass: it looks for key words, so it can miss a good answer or pass a vague one. A C asks him to revise once; on his second try the answer is accepted and flagged for you to read. No boy gets locked by the checker. You can change any grade on the teacher page.</div></div>`;
 }
 const opts=(o,lead)=>`<div class="a">${esc(o[0])}</div><div class="wrong">Other choices: ${o.slice(1).map(esc).join(" \u00b7 ")}</div>`;
 function boldWords(text,words){let t=esc(text);(words||[]).forEach(w=>{const k=w[0];if(!k)return;t=t.replace(new RegExp("\\b("+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i"),"<b>$1</b>")});return t}
@@ -141,6 +141,7 @@ function block(b,g,C,seen){
   switch(t){
   case "story":return box("The story (what the boys read)",storyHTML(L,g));
   case "psrc":{const P=L.source;return box("Primary source",`<p class="note">${esc(strip(P["intro"+g]||P.intro))}</p>${(P["items"+g]||P.items).map(x=>`<p class="note"><b>${esc(x.src)}</b></p><div class="src">${esc(strip(x.text))}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note">Words: ${strip(P["gloss"+g]||P.gloss)}</p>`:""}`)}
+  case "gut":{const d=D[0];return box("First call (gut choice on Decision 1)",`<p>${esc(strip(d.setup||d["setup"+g]))}</p>${`<p>${d.ch.map(esc).join(" / ")}</p>`}<p class="note">No right answer and no points. It gets him to pick a side in the first minute so he reads looking for a fact that could change his mind. On the Decision 1 page he sees his first call again.</p>`)}
   case "quick":return box("Quick start",`<div class="q"><p>${esc(QUICK.q)}</p>${opts(QUICK.o)}</div>`);
   case "words":return box("Words to know",`<table class="pairs">${L.words.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td></tr>`).join("")}</table>`);
   case "opinion":return box(b.post?"Where do you stand? (again, after the lesson)":"Where do you stand? (before the lesson)",`<p>\u201c${esc(X.opinion.q)}\u201d</p><p class="note">No right answer. They pick from Strongly disagree to Strongly agree${b.post?", then see whether they changed their mind":""}.</p>`);
@@ -208,7 +209,7 @@ function guideHTML(n,g){
   let toc="",last="";pages.forEach((p,k)=>{const s=sec(p.i);toc+=`${s!==last?`${last?"</span> ":""}<span>`:""}<a href="#p${p.i}" class="${p.sc.deep||p.sc.tr?"dz":""}">${k+1}. ${esc(plabel(p.sc))}</a>`;last=s});
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
   const walk=[
-   ["Briefing","Reading the story, then matching words and putting dates in order.","Eyes on the text, not racing. The story waits until he has had time to read.","\u201cRead it again. The answers are in the story.\u201d"],
+   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.","\u201cRead it again. The answers are in the story.\u201d"],
    ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.","\u201cLook at the evidence on the left. Which fact helps you?\u201d"]),
    ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cUse a fact from two of your decisions.\u201d"],
    ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
@@ -219,7 +220,7 @@ function guideHTML(n,g){
    <p class="note">Your main job is to keep every boy working. Stand where you can see the screens, walk the rows, and check the dashboard for boys in red. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
    <table><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
    ${walk.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join("")}</tbody></table>
-   <p class="note">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <p class="note">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). Answers marked “accepted on second try” on the teacher page are the ones to read after class. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
    <h3>The three decisions and what really happened</h3>
    <table><thead><tr><th>Decision</th><th>What really happened</th></tr></thead><tbody>
    ${D.map((d,i)=>`<tr><td><b>${i+1}. ${esc(d.name)}</b> <span class="note">${esc(d.when)}</span></td><td><mark><b>${esc(d.ht)}</b></mark></td></tr>`).join("")}</tbody></table>
