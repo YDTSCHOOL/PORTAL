@@ -90,6 +90,13 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .help{font-size:.85rem;color:var(--muted);margin:10px 0 0}
 @media (max-width:760px){.mg{grid-template-columns:1fr}.addf{grid-template-columns:1fr 1fr}.addf .go{grid-column:1/-1}}
 .hidden{display:none !important}
+.mbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.mbar input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);min-width:200px}
+.bys td{vertical-align:top}
+.bys .chips{display:flex;flex-wrap:wrap;gap:6px}
+.bys .chip{font-size:.82rem;padding:3px 9px;color:var(--ink)}
+.bys .none{color:var(--muted);font-style:italic}
+.bys .cnt{font-variant-numeric:tabular-nums;color:var(--muted);text-align:right;white-space:nowrap}
 @media (max-width:980px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.feed{max-height:none}}
 @media (max-width:640px){.hide-s{display:none}td,th{padding:8px}}
 </style>
@@ -155,7 +162,9 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 
   <div id="intelView" class="hidden"><div id="intelRoot"></div></div>
   <div id="stuView" class="hidden">
-    <div class="mg">
+    <div class="mbar"><div class="seg" role="group" aria-label="Show students"><button id="mByProg" aria-pressed="true">By program</button><button id="mByStu" aria-pressed="false">By student</button></div></div>
+    <div id="byStu" class="card hidden"></div>
+    <div class="mg" id="byProg">
       <nav class="card plist" aria-label="Programs"><h2>Programs</h2><div id="plist"><div class="empty">Loading…</div></div></nav>
       <section class="card" id="pcard"></section>
     </div>
@@ -324,7 +333,8 @@ document.addEventListener("visibilitychange",function(){ if(document.visibilityS
 /* ================= Add / remove students ================= */
 var PIT="https://pitcrew.rabbiweingarden.workers.dev";
 var EXT={hub:{label:"Learning Hub",sub:"Music Math, English and Music Lab share one student list."},pitcrew:{label:"Pit Crew"}};
-var M={progs:null,sel:null,ext:{},msg:"",ok:true,busy:false};
+var M={progs:null,sel:null,ext:{},msg:"",ok:true,busy:false,mode:"prog",q:""};
+try{if(localStorage.getItem("dash.mmode")==="stu")M.mode="stu"}catch(e){}
 try{M.sel=localStorage.getItem("dash.mprog")}catch(e){}
 function call(fn,args){
   return fetch(SUPA+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(args)})
@@ -385,6 +395,7 @@ function allNames(){
 }
 function drawM(){
  if(data&&!$("intelView").classList.contains("hidden"))renderIntel();
+  drawByStu();
   var pl=$("plist"), pc=$("pcard");
   if(M.err){pl.innerHTML='<div class="empty">'+esc(M.err)+'</div>';pc.innerHTML="";return}
   if(!M.progs){pl.innerHTML='<div class="empty">Loading…</div>';return}
@@ -414,6 +425,45 @@ function drawM(){
         '<td style="text-align:right;white-space:nowrap"><button class="btn" data-code="'+esc(s.name)+'">New code</button> <button class="btn rm" data-rm="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Remove</button></td></tr>'}).join("")+'</tbody></table>';
   h+='<p class="help">If he’s already in other programs, type the same code he uses there. Adding also puts him on the portal with this program’s button (if he’s already on the portal, his portal code stays the same). <b>New code</b> changes his code in every program and on the portal at once. <b>Remove</b> takes him out of this program but keeps his saved work, so if you add him back he picks up where he left off.</p>';
   pc.innerHTML=h+'</div>';
+}
+// "By student" tab: every student, with the programs he's in
+function setMode(m){
+  M.mode=m; try{localStorage.setItem("dash.mmode",m)}catch(e){}
+  $("mByProg").setAttribute("aria-pressed",String(m==="prog")); $("mByStu").setAttribute("aria-pressed",String(m==="stu"));
+  $("byProg").classList.toggle("hidden",m!=="prog"); $("byStu").classList.toggle("hidden",m!=="stu");
+  drawByStu();
+}
+function drawByStu(){
+  var box=$("byStu"); if(!box||M.mode!=="stu")return;
+  if(M.err){box.innerHTML='<div class="empty">'+esc(M.err)+'</div>';return}
+  if(!M.progs){box.innerHTML='<div class="empty">Loading…</div>';return}
+  var hideT=$("ftest").checked, by={}, missing=[];
+  var progs=M.progs.slice().sort(function(a,b){return a.label.localeCompare(b.label)});
+  progs.forEach(function(p){
+    var e=M.ext[p.key];
+    if(p.kind==="external"&&!(e&&e.state==="ok")){missing.push(p.label);return}
+    studentsOf(p).forEach(function(s){
+      if(hideT&&isTest(s.name))return;
+      var k=nrm(s.name); if(!by[k])by[k]={name:s.name,progs:[]}; else if(by[k].name===by[k].name.toLowerCase()&&s.name!==s.name.toLowerCase())by[k].name=s.name;
+      if(!by[k].progs.some(function(x){return x.key===p.key}))by[k].progs.push({key:p.key,label:p.label});
+    });
+  });
+  var rows=Object.keys(by).map(function(k){return by[k]}).sort(function(a,b){return a.name.localeCompare(b.name)});
+  var total=rows.length, q=nrm(M.q);
+  if(q)rows=rows.filter(function(r){return nrm(r.name).indexOf(q)>=0||r.progs.some(function(p){return nrm(p.label).indexOf(q)>=0})});
+  var h='<h2>Students and their programs <small>'+total+' '+(total===1?"student":"students")+'</small><span class="grow" style="flex:1"></span>'+
+    '<input id="bsq" type="search" placeholder="Find a student or program" value="'+esc(M.q)+'" style="padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:inherit;font-size:.88rem;min-width:180px"></h2>';
+  if(!rows.length)h+='<div class="empty">'+(q?"No match.":"No students yet.")+'</div>';
+  else h+='<div style="overflow-x:auto"><table class="bys"><thead><tr><th>Student</th><th>Enrolled in</th><th style="text-align:right">Programs</th></tr></thead><tbody>'+rows.map(function(r){
+    r.progs.sort(function(a,b){return a.label.localeCompare(b.label)});
+    return '<tr><td><b>'+esc(r.name)+'</b></td><td><div class="chips">'+(r.progs.length?r.progs.map(function(p){
+      return '<button class="chip" data-goprog="'+esc(p.key)+'" title="Open '+esc(p.label)+'">'+esc(p.label)+'</button>'}).join(""):'<span class="none">none</span>')+
+      '</div></td><td class="cnt">'+r.progs.length+'</td></tr>'}).join("")+'</tbody></table></div>';
+  h+='<p class="note" style="margin:0;padding:10px 14px 12px">Tap a program to add or remove students there. Students who were taken out of a program (paused) aren\u2019t listed under it.'+
+    (missing.length?' <b>Not included yet:</b> '+esc(missing.join(", "))+' \u2014 each has its own teacher password; open it once under <b>By program</b> and it will show here.':'')+'</p>';
+  var had=document.activeElement&&document.activeElement.id==="bsq", pos=had?document.activeElement.selectionStart:0;
+  box.innerHTML=h;
+  if(had){var i=$("bsq");i.focus();try{i.setSelectionRange(pos,pos)}catch(e){}}
 }
 function say(m,ok){M.msg=m;M.ok=ok;var el=$("msay");if(el){el.textContent=m;el.className="say "+(ok?"ok":"bad")}}
 
@@ -447,6 +497,8 @@ function curProg(){return (M.progs||[]).filter(function(x){return x.key===M.sel}
 function refreshAfter(p){var w=p.kind==="external"?loadExt(p.key):null;return Promise.resolve(w).then(loadM)}
 
 document.addEventListener("click",function(ev){
+  var g=ev.target.closest("[data-goprog]");
+  if(g){M.sel=g.getAttribute("data-goprog");M.msg="";try{localStorage.setItem("dash.mprog",M.sel)}catch(e){}setMode("prog");drawM();window.scrollTo(0,0);return}
   var b=ev.target.closest("[data-mprog]");
   if(b){M.sel=b.getAttribute("data-mprog");M.msg="";try{localStorage.setItem("dash.mprog",M.sel)}catch(e){}drawM();return}
   var c=ev.target.closest("[data-code]");
@@ -486,7 +538,7 @@ document.addEventListener("submit",function(ev){
   addStudent(p,name,pin).then(function(m){M.busy=false;say(m,true);return refreshAfter(p)},
     function(e){M.busy=false;var bt=document.querySelector("#addf button");if(bt)bt.disabled=false;say(e.message,false)});
 });
-document.addEventListener("input",function(ev){if(ev.target.id==="ap")ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,4)});
+document.addEventListener("input",function(ev){if(ev.target.id==="bsq"){M.q=ev.target.value;drawByStu();return}if(ev.target.id==="ap")ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,4)});
 
 
 function renderIntel(){ if(window.Intel) Intel.render(); }
@@ -502,6 +554,9 @@ function setView(v){
 $("vIntel").addEventListener("click",function(){setView("intel")});
 $("vProg").addEventListener("click",function(){setView("prog")});
 $("vStu").addEventListener("click",function(){setView("stu")});
+$("mByProg").addEventListener("click",function(){setMode("prog")});
+$("mByStu").addEventListener("click",function(){setMode("stu")});
+setMode(M.mode);
 try{if(["stu","intel"].includes(localStorage.getItem("dash.view")))setView(localStorage.getItem("dash.view"))}catch(e){}
 if(window.Intel)Intel.init({getData:function(){return data},getLL:function(){return llData},allRows:allRows,hideTests:function(){return $("ftest").checked},isTest:isTest,ago:ago});
 if(pw) load(); else showLogin("");
