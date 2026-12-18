@@ -40,7 +40,7 @@ begin
   end if;
   if sid is not null and exists (select 1 from public.hist_students_off where student_id = sid::text) then
     insert into public.hist_students
-      select (jsonb_populate_record(null::public.hist_students, to_jsonb(o) || coalesce(jsonb_build_object('grade', g), '{}'::jsonb))).*
+      select (jsonb_populate_record(null::public.hist_students, to_jsonb(o) || case when g is null then '{}'::jsonb else jsonb_build_object('grade', g) end)).*
         from public.hist_students_off o where o.student_id = sid::text;
     delete from public.hist_students_off where student_id = sid::text;
     back := true;
