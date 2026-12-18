@@ -319,7 +319,7 @@ function profileForm() {
   if (orig.length) {
     h += '<div class="iv-card"><h3>Original saved profile ' + badge("t") + '</h3><p class="muted">This is the profile that was saved before this feature, kept exactly as it was. It is never changed.' +
       (isEmptyProfile(st.rec.profile) ? ' You can copy it into the form below, review it and save.' : '') + '</p>' +
-      orig.map(function (o) { return '<dl class="iv-kv">' + Object.keys(o).filter(function (k) { return o[k] != null && o[k] !== "" && !/^(id|created_at|updated_at|student_id|user_id)$/.test(k); }).map(function (k) { return '<dt>' + esc(k.replace(/_/g, " ")) + '</dt><dd>' + esc(typeof o[k] === "object" ? JSON.stringify(o[k], null, 1) : o[k]) + '</dd>'; }).join("") + '</dl>'; }).join("<hr>") +
+      orig.map(flatOrig).map(function (o) { return '<dl class="iv-kv">' + Object.keys(o).filter(function (k) { return o[k] != null && o[k] !== "" && !/^(id|created_at|updated_at|student_id|user_id)$/.test(k); }).map(function (k) { return '<dt>' + esc(k.replace(/_/g, " ")) + '</dt><dd>' + esc(typeof o[k] === "object" ? JSON.stringify(o[k], null, 1) : o[k]) + '</dd>'; }).join("") + '</dl>'; }).join("<hr>") +
       (isEmptyProfile(st.rec.profile) ? '<p><button class="btn" data-act="copyorig">Copy into the form</button></p>' : '') + '</div>';
   }
   h += '<div class="iv-card"><form id="ivForm" autocomplete="off"><div class="iv-f">' +
@@ -349,19 +349,24 @@ function profileForm() {
   return h;
   function field(x) { return '<div class="full"><label for="iv_' + x[0] + '">' + esc(x[1]) + '</label><textarea id="iv_' + x[0] + '" rows="3">' + esc(f[x[0]]) + '</textarea>' + (x[2] ? '<p class="hint">' + esc(x[2]) + '</p>' : '') + '</div>'; }
 }
+function flatOrig(o) {   /* original rows may keep their fields inside a "profile" object */
+  var out = {}; Object.keys(o || {}).forEach(function (k) {
+    var v = o[k]; if (k === "profile" && v && typeof v === "object" && !Array.isArray(v)) Object.keys(v).forEach(function (j) { out[j] = v[j]; }); else out[k] = v; });
+  return out;
+}
 function isEmptyProfile(p) { return !p || !Object.keys(p).some(function (k) { var v = p[k]; return Array.isArray(v) ? v.length : v; }); }
 function copyOriginal() {
   var f = collect(); normalizeForm(f);
-  var map = [[/strength/i, "strengths"], [/strateg|teaching/i, "strategies"], [/background|history/i, "background"], [/challeng|weakness|difficult/i, "challenges"],
+  var map = [[/strength/i, "strengths"], [/strateg|teaching|support/i, "strategies"], [/background|history|program|source/i, "background"], [/challeng|weakness|difficult/i, "challenges"],
     [/behav|emotion|social/i, "behavioral"], [/interest|motiv/i, "interests"], [/prefer|style/i, "preferences"], [/respon/i, "response"], [/independ|persist/i, "independence"],
     [/indicator|success/i, "indicators"], [/observ|note|comment/i, "observations"], [/^grade$/i, "grade"]];
   var leftovers = [];
-  (st.rec.original || []).forEach(function (o) {
+  (st.rec.original || []).map(flatOrig).forEach(function (o) {
     Object.keys(o).forEach(function (k) {
       var v = o[k]; if (v == null || v === "" || /^(id|created_at|updated_at|student_id|user_id|student_name|name)$/i.test(k)) return;
       var text = typeof v === "object" ? JSON.stringify(v, null, 1) : String(v);
       if (/goal/i.test(k)) { f.goals.push({ id: uid(), goal: text, status: "active" }); return; }
-      if (/level|functioning/i.test(k)) { f.levels.push({ subject: "", level: text, notes: "" }); return; }
+      if (/level|functioning|baseline/i.test(k)) { var sub = /math/i.test(k) ? "Math" : /read/i.test(k) ? "Reading" : ""; f.levels.push({ subject: sub, level: text, notes: "" }); return; }
       var hit = map.filter(function (m) { return m[0].test(k); })[0];
       if (hit) { var key = hit[1]; f[key] = f[key] ? f[key] + "\n\n" + text : text; } else leftovers.push(k.replace(/_/g, " ") + ": " + text);
     });
