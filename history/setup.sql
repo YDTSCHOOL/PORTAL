@@ -7,6 +7,7 @@
 
 set search_path = public, extensions;
 create extension if not exists pgcrypto with schema extensions;
+alter table public.portal_students add column if not exists username text;
 
 create table if not exists public.hist_students(
   student_id text primary key,
@@ -97,13 +98,16 @@ end $$;
 -- and first + last name when that matches only one history student.
 create or replace function public.hist_login(p_name text, p_pin text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false;
+declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; uid text;
 begin
+  select ps.id::text into uid from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
+   where lower(ps.username) = lower(trim(coalesce(p_name,''))) limit 1;
   for s in
     select ps.*, hs.grade from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
-     where public.hist_norm(ps.name) = n
+     where (uid is not null and ps.id::text = uid)
+        or (uid is null and (public.hist_norm(ps.name) = n
         or (split_part(public.hist_norm(ps.name),' ',1) = split_part(n,' ',1)
-            and regexp_replace(public.hist_norm(ps.name),'^.* ','') = regexp_replace(n,'^.* ',''))
+            and regexp_replace(public.hist_norm(ps.name),'^.* ','') = regexp_replace(n,'^.* ',''))))
      order by (public.hist_norm(ps.name) = n) desc
   loop
     cnt := cnt + 1;
@@ -240,7 +244,7 @@ begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'codes', 'Looked up the '||p_grade||'th grade sign-in codes');
   return json_build_object('ok',true,'codes',(select coalesce(json_agg(x order by x.name),'[]'::json) from (
-    select ps.name,
+    select ps.name, ps.username,
            case when hc.code is not null and ps.pin_hash = crypt(hc.code, ps.pin_hash) then hc.code else null end as code
       from public.hist_students hs
       join public.portal_students ps on ps.id::text = hs.student_id

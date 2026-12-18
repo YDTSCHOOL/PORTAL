@@ -69,6 +69,8 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 .chead button.on{background:#1f3b73;color:#fff;border-color:#1f3b73}
 .ctab{width:100%;border-collapse:collapse;font-size:16px}
 .ctab td{padding:8px 6px;border-bottom:1px solid var(--line)}
+.ctab th{padding:6px;text-align:left;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut,#667);border-bottom:2px solid var(--line)}.ctab th:last-child{text-align:right}
+.ctab td.un{font-family:ui-monospace,Consolas,monospace;font-size:16px}.ctab td.un em{font-family:inherit;font-size:13px;font-style:normal;color:var(--mut,#667)}
 .ctab td.cd{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;letter-spacing:.12em;text-align:right;white-space:nowrap}
 .ctab td.cd em{font-family:inherit;font-size:13px;font-weight:400;letter-spacing:0;font-style:normal;color:var(--mut,#667)}
 .cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
@@ -131,12 +133,12 @@ async function openCodes(g){
   if($("cbox"))drawCodes();
 }
 function drawCodes(){
-  const q=CD.q.trim().toLowerCase(),list=(CD.list||[]).filter(x=>!q||x.name.toLowerCase().includes(q));
-  const rows=CD.list?(list.length?list.map(x=>`<tr><td>${esc(x.name)}</td><td class="cd">${x.code?esc(x.code):"<em>his regular portal code</em>"}</td></tr>`).join(""):`<tr><td colspan="2" class="note">No boy matches “${esc(CD.q)}”.</td></tr>`):`<tr><td colspan="2" class="note">${CD.err?esc(CD.err):"Loading…"}</td></tr>`;
+  const q=CD.q.trim().toLowerCase(),list=(CD.list||[]).filter(x=>!q||x.name.toLowerCase().includes(q)||(x.username||"").toLowerCase().includes(q));
+  const rows=CD.list?(list.length?list.map(x=>`<tr><td>${esc(x.name)}</td><td class="un">${x.username?esc(x.username):"<em>none yet</em>"}</td><td class="cd">${x.code?esc(x.code):"<em>his regular portal code</em>"}</td></tr>`).join(""):`<tr><td colspan="3" class="note">No boy matches “${esc(CD.q)}”.</td></tr>`):`<tr><td colspan="3" class="note">${CD.err?esc(CD.err):"Loading…"}</td></tr>`;
   $("cmodal").innerHTML=`<div class="cmodal" id="cbg"><div class="cbox" id="cbox" role="dialog" aria-modal="true" aria-label="Sign-in codes">
-   <h2>${CD.g}th grade sign-in codes</h2><p class="note" style="margin:0">Boys sign in with their name and this code. Keep this screen away from the boys. ${ST.role==="teacher"?"The principal sees each time the codes are opened.":"Each time the codes are opened is logged."}</p>
-   <div class="chead"><button data-cg="7" class="${CD.g==="7"?"on":""}">7th</button><button data-cg="8" class="${CD.g==="8"?"on":""}">8th</button><input id="cq" placeholder="Find a boy" value="${esc(CD.q)}" autocomplete="off" aria-label="Find a boy"></div>
-   <table class="ctab"><tbody>${rows}</tbody></table>
+   <h2>${CD.g}th grade sign-in codes</h2><p class="note" style="margin:0">Boys sign in with their username and code. Keep this screen away from the boys. ${ST.role==="teacher"?"The principal sees each time the codes are opened.":"Each time the codes are opened is logged."}</p>
+   <div class="chead"><button data-cg="7" class="${CD.g==="7"?"on":""}">7th</button><button data-cg="8" class="${CD.g==="8"?"on":""}">8th</button><input id="cq" placeholder="Find a name or username" value="${esc(CD.q)}" autocomplete="off" aria-label="Find a boy"></div>
+   <table class="ctab"><thead><tr><th>Name</th><th>Username</th><th>Code</th></tr></thead><tbody>${rows}</tbody></table>
    <div class="cfoot"><span class="note">${CD.list?CD.list.length+" boys":""}</span><span><button id="cpr">Print</button> <button id="ccl">Close</button></span></div></div></div>`;
   $("ccl").onclick=closeCodes;$("cbg").onclick=e=>{if(e.target.id==="cbg")closeCodes()};
   $("cpr").onclick=()=>window.print();

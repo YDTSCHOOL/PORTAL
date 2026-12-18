@@ -124,12 +124,12 @@ input:focus{border-color:var(--blue);outline:none}
     <section id="sSignin" class="signin">
       <div class="hello">
         <h1 id="greet">Good morning.</h1>
-        <p>Sign in with your name and your 4-digit code to open your programs.</p>
+        <p>Sign in with your username (or your name) and your 4-digit code to open your programs.</p>
       </div>
       <form class="card" id="signinForm" autocomplete="off">
         <div class="field">
-          <label for="sName">Your name</label>
-          <input type="text" id="sName" autocomplete="off" autocapitalize="words" spellcheck="false" required>
+          <label for="sName">Your username</label>
+          <input type="text" id="sName" autocomplete="off" autocapitalize="none" spellcheck="false" required>
         </div>
         <div class="field">
           <label for="sPin">4-digit code</label>
@@ -208,6 +208,9 @@ input:focus{border-color:var(--blue);outline:none}
             <div class="field"><label for="fsPin">4-digit code</label>
               <input type="text" id="fsPin" class="pin" inputmode="numeric" maxlength="4" autocomplete="off">
               <p class="hint" id="fsPinHint">Required.</p></div>
+            <div class="field"><label for="fsUser">Username <span style="font-weight:400;opacity:.7">(optional)</span></label>
+              <input type="text" id="fsUser" autocomplete="off" autocapitalize="none" spellcheck="false">
+              <p class="hint">Letters and numbers only. He signs in with this. Leave blank to sign in with his name.</p></div>
           </div>
           <label>Programs they can use</label>
           <div class="checks" id="fsChecks"></div>
@@ -325,11 +328,13 @@ $("signinForm").addEventListener("submit", async function(e){
   e.preventDefault();
   var name = $("sName").value.trim().replace(/\s+/g, " "), pin = $("sPin").value.trim(), msg = $("signinMsg");
   msg.textContent = "";
-  if (!name) { msg.textContent = "Type your name."; return; }
+  if (!name) { msg.textContent = "Type your username."; return; }
   if (!/^\d{4}$/.test(pin)) { msg.textContent = "Your code is 4 numbers."; return; }
   $("signinBtn").disabled = true;
   try {
-    var res = await rpc("portal_login", { p_name: name, p_pin: pin });
+    var res;
+    try { res = await rpc("portal_login_u", { p_login: name, p_pin: pin }); }
+    catch (e1) { if (/isn't ready yet/.test(e1.message)) res = await rpc("portal_login", { p_name: name, p_pin: pin }); else throw e1; }
     if (!res || !res.ok) {
       var err = res && res.error;
       msg.textContent = err === "locked" ? "Too many wrong codes. Wait 5 minutes, or ask your teacher to reset it."
@@ -443,6 +448,7 @@ function say(text, good){ var m = $("adminMsg"); m.textContent = text; m.classNa
 
 async function loadAdmin(){
   data = await rpc("portal_admin_data", { p_pass: adminPass });
+  try { var un = await rpc("portal_usernames", { p_pass: adminPass }); unames = (un && un.ok && un.users) || {}; } catch (e) { unames = {}; }
   if (pmap === undefined) { try { pmap = await rpc("dash_portal_map", { p_pass: adminPass }); } catch (e) { pmap = null; } }
   renderStudents(); renderPrograms(); renderLog();
 }
@@ -597,10 +603,11 @@ function renderStudents(){
   if (!data.students.length) {
     el.innerHTML = '<div class="empty">No students yet. Add programs first, then add each student below with a 4-digit code.</div>';
   } else {
-    el.innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Programs</th><th></th></tr></thead><tbody>' +
+    el.innerHTML = '<div class="scroll"><table class="tbl"><thead><tr><th>Name</th><th>Username</th><th>Programs</th><th></th></tr></thead><tbody>' +
       data.students.map(function(s){
         var names = (s.programs || []).map(progName).filter(Boolean);
         return '<tr><td><strong>' + esc(s.name) + '</strong> ' + (s.locked ? '<span class="tag">Locked</span>' : '') + '</td>' +
+          '<td>' + (unames[s.id] ? esc(unames[s.id]) : '<span style="color:var(--muted)">None</span>') + '</td>' +
           '<td>' + (names.length ? esc(names.join(", ")) : '<span style="color:var(--muted)">None</span>') + '</td>' +
           '<td class="act"><button class="btn plain small" data-edit-s="' + s.id + '">Edit</button> ' +
           '<button class="btn plain small" data-code-s="' + s.id + '">Set a new code</button> ' +
@@ -619,11 +626,11 @@ function renderChecks(selected){
   }).join("");
 }
 
-var editingStudent = null;
+var editingStudent = null, unames = {};
 function clearStudentForm(){
   editingStudent = null;
   $("studentFormTitle").textContent = "Add a student";
-  $("fsFirst").value = ""; $("fsLast").value = ""; $("fsPin").value = "";
+  $("fsFirst").value = ""; $("fsLast").value = ""; $("fsPin").value = ""; $("fsUser").value = "";
   $("fsPinHint").textContent = "Required.";
   $("fsSave").textContent = "Add student";
   renderChecks([]);
@@ -638,7 +645,7 @@ $("studentList").addEventListener("click", async function(e){
     var parts = String(s.name).trim().split(/\s+/);
     editingStudent = s.id;
     $("studentFormTitle").textContent = "Edit " + s.name;
-    $("fsFirst").value = parts.shift() || ""; $("fsLast").value = parts.join(" "); $("fsPin").value = "";
+    $("fsFirst").value = parts.shift() || ""; $("fsLast").value = parts.join(" "); $("fsPin").value = ""; $("fsUser").value = unames[s.id] || "";
     $("fsPinHint").textContent = "Leave blank to keep the same code. Saving also unlocks the student.";
     $("fsSave").textContent = "Save changes";
     renderChecks(s.programs || []);
@@ -699,9 +706,20 @@ $("studentForm").addEventListener("submit", async function(e){
   var prev = old ? (old.programs || []) : [];
   $("fsSave").disabled = true;
   try {
-    await rpc("portal_save_student", { p_pass: adminPass, p_id: editingStudent, p_name: nm,
+    var saved = await rpc("portal_save_student", { p_pass: adminPass, p_id: editingStudent, p_name: nm,
                                        p_pin: pin || null, p_programs: progs });
     var lines = [nm + " saved."];
+    var uname = $("fsUser").value.trim().toLowerCase();
+    if (uname !== ((editingStudent && unames[editingStudent]) || "")) {
+      var sid = editingStudent || (saved && saved.id);
+      if (!sid) { try { var d2 = await rpc("portal_admin_data", { p_pass: adminPass }); var f = (d2.students || []).find(function(x){ return normName(x.name) === normName(nm); }); sid = f && f.id; } catch (e) {} }
+      if (!sid) lines.push("Problem: couldn't save the username. Press Edit and try again.");
+      else {
+        try { var ur = await rpc("portal_set_username", { p_pass: adminPass, p_id: sid, p_username: uname });
+              lines.push(ur && ur.ok ? (uname ? "Username: " + uname : "Username removed. He signs in with his name.") : "Problem: " + ((ur && ur.error) || "couldn't save the username.")); }
+        catch (e) { lines.push("Problem: couldn't save the username (" + e.message + ")"); }
+      }
+    }
     if (pmap) {
       say("Setting up " + nm + " in his programs…", true);
       var who = old ? old.name : nm;
