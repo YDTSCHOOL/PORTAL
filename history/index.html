@@ -629,7 +629,7 @@ document.addEventListener("click",e=>{
   if(act==="mc"){if(guess(st,+t.dataset.o===0))return;const d=+t.dataset.d,s=+t.dataset.s,o=+t.dataset.o,m=st.mc[d];
     if(o===0){m.done[s]=true;const cb=m.wrong[s]&&st.tr==="boost";if(cb)st.comeback=(st.comeback||0)+2;addPts(st,m.wrong[s]?(cb?2:1):2,!m.wrong[s]);render();return}
     m.wrong[s]++;st.streak=0;if(m.unused.length){const old=m.slots[s];m.slots[s]=m.unused.shift();m.unused.push(old)}else delete m.order[m.slots[s]];if(st.tr==="boost")(m.trim=m.trim||{})[m.slots[s]]=true;
-    render();if(m.wrong[s]>=2)lockout("Timeout!","Two misses. The answer is in the evidence: find it while the clock runs.",12)}
+    render();if(m.wrong[s]>=2)lockout("Timeout!","Two misses. The answer is in the evidence: find it while the clock runs.",5)}
   if(act==="one"){if(guess(st,+t.dataset.o===0))return;const a=st.a[id];if(+t.dataset.o===0){a.ok=1;addPts(st,a.w?1:2,!a.w);render()}else{a.w=1;st.streak=0;render();if(id!=="qk")lockout("Try again in a sec","The answer is right there in the reading.",5)}}
   if(act==="mapspot"){if(guess(st,+t.dataset.i===X.map.correct))return;const a=A(st,"map",()=>({}));const i=+t.dataset.i;if(a.ok)return;if(i===X.map.correct){a.ok=1;addPts(st,a.w!==undefined?1:2,a.w===undefined)}else{a.w=i;st.streak=0}render()}
   if(act==="sortpick"){const a=st.a[id];a.pos[+t.dataset.k]=+t.dataset.sd;a.bad=a.bad.filter(x=>x!==+t.dataset.k);render()}
