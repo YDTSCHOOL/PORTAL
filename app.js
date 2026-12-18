@@ -61,7 +61,7 @@
     if (tEl && window.MutationObserver) new MutationObserver(brand).observe(tEl, { childList: true, characterData: true, subtree: true });
 
     var path = location.pathname;
-    var teacherPage = /\/(teacher|admin)\.html$/.test(path) || /\/dashboard\//.test(path);
+    var teacherPage = /\/(teacher|admin)\.html$/.test(path) || /\/dashboard\//.test(path) || /[?&]te(=|&|$)/.test(location.search);
     function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
     function goFull() {
       if (isFull() || standalone()) return;

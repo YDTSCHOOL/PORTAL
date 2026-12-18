@@ -174,7 +174,7 @@ function draw(soft){
   const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
-  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
@@ -203,7 +203,7 @@ function studentPanel(s,L){
   const ans=les?(les.grades||[]).map(g=>{const k=ln+":"+g.key,cur=ov[k]||g.g;return `<div class="ans"><b>${esc(g.n)}</b> <span class="g g${cur}">${esc(cur)}</span>${ov[k]?` <span class="note">(changed by teacher)</span>`:""}${g.locked?` <span class="note">(accepted after three tries)</span>`:""}<div class="tx">${esc((les.ans||{})[g.key]||"")}</div><label class="note">Change to <select data-gr="${esc(g.key)}" data-ln="${ln}" data-lb="${esc(g.n)}"><option value="">keep</option><option>A</option><option>B</option><option>C</option></select></label></div>`}).join(""):"";
   const pr=s.profile||{};
   return `<div class="panel"><h3>${esc(s.name)} \u00b7 live screen</h3><div class="big"><p><b>${esc(L.lesson?("Lesson "+L.lesson+" \u00b7 "+(L.label||"")):(L.label||"Not signed in"))}</b></p><p>${esc(L.snip||"")}</p>
-   <p class="note">Today: ${L.lp||0} points \u00b7 right on first try ${L.tot?Math.round((L.ft||0)/L.tot*100):0}% \u00b7 ${L.hints||0} hints \u00b7 ${L.libs||0} library visits \u00b7 ${L.lk||0} timeouts \u00b7 Year: ${pr.pts||0} points, ${(s.done||[]).length} lessons finished</p></div>
+   ${L.lesson&&L.step!=null?`<p style="margin:4px 0"><button id="teHere" style="border:1px solid var(--line);background:#fff8e1;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Open his page in the Teacher's Edition</button></p>`:""}<p class="note">Today: ${L.lp||0} points \u00b7 right on first try ${L.tot?Math.round((L.ft||0)/L.tot*100):0}% \u00b7 ${L.hints||0} hints \u00b7 ${L.libs||0} library visits \u00b7 ${L.lk||0} timeouts \u00b7 Year: ${pr.pts||0} points, ${(s.done||[]).length} lessons finished</p></div>
    <div class="pbtn"><button class="good" id="thu">\ud83d\udc4d Good work</button><button class="warn" id="nud">Get back to work</button><button id="lck">${s.locked?"Unlock his screen":"Lock his screen"}</button>${status(s)==="help"?`<button id="uns">Unstick him</button>`:""}</div>
    <div class="pbtn"><input id="msg" placeholder="Message to ${esc(s.name)}'s screen" maxlength="200"><button id="snd">Send</button></div>
    <div class="pbtn"><label class="note" style="font-size:14px">Group <select id="grp">${Object.keys(TRN).map(k=>`<option value="${k}" ${s.track===k?"selected":""}>${TRN[k]}</option>`).join("")}</select></label></div>
@@ -213,7 +213,7 @@ function studentPanel(s,L){
 function activityPanel(d){
   const log=d.tlog||[],c=k=>log.filter(l=>l.kind===k).length,last=log.find(l=>l.who==="teacher");
   const ago=last?Math.round((Date.now()-new Date(last.at))/60000):null;
-  return `<div class="panel"><h3>Teacher activity</h3><p class="note" style="margin-top:0">Principal view only. Teacher's last action: ${ago===null?"none yet":ago<1?"just now":ago+" min ago"}. Recent: ${c("up")} thumbs up, ${c("nudge")+c("nudge_idle")} nudges, ${c("msg")} messages, ${c("lock")} screen locks, ${c("grade")} grade changes.</p>
+  return `<div class="panel"><h3>Teacher activity</h3><p class="note" style="margin-top:0">Principal view only. Teacher's last action: ${ago===null?"none yet":ago<1?"just now":ago+" min ago"}. Recent: ${c("up")} thumbs up, ${c("nudge")+c("nudge_idle")} nudges, ${c("msg")} messages, ${c("lock")} screen locks, ${c("grade")} grade changes, ${c("te")} Teacher's Edition entries.${(()=>{const t=log.find(l=>l.kind==="te"&&l.who==="teacher");return t?` Teacher last used the Teacher's Edition ${new Date(t.at).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})}.`:" The teacher hasn't opened the Teacher's Edition yet."})()}</p>
   ${log.slice(0,12).map(l=>`<div class="flag"><span class="note">${new Date(l.at).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})} \u00b7 ${l.who}</span><br>${esc(l.detail)}</div>`).join("")||"<p class='note'>Nothing yet.</p>"}
   <h3 style="margin-top:14px">Teacher password</h3><p class="note" style="margin-top:0">${d.teacherSet?"Set. Type a new one to change it.":"Not set yet. The teacher can't sign in until you set one."}</p>
   <div class="pbtn"><input id="tpw" type="text" placeholder="New teacher password" autocomplete="off"><button id="tpwS">Save</button></div></div>`;
@@ -223,6 +223,8 @@ function bind(s){
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
   $("codes").onclick=()=>openCodes(ST.grade);
+  $("teOpen").onclick=()=>window.open("index.html?te&g="+ST.grade+"&l=today","_blank");
+  if($("teHere"))$("teHere").onclick=()=>{const L=(s&&s.live)||{};window.open("index.html?te&g="+ST.grade+"&l="+L.lesson+"&p="+L.step,"_blank")};
   $("frz").onclick=()=>act(ST.data.class.freeze?"unfreeze":"freeze",null,null,ST.data.class.freeze?"Screens unfrozen":"All screens frozen");
   $("nudall").onclick=()=>act("nudge_idle",null,null,"Sent to every idle boy");
   $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Today's lesson changed");

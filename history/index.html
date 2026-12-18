@@ -298,7 +298,7 @@ body.live.trial #vd{display:none}
 <aside class="libd" id="libD"><header>Library<button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
 <div class="sheet" id="sheet"><h3>Hint</h3><p id="hintTx"></p><p class="note">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
-<script>window.HIST_LIVE=true;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
+<script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
 
@@ -376,7 +376,7 @@ function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
  s.push({step:5,tr:"ch",kick:()=>"Extra mission",h:EXTRA.title,L:[{t:"xsrc"}],R:[{t:"xmc"},wr("xm",()=>EXTRA.w,"Extra mission",{q:()=>EXTRA.w.q,needs:"xmc"})]});
  s.push({step:5,done:true});return s}
 const wcount=t=>String(t).replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
-function krLeft(st){const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(25000,wcount(cur)/8*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
+function krLeft(st){if(window.HIST_TE)return 0;const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(4000,Math.min(25000,wcount(cur)/8*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
 function krLabel(st){const n=st.scene||1,len=storyOf(st).length,l=krLeft(st);return l>0?`Keep reading in ${l}s (${n} of ${len})`:`Keep reading (${n} of ${len})`}
 function storyOf(st){return L["story"+st.g]||L.story}
 function byG(st,d,k){return d[k+st.g]||d[k]}
@@ -390,7 +390,7 @@ const STEPN=["Briefing","Decision 1","Decision 2","Decision 3","Verdict","Deep D
 const S={view:"7",freeze:false,msg:"",tr:"core",open:{"7":true,"8":true}};
 const SCHED={"7":{days:"Monday and Wednesday",start:"3:10",end:"3:55"},"8":{days:"Monday and Wednesday",start:"4:25",end:"5:10"}};
 function fresh(g,tr){
-  const st={g,tr:tr||"core",dives:g==="7"?0:4,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
+  const st={g,tr:tr||"core",dives:g==="7"||window.HIST_TE?0:4,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
   const n=st.tr==="ch"?6:g==="8"?5:4;
   D.forEach((d,i)=>{const pool=shuffle(d.mc.map((_,j)=>j));st.mc[i]={slots:pool.slice(0,n),unused:pool.slice(n),done:Array(n).fill(false),wrong:Array(n).fill(0),order:{}}});
   return st;
@@ -439,7 +439,7 @@ const B={
  sort:{r:(st,b)=>{const c=cut(st,b,b.cfg(st.g)),a=A(st,b.id,()=>({order:shuffle(c.cards.map((_,j)=>j)),pos:{},bad:[]}));
    return `<section class="card ${b.font||"f-sort"}">${station(b.name,b.font==="f-fact"?"f-fact":"f-cond")}<p class="note">${b.note||(b.id==="fact"?"Check each statement against the evidence.":"Put each card on the side where it belongs.")} All must be right. First try earns 4 points.</p>
    <div class="sorthead"><span></span><b>${c.sides[0]}</b><b>${c.sides[1]}</b></div>
-   ${a.order.map(k=>`<div class="srow ${a.bad.includes(k)?"bad":""} ${a.ok?"good":""}"><span>${c.cards[k][0]}</span>${[0,1].map(sd=>`<button class="sbtn ${a.pos[k]===sd?"on":""}" data-act="sortpick" data-id="${b.id}" data-k="${k}" data-sd="${sd}" ${a.ok?"disabled":""} aria-label="${c.sides[sd]}">${a.pos[k]===sd?"\u2713":""}</button>`).join("")}</div>`).join("")}
+   ${a.order.map(k=>`<div class="srow ${a.bad.includes(k)?"bad":""} ${a.ok?"good":""}"><span>${c.cards[k][0]}</span>${[0,1].map(sd=>`<button class="sbtn ${a.pos[k]===sd?"on":""}" data-act="sortpick" data-id="${b.id}" data-k="${k}" data-sd="${sd}" ${a.ok?"disabled":""} data-ok="${c.cards[k][1]===sd?1:0}" aria-label="${c.sides[sd]}">${a.pos[k]===sd?"\u2713":""}</button>`).join("")}</div>`).join("")}
    ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>All correct${a.tries===1?". +4":""}</div>`:a.tries?`<div class="fb C">${a.bad.length} on the wrong side (marked in red).${b.id==="fact"?" "+(b.hint||""):(st.tr==="ch"?"":" Ask: who would use that fact in an argument?")}</div>`:""}
    ${a.ok?"":`<div class="row"><button class="go" data-act="sortchk" data-id="${b.id}">Check</button></div>`}</section>`},
   done:(st,b)=>A(st,b.id,()=>({})).ok},
@@ -577,8 +577,8 @@ function setGrade(st,name,res,key){
 }
 function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("sheet").classList.add("show")}
 let lockT;
-function lockout(t,p,sec){if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";P().lastMc=Date.now()}},1000)}
-function guess(st){if(Date.now()-Math.max(st.shownAt,st.lastMc)<2500){st.fast++;if(st.fast===1){toast("WHOA, TOO FAST! READ IT FIRST","combo");return true}lockout("Speed racer!","Nobody reads that fast. Take five seconds and read the question.",5);return true}st.lastMc=Date.now();return false}
+function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";P().lastMc=Date.now()}},1000)}
+function guess(st){if(window.HIST_TE)return false;if(Date.now()-Math.max(st.shownAt,st.lastMc)<2500){st.fast++;if(st.fast===1){toast("WHOA, TOO FAST! READ IT FIRST","combo");return true}lockout("Speed racer!","Nobody reads that fast. Take five seconds and read the question.",5);return true}st.lastMc=Date.now();return false}
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
@@ -4379,7 +4379,7 @@ function render(){
   if($("tcore")){["tcore","tboost","tch"].forEach(id=>$(id).classList.toggle("on",{tcore:"core",tboost:"boost",tch:"ch"}[id]===S.tr));
   ["v7","v8","vd"].forEach(id=>$(id).classList.toggle("on",(id==="v7"&&S.view==="7")||(id==="v8"&&S.view==="8")||(id==="vd"&&S.view==="d")));}
   if(S.view==="d")renderDash();else if(!S.open[S.view]){renderClosed();$("over").classList.remove("show")}else{renderStudent();
-    const tl=P().tlock;$("over").classList.toggle("show",S.freeze||tl);if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent="Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}}
+    const tl=P().tlock;$("over").classList.toggle("show",!!(S.freeze||tl||(P().away&&!window.HIST_TE)));if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent="Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}}
 }
 $("hintX").onclick=()=>$("sheet").classList.remove("show");$("libX").onclick=()=>$("libD").classList.remove("show");
 $("ovB").onclick=()=>{$("over").classList.remove("show");const p=P();p.away=false};
@@ -4390,12 +4390,14 @@ const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);if(S.view==="d"
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze){const p=P();p.leaves++;p.away=true;$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display="";$("over").classList.add("show")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){const p=P();p.leaves++;p.away=true;$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display="";$("over").classList.add("show")}});
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:(screenDone(st,SCR[0])?"":"Finish everything on this page to go on.")}},1000);
-if(!window.HIST_LIVE){setInterval(simTick,2500);render()}
+if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
+window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }
 
 </script>
+<script>if(window.HIST_TE)document.write('<script src="te-notes.js"><\/script><script src="te.js"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>

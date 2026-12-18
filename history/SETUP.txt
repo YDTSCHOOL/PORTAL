@@ -29,6 +29,15 @@ Supabase project. Boys sign in with their portal name and 4-digit code.
    the boys see "History is closed right now". The teacher can open, lock or extend a class;
    only the principal can change the schedule.
 
+6. TEACHER'S EDITION (one more paste, about 1 minute)
+   SQL Editor > New query: paste ALL of history/te.sql and click Run. It should end with
+   "Teacher's Edition log is set up". This only adds the log; the Teacher's Edition works without it,
+   but its use won't show in the principal's activity panel until this is run.
+   Open it from the teacher page (Teacher's Edition button) or at
+   https://ydtschool.github.io/PORTAL/history/index.html?te  (same teacher password).
+   It has a one-page sheet and every page of every lesson with the main points and answers,
+   "Do the lesson" (the real program with answers marked, nothing saved) and "Follow my class".
+
 GOOD TO KNOW
   Saves after every page. Boys can't go back, can't skip ahead of today's lesson, and start at
   most one new lesson per class. The teacher page refreshes every 3 seconds.
@@ -36,6 +45,7 @@ GOOD TO KNOW
   Teacher page:  https://ydtschool.github.io/PORTAL/history/teacher.html
 FILES
   index.html  the program   teacher.html  teacher and principal page   setup.sql  the database setup
+  te.js, te-notes.js  the Teacher's Edition (te-notes.js holds the teacher notes for each lesson)   te.sql  its log
   fonts/      the program's fonts, so nothing loads from Google
   The program is built from the lesson files in Claude's workspace; ask Claude to rebuild it rather
   than editing index.html by hand.
