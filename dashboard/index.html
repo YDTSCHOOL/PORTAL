@@ -501,11 +501,11 @@ function intelEvidence(n){
 }
 function renderIntel(){
  if(!data)return;
- var rows=allRows(), names=Array.from(new Set((data.rows||[]).concat(rows).map(function(r){return r.student}).concat(M.progs?allNames():[]).filter(function(n){return n&&(!$("ftest").checked||!isTest(n))}))).sort();
+ var resource=function(r){return !/history/i.test(r.program||"")}; var rows=allRows().filter(resource), names=Array.from(new Set((data.rows||[]).filter(resource).concat(rows).map(function(r){return r.student}).concat(M.progs?M.progs.filter(function(p){return !/history/i.test((p.label||"")+" "+(p.key||""))}).flatMap(function(p){return studentsOf(p).map(function(st){return st.name})}):[]).filter(function(n){return n&&(!$("ftest").checked||!isTest(n))}))).sort();
  var sel=$("intelStudent"), old=sel.value;
  sel.innerHTML='<option value="">All students</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join("");sel.value=names.includes(old)?old:"";
  var chosen=sel.value, list=chosen?[chosen]:names;
- $("intelSummary").textContent=names.length+" students in available dashboard and roster feeds. Time is engagement, not mastery.";
+ $("intelSummary").textContent=names.length+" students in available resource-program feeds. Classroom history is excluded. Time is engagement, not mastery.";
  $("intelRows").innerHTML=list.map(function(n){
  var rr=rows.filter(function(r){return r.student===n}), known=rr.filter(function(r){return typeof r.week==="number"}), week=known.reduce(function(a,r){return a+r.week},0);
  return '<section class="card" style="padding:16px;margin:12px 0"><h2>'+esc(n)+'</h2><p>'+rr.length+' program records · '+(known.length?esc(mins(week))+' recorded this week':'Weekly time unavailable')+'</p>'+intelEvidence(n)+'<div style="overflow-x:auto"><table><thead><tr><th>Program</th><th>Progress evidence</th><th>Weekly time</th><th>Last activity</th></tr></thead><tbody>'+rr.map(function(r){return '<tr><td>'+esc(r.program)+'</td><td>'+esc(r.progress||"Not reported")+'</td><td>'+esc(typeof r.week==="number"?mins(r.week):"Not reported")+'</td><td>'+esc(r.last?ago(r.last):"Not reported")+'</td></tr>'}).join("")+'</tbody></table></div><p class="muted">'+(rr.length?"Review program evidence before assigning grades.":"No program evidence in current feed.")+'</p></section>';
