@@ -103,7 +103,7 @@ body.te-ans .sbtn[data-ok="1"]{box-shadow:0 0 0 3px #e0a800 inset}
 .telogin h1{font:800 32px "Fraunces",serif;margin:0 0 6px}.telogin input{display:block;width:100%;margin:8px 0 14px;padding:12px;border:2px solid #e2dccd;border-radius:10px;font-size:17px}
 .telogin button{width:100%;background:#1b1408;color:#f3dc9a;border:0;border-radius:10px;padding:13px;font-weight:700;min-height:48px;font-size:16px;cursor:pointer}
 .telogin .err{color:#c8372d;font-weight:700;min-height:1.4em}
-@media print{.tebar,.demo,.tenotes,.lp-btn,.noprint{display:none!important}.teg{background:#fff;padding:0}.teg .card{border-color:#ccc;box-shadow:none}body.print-sheet .teg .pagebypage{display:none}.teg .page{break-inside:auto}}
+@media print{.tebar,.demo,.tenotes,.lp-btn,.noprint{display:none!important}.teg{background:#fff;padding:0}.teg .card{border-color:#ccc;box-shadow:none}body.print-sheet .teg .pagebypage{display:none}.teg .page{break-inside:auto}@page{margin:.45in}body.print-sheet .teg .wrap>.kick,body.print-sheet .teg .wrap>h1,body.print-sheet .teg .wrap>.sub,body.print-sheet .teg .wrap>.note{display:none!important}body.print-sheet .teg .cheat{break-inside:auto!important;border:0!important;padding:0!important;margin:0!important}body.print-sheet .teg .cheat h2{font-size:18pt!important;margin:0 0 4px!important}body.print-sheet .teg .cheat h3{font-size:11.5pt!important;margin:9px 0 3px!important}body.print-sheet .teg .cheat p,body.print-sheet .teg .cheat td,body.print-sheet .teg .cheat th,body.print-sheet .teg .cheat li{font-size:10.5pt!important;line-height:1.3!important}body.print-sheet .teg .cheat td,body.print-sheet .teg .cheat th{padding:3px 6px!important}body.print-sheet .teg .cheat .say{font-size:12pt!important;padding:4px 10px!important;margin:4px 0!important}body.print-sheet .teg .cheat .note{font-size:10pt!important;margin:3px 0!important}body.print-sheet .teg .cheat tr{break-inside:avoid}body.print-sheet .teg .cheat .keep{break-inside:avoid}body.print-sheet .teg .cheat .say{color:#16130d!important}body.print-sheet .teg .cheat table.walk td,body.print-sheet .teg .cheat table.walk th{font-size:10pt!important;line-height:1.25!important;padding:2px 5px!important}body.print-sheet .teg .cheat h3.pb{break-before:page;margin-top:0!important}body.print-sheet .teg .cheat .opt-talk .say{font-size:10.5pt!important}body.print-sheet .teg .cheat .opt-talk p{margin:4px 0!important}body.print-sheet .teg .cheat .opt-talk .q{margin:3px 0!important}body.print-sheet .teg .cheat .pairs td{padding:2px 6px!important}body.print-sheet .teg .cheat .know li{margin:2px 0!important}}
 `;
 document.head.insertAdjacentHTML("beforeend",`<style>${css}</style>`);
 document.body.classList.add("te");
@@ -210,19 +210,20 @@ function guideHTML(n,g){
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
   const walk=[
    ["Any part: a boy clicking fast","He may be tapping without reading.","He should be able to show you the fact behind his answer.","\u201cPoint to the fact you used.\u201d"],
-   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.","\u201cRead it again. The answers are in the story.\u201d"],
-   ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.","\u201cLook at the evidence on the left. Which fact helps you?\u201d"]),
-   ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cUse a fact from two of your decisions.\u201d"],
+   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.",`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
+   ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.",`\u201cOn \u2018${strip(d.name).replace(/\?$/,"")}\u2019, which choice are you leaning toward? Show me the fact that helped you decide.\u201d`]),
+   ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cWhich side are you on? Show me one fact from Decision 1 or 2 that proves it.\u201d"],
    ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
    <p class="kick">Lesson ${n} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
    <div class="opener"><p><b>Say this when class starts</b> (read it out loud as written):</p><div class="say">\u201cMake your first call. Find one fact that might change your mind. At the end, I may ask one of you what you chose and why.\u201d</div></div>
-   ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
    <h3>While you walk around the room</h3>
-   <p class="note">Your main job is to keep every boy working. Stand where you can see the screens, walk the rows, and check the dashboard for boys in red. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
-   <table><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
+   <p class="note">Your main job is to keep every boy working. Stand where you can see the screens and walk the rows. Red on the dashboard means <b>check in</b>, not that he's off task: he may be on a long reading page. Walk over and look at his screen before you say anything. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
+   <table class="walk"><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
    ${walk.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join("")}</tbody></table>
-   <p class="note">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). Answers marked “accepted on second try” on the teacher page are the ones to read after class. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <p class="note keep">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). Answers marked “accepted on second try” on the teacher page are the ones to read after class. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <h3 class="pb">This lesson in one minute</h3>
+   ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
    <h3>The three decisions and what really happened</h3>
    <table><thead><tr><th>Decision</th><th>What really happened</th></tr></thead><tbody>
    ${D.map((d,i)=>`<tr><td><b>${i+1}. ${esc(d.name)}</b> <span class="note">${esc(d.when)}</span></td><td><mark><b>${esc(d.ht)}</b></mark></td></tr>`).join("")}</tbody></table>
@@ -271,7 +272,7 @@ function bar(){
    <button data-tv="guide" class="${TE.view==="guide"?"on":""}">Lesson guide</button><button data-tv="practice" class="${TE.view==="practice"?"on":""}">Do the lesson</button>
    <select id="teLn" aria-label="Lesson">${opts}</select>
    <button data-tg="7" class="${TE.g==="7"?"on":""}">7th</button><button data-tg="8" class="${TE.g==="8"?"on":""}">8th</button>
-   ${TE.view==="practice"?`${pg}<button id="teAns" class="${TE.ans?"on":""}">${TE.ans?"Answers shown":"Answers hidden"}</button><button id="teNotes" class="${document.body.classList.contains("notes-open")?"on":""}">Notes for this page</button>`:`${TE.n?`<button id="tePr1">Print the one-page sheet</button><button id="tePr2">Print everything</button>`:""}`}
+   ${TE.view==="practice"?`${pg}<button id="teAns" class="${TE.ans?"on":""}">${TE.ans?"Answers shown":"Answers hidden"}</button><button id="teNotes" class="${document.body.classList.contains("notes-open")?"on":""}">Notes for this page</button>`:`${TE.n?`<button id="tePr1">Print the sheet (2 pages)</button><button id="tePr2">Print everything</button>`:""}`}
    <span class="sp"></span>
    <button id="teFol" class="live ${TE.follow?"":"off"}">${TE.follow?"Following my class":"Follow my class"}</button>${live}
    <button id="teBack">Teacher page</button>`;
