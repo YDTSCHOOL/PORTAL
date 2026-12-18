@@ -50,6 +50,7 @@ body.te.guide .demo{display:none}
 .teg .card{background:#fff;border:1px solid #e2dccd;border-radius:14px;padding:18px 20px;margin:0 0 16px;break-inside:avoid-page}
 .teg .cheat{border:2px solid #b8892b;background:#fffdf6}
 .teg mark,.teg .hl{background:#fff1a8;color:inherit;padding:0 3px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.teg .opt-talk{margin-top:14px;border-top:2px dashed #d8cfb8;padding-top:4px}
 .teg .say{background:#16202a;color:#fff;border-radius:12px;padding:14px 18px;font:19px/1.55 "Newsreader",Georgia,serif}
 .teg .say b{display:block;font:700 13px "Lexend",sans-serif;color:#f3dc9a;letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
 .teg table{width:100%;border-collapse:collapse;font-size:15px}
@@ -206,18 +207,30 @@ function guideHTML(n,g){
   const sec=i=>{const sc=SCR[i];return sc.tr?"Extra":API.STEPN[sc.step]};
   let toc="",last="";pages.forEach((p,k)=>{const s=sec(p.i);toc+=`${s!==last?`${last?"</span> ":""}<span>`:""}<a href="#p${p.i}" class="${p.sc.deep||p.sc.tr?"dz":""}">${k+1}. ${esc(plabel(p.sc))}</a>`;last=s});
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
+  const walk=[
+   ["Briefing","Reading the story, then matching words and putting dates in order.","Eyes on the text, not racing. The story waits until he has had time to read.","\u201cRead it again. The answers are in the story.\u201d"],
+   ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.","\u201cLook at the evidence on the left. Which fact helps you?\u201d"]),
+   ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cUse a fact from two of your decisions.\u201d"],
+   ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
    <p class="kick">Lesson ${n} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
    ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
-   ${N.open?`<div class="say"><b>Say this before the laptops open (about 1 minute)</b>${esc(N.open)}</div>`:""}
-   <h3>The three decisions</h3>
-   <table><thead><tr><th>Decision</th><th>In plain words</th><th>What really happened</th></tr></thead><tbody>
-   ${D.map((d,i)=>`<tr><td><b>${i+1}. ${esc(d.name)}</b><br><span class="note">${esc(d.when)}</span></td><td>${esc((N.dec||[])[i]||d.setup)}</td><td><mark><b>${esc(d.ht)}</b></mark></td></tr>`).join("")}</tbody></table>
+   <h3>While you walk around the room</h3>
+   <p class="note">Your main job is to keep every boy working. Stand where you can see the screens, walk the rows, and check the dashboard for boys in red. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
+   <table><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
+   ${walk.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join("")}</tbody></table>
+   <p class="note">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <h3>The three decisions and what really happened</h3>
+   <table><thead><tr><th>Decision</th><th>What really happened</th></tr></thead><tbody>
+   ${D.map((d,i)=>`<tr><td><b>${i+1}. ${esc(d.name)}</b> <span class="note">${esc(d.when)}</span></td><td><mark><b>${esc(d.ht)}</b></mark></td></tr>`).join("")}</tbody></table>
+   <p class="note">Any choice can earn full points. What counts is the reason he types.</p>
    <div class="two"><div><h3>Every boy should know by the end</h3><ul class="know">${(N.know||[]).map(x=>`<li><mark>${esc(x)}</mark></li>`).join("")}</ul></div>
    <div><h3>Words to know</h3><table class="pairs">${L.words.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td></tr>`).join("")}</table></div></div>
-   <h3>Last 3 minutes: ask the class</h3>${(N.ask||[]).map(a=>`<div class="q"><p>${esc(a[0])}</p><div class="note">Listen for: ${esc(a[1])}</div></div>`).join("")}
-   <h3>Final verdict question</h3><p><b>${esc(L.verdict.q)}</b> (${L.verdict.sides.map(esc).join(" or ")})</p>
-   <p class="note">Pacing for a 40-minute class: briefing and warm-up about 10 minutes, each decision about 7 minutes, verdict about 5 minutes. Fast boys go on to the Deep Dive. While they work, walk the room and use the dashboard for idle boys.</p>
+   <div class="opt-talk"><h3>Optional: if you want to talk to the class</h3>
+   <p class="note">Only if you're comfortable. The program works without it.</p>
+   ${N.open?`<p><b>To open the class</b> (you can read it out loud as written):</p><div class="say">${esc(N.open)}</div>`:""}
+   ${(N.ask||[]).length?`<p style="margin-top:12px"><b>A question you could ask at the end</b>, or ask one boy while you walk around:</p>${(N.ask||[]).map(a=>`<div class="q"><p>${esc(a[0])}</p><div class="note">A good answer mentions: ${esc(a[1])}</div></div>`).join("")}`:""}
+   </div>
   </section>`;
   const seen={};const body=pages.map((p,k)=>{seen.page=k+1;const sc=p.sc,h=typeof sc.h==="function"?sc.h():sc.h,cnt=here[n+":"+p.i]||0,
      blocks=(sc.L||[]).concat(sc.R||[]).map(b=>block(b,g,C,seen)).join(""),mp=mainPoint(sc,p.i,C,n);
