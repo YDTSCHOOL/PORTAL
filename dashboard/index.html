@@ -106,7 +106,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 <div id="app" class="wrap hidden">
   <header>
     <h1>School Dashboard</h1>
-    <div class="seg" role="group" aria-label="View"><button id="vProg" aria-pressed="true">Progress</button><button id="vStu" aria-pressed="false">Add / remove students</button></div>
+    <div class="seg" role="group" aria-label="View"><button id="vProg" aria-pressed="true">Progress</button><button id="vIntel" aria-pressed="false">Student Intelligence</button><button id="vStu" aria-pressed="false">Add / remove students</button></div>
     <span class="live"><span class="dot" id="ldot"></span><span id="lstat">Loading…</span></span>
     <span class="grow"></span>
     <span id="progFilters" style="display:contents">
@@ -152,7 +152,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   <p class="note">Updates by itself every 15 seconds. "Today" and "Last 7 days" are minutes of work. Most programs don't time students, so those are worked out from the gaps between their actions (gaps over 10 minutes don't count). Math Studio, The Workshop and Lock &amp; Launch time students themselves. A green dot means the student did something in the last 3 minutes. Pit Crew saves separately, so it isn't shown here.</p>
   </div>
 
-  <div id="stuView" class="hidden">
+  <div id="intelView" class="hidden"><section class="card" style="padding:16px"><h2>Student Intelligence</h2><p id="intelSummary"></p><label for="intelStudent">Student profile</label> <select id="intelStudent"><option value="">All students</option></select><p class="muted">Profiles use the existing authenticated dashboard feed. Matching is by displayed name; verify identity before report cards. Missing data is not a zero.</p></section><div id="intelRows"></div></div><div id="stuView" class="hidden">
     <div class="mg">
       <nav class="card plist" aria-label="Programs"><h2>Programs</h2><div id="plist"><div class="empty">Loading…</div></div></nav>
       <section class="card" id="pcard"></section>
@@ -225,6 +225,7 @@ function fillFilters(rows){
 }
 
 function render(){
+  renderIntel();
   var rows=allRows(); fillFilters(rows);
   var fp=$("fprog").value, fs=$("fstu").value, days=+$("fdays").value||14;
   var show=rows.filter(function(r){return (!fp||r.program===fp)&&(!fs||r.student===fs)});
@@ -483,17 +484,34 @@ document.addEventListener("submit",function(ev){
 });
 document.addEventListener("input",function(ev){if(ev.target.id==="ap")ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,4)});
 
+
+function renderIntel(){
+ if(!data)return;
+ var rows=allRows(), names=Array.from(new Set((data.rows||[]).concat(rows).map(function(r){return r.student}).filter(function(n){return n&&(!$("ftest").checked||!isTest(n))}))).sort();
+ var sel=$("intelStudent"), old=sel.value;
+ sel.innerHTML='<option value="">All students</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join("");sel.value=names.includes(old)?old:"";
+ var chosen=sel.value, list=chosen?[chosen]:names;
+ $("intelSummary").textContent=names.length+" students in current dashboard feed. Time is engagement, not mastery.";
+ $("intelRows").innerHTML=list.map(function(n){
+ var rr=rows.filter(function(r){return r.student===n}), known=rr.filter(function(r){return typeof r.week==="number"}), week=known.reduce(function(a,r){return a+r.week},0);
+ return '<section class="card" style="padding:16px;margin:12px 0"><h2>'+esc(n)+'</h2><p>'+rr.length+' program records · '+(known.length?esc(mins(week))+' recorded this week':'Weekly time unavailable')+'</p><div style="overflow-x:auto"><table><thead><tr><th>Program</th><th>Progress evidence</th><th>Weekly time</th><th>Last activity</th></tr></thead><tbody>'+rr.map(function(r){return '<tr><td>'+esc(r.program)+'</td><td>'+esc(r.progress||"Not reported")+'</td><td>'+esc(typeof r.week==="number"?mins(r.week):"Not reported")+'</td><td>'+esc(r.last?ago(r.last):"Not reported")+'</td></tr>'}).join("")+'</tbody></table></div><p class="muted">'+(rr.length?"Review program evidence before assigning grades.":"No program evidence in current feed.")+'</p></section>';
+ }).join("");
+}
+$("intelStudent").addEventListener("change",renderIntel);
+
 function setView(v){
+  var intel=v==="intel"; $("vIntel").setAttribute("aria-pressed",String(intel)); $("intelView").classList.toggle("hidden",!intel); if(intel&&data)renderIntel();
   var stu=v==="stu";
-  $("vProg").setAttribute("aria-pressed",String(!stu)); $("vStu").setAttribute("aria-pressed",String(stu));
-  $("progView").classList.toggle("hidden",stu); $("stuView").classList.toggle("hidden",!stu);
-  $("progFilters").classList.toggle("hidden",stu);
+  $("vProg").setAttribute("aria-pressed",String(!stu&&!intel)); $("vStu").setAttribute("aria-pressed",String(stu));
+  $("progView").classList.toggle("hidden",stu||intel); $("stuView").classList.toggle("hidden",!stu);
+  $("progFilters").classList.toggle("hidden",stu||intel);
   try{localStorage.setItem("dash.view",v)}catch(e){}
   if(stu&&pw){M.msg="";loadM()}
 }
+$("vIntel").addEventListener("click",function(){setView("intel")});
 $("vProg").addEventListener("click",function(){setView("prog")});
 $("vStu").addEventListener("click",function(){setView("stu")});
-try{if(localStorage.getItem("dash.view")==="stu")setView("stu")}catch(e){}
+try{if(["stu","intel"].includes(localStorage.getItem("dash.view")))setView(localStorage.getItem("dash.view"))}catch(e){}
 if(pw) load(); else showLogin("");
 })();
 </script>
