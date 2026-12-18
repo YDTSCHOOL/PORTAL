@@ -183,7 +183,7 @@ function mainPoint(sc,i,C,n){
   if(sc.reveal!==undefined){const d=D[sc.reveal];return `<strong>${esc(d.ht)}.</strong> `+esc((d.real.match(/^.*?[.!?](\s|$)/)||[d.real])[0]);}
   if(sc.step>=1&&sc.step<=3){const d=D[sc.step-1],dn=(N.dec||[])[sc.step-1];
     if(lab==="Investigate")return dn?esc(dn):esc(d.name);
-    if(lab==="Decide")return `Every choice can earn full points; the reason is graded. <strong>History chose: ${esc(d.ch[d.hist].toLowerCase())}.</strong>`;
+    if(lab==="Decide")return `Every choice can earn full points; the reason is graded. <strong>History chose: ${esc(d.ch[d.hist])}.</strong>`;
     if(lab==="Analyze")return "Sort the facts: which ones push toward each side of the decision. Every card must be right.";
     if(/Work it out/.test(lab))return "Quick math with the lesson's real numbers. It sets up the decision.";
     if(/Front page/.test(lab))return "The same events through two different newspapers: each paper puts first the facts its readers care about.";
@@ -209,12 +209,14 @@ function guideHTML(n,g){
   let toc="",last="";pages.forEach((p,k)=>{const s=sec(p.i);toc+=`${s!==last?`${last?"</span> ":""}<span>`:""}<a href="#p${p.i}" class="${p.sc.deep||p.sc.tr?"dz":""}">${k+1}. ${esc(plabel(p.sc))}</a>`;last=s});
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
   const walk=[
+   ["Any part: a boy clicking fast","He may be tapping without reading.","He should be able to show you the fact behind his answer.","\u201cPoint to the fact you used.\u201d"],
    ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.","\u201cRead it again. The answers are in the story.\u201d"],
    ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.","\u201cLook at the evidence on the left. Which fact helps you?\u201d"]),
    ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cUse a fact from two of your decisions.\u201d"],
    ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
    <p class="kick">Lesson ${n} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
+   <div class="opener"><p><b>Say this when class starts</b> (read it out loud as written):</p><div class="say">\u201cMake your first call. Find one fact that might change your mind. At the end, I may ask one of you what you chose and why.\u201d</div></div>
    ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
    <h3>While you walk around the room</h3>
    <p class="note">Your main job is to keep every boy working. Stand where you can see the screens, walk the rows, and check the dashboard for boys in red. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
@@ -230,6 +232,7 @@ function guideHTML(n,g){
    <div class="opt-talk"><h3>Optional: if you want to talk to the class</h3>
    <p class="note">Only if you're comfortable. The program works without it.</p>
    ${N.open?`<p><b>To open the class</b> (you can read it out loud as written):</p><div class="say">${esc(N.open)}</div>`:""}
+   <p style="margin-top:12px"><b>If there's time at the end:</b> ask one boy to read his Decision 1 reason out loud.</p>
    ${(N.ask||[]).length?`<p style="margin-top:12px"><b>A question you could ask at the end</b>, or ask one boy while you walk around:</p>${(N.ask||[]).map(a=>`<div class="q"><p>${esc(a[0])}</p><div class="note">A good answer mentions: ${esc(a[1])}</div></div>`).join("")}`:""}
    </div>
   </section>`;
