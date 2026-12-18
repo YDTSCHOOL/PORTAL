@@ -93,6 +93,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (max-width:980px){.cols{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}.feed{max-height:none}}
 @media (max-width:640px){.hide-s{display:none}td,th{padding:8px}}
 </style>
+<link rel="stylesheet" href="intel.css?v=1">
 <link rel="manifest" href="manifest.webmanifest" data-lpapp><meta name="application-name" content="School Dashboard"><link rel="apple-touch-icon" href="../icons/dashboard-apple.png"><link rel="icon" type="image/png" href="../icons/dashboard-192.png"><script src="../app.js" data-lp></script></head>
 <body>
 <div id="login" class="login hidden">
@@ -152,7 +153,8 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   <p class="note">Updates by itself every 15 seconds. "Today" and "Last 7 days" are minutes of work. Most programs don't time students, so those are worked out from the gaps between their actions (gaps over 10 minutes don't count). Math Studio, The Workshop and Lock &amp; Launch time students themselves. A green dot means the student did something in the last 3 minutes. Pit Crew saves separately, so it isn't shown here.</p>
   </div>
 
-  <div id="intelView" class="hidden"><section class="card" style="padding:16px"><h2>Student Intelligence</h2><p id="intelSummary"></p><label for="intelStudent">Student profile</label> <select id="intelStudent"><option value="">All students</option></select><p class="muted">Profiles use the existing authenticated dashboard feed. Matching is by displayed name; verify identity before report cards. Missing data is not a zero.</p></section><div id="intelRows"></div></div><div id="stuView" class="hidden">
+  <div id="intelView" class="hidden"><div id="intelRoot"></div></div>
+  <div id="stuView" class="hidden">
     <div class="mg">
       <nav class="card plist" aria-label="Programs"><h2>Programs</h2><div id="plist"><div class="empty">Loading…</div></div></nav>
       <section class="card" id="pcard"></section>
@@ -160,6 +162,7 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
   </div>
 </div>
 
+<script src="intel.js?v=1"></script>
 <script>
 (function(){
 "use strict";
@@ -486,34 +489,9 @@ document.addEventListener("submit",function(ev){
 document.addEventListener("input",function(ev){if(ev.target.id==="ap")ev.target.value=ev.target.value.replace(/\D/g,"").slice(0,4)});
 
 
-function intelEvidence(n){
- var h="", ll=(llData&&llData.rows||[]).filter(function(r){return r.student===n});
- ll.forEach(function(r){
- var ds=(r.days||[]).slice().sort(function(a,b){return a.day.localeCompare(b.day)});
- function tally(d){return d.reduce(function(a,x){a.n+=Number(x.n)||0;a.c+=Number(x.c)||0;return a},{n:0,c:0})}
- var t=tally(ds), recent=tally(ds.slice(-7)), prior=tally(ds.slice(-14,-7));
- if(!t.n)return;
- var pct=function(x){return x.n?Math.round(100*x.c/x.n):null};
- var delta=recent.n>=5&&prior.n>=5?pct(recent)-pct(prior):null;
- h+='<h3>Lock &amp; Launch — first-attempt reading accuracy</h3><p><b>'+pct(t)+'%</b> across '+t.n+' questions. '+(delta===null?'Not enough comparable weekly evidence.':'Recent vs previous week: '+(delta>0?'+':'')+delta+' percentage points.')+'</p><p class="muted">'+(t.n>=10&&pct(t)<70?'Review missed reading questions with the student.':'Use alongside classroom work; this is not a report-card grade.')+'</p>';
- });
- return h||'<p class="muted">No verified question-level results in this dashboard feed.</p>';
-}
-function renderIntel(){
- if(!data)return;
- var resource=function(r){return !/history/i.test(r.program||"")}; var rows=allRows().filter(resource), names=Array.from(new Set((data.rows||[]).filter(resource).concat(rows).map(function(r){return r.student}).concat(M.progs?M.progs.filter(function(p){return !/history/i.test((p.label||"")+" "+(p.key||""))}).flatMap(function(p){return studentsOf(p).map(function(st){return st.name})}):[]).filter(function(n){return n&&(!$("ftest").checked||!isTest(n))}))).sort();
- var sel=$("intelStudent"), old=sel.value;
- sel.innerHTML='<option value="">All students</option>'+names.map(function(n){return '<option>'+esc(n)+'</option>'}).join("");sel.value=names.includes(old)?old:"";
- var chosen=sel.value, list=chosen?[chosen]:names;
- $("intelSummary").textContent=names.length+" students in available resource-program feeds. Classroom history is excluded. Time is engagement, not mastery.";
- $("intelRows").innerHTML=list.map(function(n){
- var rr=rows.filter(function(r){return r.student===n}), known=rr.filter(function(r){return typeof r.week==="number"}), week=known.reduce(function(a,r){return a+r.week},0);
- return '<section class="card" style="padding:16px;margin:12px 0"><h2>'+esc(n)+'</h2><p>'+rr.length+' program records · '+(known.length?esc(mins(week))+' recorded this week':'Weekly time unavailable')+'</p>'+intelEvidence(n)+'<div style="overflow-x:auto"><table><thead><tr><th>Program</th><th>Progress evidence</th><th>Weekly time</th><th>Last activity</th></tr></thead><tbody>'+rr.map(function(r){return '<tr><td>'+esc(r.program)+'</td><td>'+esc(r.progress||"Not reported")+'</td><td>'+esc(typeof r.week==="number"?mins(r.week):"Not reported")+'</td><td>'+esc(r.last?ago(r.last):"Not reported")+'</td></tr>'}).join("")+'</tbody></table></div><p class="muted">'+(rr.length?"Review program evidence before assigning grades.":"No program evidence in current feed.")+'</p></section>';
- }).join("");
-}
-$("intelStudent").addEventListener("change",renderIntel);
+function renderIntel(){ if(window.Intel) Intel.render(); }
 function setView(v){
-  var intel=v==="intel"; $("vIntel").setAttribute("aria-pressed",String(intel)); $("intelView").classList.toggle("hidden",!intel); if(intel&&data){renderIntel();loadM();}
+  var intel=v==="intel"; $("vIntel").setAttribute("aria-pressed",String(intel)); $("intelView").classList.toggle("hidden",!intel); if(intel&&window.Intel)Intel.shown();
   var stu=v==="stu";
   $("vProg").setAttribute("aria-pressed",String(!stu&&!intel)); $("vStu").setAttribute("aria-pressed",String(stu));
   $("progView").classList.toggle("hidden",stu||intel); $("stuView").classList.toggle("hidden",!stu);
@@ -525,6 +503,7 @@ $("vIntel").addEventListener("click",function(){setView("intel")});
 $("vProg").addEventListener("click",function(){setView("prog")});
 $("vStu").addEventListener("click",function(){setView("stu")});
 try{if(["stu","intel"].includes(localStorage.getItem("dash.view")))setView(localStorage.getItem("dash.view"))}catch(e){}
+if(window.Intel)Intel.init({getData:function(){return data},getLL:function(){return llData},allRows:allRows,hideTests:function(){return $("ftest").checked},isTest:isTest,ago:ago});
 if(pw) load(); else showLogin("");
 })();
 </script>
