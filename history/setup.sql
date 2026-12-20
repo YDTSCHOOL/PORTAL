@@ -34,6 +34,11 @@ create table if not exists public.hist_settings(key text primary key, val jsonb)
 alter table public.hist_students add column if not exists demo boolean not null default false;
 -- each boy's sign-in code, so the teacher and principal can look it up on the teacher page.
 -- No one can read this table directly; only hist_t_codes can, and only with the teacher or principal password.
+-- boys the principal took out of American History: his row moves here with all his saved work; adding him back moves it back
+create table if not exists public.hist_students_off (like public.hist_students including defaults);
+alter table public.hist_students_off add column if not exists removed_at timestamptz not null default now();
+alter table public.hist_students_off enable row level security;
+revoke all on public.hist_students_off from anon, authenticated;
 create table if not exists public.hist_codes(student_id text primary key, code text not null, updated_at timestamptz not null default now());
 alter table public.hist_codes enable row level security;
 revoke all on public.hist_codes from anon, authenticated;
@@ -221,7 +226,10 @@ begin
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
         where hs.grade = p_grade and not hs.demo) x),
     'tlog', case when r = 'principal' then (select coalesce(json_agg(y),'[]'::json) from (
-       select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end);
+       select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end,
+    'removed', case when r = 'principal' then (select coalesce(json_agg(z order by z.removed_at desc),'[]'::json) from (
+       select o.student_id as id, ps.name, o.removed_at from public.hist_students_off o join public.portal_students ps on ps.id::text = o.student_id
+        where o.grade = p_grade and not coalesce(o.demo,false) order by o.removed_at desc limit 40) z) else null end);
 end $$;
 
 create or replace function public.hist_t_student(p_pass text, p_student text) returns json
@@ -255,7 +263,7 @@ end $$;
 -- every teacher action goes through here and is written to the log the principal sees
 create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit');
+declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit'); res jsonb; msg text;
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
@@ -313,12 +321,96 @@ begin
     insert into public.hist_settings(key, val) values ('teacher_pw', jsonb_build_object('hash', crypt(p_val->>'pw', gen_salt('bf'))))
       on conflict (key) do update set val = excluded.val;
     d := 'Principal set the teacher password';
+  elsif p_action in ('add_boy','remove_boy') then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if p_action = 'add_boy' then res := public._hist_roster_add(p_grade, p_val);
+    else res := public._hist_roster_remove(p_student); end if;
+    if not (res->>'ok')::boolean then return res::json; end if;
+    d := res->>'log'; msg := res->>'message';
   else
     return json_build_object('ok',false,'error','action');
   end if;
   insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, p_action, d);
-  return json_build_object('ok',true);
+  return json_build_object('ok',true,'message',msg);
 end $$;
+
+-- Principal: add a boy to a grade's class list. A new boy gets a portal account with his username and 4-digit code.
+-- A boy already on the portal keeps his code. A boy who was taken out comes back with all his saved work.
+create or replace function public._hist_roster_add(g text, v jsonb) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare nm text := regexp_replace(trim(coalesce(v->>'name','')), '\s+', ' ', 'g');
+        u text := lower(trim(coalesce(v->>'username',''))); pin text := trim(coalesce(v->>'pin',''));
+        sid text; made boolean := false; back boolean := false; un text; ex text;
+begin
+  if g is null or g not in ('7','8') then return jsonb_build_object('ok',false,'error','roster','message','Pick 7th or 8th grade.'); end if;
+  if nm = '' then return jsonb_build_object('ok',false,'error','roster','message','Type the boy''s full name.'); end if;
+  if u <> '' and u !~ '^[a-z0-9]{3,30}$' then return jsonb_build_object('ok',false,'error','roster','message','A username can only have letters and numbers (3 or more).'); end if;
+  if pin <> '' and pin !~ '^[0-9]{4}$' then return jsonb_build_object('ok',false,'error','roster','message','The code must be exactly 4 numbers.'); end if;
+  select id::text into sid from public.portal_students where public.hist_norm(name) = public.hist_norm(nm) limit 1;
+  if sid is not null then
+    select grade into ex from public.hist_students where student_id = sid;
+    select name into nm from public.portal_students where id::text = sid;
+    if ex is not null then return jsonb_build_object('ok',false,'error','roster','message',nm||' is already in American History ('||ex||'th grade).'); end if;
+  end if;
+  if u <> '' and exists (select 1 from public.portal_students where lower(username) = u and (sid is null or id::text <> sid)) then
+    return jsonb_build_object('ok',false,'error','roster','message','Another boy already has the username '||u||'.'); end if;
+  if sid is not null and exists (select 1 from public.hist_students_off where student_id = sid) then
+    insert into public.hist_students
+      select (jsonb_populate_record(null::public.hist_students, to_jsonb(o) || jsonb_build_object('grade', g, 'locked', false))).*
+        from public.hist_students_off o where o.student_id = sid;
+    delete from public.hist_students_off where student_id = sid;
+    back := true;
+  elsif sid is not null then
+    insert into public.hist_students(student_id, grade) values (sid, g);
+  else
+    if u = '' then return jsonb_build_object('ok',false,'error','roster','message','Type a username for '||nm||'.'); end if;
+    if pin = '' then return jsonb_build_object('ok',false,'error','roster','message','Type a 4-number code for '||nm||'.'); end if;
+    insert into public.portal_students(id, name, pin_hash, fails) values (gen_random_uuid(), nm, crypt(pin, gen_salt('bf')), 0)
+      returning id::text into sid;
+    insert into public.hist_students(student_id, grade) values (sid, g);
+    insert into public.hist_codes(student_id, code) values (sid, pin)
+      on conflict (student_id) do update set code = excluded.code, updated_at = now();
+    made := true;
+  end if;
+  if u <> '' then update public.portal_students set username = u where id::text = sid and username is null; end if;
+  select username into un from public.portal_students where id::text = sid;
+  -- the American History button on his portal page (skipped quietly where the portal has no program list)
+  begin
+    execute 'update public.portal_students set programs = array(select distinct x from unnest(coalesce(programs, ''{}''::uuid[])
+       || coalesce((select array_agg(id) from public.portal_programs where url ilike ''%/history/%''), ''{}''::uuid[])) x) where id::text = $1' using sid;
+  exception when others then null;
+  end;
+  return jsonb_build_object('ok',true,
+    'log', case when back then 'Added '||nm||' back to the '||g||'th grade (saved work kept)' else 'Added '||nm||' to the '||g||'th grade' end,
+    'message', case
+      when made then nm||' is added to '||g||'th grade. He signs in with the username '||un||' and the code '||pin||'.'
+      when back then nm||' is back in '||g||'th grade with all his saved work. He signs in with '||coalesce('the username '||un,'his name')||' and his same code.'
+      else nm||' is added to '||g||'th grade. He was already on the portal, so he signs in with '||coalesce('the username '||un,'his name')||' and his same code.' end);
+end $$;
+
+-- Principal: take a boy out of American History. His saved work is kept, and he stays on the portal for other programs.
+create or replace function public._hist_roster_remove(sid text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare nm text;
+begin
+  if sid is null or not exists (select 1 from public.hist_students where student_id = sid and not demo) then
+    return jsonb_build_object('ok',false,'error','roster','message','He isn''t on the class list.'); end if;
+  select name into nm from public.portal_students where id::text = sid;
+  delete from public.hist_students_off where student_id = sid;
+  insert into public.hist_students_off
+    select (jsonb_populate_record(null::public.hist_students_off, to_jsonb(h) || jsonb_build_object('removed_at', now()))).*
+      from public.hist_students h where h.student_id = sid;
+  delete from public.hist_students where student_id = sid;
+  delete from public.hist_sessions where student_id = sid;
+  begin
+    execute 'update public.portal_students set programs = array(select x from unnest(coalesce(programs, ''{}''::uuid[])) x
+       where not (x = any(coalesce((select array_agg(id) from public.portal_programs where url ilike ''%/history/%''), ''{}''::uuid[])))) where id::text = $1' using sid;
+  exception when others then null;
+  end;
+  return jsonb_build_object('ok',true,'log','Took '||coalesce(nm,'a boy')||' out of American History (saved work kept)',
+    'message',coalesce(nm,'He')||' is taken out of American History. His saved work is kept. To bring him back, add him by name.');
+end $$;
+revoke all on function public._hist_roster_add(text,jsonb), public._hist_roster_remove(text) from public, anon, authenticated;
 
 grant execute on function public.hist_login(text,text) to anon, authenticated;
 grant execute on function public.hist_resume(uuid) to anon, authenticated;

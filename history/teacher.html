@@ -90,7 +90,7 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
 const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
 const TRN={core:"Core",boost:"Support",ch:"Challenge"};
-const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0};
+const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0,rf:{name:"",username:"",pin:""},rmArm:null,rosterMsg:""};
 async function rpc(fn,args){
   const hd={"Content-Type":"application/json","apikey":KEY};if(KEY.startsWith("eyJ"))hd.Authorization="Bearer "+KEY;
   const r=await fetch(URL0+"/rest/v1/rpc/hist_"+fn,{method:"POST",headers:hd,body:JSON.stringify(args||{})});
@@ -122,6 +122,11 @@ async function act(action,student,val,msg){
   try{const d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:action,p_student:student||null,p_val:val||null});
     if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":"That didn't work.");return false}
     if(msg)toast(msg);await refresh();return true}catch(e){toast("Could not reach the school server.");return false}
+}
+async function rosterAct(action,student,val){
+  try{const d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:action,p_student:student||null,p_val:val||null});
+    if(!d.ok){ST.rosterMsg=d.message||(d.error==="principal"?"Only the principal can do that.":"That didn't work.");draw();return false}
+    ST.rosterMsg=d.message||"Done.";await refresh();draw();return true}catch(e){ST.rosterMsg="Could not reach the school server.";draw();return false}
 }
 const CD={g:"7",list:null,q:"",err:""};
 function closeCodes(){CD.list=null;CD.q="";$("cmodal").innerHTML="";document.removeEventListener("keydown",codesKey)}
@@ -192,6 +197,7 @@ function draw(soft){
    <div class="pbtn"><button id="ctO">${c.open?"Lock the class now":"Open the class now"}</button><button id="ctX" ${c.open?"":"disabled"}>Add 10 minutes</button></div>
    ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${(c.days||[]).join(",")}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" value="${esc(c.start)}" aria-label="Start" style="flex:0 1 80px"><input id="ctE" value="${esc(c.end)}" aria-label="End" style="flex:0 1 80px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday), times as 24-hour (15:10). The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}</div>
   ${ST.role==="principal"?activityPanel(d):""}
+  ${ST.role==="principal"?rosterPanel(d):""}
   <div class="panel"><h3>Flags</h3>${flags.length?flags.map(f=>`<div class="flag">${f}</div>`).join(""):"<p class='note' style='margin:0'>Nothing to check.</p>"}</div>
   <div class="panel"><h3>\u2605 The Elite</h3><p class="note" style="margin-top:0">Boys who finished a lesson correctly and earned an A or B on a Deep Dive.</p>${elite.length?elite.map(x=>`<div class="flag"><b>${esc(x.name)}</b> \u00b7 ${tierOf(x.profile.dives)[1]} <span class="note">(${x.profile.dives} Deep Dive${x.profile.dives>1?"s":""})</span></div>`).join(""):"<p class='note' style='margin:0'>No members yet.</p>"}</div>
   <div class="panel"><h3>Groups</h3><p style="margin:0">Core <b>${gcount("core")}</b> \u00b7 Support <b>${gcount("boost")}</b> \u00b7 Challenge <b>${gcount("ch")}</b></p><p class="note">Core: the main path. Support: smaller card sorts, word banks and sentence starters from the start, easier retries. Challenge: more questions, longer writing, one hint per page, a bonus argument round and Extra missions. If a boy asks why his screen looks different: \u201cEveryone's lesson changes based on how you answer.\u201d</p></div>
@@ -207,8 +213,19 @@ function studentPanel(s,L){
    <div class="pbtn"><button class="good" id="thu">\ud83d\udc4d Good work</button><button class="warn" id="nud">Get back to work</button><button id="lck">${s.locked?"Unlock his screen":"Lock his screen"}</button>${status(s)==="help"?`<button id="uns">Unstick him</button>`:""}</div>
    <div class="pbtn"><input id="msg" placeholder="Message to ${esc(s.name)}'s screen" maxlength="200"><button id="snd">Send</button></div>
    <div class="pbtn"><label class="note" style="font-size:14px">Group <select id="grp">${Object.keys(TRN).map(k=>`<option value="${k}" ${s.track===k?"selected":""}>${TRN[k]}</option>`).join("")}</select></label></div>
-   <p class="note">Groups are set by you. Boys never see their group.</p></div>
+   <p class="note">Groups are set by you. Boys never see their group.</p>
+   ${ST.role==="principal"?`<div class="pbtn"><button id="rmBoy" class="${ST.rmArm===s.id?"warn":""}">${ST.rmArm===s.id?"Click again to take "+esc(s.name)+" out":"Take him out of American History"}</button></div>`:""}</div>
    <div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">Every grade change is written to the log.</p></div>`;
+}
+function rosterPanel(d){
+  const rm=d.removed||[];
+  return `<div class="panel"><h3>Add or remove a boy \u00b7 ${ST.grade}th grade</h3><p class="note" style="margin-top:0">Principal only. The teacher can't see this.</p>
+  <div class="pbtn"><input id="rfN" placeholder="Full name" value="${esc(ST.rf.name)}" autocomplete="off"></div>
+  <div class="pbtn"><input id="rfU" placeholder="Username" value="${esc(ST.rf.username)}" autocomplete="off" style="flex:1 1 120px"><input id="rfP" placeholder="4-digit code" value="${esc(ST.rf.pin)}" inputmode="numeric" maxlength="4" autocomplete="off" style="flex:0 1 110px"></div>
+  <div class="pbtn"><button id="rfAdd">Add to ${ST.grade}th grade</button></div>
+  ${ST.rosterMsg?`<div class="flag">${esc(ST.rosterMsg)}</div>`:""}
+  <p class="note">A boy already on the portal keeps his own code, so you can leave the code blank. To take a boy out, click his name and use the button under his live screen. His saved work is kept.</p>
+  ${rm.length?`<h3 style="margin-top:14px">Taken out</h3>${rm.map(x=>`<div class="flag" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>${esc(x.name)}</b> <span class="note">${new Date(x.removed_at).toLocaleDateString([],{month:"short",day:"numeric"})}</span></span><button data-back="${esc(x.name)}">Add back</button></div>`).join("")}<p class="note">Add back brings back all his saved work and his same code.</p>`:""}</div>`;
 }
 function activityPanel(d){
   const log=d.tlog||[],c=k=>log.filter(l=>l.kind===k).length,last=log.find(l=>l.who==="teacher");
@@ -219,7 +236,7 @@ function activityPanel(d){
   <div class="pbtn"><input id="tpw" type="text" placeholder="New teacher password" autocomplete="off"><button id="tpwS">Save</button></div></div>`;
 }
 function bind(s){
-  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.rosterMsg="";ST.rmArm=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
   $("codes").onclick=()=>openCodes(ST.grade);
@@ -232,6 +249,12 @@ function bind(s){
   $("ctX").onclick=()=>act("extend",null,null,"Added 10 minutes");
   if($("ctSave"))$("ctSave").onclick=()=>{const days=$("ctD").value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=7),st=$("ctS").value.trim(),en=$("ctE").value.trim();
     if(!days.length||!/^\d{1,2}:\d{2}$/.test(st)||!/^\d{1,2}:\d{2}$/.test(en)){toast("Check the days and times.");return}act("schedule",null,{days,start:st.padStart(5,"0"),end:en.padStart(5,"0")},"Schedule saved")};
+  if($("rfN")){[["rfN","name"],["rfU","username"],["rfP","pin"]].forEach(([i,k])=>$(i).oninput=e=>{ST.rf[k]=e.target.value});
+    $("rfAdd").onclick=async()=>{const v={name:ST.rf.name.trim(),username:ST.rf.username.trim(),pin:ST.rf.pin.trim()};if(!v.name){ST.rosterMsg="Type the boy's full name.";draw();return}
+      if(await rosterAct("add_boy",null,v)){ST.rf={name:"",username:"",pin:""};draw()}};
+    document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>rosterAct("add_boy",null,{name:b.dataset.back}))}
+  if($("rmBoy"))$("rmBoy").onclick=async()=>{if(ST.rmArm!==s.id){ST.rmArm=s.id;draw();clearTimeout(ST.rmT);ST.rmT=setTimeout(()=>{ST.rmArm=null;draw(true)},6000);return}
+    ST.rmArm=null;if(await rosterAct("remove_boy",s.id,null)){ST.sel=null;ST.detail=null;ST.detailFor=null;draw()}};
   if($("tpwS"))$("tpwS").onclick=async()=>{const v=$("tpw").value.trim();if(await act("teacher_pw",null,{pw:v},"Teacher password saved"))$("tpw").value=""};
   if(!s)return;
   $("thu").onclick=()=>act("up",s.id,null,"Thumbs up sent");
