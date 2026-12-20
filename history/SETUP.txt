@@ -18,6 +18,9 @@ Supabase project. Boys sign in with their portal name and 4-digit code.
    Open https://ydtschool.github.io/PORTAL/history/teacher.html, sign in with the portal's
    teacher password (this opens the principal view), and set the history teacher's own password
    in the Teacher activity panel. The teacher has no access to the portal's admin pages.
+   Under it, set a Teacher username (letters and numbers, not one a boy has). The teacher then
+   signs in on the regular American History sign-in screen, like the boys, with that username
+   and his password, and goes straight to the teacher page. Each sign-in is in the principal's log.
 
 4. ADDRESSES FOR IT (allow both)
    ydtschool.github.io                   the program, the teacher page and its fonts
