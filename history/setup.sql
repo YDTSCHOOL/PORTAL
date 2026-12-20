@@ -105,6 +105,8 @@ create or replace function public.hist_login(p_name text, p_pin text) returns js
 language plpgsql security definer set search_path = public, extensions as $$
 declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; uid text;
 begin
+  -- the history teacher signs in on this same screen with his username and his password (6+ characters; boys' codes are 4 digits)
+  if length(coalesce(p_pin,'')) >= 6 then return public._hist_teacher_login(p_name, p_pin); end if;
   select ps.id::text into uid from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
    where lower(ps.username) = lower(trim(coalesce(p_name,''))) limit 1;
   for s in
@@ -213,6 +215,28 @@ begin
   return null;
 end $$;
 
+-- the history teacher on the student sign-in screen: his username (set by the principal) and his teacher password.
+-- 5 wrong passwords lock it for 5 minutes. On success the page sends him to the teacher page.
+create or replace function public._hist_teacher_login(p_name text, p_pass text) returns json
+language plpgsql security definer set search_path = public, extensions as $$
+declare u text; lk jsonb;
+begin
+  select val->>'user' into u from public.hist_settings where key = 'teacher_user';
+  if u is null or lower(trim(coalesce(p_name,''))) <> u then return json_build_object('ok',false,'error','name'); end if;
+  select val into lk from public.hist_settings where key = 'teacher_lock';
+  if lk is not null and (lk->>'until') is not null and (lk->>'until')::timestamptz > now() then
+    return json_build_object('ok',false,'error','locked'); end if;
+  if public.hist_role(p_pass) = 'teacher' then
+    delete from public.hist_settings where key = 'teacher_lock';
+    insert into public.hist_tlog(grade, who, kind, detail) values (null, 'teacher', 'signin', 'Teacher signed in on the student sign-in screen');
+    return json_build_object('ok',true,'teacher',true);
+  end if;
+  lk := jsonb_build_object('fails', coalesce((lk->>'fails')::int,0) + 1);
+  if (lk->>'fails')::int >= 5 then lk := jsonb_build_object('fails',0,'until',now() + interval '5 minutes'); end if;
+  insert into public.hist_settings(key, val) values ('teacher_lock', lk) on conflict (key) do update set val = excluded.val;
+  return json_build_object('ok',false,'error','pin');
+end $$;
+
 create or replace function public.hist_t_data(p_pass text, p_grade text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare r text := public.hist_role(p_pass);
@@ -220,6 +244,7 @@ begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   return json_build_object('ok',true,'role',r,'class',public.hist_class(p_grade),
     'teacherSet', exists(select 1 from public.hist_settings where key = 'teacher_pw'),
+    'teacherUser', case when r = 'principal' then (select val->>'user' from public.hist_settings where key = 'teacher_user') else null end,
     'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile
@@ -321,6 +346,14 @@ begin
     insert into public.hist_settings(key, val) values ('teacher_pw', jsonb_build_object('hash', crypt(p_val->>'pw', gen_salt('bf'))))
       on conflict (key) do update set val = excluded.val;
     d := 'Principal set the teacher password';
+  elsif p_action = 'teacher_user' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    nm := lower(trim(coalesce(p_val->>'user','')));
+    if nm !~ '^[a-z0-9]{3,30}$' then return json_build_object('ok',false,'error','username'); end if;
+    if exists (select 1 from public.portal_students where lower(username) = nm) then return json_build_object('ok',false,'error','taken'); end if;
+    insert into public.hist_settings(key, val) values ('teacher_user', jsonb_build_object('user', nm))
+      on conflict (key) do update set val = excluded.val;
+    d := 'Principal set the teacher username to '||nm;
   elsif p_action in ('add_boy','remove_boy') then
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
     if p_action = 'add_boy' then res := public._hist_roster_add(p_grade, p_val);
@@ -424,6 +457,7 @@ grant execute on function public.hist_t_codes(text,text) to anon, authenticated;
 revoke all on function public.hist_class(text) from anon, authenticated;
 revoke all on function public._hist_sid(uuid) from anon, authenticated;
 revoke all on function public.hist_role(text) from anon, authenticated;
+revoke all on function public._hist_teacher_login(text,text) from public, anon, authenticated;
 
 -- American History button on the portal (only if there isn't one)
 do $$ begin

@@ -4269,14 +4269,15 @@ function signInScreen(msg){
   $("root").innerHTML=`<div class="app" data-g="7"><header class="top"><div class="brand">American History<span>YDT \u00b7 Grades 7 and 8</span></div></header>
   <main class="stage"><div class="card signin"><h1>Sign in</h1><p class="note" style="margin-top:-6px">Use the same username and 4-digit code as the school portal.</p>
   <form id="sf" autocomplete="off"><label>Your username<input id="sn" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-  <label>Your 4-digit code<input id="sp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required></label>
+  <label>Your 4-digit code<input id="sp" type="password" inputmode="numeric" maxlength="40" autocomplete="off" required></label>
   <button class="go xl" type="submit" id="sb">Sign in</button><p class="fbmsg" id="sm">${msg||""}</p></form></div></main></div>`;
   $("sn").focus();
   $("sf").onsubmit=async e=>{e.preventDefault();const nm=$("sn").value.trim().replace(/\s+/g," "),pin=$("sp").value.trim(),m=$("sm");
-    if(!nm){m.textContent="Type your username.";return}if(!/^\d{4}$/.test(pin)){m.textContent="Your code is 4 numbers.";return}
+    if(!nm){m.textContent="Type your username.";return}const tch=pin.length>=6;if(!tch&&!/^\d{4}$/.test(pin)){m.textContent="Your code is 4 numbers.";return}
     $("sb").disabled=true;m.textContent="Signing in...";
     let j;try{j=await hrpc("login",{p_name:nm,p_pin:pin})}catch(x){m.textContent="Could not reach the school server. Check the internet and try again.";$("sb").disabled=false;return}
     if(!j||!j.ok){m.textContent=j&&j.error==="name"?"That username isn't on the history class list. Type it the way it's written on the portal.":j&&j.error==="locked"?"Too many wrong tries. Wait 5 minutes, then try again.":"That code isn't right. Try again.";$("sb").disabled=false;$("sp").value="";$("sp").focus();return}
+    if(j.teacher){try{sessionStorage.setItem("hist_tp",pin)}catch(x){}location.href="teacher.html";return}
     LV.tok=j.token;try{sessionStorage.setItem("hist_tok",j.token)}catch(x){}
     start(j)}
 }

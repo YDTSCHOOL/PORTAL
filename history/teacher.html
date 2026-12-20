@@ -120,7 +120,7 @@ async function refresh(){
 async function loadDetail(){const id=ST.sel;ST.detailFor=id;try{const d=await rpc("t_student",{p_pass:ST.pass,p_student:id});if(ST.sel===id){ST.detail=d;draw()}}catch(e){}}
 async function act(action,student,val,msg){
   try{const d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:action,p_student:student||null,p_val:val||null});
-    if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":"That didn't work.");return false}
+    if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":d.error==="username"?"A username can only have letters and numbers (3 or more).":d.error==="taken"?"A boy already has that username. Pick another.":"That didn't work.");return false}
     if(msg)toast(msg);await refresh();return true}catch(e){toast("Could not reach the school server.");return false}
 }
 async function rosterAct(action,student,val){
@@ -233,7 +233,9 @@ function activityPanel(d){
   return `<div class="panel"><h3>Teacher activity</h3><p class="note" style="margin-top:0">Principal view only. Teacher's last action: ${ago===null?"none yet":ago<1?"just now":ago+" min ago"}. Recent: ${c("up")} thumbs up, ${c("nudge")+c("nudge_idle")} nudges, ${c("msg")} messages, ${c("lock")} screen locks, ${c("grade")} grade changes, ${c("te")} Teacher's Edition entries.${(()=>{const t=log.find(l=>l.kind==="te"&&l.who==="teacher");return t?` Teacher last used the Teacher's Edition ${new Date(t.at).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})}.`:" The teacher hasn't opened the Teacher's Edition yet."})()}</p>
   ${log.slice(0,12).map(l=>`<div class="flag"><span class="note">${new Date(l.at).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"})} \u00b7 ${l.who}</span><br>${esc(l.detail)}</div>`).join("")||"<p class='note'>Nothing yet.</p>"}
   <h3 style="margin-top:14px">Teacher password</h3><p class="note" style="margin-top:0">${d.teacherSet?"Set. Type a new one to change it.":"Not set yet. The teacher can't sign in until you set one."}</p>
-  <div class="pbtn"><input id="tpw" type="text" placeholder="New teacher password" autocomplete="off"><button id="tpwS">Save</button></div></div>`;
+  <div class="pbtn"><input id="tpw" type="text" placeholder="New teacher password" autocomplete="off"><button id="tpwS">Save</button></div>
+  <h3 style="margin-top:14px">Teacher username</h3><p class="note" style="margin-top:0">${d.teacherUser?`<b>${esc(d.teacherUser)}</b>. The teacher signs in on the American History sign-in screen, like the boys, with this username and his password, and goes straight to this page. Type a new one to change it.`:"Not set yet. Set one so the teacher can sign in on the American History sign-in screen like the boys. Until then he signs in here with his password."}</p>
+  <div class="pbtn"><input id="tun" type="text" placeholder="Teacher username (letters and numbers)" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="tunS">Save</button></div></div>`;
 }
 function bind(s){
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.rosterMsg="";ST.rmArm=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
@@ -255,6 +257,7 @@ function bind(s){
     document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>rosterAct("add_boy",null,{name:b.dataset.back}))}
   if($("rmBoy"))$("rmBoy").onclick=async()=>{if(ST.rmArm!==s.id){ST.rmArm=s.id;draw();clearTimeout(ST.rmT);ST.rmT=setTimeout(()=>{ST.rmArm=null;draw(true)},6000);return}
     ST.rmArm=null;if(await rosterAct("remove_boy",s.id,null)){ST.sel=null;ST.detail=null;ST.detailFor=null;draw()}};
+  if($("tunS"))$("tunS").onclick=async()=>{const v=$("tun").value.trim();if(!v)return;if(await act("teacher_user",null,{user:v},"Teacher username saved"))$("tun").value=""};
   if($("tpwS"))$("tpwS").onclick=async()=>{const v=$("tpw").value.trim();if(await act("teacher_pw",null,{pw:v},"Teacher password saved"))$("tpw").value=""};
   if(!s)return;
   $("thu").onclick=()=>act("up",s.id,null,"Thumbs up sent");
