@@ -396,7 +396,7 @@ function makeScreens(o){const L=o.L,X=o.X,D=L.D,K="\u00b7";
  s.push({step:5,tr:"ch",kick:()=>"Extra mission",h:EXTRA.title,L:[{t:"xsrc"}],R:[{t:"xmc"},wr("xm",()=>EXTRA.w,"Extra mission",{q:()=>EXTRA.w.q,needs:"xmc"})]});
  s.push({step:5,done:true});return s}
 const wcount=t=>String(t).replace(/<[^>]+>/g," ").split(/\s+/).filter(Boolean).length;
-function krLeft(st){if(window.HIST_TE)return 0;const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(3000,Math.min(20000,wcount(cur)/9*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
+function krLeft(st){if(window.HIST_TE)return 0;if((st.sceneAt||st.start)>Date.now())st.sceneAt=Date.now();const sc=storyOf(st),cur=sc[(st.scene||1)-1]||"",need=Math.max(3000,Math.min(20000,wcount(cur)/9*1000));return Math.max(0,Math.ceil((need-(Date.now()-(st.sceneAt||st.start)))/1000))}
 function krLabel(st){const n=st.scene||1,len=storyOf(st).length;return `Keep reading (${n} of ${len})`}
 function storyOf(st){return L["story"+st.g]||L.story}
 function byG(st,d,k){return d[k+st.g]||d[k]}
@@ -423,6 +423,8 @@ function addPts(st,n,first){st.pts+=n;st.tot=(st.tot||0)+1;if(first)st.ft=(st.ft
   
   
   }
+// his group (and so the number of cards) can change in the middle of a card sort: show the right number of cards and let him place them again
+function fitSort(a,n){if((a.order||[]).length!==n&&!a.ok){a.pos={};a.bad=[]}a.order=(a.order||[]).filter(k=>k<n);for(let k=0;k<n;k++)if(!a.order.includes(k))a.order.push(k);a.pos=a.pos||{};a.bad=(a.bad||[]).filter(k=>k<n);return a}
 const A=(st,id,init)=>st.a[id]||(st.a[id]=init());
 
 /* ---------- block rendering ---------- */
@@ -456,7 +458,7 @@ const B={
    <section class="card" style="margin-top:16px">${station("Reading check","f-cond")}<div class="q"><p>${rq.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="rq${b.d}" data-o="${j}" ${a.ok?"disabled":""}>${rq.o[j]}</button>`).join("")}</div>
    ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Correct.</div>`:a.w?`<div class="fb C">Not right. Read the card again.</div>`:""}</div></section>`},
   done:(st,b)=>A(st,"rq"+b.d,()=>({})).ok},
- sort:{r:(st,b)=>{const c=cut(st,b,b.cfg(st.g)),a=A(st,b.id,()=>({order:shuffle(c.cards.map((_,j)=>j)),pos:{},bad:[]}));
+ sort:{r:(st,b)=>{const c=cut(st,b,b.cfg(st.g)),a=fitSort(A(st,b.id,()=>({order:shuffle(c.cards.map((_,j)=>j)),pos:{},bad:[]})),c.cards.length);
    return `<section class="card ${b.font||"f-sort"}">${station(b.name,b.font==="f-fact"?"f-fact":"f-cond")}<p class="note">${b.note||(b.id==="fact"?"Check each statement against the evidence.":"Put each card on the side where it belongs.")} All must be right. First try earns 4 points.</p>
    <div class="sorthead"><span></span><b>${c.sides[0]}</b><b>${c.sides[1]}</b></div>
    ${a.order.map(k=>`<div class="srow ${a.bad.includes(k)?"bad":""} ${a.ok?"good":""}"><span>${c.cards[k][0]}</span>${[0,1].map(sd=>`<button class="sbtn ${a.pos[k]===sd?"on":""}" data-act="sortpick" data-id="${b.id}" data-k="${k}" data-sd="${sd}" ${a.ok?"disabled":""} data-ok="${c.cards[k][1]===sd?1:0}" aria-label="${c.sides[sd]}">${a.pos[k]===sd?"\u2713":""}</button>`).join("")}</div>`).join("")}
@@ -593,7 +595,7 @@ function setGrade(st,name,res,key){
 function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("sheet").classList.add("show")}
 let lockT;
 function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0}},1000)}
-function guess(st,right){if(window.HIST_TE)return false;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
+function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
@@ -619,6 +621,7 @@ function bindStudent(){
   document.querySelectorAll("[data-w]").forEach(e=>e.oninput=()=>{st.ans[e.dataset.w]=e.value;const c=document.querySelector(`[data-wc="${e.dataset.w}"]`);if(c)c.textContent=words(e.value).length+" words"});
   document.querySelectorAll("[data-act='matchpick']").forEach(e=>e.onchange=()=>{const a=st.a[e.dataset.id];a.pick[e.dataset.i]=e.value});
   $("next")&&($("next").onclick=()=>{
+    if(st.readUntil>Date.now()+60000)st.readUntil=0;
     if(st.step===0&&Date.now()<st.readUntil){flash("Read the story carefully first. You can go on when the timer ends.");return}
     if(!screenDone(st,sc))return;st.fb=null;S.msg="";st.step++;while(SCR[st.step].tr&&SCR[st.step].tr!==st.tr)st.step++;st.shownAt=Date.now();window.scrollTo(0,0);render()});
 }
@@ -4284,7 +4287,9 @@ function signInScreen(msg){
 function start(j){
   LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
   LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
-  applyClass(j.class);LV.started=true;pickLesson();render();
+  applyClass(j.class);LV.started=true;pickLesson();
+  try{render()}catch(e){ // restart only the activities on the page he was on; everything else he did is kept
+    console.error(e);const st=P();blocks(st,SCR[st.step]).forEach(b=>{if(b.id)delete st.a[b.id]});LV.events.push({e:"page repaired",d:String(e&&e.message||e).slice(0,200)});render()}
   clearInterval(LV.polling);LV.polling=setInterval(poll,4000);setTimeout(poll,500);
 }
 function zero(){["7","8"].forEach(g=>{if(ST[g]){ST[g].dives=0;ST[g].pts=0}})}
@@ -4311,7 +4316,7 @@ function pickLesson(){
   LV.caught=false;
   if(LV.lesson===n)return;
   LV.lesson=n;loadLesson(n);const g=LV.grade,saved=s.lessons[n];
-  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),lastMc:0,readUntil:0,tr:S.tr})}
+  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,tr:S.tr})}
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
   applyOverrides();
 }
