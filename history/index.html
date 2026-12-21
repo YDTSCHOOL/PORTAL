@@ -81,7 +81,12 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .over button{background:#fff;color:#111;border:0;border-radius:10px;padding:12px 20px;font-weight:700;min-height:48px}
 .sheet{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:18px;z-index:40;display:none}
 .sheet.show{display:block}
-.sheet h3{margin:0 0 6px}
+.sheet h3{margin:0 40px 6px 0}
+.sheet .go{background:#1f3b73;color:#fff}
+.sheet #hintC{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:26px;line-height:1}
+.sheet #hintC:hover{background:var(--bg)}
+.go.notyet{opacity:.45}
+.todo{outline:4px solid var(--acc);outline-offset:4px;border-radius:14px}
 .banner{background:var(--acc);color:#fff;padding:10px 20px;font-weight:700;display:none}
 .banner.show{display:block}
 
@@ -309,7 +314,7 @@ body.live.trial #vd{display:none}
 <div id="root"></div>
 <div class="over" id="over"><div><h2 id="ovT">You left the lesson</h2><p id="ovP">Leaving the lesson is recorded and shown to your teacher.</p><button id="ovB">Return to my lesson</button></div></div>
 <aside class="libd" id="libD"><header>Library<button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
-<div class="sheet" id="sheet"><h3>Hint</h3><p id="hintTx"></p><p class="note">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
+<div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
@@ -425,7 +430,7 @@ function addPts(st,n,first){st.pts+=n;st.tot=(st.tot||0)+1;if(first)st.ft=(st.ft
   }
 // his group (and so the number of cards) can change in the middle of a card sort: show the right number of cards and let him place them again
 function fitSort(a,n){if((a.order||[]).length!==n&&!a.ok){a.pos={};a.bad=[]}a.order=(a.order||[]).filter(k=>k<n);for(let k=0;k<n;k++)if(!a.order.includes(k))a.order.push(k);a.pos=a.pos||{};a.bad=(a.bad||[]).filter(k=>k<n);return a}
-const A=(st,id,init)=>st.a[id]||(st.a[id]=init());
+const A=(st,id,init)=>{const v=st.a[id]||(st.a[id]={}),d=init();for(const k in d)if(v[k]===undefined)v[k]=d[k];return v};
 
 /* ---------- block rendering ---------- */
 const station=(name,font)=>`<div class="station ${font||""}">${name}</div>`;
@@ -520,10 +525,17 @@ const B={
 const vis=(st,b)=>(!b.g||b.g===st.g)&&(!b.tr||b.tr===st.tr);
 const blocks=(st,sc)=>(sc.L||[]).concat(sc.R||[]).filter(b=>vis(st,b));
 const screenDone=(st,sc)=>blocks(st,sc).every(b=>B[b.t].done(st,b));
+// what is still missing on this page, in words a boy knows
+const LEFTN={story:"press Keep reading until the end of the story",gut:"make your First call at the top",quick:"answer the Quick start question",opinion:"tap where you stand",mc:"answer every Investigate question",rq:"answer the Reading check",map:"tap the right spot on the map",paper:"pick a headline",choose:"make your choice",poll:"tap your Quick vote",tap:"answer the question",dmc:"answer the source questions",xmc:"answer the source question"};
+function leftOf(st,sc){return blocks(st,sc).filter(b=>!B[b.t].done(st,b))}
+function leftName(st,b){if(b.t==="write")return "write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;return LEFTN[b.t]||"finish this page"}
+function leftText(st,sc){const l=leftOf(st,sc);return l.length?"Still to do: "+leftName(st,l[0])+(l.length>1?`. (${l.length} things left)`:"."):""}
+function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.querySelector(`[data-blk="${blocks(st,sc).indexOf(b)}"]`),e=b.t==="story"&&$("kr")||(w&&w.lastElementChild);const t=$("tmr");if(t)t.textContent=leftText(st,sc);flash(b.t==="story"&&krLeft(st)>0?"Keep reading the story. The Keep reading button comes up in a few seconds.":leftText(st,sc),"Not done yet");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("todo");setTimeout(()=>e.classList.remove("todo"),3500)}}
 const needsMet=(st,b)=>!b.needs||(b.needs==="dmc"?B.dmc.done(st):b.needs==="xmc"?B.xmc.done(st):b.needs==="code"?A(st,"code",()=>({})).ok:st.ans[b.needs]!==undefined);
 
 const PROPER1=new Set("Congress Roosevelt Wilson America Carnegie Hoover Ford Eisenhower Crocker York Truman Riis Randolph Prohibition Pershing Palmer Nimitz Nast Murphy McClure McAuliffe Lindbergh Labor Japan Hull Germany Frick Edison Debs Cleveland Chicago Chamberlain Burn Britain Austria American Americans Chinese Germany's Rockefeller Morgan Hitler Detroit".split(" "));
 const lc1=t=>{const w=(t.split(/[\s,:;.]/)[0]||"");return /^[A-Z][a-z]/.test(w)&&!PROPER1.has(w)?t[0].toLowerCase()+t.slice(1):t};
+const blk=(st,sc,b)=>`<div class="blk" data-blk="${blocks(st,sc).indexOf(b)}">${B[b.t].r(st,b)}</div>`;
 function renderStudent(){
   const st=P(),g=st.g,sc=SCR[st.step];
   const prog=g==="7"?["Turning Points","American History \u00b7 Grade 7"]:["The Verdict","American History \u00b7 Grade 8"];
@@ -534,10 +546,10 @@ function renderStudent(){
     const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));
     const h=typeof sc.h==="function"?sc.h():sc.h;
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
-    ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>B.gut.r(st,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 write your reasons and verdict. Your teacher sees every answer.</p></div>${L.why?`<p class="why">${L.why}</p>`:""}`:`<h1>${h}</h1>`}
+    ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 write your reasons and verdict. Your teacher sees every answer.</p></div>${L.why?`<p class="why">${L.why}</p>`:""}`:`<h1>${h}</h1>`}
     ${sc.deep?`<div class="invite">${seal(st.dives,84)}<div><b>Your shot at the Elite</b><p>You finished every part of today's lesson. Only boys who get here get the chance. Finish this Deep Dive with an A or B and ${tierOf(st.dives)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p></div></div>`:""}
-    <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>B[b.t].r(st,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>B[b.t].r(st,b)).join("")}</div></div>
-    <div class="row next"><button class="go xl" id="next" ${screenDone(st,sc)?"":"disabled"}>${nextLabel(st)}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:screenDone(st,sc)?"":"Finish everything on this page to go on."}</span></div>`;
+    <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>blk(st,sc,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>blk(st,sc,b)).join("")}</div></div>
+    <div class="row next"><button class="go xl ${screenDone(st,sc)?"":"notyet"}" id="next">${nextLabel(st)}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,sc)}</span></div>`;
   }
   $("root").innerHTML=`<div class="app" data-g="${g}">
   <div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div>${st.fb?`<div class="tfb ${st.fb}">${st.fb==="up"?"\ud83d\udc4d Your teacher says: good work. Keep it up.":"Your teacher is watching your screen. Get back to work."}</div>`:""}
@@ -592,9 +604,9 @@ function setGrade(st,name,res,key){
   if(okd(res)&&st.tr==="boost"&&st.tries[key]>1&&!res.locked){st.pts+=2;st.comeback=(st.comeback||0)+2;res.msg+=" Comeback! +2 for fixing it."}
   return res;
 }
-function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("sheet").classList.add("show")}
-let lockT;
-function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;$("ovP").textContent=`${p} (${n})`;if(n<=0){clearInterval(lockT);$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0}},1000)}
+function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("hintN").style.display=h==="Hint"?"":"none";$("sheet").classList.add("show")}
+let lockT,locking=false;
+function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}locking=true;$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;if(!S.freeze&&!P().tlock){$("ovT").textContent=t;$("ovP").textContent=`${p} (${n})`;$("ovB").style.display="none"}if(n<=0){clearInterval(lockT);locking=false;$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0;render()}},1000)}
 function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
@@ -623,7 +635,7 @@ function bindStudent(){
   $("next")&&($("next").onclick=()=>{
     if(st.readUntil>Date.now()+60000)st.readUntil=0;
     if(st.step===0&&Date.now()<st.readUntil){flash("Read the story carefully first. You can go on when the timer ends.");return}
-    if(!screenDone(st,sc))return;st.fb=null;S.msg="";st.step++;while(SCR[st.step].tr&&SCR[st.step].tr!==st.tr)st.step++;st.shownAt=Date.now();window.scrollTo(0,0);render()});
+    if(!screenDone(st,sc)){showLeft(st,sc);return}st.fb=null;S.msg="";st.step++;while(SCR[st.step].tr&&SCR[st.step].tr!==st.tr)st.step++;st.shownAt=Date.now();$("sheet").classList.remove("show");window.scrollTo(0,0);render()});
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t||S.view==="d")return;
@@ -749,7 +761,7 @@ function renderDash(soft){
 
 
 
-function renderClosed(){const sc=SCHED[S.view];$("root").innerHTML=`<div class="app" data-g="${S.view}"><header class="top"><div class="brand">${S.view==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${S.view}</span></div></header><main class="stage"><h1>History is closed right now</h1><p class="setup">This program opens only during your class: ${sc.days}, ${sc.start} to ${sc.end} PM.</p></main></div>`}
+function renderClosed(){const sc=SCHED[S.view];$("root").innerHTML=`<div class="app" data-g="${S.view}"><header class="top"><div class="brand">${S.view==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${S.view}</span></div>${window.HIST_LIVE?'<div class="who"><button class="lib" id="so">Sign out</button></div>':""}</header><main class="stage"><h1>History is closed right now</h1>${window.HIST_LIVE?`<p class="setup">Stay on this page. It opens by itself when class starts.</p>`:""}<p class="setup">This program opens only during your class: ${sc.days}, ${sc.start} to ${sc.end} PM.</p></main></div>`}
 LESSONS.push((()=>{
 const L={n:1,title:"Why Did America Boom?",role:"as an American in the 1870s and 1880s",
 why:"In forty years, America went from a country of farms to the biggest industrial power in the world. The choices people made in those years built the country you live in.",
@@ -4256,7 +4268,8 @@ const LV={trial:false,tok:"",name:"",grade:"",state:null,cls:null,ov:{},msgid:0,
 async function hrpc(fn,args,opts){
   const hd={"Content-Type":"application/json","apikey":CFG.key};
   if(String(CFG.key).startsWith("eyJ"))hd.Authorization="Bearer "+CFG.key;
-  const r=await fetch(CFG.url+"/rest/v1/rpc/hist_"+fn,{method:"POST",headers:hd,body:JSON.stringify(args||{}),keepalive:!!(opts&&opts.keepalive)});
+  const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),(opts&&opts.wait)||15000);
+  const r=await fetch(CFG.url+"/rest/v1/rpc/hist_"+fn,{method:"POST",headers:hd,body:JSON.stringify(args||{}),keepalive:!!(opts&&opts.keepalive),signal:ac?ac.signal:undefined}).finally(()=>clearTimeout(tm));
   const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status));
   return d;
@@ -4278,20 +4291,27 @@ function signInScreen(msg){
   $("sf").onsubmit=async e=>{e.preventDefault();const nm=$("sn").value.trim().replace(/\s+/g," "),pin=$("sp").value.trim(),m=$("sm");
     if(!nm){m.textContent="Type your username.";return}const tch=pin.length>=6;if(!tch&&!/^\d{4}$/.test(pin)){m.textContent="Your code is 4 numbers.";return}
     $("sb").disabled=true;m.textContent="Signing in...";
-    let j;try{j=await hrpc("login",{p_name:nm,p_pin:pin})}catch(x){m.textContent="Could not reach the school server. Check the internet and try again.";$("sb").disabled=false;return}
+    let j;try{try{j=await hrpc("login",{p_name:nm,p_pin:pin},{wait:8000})}catch(x){m.textContent="The server is slow. Trying again...";j=await hrpc("login",{p_name:nm,p_pin:pin},{wait:12000})}}catch(x){m.textContent="Could not reach the school server. Press Sign in to try again.";$("sb").disabled=false;return}
     if(!j||!j.ok){m.textContent=j&&j.error==="name"?"That username isn't on the history class list. Type it the way it's written on the portal.":j&&j.error==="locked"?"Too many wrong tries. Wait 5 minutes, then try again.":"That code isn't right. Try again.";$("sb").disabled=false;$("sp").value="";$("sp").focus();return}
     if(j.teacher){try{sessionStorage.setItem("hist_tp",pin)}catch(x){}location.href="teacher.html";return}
     LV.tok=j.token;try{sessionStorage.setItem("hist_tok",j.token)}catch(x){}
-    start(j)}
+    try{start(j)}catch(x){console.error(x);LV.started=false;m.textContent="Your lesson didn't open. Press Sign in to try again.";$("sb").disabled=false}}
 }
 function start(j){
   LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
   LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
   applyClass(j.class);LV.started=true;pickLesson();
-  try{render()}catch(e){ // restart only the activities on the page he was on; everything else he did is kept
-    console.error(e);const st=P();blocks(st,SCR[st.step]).forEach(b=>{if(b.id)delete st.a[b.id]});LV.events.push({e:"page repaired",d:String(e&&e.message||e).slice(0,200)});render()}
+  claimTab();render();
   clearInterval(LV.polling);LV.polling=setInterval(poll,4000);setTimeout(poll,500);
 }
+// one tab per boy: the newest one works, and an older one steps aside so it can't save old work over new
+function claimTab(){if(LV.trial)return;try{localStorage.setItem("hist_tab",LV.tok)}catch(e){}}
+window.addEventListener("storage",e=>{if(e.key!=="hist_tab"||!e.newValue||!LV.tok||!LV.started||LV.trial||e.newValue===LV.tok)return;
+  clearInterval(LV.polling);clearTimeout(LV.saveT);LV.tok="";LV.started=false;LV.lesson=null;try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(x){}
+  $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen("American History is open in another tab. Use that tab, and close this one.")});
+// a page that can't be drawn restarts only its own activities; everything else he did is kept
+function repairPage(st){blocks(st,SCR[st.step]).forEach(b=>{if(b.id)delete st.a[b.id];if(b.t==="rq")delete st.a["rq"+b.d];if(b.t==="quick")delete st.a.qk;if(b.t==="xmc")delete st.a.xm0;if(b.t==="dmc")Object.keys(st.a).filter(k=>/^dm\d/.test(k)).forEach(k=>delete st.a[k]);if(b.t==="mc")st.mc[b.d]=fresh(st.g,st.tr).mc[b.d]})}
+function backup(){if(!LV.tok||!LV.lesson||LV.trial)return;try{sessionStorage.setItem("hist_bk",JSON.stringify({tok:LV.tok,n:LV.lesson,st:P()}))}catch(e){}}
 function zero(){["7","8"].forEach(g=>{if(ST[g]){ST[g].dives=0;ST[g].pts=0}})}
 function trialBar(){
   document.body.classList.add("trial");if(LV.trialWired)return;LV.trialWired=true;
@@ -4316,7 +4336,7 @@ function pickLesson(){
   LV.caught=false;
   if(LV.lesson===n)return;
   LV.lesson=n;loadLesson(n);const g=LV.grade,saved=s.lessons[n];
-  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,tr:S.tr})}
+  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr})}
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
   applyOverrides();
 }
@@ -4352,8 +4372,9 @@ function livePayload(){
 }
 function sig(){const st=LV.lesson?P():{};return JSON.stringify([S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
 async function poll(){
-  if(!LV.tok)return;
-  let j;try{j=await hrpc("poll",{p_token:LV.tok,p_live:livePayload()})}catch(e){return}
+  if(!LV.tok||LV.busy)return;
+  const tk=LV.tok;LV.busy=true;let j;try{j=await hrpc("poll",{p_token:tk,p_live:livePayload()})}catch(e){return}finally{LV.busy=false}
+  if(tk!==LV.tok||!LV.started)return; // he signed out or changed accounts while this was on its way
   if(!j||!j.ok){if(j&&j.error==="session")signOut(true);return}
   const before=sig(),g=LV.grade;applyClass(j.class);
   if(!LV.trial&&j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson)P().tr=j.track}
@@ -4374,20 +4395,22 @@ async function save(keep){
   if(LV.lesson){const st=P();s.lessons[LV.lesson]=st;
     s.profile.pts=Math.max(s.profile.pts||0,st.pts||0);s.profile.dives=Math.max(s.profile.dives||0,st.dives||0);
     if(SCR[st.step]&&SCR[st.step].done&&!s.done.includes(LV.lesson)){s.done.push(LV.lesson);s.finishedOn=(LV.cls||{}).today;LV.events.push({e:"finished lesson",d:"Lesson "+LV.lesson})}}
-  const ev=LV.events.splice(0);
-  try{const j=await hrpc("save",{p_token:LV.tok,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep});if(j&&j.error==="session")signOut(true)}catch(e){LV.events.unshift(...ev)}
+  if(keep)backup();
+  const ev=LV.events.splice(0),tk=LV.tok,small=JSON.stringify(s).length<50000; // browsers refuse "keepalive" saves over 64 KB
+  try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true)}catch(e){LV.events.unshift(...ev)}
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok")}catch(e){}
-  $("over").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
+  $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
 }
 function liveStart(){
   const baseRender=render;
   render=function(){
     if(!LV.started){return}
     if(LV.caught||!LV.lesson){if(!S.open[LV.grade]){renderClosed()}else{caughtScreen()}$("over").classList.toggle("show",false);return}
-    baseRender();queueSave();
+    try{baseRender()}catch(e){console.error(e);LV.events.push({e:"page repaired",d:String(e&&e.message||e).slice(0,200)});repairPage(P());baseRender()}
+    backup();queueSave();
   };
   ["mousedown","keydown","input","touchstart","wheel"].forEach(ev=>document.addEventListener(ev,()=>{LV.lastInput=Date.now()},{passive:true}));
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#so")){e.preventDefault();signOut(false)}});
@@ -4395,17 +4418,22 @@ function liveStart(){
   window.addEventListener("pagehide",()=>{if(LV.tok)save(true)});
   const tok=(()=>{try{return sessionStorage.getItem("hist_tok")||""}catch(e){return ""}})();
   if(!tok){signInScreen();return}
-  LV.tok=tok;hrpc("resume",{p_token:tok}).then(j=>{if(j&&j.ok)start(j);else{LV.tok="";signInScreen()}}).catch(()=>signInScreen("Could not reach the school server. Check the internet and reload."));
+  signInScreen("Opening your lesson...");$("sb").disabled=true;
+  const fail=t=>{LV.tok="";LV.started=false;signInScreen(t)};
+  LV.tok=tok;hrpc("resume",{p_token:tok}).then(j=>{if(!j||!j.ok){fail("");return}
+    try{const bk=JSON.parse(sessionStorage.getItem("hist_bk")||"null");if(bk&&bk.tok===tok&&bk.n&&bk.st){j.state=normState(j.state);if(!j.state.done.includes(bk.n))j.state.lessons[bk.n]=bk.st}}catch(e){}
+    try{start(j)}catch(e){console.error(e);fail("Your lesson didn't open. Sign in again.")}}).catch(()=>fail("Could not reach the school server. Sign in again."));
 }
 
 /* ---------- shell ---------- */
+function awayText(p){$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display=""}
 function render(){
   if($("tcore")){["tcore","tboost","tch"].forEach(id=>$(id).classList.toggle("on",{tcore:"core",tboost:"boost",tch:"ch"}[id]===S.tr));
   ["v7","v8","vd"].forEach(id=>$(id).classList.toggle("on",(id==="v7"&&S.view==="7")||(id==="v8"&&S.view==="8")||(id==="vd"&&S.view==="d")));}
   if(S.view==="d")renderDash();else if(!S.open[S.view]){renderClosed();$("over").classList.remove("show")}else{renderStudent();
-    const tl=P().tlock;$("over").classList.toggle("show",!!(S.freeze||tl||(P().away&&!window.HIST_TE)));if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent="Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}}
+    const tl=P().tlock;const aw=P().away&&!window.HIST_TE;if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent="Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}else if(aw&&!locking)awayText(P());$("over").classList.toggle("show",!!(S.freeze||tl||aw||locking))}
 }
-$("hintX").onclick=()=>$("sheet").classList.remove("show");$("libX").onclick=()=>$("libD").classList.remove("show");
+const hideSheet=()=>$("sheet").classList.remove("show");$("hintX").onclick=hideSheet;$("hintC").onclick=hideSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape")hideSheet()});$("libX").onclick=()=>$("libD").classList.remove("show");
 $("ovB").onclick=()=>{$("over").classList.remove("show");const p=P();p.away=false};
 if(window.HIST_LIVE){document.body.classList.add("live");liveStart()}else{
 $("lessonPick").innerHTML=LESSONS.map(x=>`<option value="${x.n}">${x.n}. ${esc(x.L.title)}</option>`).join("");
@@ -4414,8 +4442,8 @@ const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);if(S.view==="d"
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){const p=P();p.leaves++;p.away=true;$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display="";$("over").classList.add("show")}});
-setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:(screenDone(st,SCR[0])?"":"Finish everything on this page to go on.")}},1000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){if(window.HIST_LIVE&&(!LV.started||LV.caught||!LV.lesson||!S.open[S.view]))return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}});
+setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
 window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }

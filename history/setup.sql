@@ -103,7 +103,7 @@ end $$;
 -- and first + last name when that matches only one history student.
 create or replace function public.hist_login(p_name text, p_pin text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; uid text;
+declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; lk boolean := false; uid text;
 begin
   -- the history teacher signs in on this same screen with his username and his password (6+ characters; boys' codes are 4 digits)
   if length(coalesce(p_pin,'')) >= 6 then return public._hist_teacher_login(p_name, p_pin); end if;
@@ -118,7 +118,7 @@ begin
      order by (public.hist_norm(ps.name) = n) desc
   loop
     cnt := cnt + 1;
-    if s.locked_until is not null and s.locked_until > now() then tried := true; continue; end if;
+    if s.locked_until is not null and s.locked_until > now() then lk := true; continue; end if;
     if s.pin_hash is not null and s.pin_hash = crypt(p_pin, s.pin_hash) then
       update public.portal_students set fails = 0, locked_until = null where id = s.id;
       delete from public.hist_sessions where last_seen < now() - interval '2 days';
@@ -135,7 +135,7 @@ begin
     tried := true;
   end loop;
   if cnt = 0 then return json_build_object('ok',false,'error','name'); end if;
-  return json_build_object('ok',false,'error', case when tried then 'pin' else 'locked' end);
+  return json_build_object('ok',false,'error', case when lk and not tried then 'locked' else 'pin' end);
 end $$;
 
 create or replace function public.hist_resume(p_token uuid) returns json
