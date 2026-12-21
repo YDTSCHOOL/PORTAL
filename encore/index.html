@@ -246,6 +246,15 @@ h3.sec{font-family:"Big Shoulders Display","Barlow",sans-serif;font-weight:800;f
 .tro.off{opacity:.42}
 .tro.off svg{filter:grayscale(1)}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rides{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ride{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ride.on{border-color:var(--amber);box-shadow:0 0 0 2px rgba(255,182,39,.25)}
+.ride .ric{background:#141826;border-radius:8px;line-height:0}
+.ride b{font-size:17px}
+.ride small{color:var(--muted);font-size:13.5px;line-height:1.3}
+.ride ul{margin:0;padding-left:18px;font-size:13.5px;flex:1}
+.ride .owned{color:var(--good);font-weight:600;font-size:14px}
+.ride .btn{font-size:15px;padding:8px 12px}
 .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .item .ic{background:#141826;border-radius:8px;line-height:0}
 .item b{font-size:16px}
@@ -1457,7 +1466,7 @@ const ENVS = {
   meadow: {sky:['#3f86d8','#a9d3f2'], hillC:['#3f7f46','#2f6a39'], grass:['#4f9a3a','#478f33'], rumble:['#f2f2f2','#d23b2f'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','tree','tires','bill','tree','cone'], twist:.9, hills:1},
   dunes:  {sky:['#e98a3c','#fbd9a3'], hillC:['#d9a15c','#c48a48'], grass:['#e3c27c','#dab56c'], rumble:['#fff3d6','#d9541e'], road:['#6b625a','#665d55'], lane:'#fff3d6', props:['cactus','rock','tires','bill','cactus'], twist:1.1, hills:1.4, bg:'mesa', smokeC:'#e3c27c'},
   harbor: {sky:['#3f86d8','#b9dcf2'], hillC:['#41566e','#33475c'], grass:['#58705a','#516852'], rumble:['#f0b44c','#2b2f3b'], road:['#44474f','#40434b'], lane:'#f0b44c', props:['lamp','lamp','bill','tires','lamp'], twist:1.2, hills:.6, bg:'sea', city:true, water:'#2a6aa8'},
-  snow:   {sky:['#86b2dd','#eaf3fb'], hillC:['#dfe9f3','#c4d4e4'], grass:['#f4f8fc','#e5edf5'], rumble:['#d23b2f','#ffffff'], road:['#5d6470','#59606b'], lane:'#ffffff', props:['pine','pine','rock','bill','pine'], twist:1.3, hills:1.8, bg:'peaks', rockC:'#8d98a6', smokeC:'#ffffff'},
+  snow:   {sky:['#86b2dd','#eaf3fb'], hillC:['#dfe9f3','#c4d4e4'], grass:['#f4f8fc','#e5edf5'], rumble:['#d23b2f','#ffffff'], road:['#8fa5b9','#8aa0b4'], lane:'#ffffff', props:['pine','pine','rock','bill','pine'], twist:1.3, hills:1.8, bg:'peaks', rockC:'#8d98a6', smokeC:'#ffffff'},
   canyon: {sky:['#dd6a3c','#f8c08f'], hillC:['#a2492a','#8a3c22'], grass:['#b5552e','#a94d29'], rumble:['#ffe2c4','#7a2e14'], road:['#5e4e48','#5a4a44'], lane:'#ffe2c4', props:['rock','rock','cactus','bill','tires'], twist:1.6, hills:1.5, bg:'mesa', rockC:'#7a2e14'},
   stadium:{sky:['#3f86d8','#b4d8f2'], hillC:['#2d4a6e','#233c5a'], grass:['#3f8f3a','#3a8535'], rumble:['#ffffff','#d23b2f'], road:['#44464e','#404249'], lane:'#ffffff', props:['stand','stand','bill','flag','tires'], twist:1.4, hills:1},
   coast:  {sky:['#2f8fe0','#bfe6ff'], hillC:['#d8c48e','#cdb57a'], grass:['#e8d6a0','#e0cc92'], rumble:['#ffffff','#1f7fd6'], road:['#62666e','#5d6169'], lane:'#ffffff', props:['palm','palm','bill','tires','palm'], twist:1.1, hills:.8, bg:'sea', water:'#1e78c8', smokeC:'#e8d6a0'},
@@ -1465,7 +1474,7 @@ const ENVS = {
   neon:   {sky:['#0a0820','#3a1858'], hillC:['#120c2a','#0d0920'], grass:['#1a1530','#16122a'], rumble:['#ff3fa4','#2ad4ff'], road:['#2a2a36','#262632'], lane:'#2ad4ff', props:['tower','lamp','tower','bill'], twist:1.2, hills:.5, city:true, winC:'rgba(255,90,210,.85)', night:true, fixed:true},
   farm:   {sky:['#4d93dc','#d6ecf8'], hillC:['#8fae4a','#7d9c3e'], grass:['#d8b85a','#cfae50'], rumble:['#ffffff','#b5452e'], road:['#5f6168','#5a5c63'], lane:'#ffffff', props:['fence','tree','fence','bill','tree'], twist:.8, hills:1.2, smokeC:'#d8b85a'},
   volcano:{sky:['#7a2a1e','#f0a060'], hillC:['#3a2a28','#2c201f'], grass:['#4a3a34','#43342f'], rumble:['#ffd27a','#c2321c'], road:['#3e3a3c','#3a3638'], lane:'#ffd27a', props:['rock','palm','rock','tires'], twist:1.4, hills:1.6, bg:'volcano', rockC:'#2a2224', smokeC:'#6b5a54'},
-  arctic: {sky:['#040b1c','#123050'], hillC:['#9fb7cc','#7f99b2'], grass:['#c9d9e6','#bccfde'], rumble:['#2ad4ff','#ffffff'], road:['#4c5664','#48525f'], lane:'#bff3ff', props:['ice','ice','rock','bill'], twist:1.2, hills:1.1, bg:'aurora', night:true, fixed:true, rockC:'#6f8295', smokeC:'#ffffff'},
+  arctic: {sky:['#040b1c','#123050'], hillC:['#9fb7cc','#7f99b2'], grass:['#c9d9e6','#bccfde'], rumble:['#2ad4ff','#ffffff'], road:['#6a859d','#667f97'], lane:'#bff3ff', props:['ice','ice','rock','bill'], twist:1.2, hills:1.1, bg:'aurora', night:true, fixed:true, rockC:'#6f8295', smokeC:'#ffffff'},
   moon:   {sky:['#000000','#14161e'], hillC:['#6e717a','#5a5d66'], grass:['#8a8d96','#81848d'], rumble:['#ffffff','#f08a1c'], road:['#3c3f47','#383b43'], lane:'#ffffff', props:['rock','rock','lamp','bill'], twist:1.3, hills:1.4, bg:'earth', night:true, fixed:true, rockC:'#5f626b', smokeC:'#b5b8c0'},
   jungle: {sky:['#5aa0c8','#d0ecd8'], hillC:['#1e5a34','#164a2a'], grass:['#2e7a35','#287030'], rumble:['#ffe066','#1f9a5a'], road:['#575a5f','#53565b'], lane:'#ffe066', props:['palm','tree','palm','rock'], twist:1.5, hills:1.2, rockC:'#5e5a4c'},
   lake:   {sky:['#3f8fe0','#c4e4f7'], hillC:['#3a6f4a','#2f5f3e'], grass:['#5aa04a','#529644'], rumble:['#ffffff','#2f6fd6'], road:['#5b5e66','#575a62'], lane:'#f4f4f4', props:['tree','pine','bill','tree'], twist:1, hills:.9, bg:'sea', water:'#2d7fb8'},
@@ -1478,7 +1487,7 @@ const TRAIT = {
   meadow: {tag:'Coin rush', note:'Grippy and fair, with extra coins on the racing line.', coins:1.6},
   dunes:  {tag:'Sand traps', note:'Sand patches on the road slow you way down. Steer around them.', hz:'sand'},
   harbor: {tag:'Puddles', note:'Puddles make your kart slide sideways. Hit them straight.', hz:'puddle'},
-  snow:   {tag:'Ice', note:'Icy road: your kart slides. Steer early and gently, and watch the ice patches.', hz:'ice', grip:.62},
+  snow:   {tag:'Ice', note:'Icy road: your kart slides. Steer early and gently, and watch the ice patches.', hz:'ice', grip:.62, slip:1.4, icy:true},
   canyon: {tag:'Falling rocks', note:'Rocks on the road. Hit one and you spin out.', hz:'rock'},
   stadium:{tag:'Speed pads', note:'Wide and fast, with extra blue speed pads.', pads:2},
   coast:  {tag:'Sea wind', note:'Gusts of wind push your kart sideways. Watch the wind arrow and steer against it.', wind:1, hz:'sand'},
@@ -1486,7 +1495,7 @@ const TRAIT = {
   neon:   {tag:'Jumps and pads', note:'Extra jumps and speed pads everywhere. Time for tricks!', pads:2, ramps:2},
   farm:   {tag:'Hay bales', note:'Hay bales on the road. Dodge them or you spin out.', hz:'hay'},
   volcano:{tag:'Lava cracks', note:'Lava cracks burn your speed. Jump them or drive around.', hz:'lava'},
-  arctic: {tag:'Glacier ice', note:'The most slippery track of all. Steer early and gently.', hz:'ice', grip:.55},
+  arctic: {tag:'Glacier ice', note:'The most slippery track of all. Steer early and gently.', hz:'ice', grip:.55, slip:1.5, icy:true},
   moon:   {tag:'Low gravity', note:'Low gravity: jumps send you flying, with time for 2 or 3 tricks.', grav:1, ramps:2},
   jungle: {tag:'Jungle mud', note:'A muddy jungle road. The mud grabs your tires.', hz:'mud', grip:.9},
   lake:   {tag:'Puddles', note:'Puddles by the lake make you slide.', hz:'puddle'},
@@ -1494,7 +1503,13 @@ const TRAIT = {
   autumn: {tag:'Wet leaves', note:'Piles of wet leaves are slippery.', hz:'leaves'},
   skyline:{tag:'Traffic cones', note:'City streets with cones in the road. Hit one and you lose speed.', hz:'cone'}
 };
-const traitOf = r => { const t = {...(TRAIT[r.env] || TRAIT.meadow)}; if (r.wx === 'rain'){ t.hz2 = 'puddle'; t.grip = (t.grip || 1)*.88; t.note += ' Rain: puddles and slippery turns.'; } if (r.wx === 'snow'){ t.grip = (t.grip || 1)*.85; t.hz2 = 'ice'; } return t; };
+const traitOf = r => { const t = {...(TRAIT[r.env] || TRAIT.meadow)};
+  if (r.wx === 'rain'){ t.hz2 = 'puddle'; t.grip = (t.grip || 1)*.88; t.note += ' Rain: puddles and slippery turns.'; }
+  if (r.wx === 'storm'){ t.hz2 = 'puddle'; t.grip = (t.grip || 1)*.84; t.wind = Math.max(t.wind || 0, 1.3); t.hzMul = 1.6; t.note += ' STORM: lightning, big puddles and strong wind gusts. Steer against the wind.'; }
+  if (r.wx === 'snow'){ t.grip = (t.grip || 1)*.85; t.hz2 = 'ice'; t.icy = true; t.note += ' Snow on the road: slippery all the way around.'; }
+  if (r.wx === 'dust'){ t.wind = Math.max(t.wind || 0, .8); t.note += ' Dust storm: hard to see, and the wind pushes you.'; }
+  if (r.tod === 'night' && r.env !== 'neon'){ t.note += ' Night: you only see as far as your headlights.'; }
+  return t; };
 const FMT = {
   gp:{n:'Grand Prix', d:'Beat 5 karts to the line.'},
   ko:{n:'Knockout', d:'The last kart at the end of each lap is out.'},
@@ -1505,7 +1520,7 @@ const FMT = {
   nitro:{n:'Nitro frenzy', d:'You start with 3 nitro, and everyone boosts more.'}
 };
 const TODN = {day:'Day', sunset:'Sunset', dawn:'Sunrise', night:'Night'};
-const WXN = {clear:'', rain:'Rain: slippery turns', snow:'Snow: slippery turns', fog:'Thick fog', dust:'Dust storm'};
+const WXN = {clear:'', rain:'Rain: slippery turns', storm:'Thunderstorm: wind and lightning', snow:'Snow: slippery turns', fog:'Thick fog', dust:'Dust storm'};
 const SEASONS = ['Rookie Cup','Pro Series','Masters','Apex Championship'];
 const RACES = [
   ['r01','Riverside Opener','meadow','day','clear','gp'], ['r02','Dune Dash','dunes','day','clear','boost'], ['r03','Pine Valley Duel','forest','day','clear','duel'],
@@ -1516,17 +1531,17 @@ const RACES = [
   ['r14','Rainy Riverside','meadow','day','rain','gp'], ['r15','Jungle Duel','jungle','day','fog','duel'], ['r16','City Circuit','skyline','day','clear','trial'],
   ['r17','Desert Dusk','dunes','sunset','dust','comeback'], ['r18','Ember Island','volcano','sunset','clear','nitro'], ['r19','Misty Forest','forest','dawn','fog','ko'],
   ['r20','Pro Series Final','stadium','night','clear','gp'],
-  ['r21','Northern Lights','arctic','night','clear','gp'], ['r22','Moon Base Sprint','moon','night','clear','boost'], ['r23','Storm Coast','coast','day','rain','duel'],
+  ['r21','Northern Lights','arctic','night','clear','gp'], ['r22','Moon Base Sprint','moon','night','clear','boost'], ['r23','Storm Coast','coast','day','storm','duel'],
   ['r24','Harvest Moon','farm','night','clear','trial'], ['r25','Red Rock Rain','canyon','day','rain','gp'], ['r26','Blizzard Pass','snow','day','snow','ko'],
-  ['r27','Neon Rain','neon','night','rain','nitro'], ['r28','Lagoon Sunrise','lake','dawn','fog','comeback'], ['r29','Autumn Storm','autumn','sunset','rain','duel'],
+  ['r27','Neon Rain','neon','night','rain','nitro'], ['r28','Lagoon Sunrise','lake','dawn','fog','comeback'], ['r29','Autumn Storm','autumn','sunset','storm','duel'],
   ['r30','Masters Final','volcano','night','clear','gp'],
-  ['r31','Glacier Duel','arctic','night','snow','duel'], ['r32','Far Side Knockout','moon','night','clear','ko'], ['r33','Jungle Storm','jungle','day','rain','gp'],
+  ['r31','Glacier Duel','arctic','night','snow','duel'], ['r32','Far Side Knockout','moon','night','clear','ko'], ['r33','Jungle Storm','jungle','day','storm','gp'],
   ['r34','Skyline at Night','skyline','night','clear','boost'], ['r35','Sandstorm Trial','dunes','day','dust','trial'], ['r36','Volcano Rush','volcano','day','dust','comeback'],
   ['r37','Midnight Harbor','harbor','night','rain','duel'], ['r38','Summit Sprint','snow','sunset','clear','nitro'], ['r39','Salt Flats Showdown','salt','sunset','clear','ko'],
   ['r40','Apex Grand Final','stadium','night','clear','gp']
 ].map(([id, name, env, tod, wx, fmt], i) => ({id, name, env, tod, wx, fmt, season:Math.floor(i/10) + 1, no:i % 10 + 1, idx:i}));
 const RACE = id => RACES.find(r => r.id === id);
-const WEEK_TWISTS = [{n:'Night edition', tod:'night'}, {n:'Rain race', wx:'rain'}, {n:'Nitro frenzy', fmt:'nitro'}, {n:'Fog edition', wx:'fog'}, {n:'Boost pad special', fmt:'boost'}, {n:'Sunset special', tod:'sunset'}];
+const WEEK_TWISTS = [{n:'Night edition', tod:'night'}, {n:'Rain race', wx:'rain'}, {n:'Nitro frenzy', fmt:'nitro'}, {n:'Fog edition', wx:'fog'}, {n:'Boost pad special', fmt:'boost'}, {n:'Sunset special', tod:'sunset'}, {n:'Storm edition', wx:'storm'}];
 function weekNo(d = new Date()){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return Math.floor(x.getTime()/6048e5); }
 function weeklyRace(w = weekNo()){
   const base = RACES[(w*17) % RACES.length], tw = WEEK_TWISTS[w % WEEK_TWISTS.length];
@@ -1544,9 +1559,19 @@ function sceneFor(r){
     else if (r.tod === 'night'){ T.sky = ['#070b1d','#24305e']; T.night = true; dim('hillC', -.62); dim('grass', -.55); dim('road', -.35); if (T.water) T.water = shx(T.water, -.6); }
   }
   if (r.wx === 'rain'){ T.overcast = true; T.slip = 1.3; T.sky = T.night ? ['#0a0d16','#262c3a'] : ['#5d6673','#a3abb5']; dim('road', -.18); T.fogK = .95; }
-  if (r.wx === 'snow'){ T.overcast = true; T.slip = 1.25; T.sky = T.night ? ['#0b1020','#2a3550'] : ['#9aa6b4','#e2e8ee']; }
+  if (r.wx === 'storm'){ T.overcast = true; T.storm = true; T.slip = 1.35; T.sky = T.night ? ['#05070d','#1a1f2b'] : ['#3d434e','#77808c']; dim('road', -.22); dim('grass', -.18); dim('hillC', -.25); T.fogK = 1; T.fogP = 1.1; }
+  if (r.wx === 'snow'){ T.overcast = true; T.slip = 1.4; T.sky = T.night ? ['#0b1020','#2a3550'] : ['#9aa6b4','#e2e8ee']; }
   if (r.wx === 'fog'){ T.sky = [T.sky[0], T.night ? '#3a4050' : '#d9dde2']; T.fogK = 1; T.fogP = .85; }
-  if (r.wx === 'dust'){ T.slip = 1.1; T.sky = ['#c9874a','#ecc28e']; T.fogK = 1; T.fogP = 1.1; }
+  if (r.wx === 'dust'){ T.slip = 1.1; T.sky = ['#c9874a','#ecc28e']; T.fogK = 1; T.fogP = .9; }
+  // night is harder: the road fades to black past the headlights
+  if (T.night && r.env !== 'neon'){ T.nightFog = true; T.fogK = 1; T.fogP = Math.min(T.fogP || 1, .62); }
+  T.conds = [];
+  if (T.icy) T.conds.push(['❄ ICY ROAD', '#bff3ff']);
+  if (T.night && r.env !== 'neon') T.conds.push(['☾ NIGHT', '#ffe7a0']);
+  if (r.wx === 'storm') T.conds.push(['⚡ STORM', '#ffd23f']);
+  else if (r.wx === 'rain') T.conds.push(['☂ RAIN', '#9fd0ff']);
+  if (r.wx === 'fog') T.conds.push(['FOG', '#dfe4ea']);
+  if (r.wx === 'dust') T.conds.push(['DUST STORM', '#f0c08a']);
   return T;
 }
 const RACE_T = {};
@@ -1566,7 +1591,10 @@ const PAINTS = [
 ];
 
 /* ===== the league: rivals that keep pace with him, seasons, Kessler, mystery crates ===== */
-const KESSLER = {name:'Kessler', col:'#e9ebf0', num:88, k:true};
+const KESSLER = {name:'Kessler', col:'#e9ebf0', num:88, k:true, veh:'formula'};
+// each rival always drives the same kind of vehicle
+const RIVAL_VEH = {Katz:'formula', Weiss:'buggy', Adler:'kart', Stern:'monster', Rosen:'kart', Klein:'buggy', Berger:'formula', Gold:'kart', Levine:'monster', Friedman:'kart', Schwartz:'buggy', Feld:'kart'};
+const rivalVeh = name => RIVAL_VEH[name] || 'kart';
 const PTS = [25, 18, 15, 12, 10, 8];
 const smax = () => Math.min(4, Math.max(S.smax || 1, 1 + Math.floor((S.level - 1)/4)));
 const seasonLvl = n => (n - 1)*4 + 1;
@@ -1666,17 +1694,28 @@ const fmtTime = s => { s = Math.max(0, s); const m = Math.floor(s/60), r = s - m
    o.lift lifts it off the ground (jumps), o.yaw spins it (helicopter, drifting), o.pitch flips it, o.wheelie lifts the nose */
 const hslHex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h/30) % 12, a = s*Math.min(l, 1 - l), f = n => Math.round(255*(l - a*Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)))).toString(16).padStart(2, '0'); return `#${f(0)}${f(8)}${f(4)}`; };
 function drawKartBack(c, x, y, w, o = {}){
-  const lift = (o.lift || 0)*w*1.1, h = w*.62;
+  const lift = (o.lift || 0)*w*1.6, h = w*.62, vh = VEH[o.veh] || VEH.kart, sz = w*(vh.size || 1);
   c.save();
   if (o.ghost) c.globalAlpha = .45;
   const shs = 1/(1 + (o.lift || 0)*1.6);
-  c.fillStyle = `rgba(0,0,0,${.42*shs})`; c.beginPath(); c.ellipse(x, y, w*.6*shs, w*.09*shs, 0, 0, Math.PI*2); c.fill();
+  c.fillStyle = `rgba(0,0,0,${.42*shs})`; c.beginPath(); c.ellipse(x, y, sz*.6*shs, sz*.09*shs, 0, 0, Math.PI*2); c.fill();
   if (o.glow || o.glowc){ const gc = hex2rgb(o.glowc || '#50dcff'), g = c.createRadialGradient(x, y, 1, x, y, w*.85*shs); g.addColorStop(0,`rgba(${gc},.65)`); g.addColorStop(1,`rgba(${gc},0)`); c.fillStyle = g; c.beginPath(); c.ellipse(x, y, w*.86*shs, w*.17*shs, 0, 0, Math.PI*2); c.fill(); }
   c.translate(x, y - lift);
-  const cyaw = Math.cos(o.yaw || 0), cp = Math.cos(o.pitch || 0), mid = -h*.55;
-  if (o.yaw || o.pitch){ c.translate(0, mid); c.scale(Math.max(.13, Math.abs(cyaw)), Math.max(.12, Math.abs(cp))); c.translate(0, -mid); }
-  if (cp < 0) kartUnder(c, w, o);
-  else kartBody(c, w, {...o, front:cyaw < 0});
+  const yaw = o.yaw || 0, pitch = o.pitch || 0, cyaw = Math.cos(yaw), mid = -h*.55;
+  // tricks: flips are shown end over end from the side, spins turn the kart all the way round
+  const flipping = pitch && Math.abs(Math.sin(pitch/2)) > .1, sideSpin = !flipping && yaw && Math.abs(cyaw) < .5;
+  if (flipping && !o.ghost){ c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = Math.max(1.5, w*.025); c.lineCap = 'round';
+    [1, .82].forEach(k => { c.beginPath(); c.arc(0, mid, w*.8*k, pitch - (pitch > 0 ? 1.4 : -1.4) - Math.PI/2, pitch - Math.PI/2, pitch < 0); c.stroke(); }); }
+  else if (yaw && o.lift && !o.ghost){ c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = Math.max(1.5, w*.022); const sp0 = yaw % (Math.PI*2);
+    [0, .5].forEach(dy => { c.beginPath(); c.ellipse(0, mid + dy*h*.6 - h*.15, w*.85, w*.16, 0, sp0, sp0 + 2.2); c.stroke(); }); }
+  if (vh.size && vh.size !== 1 && (flipping || sideSpin)) c.scale(vh.size, vh.size);
+  if (flipping){ c.translate(0, mid); c.rotate(pitch); c.translate(0, h*.42); kartSideC(c, w*1.05, o); }
+  else if (sideSpin){ const sn = Math.sin(yaw); c.translate(0, mid); c.scale(Math.sign(sn || 1)*Math.max(.35, Math.abs(sn)), 1); c.translate(0, h*.42); kartSideC(c, w*1.05, o); }
+  else {
+    if (yaw){ c.translate(0, mid); c.scale(Math.max(.4, Math.abs(cyaw)), 1); c.translate(0, -mid); }
+    if (vh.size && vh.size !== 1){ c.scale(vh.size, vh.size); }
+    vehBody(c, w, {...o, front:cyaw < 0});
+  }
   c.restore();
 }
 function kartUnder(c, w, o){
@@ -1692,13 +1731,14 @@ function kartBody(c, w, o){
   const fw = w*.13, fh = h*.26;
   [-1, 1].forEach(sd => { c.save(); c.translate(x + sd*w*.36 + steer*w*.03, y - h*.62 - h*.42*wh); c.rotate(steer*.25); c.fillStyle = '#16171c'; rr(c, -fw/2, -fh/2, fw, fh, fw*.25); c.fill(); c.restore(); });
   if (wh > .05){ c.fillStyle = col; rr(c, x - w*.2, y - h*1.0 - h*.4*wh, w*.4, h*.16, h*.06); c.fill(); }
-  // rear tires with moving tread, sidewall shine and a hub cap
-  const tw = w*.25, th = h*.52, tread = o.tread || 0;
-  [x - w*.52, x + w*.52 - tw].forEach((tx, si) => {
+  // rear tires with moving tread, sidewall shine and a hub cap (bigger and knobby on the buggy)
+  const tk = o.tireK || 1, tw = w*.25*tk, th = h*.52*tk, tread = o.tread || 0;
+  [x - w*.52 - (tk - 1)*w*.08, x + w*.52 - tw + (tk - 1)*w*.08].forEach((tx, si) => {
     const g = c.createLinearGradient(tx, 0, tx + tw, 0); g.addColorStop(0,'#0c0d10'); g.addColorStop(.5,'#2a2c34'); g.addColorStop(1,'#0c0d10');
     c.fillStyle = g; rr(c, tx, y - th, tw, th, tw*.24); c.fill();
     c.fillStyle = 'rgba(255,255,255,.07)';
     for (let k=0;k<6;k++){ const yy = y - th + ((k/6 + tread) % 1)*th; c.fillRect(tx + tw*.1, yy, tw*.8, Math.max(1, th*.045)); }
+    if (o.knobby){ c.fillStyle = '#0a0b0d'; for (let k=0;k<7;k++){ const yy = y - th + ((k/7 + tread) % 1)*th*.92; c.fillRect(tx - tw*.06, yy, tw*.1, th*.07); c.fillRect(tx + tw*.96, yy, tw*.1, th*.07); } }
     if (o.slicks){ c.fillStyle = '#e0b21c'; c.fillRect(tx + tw*.44, y - th, tw*.12, th); }
     c.fillStyle = o.rim || '#8d93a3'; const hx = si ? tx + tw*.92 : tx + tw*.08; c.beginPath(); c.ellipse(hx, y - th*.5, tw*.09, th*.22, 0, 0, Math.PI*2); c.fill();
   });
@@ -1716,14 +1756,7 @@ function kartBody(c, w, o){
   if (!front){
     c.fillStyle = o.exhaust ? '#e2e5ec' : '#6b7184';
     c.beginPath(); c.arc(x - w*.09, y - h*.29, w*.036, 0, Math.PI*2); c.arc(x + w*.09, y - h*.29, w*.036, 0, Math.PI*2); c.fill();
-    if (o.boost){
-      const fc = o.nitro ? hex2rgb(o.trail || '#5ad2ff') : hex2rgb(o.flame || '#ffaa28');
-      [x - w*.09, x + w*.09].forEach(fx => {
-        const f = .75 + Math.random()*.5, r = w*.2*f, g = c.createRadialGradient(fx, y - h*.24, 1, fx, y - h*.24, r);
-        g.addColorStop(0,'rgba(255,255,235,1)'); g.addColorStop(.3, `rgba(${fc},.95)`); g.addColorStop(1, `rgba(${fc},0)`);
-        c.fillStyle = g; c.beginPath(); c.arc(fx, y - h*.24, r, 0, Math.PI*2); c.fill();
-      });
-    }
+    if (o.boost) [x - w*.09, x + w*.09].forEach((fx, i) => flameJet(c, fx, y - h*.29, w, o, i));
   }
   // body with shine
   const bg = c.createLinearGradient(0, y - h*.76, 0, y - h*.4); bg.addColorStop(0, col); bg.addColorStop(1, shade(col, -.35));
@@ -1749,7 +1782,10 @@ function kartBody(c, w, o){
   c.strokeStyle = suit; c.lineWidth = w*.06; c.lineCap = 'round';
   c.beginPath(); c.moveTo(x - w*.14, y - h*.86); c.lineTo(x - w*.25 + steer*w*.03, y - h*.74 - steer*h*.04); c.moveTo(x + w*.14, y - h*.86); c.lineTo(x + w*.25 + steer*w*.03, y - h*.74 + steer*h*.04); c.stroke();
   c.fillStyle = o.suit ? shade(o.suit, .35) : col; c.fillRect(x - w*.17, y - h*.87, w*.34, h*.05);
-  const hx = x + steer*w*.02, hy = y - h*1.09, hr = w*.135;
+  drawHelmet(c, x + steer*w*.02, y - h*1.09, w*.135, o, col, front);
+}
+// the driver's helmet seen from behind (or from the front, mid-spin)
+function drawHelmet(c, hx, hy, hr, o, col, front){
   c.fillStyle = '#0e0f13'; rr(c, hx - hr*.45, hy + hr*.55, hr*.9, hr*.45, hr*.15); c.fill();
   const hb = o.helmet || '#e9ecf2', hg = c.createRadialGradient(hx - hr*.35, hy - hr*.45, hr*.1, hx, hy, hr*1.05); hg.addColorStop(0, shade(hb, .55)); hg.addColorStop(.55, hb); hg.addColorStop(1, shade(hb, -.45));
   c.fillStyle = hg; c.beginPath(); c.ellipse(hx, hy, hr, hr*1.04, 0, 0, Math.PI*2); c.fill();
@@ -1760,6 +1796,112 @@ function kartBody(c, w, o){
   c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(hx - hr*.42, hy - hr*.45, hr*.2, hr*.12, -.6, 0, Math.PI*2); c.fill();
   if (!front){ c.fillStyle = shade(o.hstripe || col, -.2); rr(c, hx - hr*.5, hy - hr*1.12, hr*1.0, hr*.16, hr*.06); c.fill(); }
   if (front){ c.fillStyle = o.visor || '#1d2433'; rr(c, hx - hr*.75, hy - hr*.35, hr*1.5, hr*.55, hr*.2); c.fill(); }
+}
+/* ===== vehicles: the go-kart plus three more he can buy. Each drives a little differently. ===== */
+const VEH = {
+  kart:   {name:'Go-kart',       price:0,    note:'Light and quick. Good at everything.', how:['Good all-around']},
+  buggy:  {name:'Dune buggy',    price:2500, note:'Big knobby tires and a roll cage. Hardly slows down on sand, mud or grass.', top:.97, grip:1.08, off:1.35, mud:.45, mass:1.1, jump:1.1, how:['Best on sand, mud and grass','A little slower on the road']},
+  formula:{name:'Formula racer', price:6000, note:'The fastest on a dry road. Low and wide, but it hates grass, mud and ice.', top:1.07, grip:.88, off:.78, mud:1.25, mass:.95, jump:.9, how:['Fastest top speed','Slides more on ice and rain','Slow on grass and mud']},
+  monster:{name:'Monster truck', price:9000, note:'Huge tires. Crushes cones and hay bales, flies off jumps and grips on ice. A bit slower.', top:.94, grip:1.25, off:1.2, mud:.6, mass:1.6, jump:1.35, crush:true, size:.8, how:['Crushes cones and hay','Big jumps, grips on ice','Slowest top speed']}
+};
+const VEH_IDS = Object.keys(VEH);
+function vehBody(c, w, o){
+  const v = o.veh;
+  if (v === 'buggy') return buggyBack(c, w, o);
+  if (v === 'formula') return formulaBack(c, w, o);
+  if (v === 'monster') return monsterBack(c, w, o);
+  kartBody(c, w, o);
+}
+// a real flame out of the exhaust: it shoots back at you, flickers, and is long and blue on nitro
+function flameJet(c, fx, fy, w, o, i){
+  const nitro = !!o.nitro, fc = hex2rgb(nitro ? (o.trail || '#5ad2ff') : (o.flame || '#ffaa28'));
+  const len = w*(nitro ? .52 : .32)*(.82 + Math.random()*.36), wid = w*(nitro ? .065 : .05), sway = (Math.random() - .5)*wid*.8;
+  // the flames fan out to the sides so you can see them past the back of the kart
+  c.save(); c.translate(fx, fy); c.rotate((i ? -1 : 1)*(.62 + (o.steer || 0)*(i ? .15 : -.15))); c.translate(-fx, -fy);
+  const gl = c.createRadialGradient(fx, fy + len*.35, 1, fx, fy + len*.35, len*.85); gl.addColorStop(0, `rgba(${fc},${nitro ? .5 : .35})`); gl.addColorStop(1, `rgba(${fc},0)`);
+  c.fillStyle = gl; c.beginPath(); c.arc(fx, fy + len*.35, len*.85, 0, Math.PI*2); c.fill();
+  const tongue = (L, Wd, inner) => { const g = c.createLinearGradient(0, fy, 0, fy + L);
+    if (inner){ g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.5, 'rgba(255,250,215,.9)'); g.addColorStop(1, 'rgba(255,240,190,0)'); }
+    else { g.addColorStop(0, 'rgba(255,250,225,1)'); g.addColorStop(.22, `rgba(${fc},1)`); g.addColorStop(.7, `rgba(${fc},.75)`); g.addColorStop(1, `rgba(${fc},0)`); }
+    c.fillStyle = g; c.beginPath(); c.moveTo(fx - Wd, fy); c.quadraticCurveTo(fx - Wd*1.9, fy + L*.42, fx + sway*(L/len), fy + L); c.quadraticCurveTo(fx + Wd*1.9, fy + L*.42, fx + Wd, fy); c.closePath(); c.fill(); };
+  tongue(len, wid, false);
+  if (nitro){ const k = .55 + Math.random()*.25; c.save(); c.translate(fx, fy); c.rotate((i ? 1 : -1)*.22); c.translate(-fx, -fy); tongue(len*k, wid*.7, false); c.restore(); }
+  tongue(len*.48, wid*.5, true);
+  c.restore();
+}
+// dune buggy from behind: the kart on big knobby tires, with a roll cage and a light bar
+function buggyBack(c, w, o){
+  const h = w*.62, col = o.col || '#d23b2f', front = o.front;
+  kartBody(c, w, {...o, tireK:1.3, knobby:true, wing:false, wingc:null});
+  const cage = '#2a2d35', lw = Math.max(1.5, w*.035);
+  c.strokeStyle = cage; c.lineWidth = lw; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-w*.38, -h*.5); c.lineTo(-w*.33, -h*1.42); c.lineTo(w*.33, -h*1.42); c.lineTo(w*.38, -h*.5);
+  c.moveTo(-w*.33, -h*1.42); c.lineTo(-w*.12, -h*.9); c.moveTo(w*.33, -h*1.42); c.lineTo(w*.12, -h*.9); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = lw*.35; c.beginPath(); c.moveTo(-w*.33, -h*1.44); c.lineTo(w*.33, -h*1.44); c.stroke();
+  c.fillStyle = '#16171c'; rr(c, -w*.26, -h*1.56, w*.52, h*.11, h*.03); c.fill();
+  [-.18, -.06, .06, .18].forEach(q => { c.fillStyle = front ? '#fff7d6' : '#ffb627'; c.beginPath(); c.arc(w*q, -h*1.505, h*.035, 0, Math.PI*2); c.fill(); });
+  if (!front){ c.fillStyle = col; rr(c, -w*.42, -h*.86, w*.12, h*.18, h*.04); c.fill(); rr(c, w*.3, -h*.86, w*.12, h*.18, h*.04); c.fill(); }
+}
+// formula racer from behind: wide slick tires, a low body, a tall engine cover and a big rear wing
+function formulaBack(c, w, o){
+  const h = w*.62, col = o.col || '#d23b2f', front = o.front, tread = o.tread || 0, steer = o.steer || 0;
+  const tw = w*.3, th = h*.5;
+  [-1, 1].forEach(sd => { c.save(); c.translate(sd*w*.34 + steer*w*.02, -h*.5); c.rotate(steer*.2); c.fillStyle = '#121318'; rr(c, -w*.06, -h*.12, w*.12, h*.24, w*.03); c.fill(); c.restore(); });
+  [-w*.62, w*.62 - tw].forEach(tx => {
+    const g = c.createLinearGradient(tx, 0, tx + tw, 0); g.addColorStop(0, '#0c0d10'); g.addColorStop(.5, '#2c2e36'); g.addColorStop(1, '#0c0d10');
+    c.fillStyle = g; rr(c, tx, -th, tw, th, tw*.18); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.06)'; for (let k=0;k<5;k++) c.fillRect(tx + tw*.1, -th + ((k/5 + tread) % 1)*th, tw*.8, Math.max(1, th*.04));
+    c.fillStyle = o.slicks ? '#e0b21c' : '#d23b2f'; c.fillRect(tx + tw*.06, -th*.62, tw*.88, th*.05);
+  });
+  c.fillStyle = '#1b1d23'; rr(c, -w*.36, -h*.26, w*.72, h*.12, h*.04); c.fill();
+  for (let k=0;k<6;k++){ c.fillStyle = '#2b2e37'; c.fillRect(-w*.3 + k*w*.11, -h*.24, w*.03, h*.1); }
+  if (!front){ c.fillStyle = o.brake ? '#ff2a2a' : '#6a1515'; rr(c, -w*.035, -h*.48, w*.07, h*.09, h*.02); c.fill(); if (o.brake){ c.fillStyle = 'rgba(255,40,40,.4)'; c.beginPath(); c.arc(0, -h*.44, w*.09, 0, Math.PI*2); c.fill(); } }
+  if (!front){ c.fillStyle = '#7d8291'; c.beginPath(); c.arc(0, -h*.32, w*.04, 0, Math.PI*2); c.fill(); if (o.boost){ flameJet(c, 0, -h*.32, w*1.1, o, 0); flameJet(c, 0, -h*.32, w*1.1, o, 1); } }
+  const bg = c.createLinearGradient(0, -h*.7, 0, -h*.3); bg.addColorStop(0, col); bg.addColorStop(1, shade(col, -.4));
+  c.fillStyle = bg; c.beginPath(); c.moveTo(-w*.3, -h*.32); c.lineTo(-w*.2, -h*.62); c.lineTo(w*.2, -h*.62); c.lineTo(w*.3, -h*.32); c.closePath(); c.fill();
+  if (o.decal) decalBack(c, 0, 0, w, h, o.decal);
+  drawHelmet(c, steer*w*.015, -h*1.12, w*.13, o, col, front);
+  c.fillStyle = col; c.beginPath(); c.moveTo(-w*.12, -h*.6); c.lineTo(-w*.08, -h*1.0); c.lineTo(w*.08, -h*1.0); c.lineTo(w*.12, -h*.6); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-w*.075, -h*.99, w*.15, h*.04);
+  const wc = o.wingc || col;
+  c.fillStyle = '#16171c'; c.fillRect(-w*.05, -h*.86, w*.025, h*.3); c.fillRect(w*.025, -h*.86, w*.025, h*.3);
+  c.fillStyle = shade(wc, -.35); rr(c, -w*.5, -h*1.02, w*.06, h*.42, h*.02); c.fill(); rr(c, w*.44, -h*1.02, w*.06, h*.42, h*.02); c.fill();
+  c.fillStyle = wc; rr(c, -w*.47, -h*.98, w*.94, h*.13, h*.03); c.fill();
+  c.fillStyle = shade(wc, -.2); rr(c, -w*.47, -h*.81, w*.94, h*.07, h*.02); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(-w*.47, -h*.98, w*.94, h*.03);
+  if (!front){ c.fillStyle = o.plate || '#f6f6f2'; rr(c, -w*.065, -h*.72, w*.13, h*.14, w*.02); c.fill(); c.fillStyle = o.plate && lum(o.plate) < .5 ? '#fff' : '#16171c'; c.font = `800 ${Math.max(6, h*.12)}px "Big Shoulders Display",Barlow,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.num != null ? o.num : '', 0, -h*.65); }
+}
+// monster truck from behind: giant tires, springs, a high tailgate and the driver in the cab window
+function monsterBack(c, w, o){
+  const h = w*.62, col = o.col || '#d23b2f', front = o.front, tread = o.tread || 0, steer = o.steer || 0, bob = Math.sin((o.t || 0)*9)*h*.015;
+  const tw = w*.34, th = h*1.05;
+  c.fillStyle = '#3b404c'; rr(c, -w*.4, -h*.58, w*.8, h*.09, h*.03); c.fill();
+  c.fillStyle = '#5a606e'; c.beginPath(); c.arc(0, -h*.53, w*.08, 0, Math.PI*2); c.fill();
+  [-w*.66, w*.66 - tw].forEach((tx, si) => {
+    const g = c.createLinearGradient(tx, 0, tx + tw, 0); g.addColorStop(0, '#0b0c0f'); g.addColorStop(.5, '#2a2c33'); g.addColorStop(1, '#0b0c0f');
+    c.fillStyle = g; rr(c, tx, -th, tw, th, tw*.3); c.fill();
+    c.fillStyle = '#060708'; for (let k=0;k<8;k++){ const yy = -th + ((k/8 + tread) % 1)*th*.94; c.fillRect(tx - tw*.05, yy, tw*.12, th*.05); c.fillRect(tx + tw*.93, yy, tw*.12, th*.05); c.fillRect(tx + tw*.3, yy, tw*.4, th*.025); }
+    c.fillStyle = o.rim || '#c9ccd5'; c.beginPath(); c.ellipse(si ? tx + tw*.9 : tx + tw*.1, -th*.5, tw*.1, th*.2, 0, 0, Math.PI*2); c.fill();
+  });
+  c.strokeStyle = '#e0b21c'; c.lineWidth = Math.max(1.5, w*.028);
+  [-1, 1].forEach(sd => { c.beginPath(); for (let k=0;k<=6;k++){ const yy = -h*.6 - k*h*.07 + bob, xx = sd*w*(.26 + (k % 2 ? .05 : 0)); k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); });
+  c.save(); c.translate(0, bob);
+  const tg = c.createLinearGradient(0, -h*1.6, 0, -h*1.02); tg.addColorStop(0, col); tg.addColorStop(1, shade(col, -.38));
+  c.fillStyle = tg; rr(c, -w*.46, -h*1.6, w*.92, h*.6, w*.05); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.2)'; rr(c, -w*.43, -h*1.58, w*.86, h*.07, w*.03); c.fill();
+  if (o.decal){ c.save(); c.translate(0, -h*.55); c.scale(1.35, 1.2); decalBack(c, 0, 0, w, h, o.decal); c.restore(); }
+  c.fillStyle = '#2b2e37'; rr(c, -w*.46, -h*1.08, w*.92, h*.1, h*.03); c.fill();
+  if (!front){ c.fillStyle = o.brake ? '#ff2a2a' : '#5a1414'; [-.42, .34].forEach(q => { rr(c, w*q, -h*1.5, w*.08, h*.2, h*.03); c.fill(); }); }
+  if (!front){ c.fillStyle = o.plate || '#f6f6f2'; rr(c, -w*.09, -h*1.4, w*.18, h*.17, w*.03); c.fill(); c.fillStyle = o.plate && lum(o.plate) < .5 ? '#fff' : '#16171c'; c.font = `800 ${Math.max(6, h*.15)}px "Big Shoulders Display",Barlow,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.num != null ? o.num : '', 0, -h*1.315); }
+  c.fillStyle = shade(col, -.15); rr(c, -w*.32, -h*2.12, w*.64, h*.55, w*.06); c.fill();
+  c.fillStyle = front ? '#2a3550' : '#1a2233'; rr(c, -w*.25, -h*2.04, w*.5, h*.36, w*.04); c.fill();
+  c.save(); c.beginPath(); rr(c, -w*.25, -h*2.04, w*.5, h*.36, w*.04); c.clip(); drawHelmet(c, steer*w*.02, -h*1.8, w*.12, o, col, front); c.fillStyle = 'rgba(160,200,255,.18)'; c.fillRect(-w*.25, -h*2.04, w*.18, h*.36); c.restore();
+  c.fillStyle = '#16171c'; rr(c, -w*.28, -h*2.2, w*.56, h*.08, h*.02); c.fill();
+  [-.2, -.07, .07, .2].forEach(q => { c.fillStyle = front ? '#fff7d6' : '#ffb627'; c.beginPath(); c.arc(w*q, -h*2.16, h*.03, 0, Math.PI*2); c.fill(); });
+  if (o.wing || o.wingc){ c.fillStyle = o.wingc || col; rr(c, -w*.4, -h*2.3, w*.8, h*.07, h*.02); c.fill(); }
+  c.restore();
+  if (!front){ [-.3, .3].forEach((q, i) => { c.fillStyle = o.exhaust ? '#e2e5ec' : '#7d8291'; rr(c, w*q - w*.035, -h*1.02, w*.07, h*.12, h*.02); c.fill(); if (o.boost) flameJet(c, w*q, -h*.9, w*1.2, o, i); }); }
+  if (o.flag){ const px = w*.38, top = -h*2.6; c.strokeStyle = '#d9dce3'; c.lineWidth = Math.max(1, w*.012); c.beginPath(); c.moveTo(px, -h*1.6); c.lineTo(px, top); c.stroke(); flagShape(c, px, top, w*.2, h*.2, o.flag, o.t || 0); }
 }
 const lum = hex => { const [r,g,b] = hex2rgb(hex); return (.299*r + .587*g + .114*b)/255; };
 function decalBack(c, x, y, w, h, d){
@@ -1789,7 +1931,10 @@ function flagShape(c, px, top, fw, fh, f, t){
 }
 /* side view of a kart for the loop-de-loop: origin on the ground, facing right */
 function kartSideC(c, w, L){
-  const h = w*.5, col = L.col || '#d23b2f';
+  if (L.veh === 'formula') return formulaSideC(c, w, L);
+  if (L.veh === 'monster') return monsterSideC(c, w, L);
+  const h = w*.5, col = L.col || '#d23b2f', bg = L.veh === 'buggy';
+  if (bg){ c.save(); c.translate(0, -h*.18); }
   if (L.wing || L.wingc){ c.fillStyle = '#16171c'; c.fillRect(-w*.46, -h*1.05, w*.03, h*.6); c.fillStyle = L.wingc || col; c.fillRect(-w*.58, -h*1.12, w*.22, h*.1); }
   c.fillStyle = '#2b2e37'; c.fillRect(-w*.48, -h*.34, w*.98, h*.1);
   c.fillStyle = col; c.beginPath(); c.moveTo(-w*.28, -h*.24); c.lineTo(w*.42, -h*.24); c.lineTo(w*.56, -h*.36); c.lineTo(w*.32, -h*.62); c.lineTo(-w*.12, -h*.62); c.closePath(); c.fill();
@@ -1800,7 +1945,28 @@ function kartSideC(c, w, L){
   c.fillStyle = L.helmet || '#f4f4f0'; c.beginPath(); c.arc(-w*.12, -h*1.32, w*.13, 0, Math.PI*2); c.fill();
   c.fillStyle = L.hstripe || col; c.fillRect(-w*.25, -h*1.36, w*.26, h*.08);
   c.fillStyle = L.visor || '#1d2433'; rr(c, -w*.06, -h*1.4, w*.09, h*.17, h*.05); c.fill();
-  [[-w*.33, w*.16], [w*.36, w*.13]].forEach(([wx, r]) => { c.fillStyle = '#111216'; c.beginPath(); c.arc(wx, -r, r, 0, Math.PI*2); c.fill(); c.fillStyle = L.rim || '#9aa0b3'; c.beginPath(); c.arc(wx, -r, r*.55, 0, Math.PI*2); c.fill(); c.fillStyle = '#2b2e37'; c.beginPath(); c.arc(wx, -r, r*.16, 0, Math.PI*2); c.fill(); });
+  if (bg){ c.strokeStyle = '#2a2d35'; c.lineWidth = Math.max(1.5, w*.03); c.lineJoin = 'round'; c.beginPath(); c.moveTo(-w*.36, -h*.3); c.lineTo(-w*.3, -h*1.62); c.lineTo(w*.12, -h*1.62); c.lineTo(w*.3, -h*.6); c.stroke(); c.restore(); }
+  const wk = bg ? 1.35 : 1;
+  [[-w*.33, w*.16*wk], [w*.36, w*.13*wk]].forEach(([wx, r]) => { c.fillStyle = '#111216'; c.beginPath(); c.arc(wx, -r, r, 0, Math.PI*2); c.fill(); c.fillStyle = L.rim || '#9aa0b3'; c.beginPath(); c.arc(wx, -r, r*.55, 0, Math.PI*2); c.fill(); c.fillStyle = '#2b2e37'; c.beginPath(); c.arc(wx, -r, r*.16, 0, Math.PI*2); c.fill(); });
+}
+function sideWheelC(c, wx, r, L){ c.fillStyle = '#111216'; c.beginPath(); c.arc(wx, -r, r, 0, Math.PI*2); c.fill(); c.fillStyle = L.rim || '#9aa0b3'; c.beginPath(); c.arc(wx, -r, r*.5, 0, Math.PI*2); c.fill(); c.fillStyle = '#2b2e37'; c.beginPath(); c.arc(wx, -r, r*.15, 0, Math.PI*2); c.fill(); }
+function formulaSideC(c, w, L){
+  const h = w*.5, col = L.col || '#d23b2f', wc = L.wingc || col;
+  c.fillStyle = '#16171c'; c.fillRect(-w*.56, -h*1.1, w*.03, h*.55); c.fillStyle = wc; c.fillRect(-w*.66, -h*1.2, w*.2, h*.14);
+  c.fillStyle = col; c.beginPath(); c.moveTo(-w*.55, -h*.2); c.lineTo(w*.7, -h*.16); c.lineTo(w*.78, -h*.24); c.lineTo(w*.2, -h*.44); c.lineTo(-w*.02, -h*.5); c.lineTo(-w*.22, -h*.9); c.lineTo(-w*.38, -h*.9); c.lineTo(-w*.5, -h*.5); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-w*.3, -h*.42, w*.6, h*.05);
+  c.fillStyle = L.helmet || '#f4f4f0'; c.beginPath(); c.arc(-w*.04, -h*.62, w*.09, 0, Math.PI*2); c.fill(); c.fillStyle = L.visor || '#1d2433'; c.fillRect(-w*.0, -h*.68, w*.08, h*.1);
+  c.fillStyle = wc; c.fillRect(w*.66, -h*.12, w*.16, h*.07);
+  sideWheelC(c, -w*.4, w*.17, L); sideWheelC(c, w*.5, w*.15, L);
+}
+function monsterSideC(c, w, L){
+  const h = w*.5, col = L.col || '#d23b2f';
+  c.fillStyle = '#3b404c'; c.fillRect(-w*.45, -h*.95, w*.9, h*.12);
+  c.fillStyle = col; c.beginPath(); c.moveTo(-w*.58, -h*1.0); c.lineTo(w*.62, -h*1.0); c.lineTo(w*.64, -h*1.45); c.lineTo(w*.25, -h*1.5); c.lineTo(w*.12, -h*2.05); c.lineTo(-w*.22, -h*2.05); c.lineTo(-w*.26, -h*1.5); c.lineTo(-w*.58, -h*1.45); c.closePath(); c.fill();
+  c.fillStyle = '#1a2233'; c.beginPath(); c.moveTo(w*.06, -h*1.55); c.lineTo(w*.16, -h*1.55); c.lineTo(w*.08, -h*1.95); c.lineTo(-w*.02, -h*1.95); c.closePath(); c.fill(); c.fillRect(-w*.18, -h*1.95, w*.14, h*.4);
+  c.fillStyle = L.helmet || '#f4f4f0'; c.beginPath(); c.arc(-w*.08, -h*1.72, w*.06, 0, Math.PI*2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(-w*.55, -h*1.4, w*1.15, h*.06);
+  [-w*.38, w*.4].forEach(wx => { const r = w*.27; c.fillStyle = '#0d0e11'; c.beginPath(); c.arc(wx, -r, r, 0, Math.PI*2); c.fill(); c.strokeStyle = '#26282f'; c.lineWidth = r*.12; c.setLineDash([r*.2, r*.16]); c.beginPath(); c.arc(wx, -r, r*.92, 0, Math.PI*2); c.stroke(); c.setLineDash([]); c.fillStyle = L.rim || '#c9ccd5'; c.beginPath(); c.arc(wx, -r, r*.45, 0, Math.PI*2); c.fill(); });
 }
 function shade(hex, f){ const [r,g,b] = hex2rgb(hex); const k = v => Math.max(0, Math.min(255, Math.round(f < 0 ? v*(1+f) : v + (255-v)*f))); return `rgb(${k(r)},${k(g)},${k(b)})`; }
 function rr(c, x, y, w, h, r){ r = Math.max(0, Math.min(r, w/2, h/2)); c.beginPath(); c.moveTo(x+r, y); c.arcTo(x+w, y, x+w, y+h, r); c.arcTo(x+w, y+h, x, y+h, r); c.arcTo(x, y+h, x, y, r); c.arcTo(x, y, x+w, y, r); c.closePath(); }
@@ -1949,18 +2115,42 @@ function drawProp(c, type, x, y, k, T, t, v){
 
 /* engine sound (off until he turns it on) */
 const SND = (() => {
-  let ac = null, o1, o2, flt, g, on = false;
-  function init(){ if (ac) return; try{ ac = new (window.AudioContext || window.webkitAudioContext)(); o1 = ac.createOscillator(); o1.type = 'sawtooth'; o2 = ac.createOscillator(); o2.type = 'square'; flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 500; g = ac.createGain(); g.gain.value = 0; o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(ac.destination); o1.start(); o2.start(); }catch(e){ ac = null; } }
-  return {
-    set(v){ on = !!v; if (on){ init(); if (ac) ac.resume(); } else if (g) g.gain.setTargetAtTime(0, ac.currentTime, .05); },
+  let ac = null, o1, o2, flt, g, on = false, nbuf = null, skidG = null, rainG = null;
+  function init(){ if (ac) return; try{ ac = new (window.AudioContext || window.webkitAudioContext)(); o1 = ac.createOscillator(); o1.type = 'sawtooth'; o2 = ac.createOscillator(); o2.type = 'square'; flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 500; g = ac.createGain(); g.gain.value = 0; o1.connect(flt); o2.connect(flt); flt.connect(g); g.connect(ac.destination); o1.start(); o2.start();
+    // white noise, used for splashes, crashes, nitro, thunder, tire squeal and rain
+    nbuf = ac.createBuffer(1, ac.sampleRate*2, ac.sampleRate); const d = nbuf.getChannelData(0); for (let i=0;i<d.length;i++) d[i] = Math.random()*2 - 1;
+    const loopN = (type, freq, q) => { const s = ac.createBufferSource(); s.buffer = nbuf; s.loop = true; const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const gg = ac.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(ac.destination); s.start(); return gg; };
+    skidG = loopN('bandpass', 2600, 6); rainG = loopN('highpass', 2400, .5);
+  }catch(e){ ac = null; } }
+  function noise(dur, vol, type, f0, f1, q = 1, delay = 0){
+    if (!on || !ac || !nbuf) return;
+    try{ const tt = ac.currentTime + delay, s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain();
+      s.buffer = nbuf; s.playbackRate.value = .8 + Math.random()*.4; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, tt); if (f1) f.frequency.exponentialRampToValueAtTime(f1, tt + dur);
+      gg.gain.setValueAtTime(.0001, tt); gg.gain.exponentialRampToValueAtTime(vol, tt + Math.min(.03, dur*.2)); gg.gain.exponentialRampToValueAtTime(.0001, tt + dur);
+      s.connect(f); f.connect(gg); gg.connect(ac.destination); s.start(tt, Math.random()); s.stop(tt + dur + .05); }catch(e){}
+  }
+  const api = {
+    set(v){ on = !!v; if (on){ init(); if (ac) ac.resume(); } else if (g){ const tt = ac.currentTime; g.gain.setTargetAtTime(0, tt, .05); if (skidG){ skidG.gain.setTargetAtTime(0, tt, .05); rainG.gain.setTargetAtTime(0, tt, .05); } } },
     on: () => on,
-    engine(sp, boost, active){ if (!on || !ac) return; const tt = ac.currentTime, f = 48 + Math.min(1.4, sp)*130 + (boost ? 26 : 0); o1.frequency.setTargetAtTime(f, tt, .06); o2.frequency.setTargetAtTime(f*.5, tt, .06); flt.frequency.setTargetAtTime(380 + sp*1500, tt, .08); g.gain.setTargetAtTime(active ? .035 + Math.min(1, sp)*.03 : 0, tt, .08); },
-    blip(freq = 880, dur = .12, type = 'square', vol = .05){ if (!on || !ac) return; try{ const o = ac.createOscillator(), gg = ac.createGain(), tt = ac.currentTime; o.type = type; o.frequency.value = freq; gg.gain.value = vol; gg.gain.exponentialRampToValueAtTime(.0001, tt + dur); o.connect(gg); gg.connect(ac.destination); o.start(); o.stop(tt + dur); }catch(e){} }
+    wake(){ if (on && ac && ac.state !== 'running') ac.resume(); },
+    engine(sp, boost, active){ if (!on || !ac) return; const tt = ac.currentTime, f = 48 + Math.min(1.4, sp)*130 + (boost ? 26 : 0); o1.frequency.setTargetAtTime(f, tt, .06); o2.frequency.setTargetAtTime(f*.5, tt, .06); flt.frequency.setTargetAtTime(380 + sp*1500, tt, .08); g.gain.setTargetAtTime(active ? .035 + Math.min(1, sp)*.03 : 0, tt, .08); if (!active) api.amb(0, 0); },
+    // tire squeal (drifting, sliding on ice) and the sound of rain, set every frame
+    amb(skid, rain){ if (!on || !ac || !skidG) return; const tt = ac.currentTime; skidG.gain.setTargetAtTime(Math.min(1, skid)*.05, tt, .06); rainG.gain.setTargetAtTime(Math.min(1, rain)*.035, tt, .3); },
+    blip(freq = 880, dur = .12, type = 'square', vol = .05){ if (!on || !ac) return; try{ const o = ac.createOscillator(), gg = ac.createGain(), tt = ac.currentTime; o.type = type; o.frequency.value = freq; gg.gain.value = vol; gg.gain.exponentialRampToValueAtTime(.0001, tt + dur); o.connect(gg); gg.connect(ac.destination); o.start(); o.stop(tt + dur); }catch(e){} },
+    splash(){ noise(.45, .22, 'bandpass', 1800, 380, 1.2); noise(.25, .1, 'highpass', 3500, 0, .7, .05); },
+    crash(){ noise(.35, .3, 'lowpass', 1400, 120, .8); api.blip(70, .25, 'square', .06); },
+    nitro(){ noise(1.4, .2, 'bandpass', 260, 1600, 1.5); noise(.6, .12, 'lowpass', 900, 200, .7); },
+    land(){ noise(.22, .25, 'lowpass', 500, 90, .9); },
+    whoosh(){ noise(.35, .1, 'bandpass', 600, 2200, 2); },
+    crunch(){ noise(.3, .18, 'bandpass', 700, 300, 1.5); },
+    thunder(){ noise(2.4, .45, 'lowpass', 220, 60, .6); noise(.5, .25, 'lowpass', 900, 150, .5); }
   };
+  return api;
 })();
+['pointerdown','keydown'].forEach(ev => addEventListener(ev, () => SND.wake(), true));
 const KART = (() => {
   const SEG = 200, RW = 1700, CAMH = 900, DRAW = 160, KW = 380, PZ = CAMH*0.84;
-  const MAXS = SEG*50;
+  let MAXS = SEG*50*.85;
   let DEPTH = 0.84;
   let cv = null, c = null, W = 800, H = 450, raf = 0, last = 0, t = 0;
   let T = TRACKS[0], C = null, segs = [], N = 0, built = '', LEN = 1;
@@ -1981,7 +2171,7 @@ const KART = (() => {
   }
   function build(tr, len){
     const key = tr.id + ':' + len; if (built === key) return; built = key; T = tr;
-    C = {grass:tr.grass.map(hex2rgb), rumble:tr.rumble.map(hex2rgb), road:tr.road.map(hex2rgb), lane:hex2rgb(tr.lane), fog:hex2rgb(tr.sky[1]), wall:(tr.night ? ['#5a6178','#3c4256'] : ['#e8ebf0','#c23b2f']).map(hex2rgb)};
+    C = {grass:tr.grass.map(hex2rgb), rumble:tr.rumble.map(hex2rgb), road:tr.road.map(hex2rgb), lane:hex2rgb(tr.lane), fog:tr.nightFog ? [5,7,14] : hex2rgb(tr.sky[1]), wall:(tr.night ? ['#5a6178','#3c4256'] : ['#e8ebf0','#c23b2f']).map(hex2rgb)};
     segs = []; N = 0;
     const Rn = seededRand(tr.id.split('').reduce((a, ch) => a*31 + ch.charCodeAt(0), 7) + len.length);
     const sections = {short:14, medium:25, long:36}[len] || 25;
@@ -2044,13 +2234,27 @@ const KART = (() => {
       if (Math.abs(s.curve) > 2.2 && s.i % 9 < 4){ const q0 = s.curve > 0 ? .25 : -.25, sk = `rgba(15,15,18,${al*.45})`, t1 = a.w*.018, t2 = b.w*.018;
         [q0 - .07, q0 + .07].forEach(q => poly(a.x + a.w*q - t1, a.y, a.x + a.w*q + t1, a.y, b.x + b.w*(q + s.curve*.004) + t2, b.y, b.x + b.w*(q + s.curve*.004) - t2, b.y, sk)); }
     }
+    // icy road: long shiny streaks so it looks like ice, not asphalt
+    if (T.icy && a.y - b.y > 1 && f < .85 && !s.start){
+      const al = (1 - f)*.32;
+      for (let q=0;q<3;q++){ const u = seeded(s.i*3 + q*17)*1.6 - .8, wq = .05 + seeded(s.i + q*5)*.07;
+        if (seeded(s.i*7 + q) < .55) poly(a.x + a.w*(u - wq), a.y, a.x + a.w*(u + wq), a.y, b.x + b.w*(u + wq*.8), b.y, b.x + b.w*(u - wq*.8), b.y, `rgba(235,250,255,${al.toFixed(3)})`); }
+    }
+    // wet road: the sky shines on it
+    if ((T.wx === 'rain' || T.wx === 'storm') && a.y - b.y > 1 && f < .8 && s.i % 4 === 0){ const al = (1 - f)*.12, u = seeded(s.i)*1.2 - .6; poly(a.x + a.w*(u - .2), a.y, a.x + a.w*(u + .2), a.y, b.x + b.w*(u + .16), b.y, b.x + b.w*(u - .16), b.y, `rgba(200,215,235,${al.toFixed(3)})`); }
     s.items.forEach(it => {
       if (it.type !== 'hz' || ['rock','hay','cone'].includes(it.hz)) return;
       const xa = a.x + a.w*it.x, xb = b.x + b.w*it.x, wa = a.w*it.w, wb = b.w*it.w;
-      const col = {sand:[214,178,104], mud:[84,58,34], puddle:[120,165,210], ice:[214,240,255], leaves:[178,92,38], lava:[38,26,24]}[it.hz] || [120,120,120];
+      const col = {sand:[214,178,104], mud:[84,58,34], puddle:T.night ? [40,58,86] : [78,112,150], ice:[214,240,255], leaves:[178,92,38], lava:[38,26,24]}[it.hz] || [120,120,120];
       const edge = Math.sin(s.i*1.7)*.12;
       poly(xa - wa*(1 + edge), a.y, xa + wa*(1 - edge), a.y, xb + wb*(1 + edge*.6), b.y, xb - wb*(1 - edge*.6), b.y, mixc(col, C.fog, f));
-      if (it.hz === 'puddle' || it.hz === 'ice'){ c.fillStyle = `rgba(255,255,255,${.35*(1 - f)})`; c.fillRect(xa - wa*.5, (a.y + b.y)/2, wa*.7, Math.max(1, (a.y - b.y)*.18)); }
+      if (it.hz === 'puddle'){
+        // the sky reflected in the water, and rings where the rain hits it
+        const sk = hex2rgb(T.sky[1]); poly(xa - wa*.55, a.y, xa + wa*.1, a.y, xb + wb*.1, b.y, xb - wb*.55, b.y, `rgba(${sk},${(.45*(1 - f)).toFixed(3)})`);
+        c.fillStyle = `rgba(255,255,255,${.45*(1 - f)})`; c.fillRect(xa + wa*.2, (a.y + b.y)/2, wa*.45, Math.max(1, (a.y - b.y)*.14));
+        if ((T.wx === 'rain' || T.wx === 'storm') && a.y - b.y > 2 && f < .7){ c.strokeStyle = `rgba(220,235,250,${.5*(1 - f)})`; c.lineWidth = 1; for (let q=0;q<2;q++){ const ph = (t*1.6 + seeded(s.i*3 + q)) % 1, rx = xa + wa*(seeded(s.i + q*11)*1.4 - .7); c.globalAlpha = 1 - ph; c.beginPath(); c.ellipse(rx, (a.y + b.y)/2, wa*.25*ph + 1, (a.y - b.y)*.25*ph + .5, 0, 0, Math.PI*2); c.stroke(); } c.globalAlpha = 1; }
+      }
+      if (it.hz === 'ice'){ c.fillStyle = `rgba(255,255,255,${.35*(1 - f)})`; c.fillRect(xa - wa*.5, (a.y + b.y)/2, wa*.7, Math.max(1, (a.y - b.y)*.18)); }
       if (it.hz === 'mud'){ c.fillStyle = `rgba(160,120,80,${.4*(1 - f)})`; c.fillRect(xa - wa*.3, (a.y + b.y)/2, wa*.25, Math.max(1, (a.y - b.y)*.2)); }
       if (it.hz === 'leaves'){ for (let q=0;q<5;q++){ c.fillStyle = q % 2 ? '#e0a030' : '#8a3a1a'; c.fillRect(xa + wa*(seeded(s.i + q*9)*2 - 1)*.8, a.y + (b.y - a.y)*seeded(q + s.i), Math.max(1, wa*.08), Math.max(1, wa*.04)); } }
       if (it.hz === 'lava'){ const gl = .55 + .35*Math.sin(t*6 + s.i); c.strokeStyle = `rgba(255,${110 + 60*gl|0},30,${(1 - f)*.95})`; c.lineWidth = Math.max(1, a.w/90);
@@ -2198,15 +2402,32 @@ const KART = (() => {
     const hz = c.createLinearGradient(0, H*.4, 0, H*.52); hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(1, fog); c.globalAlpha = .35; c.fillStyle = hz; c.fillRect(0, H*.4, W, H*.12); c.globalAlpha = 1;
   }
   // rain, snow, fog and dust drawn over the whole scene
+  // thunderstorm: lightning now and then, with thunder a moment later
+  let bolt = null, boltWait = 4;
+  function stepStorm(dt){
+    if (bolt){ bolt.life -= dt; if (bolt.life <= 0) bolt = null; }
+    boltWait -= dt;
+    if (boltWait <= 0){ boltWait = 5 + Math.random()*7; bolt = {life:.45, x:.15 + Math.random()*.7, seed:Math.floor(Math.random()*999)}; setTimeout(() => SND.thunder(), 250 + Math.random()*500); }
+  }
   function weather(){
     const wx = T.wx; if (!wx || wx === 'clear') return;
     const sp = P ? P.speed/MAXS : 0, still = reduceMotion();
-    if (wx === 'rain'){
-      c.fillStyle = 'rgba(40,50,70,.18)'; c.fillRect(0, 0, W, H);
-      c.strokeStyle = 'rgba(200,215,235,.45)'; c.lineWidth = Math.max(1, W/700); c.beginPath();
-      for (let k=0;k<140;k++){ const x0 = (seeded(k)*W*1.2 + (still ? 0 : t*W*.3)) % (W*1.2) - W*.1, y0 = (seeded(k+300)*H + (still ? 0 : t*H*2.2*(.8 + seeded(k+600)*.4))) % H, ln = H*(.03 + sp*.04);
-        c.moveTo(x0, y0); c.lineTo(x0 - ln*.25, y0 + ln); }
+    if (wx === 'rain' || wx === 'storm'){
+      const st = wx === 'storm';
+      c.fillStyle = st ? 'rgba(20,26,40,.26)' : 'rgba(40,50,70,.18)'; c.fillRect(0, 0, W, H);
+      c.strokeStyle = st ? 'rgba(210,222,240,.5)' : 'rgba(200,215,235,.45)'; c.lineWidth = Math.max(1, W/700); c.beginPath();
+      const slant = st ? .25 + (R && R.wind ? R.wind*.35 : 0) : .25;
+      for (let k=0;k<(st ? 230 : 140);k++){ const x0 = (seeded(k)*W*1.2 + (still ? 0 : t*W*.3)) % (W*1.2) - W*.1, y0 = (seeded(k+300)*H + (still ? 0 : t*H*2.2*(.8 + seeded(k+600)*.4))) % H, ln = H*(.03 + sp*.04);
+        c.moveTo(x0, y0); c.lineTo(x0 - ln*slant, y0 + ln); }
       c.stroke();
+      if (st && bolt){
+        const a = Math.max(0, bolt.life/.45);
+        c.fillStyle = `rgba(235,240,255,${(a*a*.55).toFixed(3)})`; c.fillRect(0, 0, W, H);
+        c.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`; c.lineWidth = Math.max(2, W/300); c.lineJoin = 'round'; c.beginPath();
+        let bx = W*bolt.x, by = 0; c.moveTo(bx, by);
+        for (let q=1;q<=9;q++){ bx += (seeded(bolt.seed + q) - .5)*W*.07; by = H*.46*q/9; c.lineTo(bx, by); }
+        c.stroke(); c.lineWidth = Math.max(1, W/900); c.strokeStyle = `rgba(170,200,255,${a.toFixed(3)})`; c.stroke();
+      }
     } else if (wx === 'snow'){
       c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(0, 0, W, H);
       for (let k=0;k<110;k++){ const r = (1 + seeded(k+40)*2.6)*W/900, x0 = (seeded(k)*W + (still ? 0 : Math.sin(t + k)*W*.02 + t*W*.03)) % W, y0 = (seeded(k+200)*H + (still ? 0 : t*H*(.12 + seeded(k+70)*.12 + sp*.25))) % H;
@@ -2221,14 +2442,29 @@ const KART = (() => {
     }
   }
   function spark(x, y, n, col, kind){
-    for (let k=0;k<n;k++){ const a = Math.random()*Math.PI*2, v = (kind === 'smoke' ? 30 : 160) + Math.random()*120;
+    for (let k=0;k<n;k++){
+      if (kind === 'drop'){ const a = -Math.PI/2 + (Math.random() - .5)*2.4, v = 220 + Math.random()*260; parts.push({x, y, vx:Math.cos(a)*v*1.3, vy:Math.sin(a)*v, life:1, col, kind, size:2.5 + Math.random()*3.5}); continue; }
+      if (kind === 'mist'){ parts.push({x, y, vx:(x - W/2)*.6 + (Math.random() - .5)*60, vy:-60 - Math.random()*60, life:1, col, kind, size:2 + Math.random()*3}); continue; }
+      const a = Math.random()*Math.PI*2, v = (kind === 'smoke' ? 30 : 160) + Math.random()*120;
       parts.push({x, y, vx:Math.cos(a)*v, vy:Math.sin(a)*v - (kind === 'smoke' ? 40 : 60), life:1, col, kind, size:kind === 'smoke' ? 3 + Math.random()*5 : 2 + Math.random()*2}); }
-    if (parts.length > 260) parts.splice(0, parts.length - 260);
+    if (parts.length > 320) parts.splice(0, parts.length - 320);
+  }
+  // a puddle splash: two walls of water thrown up beside the kart, plus a ring on the road
+  function splash(k){
+    const kw = KW*(.84/PZ)*W/2*.95, x0 = W/2, y0 = H - H*.04;
+    [-1, 1].forEach(sd => { for (let q=0;q<Math.round(22*k);q++){ const v = 260 + Math.random()*380*k, a = -Math.PI/2 + sd*(.25 + Math.random()*.75);
+      parts.push({x:x0 + sd*kw*(.35 + Math.random()*.25), y:y0 - Math.random()*kw*.1, vx:Math.cos(a)*v, vy:Math.sin(a)*v*1.15, life:1, col:Math.random() < .55 ? '#ffffff' : '#bfe0ff', kind:'drop', size:3.5 + Math.random()*5.5}); }
+      for (let q=0;q<8;q++) parts.push({x:x0 + sd*kw*(.4 + Math.random()*.3), y:y0 - kw*.1, vx:sd*(120 + Math.random()*200), vy:-160 - Math.random()*220, life:1, col:'#f2f8ff', kind:'mist', size:10 + Math.random()*12}); });
+    parts.push({x:x0, y:y0, vx:0, vy:0, life:1, col:'#d8ecff', kind:'ring', size:kw*.4});
   }
   function stepParts(dt){
     const s = W/800;
-    parts = parts.filter(p => { p.life -= dt*(p.kind === 'smoke' ? .9 : 1.8); p.x += p.vx*dt*s; p.y += p.vy*dt*s; if (p.kind !== 'smoke') p.vy += 500*dt; else { p.size += dt*30; } return p.life > 0; });
-    parts.forEach(p => { c.globalAlpha = Math.max(0, p.life)*(p.kind === 'smoke' ? .35 : 1); c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.size*s, 0, Math.PI*2); c.fill(); });
+    parts = parts.filter(p => { p.life -= dt*(p.kind === 'smoke' ? .9 : p.kind === 'drop' ? 1.15 : p.kind === 'ring' ? 2.2 : p.kind === 'mist' ? 2.6 : 1.8); p.x += p.vx*dt*s; p.y += p.vy*dt*s; if (p.kind === 'ring') p.size += dt*W*.25; else if (p.kind === 'mist') p.size += dt*14; else if (p.kind !== 'smoke') p.vy += (p.kind === 'drop' ? 900 : 500)*dt; else { p.size += dt*30; } return p.life > 0; });
+    parts.forEach(p => {
+      if (p.kind === 'ring'){ c.globalAlpha = Math.max(0, p.life)*.7; c.strokeStyle = p.col; c.lineWidth = Math.max(1.5, W/350); c.beginPath(); c.ellipse(p.x, p.y, p.size, p.size*.18, 0, 0, Math.PI*2); c.stroke(); return; }
+      c.globalAlpha = Math.max(0, p.life)*(p.kind === 'smoke' ? .35 : p.kind === 'drop' ? .85 : p.kind === 'mist' ? .28 : 1); c.fillStyle = p.col; c.beginPath();
+      if (p.kind === 'drop') c.ellipse(p.x, p.y, p.size*s*.8, p.size*s*1.25, Math.atan2(p.vy, p.vx) + Math.PI/2, 0, Math.PI*2); else c.arc(p.x, p.y, p.size*s, 0, Math.PI*2);
+      c.fill(); });
     c.globalAlpha = 1;
   }
 
@@ -2242,6 +2478,7 @@ const KART = (() => {
     if (!paused && !held){ t += dt; if (mode === 'race') stepRace(dt); else if (mode === 'coins') stepCoins(dt); }
     if (!P) return;
     SND.engine(P.speed/MAXS, P.boost > 0, mode !== 'idle' && !paused && !held);
+    if (mode !== 'idle' && !paused && !held) SND.amb((P.drift ? .8 : 0) + (P.slideT > 0 ? .7 : 0) + (T.icy && !P.air && Math.abs(P.lean) > .5 && P.speed > MAXS*.4 ? .45 : 0), T.wx === 'storm' ? 1 : T.wx === 'rain' ? .7 : 0);
     if (P.loopT > 0){ c.save(); loopScene(Math.min(1, P.loopT/LOOP_SECS)); c.restore(); if (mode === 'coins') hudCoins(); else hudRace(); return; }
     const pz = wrap(P.dist), camZ = wrap(pz - PZ);
     const base = segAt(camZ), pct = (camZ % SEG)/SEG, ps = segAt(pz), ppct = (pz % SEG)/SEG;
@@ -2255,6 +2492,7 @@ const KART = (() => {
     background();
     let maxy = H, x = 0, dx = -(base.curve*pct);
     const camY = py + CAMH, fogK = T.fogK || (T.night ? .7 : .9), fogP = T.fogP || 1.5;
+    if (T.storm && !paused && !held && !reduceMotion()) stepStorm(dt);
     for (let n=0;n<DRAW;n++){
       const s = segs[(base.i + n) % N], loop = s.i < base.i ? LEN : 0;
       s.clip = maxy; s.f = Math.min(1, Math.pow(n/DRAW, fogP)*fogK);
@@ -2265,7 +2503,7 @@ const KART = (() => {
       s.vis = true; maxy = s.p2.s.y;
     }
     for (let n=DRAW-1;n>=0;n--){ const s = segs[(base.i + n) % N]; if (s.vis) drawSeg(s, s.f); }
-    if (T.night){ const hg = c.createLinearGradient(0, H, 0, H*.6); hg.addColorStop(0, 'rgba(255,240,200,.22)'); hg.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = hg; c.beginPath(); c.moveTo(W*.42, H); c.lineTo(W*.22, H*.62); c.lineTo(W*.78, H*.62); c.lineTo(W*.58, H); c.fill(); }
+    if (T.night){ const hg = c.createLinearGradient(0, H, 0, H*.6); hg.addColorStop(0, `rgba(255,240,200,${T.nightFog ? .3 : .22})`); hg.addColorStop(1, 'rgba(255,240,200,0)'); c.fillStyle = hg; c.beginPath(); c.moveTo(W*.42, H); c.lineTo(W*.22, H*.62); c.lineTo(W*.78, H*.62); c.lineTo(W*.58, H); c.fill(); }
     const karts = kartsOnTrack(camZ);
     for (let n=DRAW-1;n>0;n--){
       const s = segs[(base.i + n) % N]; if (s.p1.c.z <= DEPTH) continue;
@@ -2304,7 +2542,11 @@ const KART = (() => {
     c.restore();
     if (!paused && !held && !reduceMotion()){
       if (off && P.speed > MAXS*.1 && !P.air) spark(kx + (Math.random() - .5)*kw, ky - kw*.05, 1, lk.smoke || T.smokeC || '#c9b48a', 'smoke');
-      if (P.boost > 0) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.09, ky - kw*.17 - (P.air ? P.h*(P.airT/1.1)*.95*kw*1.1 : 0), 1, P.nitroOn ? (lk.trail || '#6cf0ff') : (lk.flame || '#ffb03a'), 'spark');
+      if (P.boost > 0) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.09, ky - kw*.17 - (P.air ? P.h*(P.airT/1.1)*.95*kw*1.6 : 0), 1, P.nitroOn ? (lk.trail || '#6cf0ff') : (lk.flame || '#ffb03a'), 'spark');
+      // wet road: spray off the back tires
+      if ((T.wx === 'rain' || T.wx === 'storm') && !P.air && P.speed > MAXS*.3 && Math.random() < .7) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*(.4 + Math.random()*.15), ky - kw*.02, 1, '#e6eef8', 'mist');
+      // sliding on ice: a spray of ice
+      if (T.icy && !P.air && P.speed > MAXS*.4 && (Math.abs(P.lean) > .6 || P.slideT > 0) && Math.random() < .6) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.42, ky - kw*.03, 1, '#f2fbff', 'spark');
       if (P.drift && Math.random() < .8){ spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.42, ky - kw*.04, 1, lk.smoke || '#e6e8ee', 'smoke'); if (P.driftT > .7) spark(kx + (Math.random() > .5 ? 1 : -1)*kw*.4, ky - kw*.05, 2, P.driftT > 1.6 ? '#ff9a2a' : '#5fd4ff', 'spark'); }
     }
     stepParts(paused ? 0 : dt);
@@ -2316,10 +2558,10 @@ const KART = (() => {
     const out = [];
     const add = (dist, o) => { const z = wrap(dist); let rz = z - camZ; if (rz < 0) rz += LEN; if (rz > DRAW*SEG || rz < 40) return; out.push({...o, rz:z, seg:segAt(z).i}); };
     if (mode === 'race' && R){
-      R.rivals.forEach(r => { if (!r.out) add(r.dist, {x:r.x, col:r.col, num:r.num, name:r.name, boost:r.boost > 0, brake:r.brake, tread:(r.dist/400) % 1, steer:r.steer, lift:(r.h || 0)*.8, yaw:r.yaw || 0, pitch:r.pitch || 0, wing:!!r.k}); });
+      R.rivals.forEach(r => { if (!r.out) add(r.dist, {x:r.x, col:r.col, num:r.num, name:r.name, veh:r.veh, t, boost:r.boost > 0, brake:r.brake, tread:(r.dist/400) % 1, steer:r.steer, lift:(r.h || 0)*.8, yaw:r.yaw || 0, pitch:r.pitch || 0, wing:!!r.k}); });
       if (R.ghost) add(R.ghost.dist, {x:0, col:'#ffffff', num:'', ghost:true, name:'Target'});
     }
-    if (mode === 'coins' && D) D.traffic.forEach(o => add(o.dist, {x:o.x, col:o.col, num:o.num}));
+    if (mode === 'coins' && D) D.traffic.forEach(o => add(o.dist, {x:o.x, col:o.col, num:o.num, veh:o.veh, t}));
     return out;
   }
   function loop(ts){
@@ -2333,7 +2575,9 @@ const KART = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
 
   /* ----- driving: shared by races and the coin run ----- */
-  function topSpeed(){ return MAXS*(T.top || 1)*(1 + (look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0)); }
+  function topSpeed(){ return MAXS*(T.top || 1)*vehK('top')*(1 + (look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0)); }
+  // how his vehicle changes the driving (1 = same as the go-kart)
+  function vehK(k){ const v = VEH[look.veh] || VEH.kart; if (k === 'grip') return ((T.grip || 1) < 1 || (P && P.slideT > 0)) ? (v.grip || 1) : 1; return v[k] ?? 1; }
   const gripNow = () => (T.grip || 1)*(P.slideT > 0 ? .4 : 1);
   const safe = () => P.pow && (P.pow.k === 'star' || P.pow.k === 'shield');
   const TRICKS = {heli:{n:'HELICOPTER', d:.6, pts:30}, flip:{n:'FRONT FLIP', d:.68, pts:35}, back:{n:'BACKFLIP', d:.68, pts:35}};
@@ -2343,16 +2587,16 @@ const KART = (() => {
     if (P.stunt >= 100){ P.stunt -= 100; if (P.nitro < 3){ P.nitro++; msg = {t:'STUNT METER FULL: +1 NITRO', life:1.6, col:'#6cf0ff'}; return; } }
     msg = {t:`${txt}  +${pts}`, life:1.3, col:'#ffd23f'};
   }
-  function launch(top){ P.air = true; P.airE = 0; P.airT = (.72 + .55*Math.min(1.3, P.speed/top))*(T.grav ? 1.75 : 1); P.airTricks = []; P.trick = null; P.wheelie = 0; P.drift = 0; P.yaw = 0; shake = .3; SND.blip(330, .2, 'triangle', .05); }
+  function launch(top){ P.air = true; P.airE = 0; P.airT = (.72 + .55*Math.min(1.3, P.speed/top))*(T.grav ? 1.75 : 1)*vehK('jump'); P.airTricks = []; P.trick = null; P.wheelie = 0; P.drift = 0; P.yaw = 0; shake = .3; SND.blip(330, .2, 'triangle', .05); SND.whoosh(); }
   function land(){
-    P.air = false; P.h = 0; shake = .55; spark(W/2, H*.94, 8, look.smoke || T.smokeC || '#c9b48a', 'smoke'); SND.blip(110, .18, 'sine', .12);
+    P.air = false; P.h = 0; shake = .55; spark(W/2, H*.94, 8, look.smoke || T.smokeC || '#c9b48a', 'smoke'); SND.blip(110, .18, 'sine', .12); SND.land();
     if (P.trick){ P.trick = null; P.yaw = 0; P.pitch = 0; P.speed *= .5; P.airTricks = []; msg = {t:'WIPEOUT! Finish the trick before you land', life:1.6, col:'#ff6a5a'}; return; }
     const n = P.airTricks.length;
     if (n){ const pts = P.airTricks.reduce((a, k) => a + TRICKS[k].pts, 0)*(1 + .5*(n - 1)); addStunt(n > 1 ? `${n}-TRICK COMBO!` : TRICKS[P.airTricks[0]].n + '!', pts); P.boost = Math.max(P.boost, .7 + .25*n); P.nitroOn = false; }
     else if (P.airT > 1.05) addStunt('BIG AIR', 10);
     P.airTricks = [];
   }
-  function startTrick(type, dir){ if (P.trick) return; P.trick = {type, dir, e:0}; }
+  function startTrick(type, dir){ if (P.trick) return; P.trick = {type, dir, e:0}; SND.whoosh(); }
   function stepTrick(dt){
     const tr = P.trick; if (!tr) return; tr.e += dt;
     const f = Math.min(1, tr.e/TRICKS[tr.type].d), a = f*Math.PI*2*tr.dir;
@@ -2409,17 +2653,18 @@ const KART = (() => {
     // (always weaker than the steering, so every turn can be held), and the kart eases back toward
     // the middle of the road when he lets go of the arrows
     const dx = dt*2.2*Math.min(1, sp + .25)*Math.sqrt(grip);
-    const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .24 : .32)*Math.min(1.25, T.slip || 1)/Math.sqrt(grip);
+    const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .24 : .32)*Math.min(1.5, T.slip || 1)/Math.sqrt(grip);
     const pull = Math.sign(pullRaw)*Math.min(Math.abs(pullRaw)/Math.min(1, T.grip || 1), dx*(assist ? .55 : .7)*((T.grip || 1) < 1 ? 1.3 : 1));   // even the sharpest bend can be held
     const xBefore = P.x;
     if (drifting){ P.x += (steer*.5 + P.drift*.32)*dx; P.x -= pull*.5; }
     else {
       P.x += steer*dx; P.x -= pull;
-      if (!steer) P.x -= P.x*dt*.45;
+      if (!steer) P.x -= P.x*dt*.45*Math.pow(Math.min(1, (T.grip || 1)*vehK('grip')), 3);
     }
-    { const g = gripNow(), lat = (P.x - xBefore)/Math.max(dt, 1e-4);
-      if (g < .98){ P.vx += (lat - P.vx)*Math.min(1, dt*16*g*g); P.x = xBefore + P.vx*dt; } else P.vx = lat; }
-    if (T.wind && R && !R.done){ P.x += R.wind*dt*.32; }
+    // slippery roads: the kart keeps sliding the way it was going (ice is the slipperiest)
+    { const g = gripNow()*vehK('grip'), lat = (P.x - xBefore)/Math.max(dt, 1e-4);
+      if (g < .98){ const k = P.slideT > 0 ? 16*g*g : Math.max(2.2, 11*g*g*g); P.vx += (lat - P.vx)*Math.min(1, dt*k); P.x = xBefore + P.vx*dt; } else P.vx = lat; }
+    if (T.wind && R && !R.done){ P.x += R.wind*dt*.32*T.wind/vehK('mass'); }
     if (P.spinT > 0){ P.spinT -= dt; P.yaw = (1 - P.spinT/.8)*Math.PI*2; if (P.spinT <= 0) P.yaw = 0; }
     P.slideT = Math.max(0, P.slideT - dt); P.slowT = Math.max(0, P.slowT - dt); P.hzCD = Math.max(0, P.hzCD - dt);
     if (P.pow){ P.pow.t -= dt; if (P.pow.t <= 0) P.pow = null; }
@@ -2427,18 +2672,18 @@ const KART = (() => {
     if (P.spinT <= 0) P.yaw += ((drifting ? P.drift*.38 : 0) - P.yaw)*Math.min(1, dt*8);
     P.roll += (Math.max(-.06, Math.min(.06, -ps.curve*Math.min(1, sp)*.011)) - P.roll)*Math.min(1, dt*2.5);
     if (mode === 'coins') keys.nitro = false;
-    if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; SND.blip(180, .45, 'sawtooth', .05); }
+    if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; SND.blip(180, .45, 'sawtooth', .05); SND.nitro(); }
     P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
     const off = Math.abs(P.x) > 1;
-    let want = gas ? top : 0; if (off) want = Math.min(want, top*(assist ? .6 : .48)); if (P.boost > 0) want = top*1.38;
+    let want = gas ? top : 0; if (off) want = Math.min(want, top*Math.min(.9, (assist ? .6 : .48)*vehK('off'))); if (P.boost > 0) want = top*1.38;
     if (P.slowT > 0 && !safe()) want = Math.min(want, top*P.slowK);
     if (P.pow && P.pow.k === 'star') want = Math.max(want, top*1.3);
-    const rate = want > P.speed ? (P.boost > 0 || (P.pow && P.pow.k === 'star') ? top*1.2 : top/2.1) : brake ? top*1.1*Math.max(.55, gripNow()) : drifting ? top/9 : P.slowT > 0 ? top*1.4 : top/3.2;
+    const rate = want > P.speed ? (P.boost > 0 || (P.pow && P.pow.k === 'star') ? top*1.2 : top/2.1*(T.icy ? .72 : 1)) : brake ? top*1.1*Math.max(.55, gripNow()) : drifting ? top/9 : P.slowT > 0 ? top*1.4 : top/3.2;
     P.speed = want > P.speed ? Math.min(want, P.speed + rate*dt) : Math.max(want, P.speed - rate*dt);
     P.rumble = Math.abs(P.x) > .96 && Math.abs(P.x) < 1.18 && P.speed > top*.2;
     // barriers
     const lim = 1.3;
-    if (Math.abs(P.x) > lim){ P.x = Math.sign(P.x)*lim; P.drift = 0; if (P.speed > top*.3){ P.speed *= .9; shake = .5; spark(P.x > 0 ? W*.62 : W*.38, H*.85, 6, '#ffd36a', 'spark'); SND.blip(90, .15, 'square', .06); } }
+    if (Math.abs(P.x) > lim){ P.x = Math.sign(P.x)*lim; P.drift = 0; P.vx = 0; if (P.speed > top*.3){ P.speed *= .9; shake = .5; spark(P.x > 0 ? W*.62 : W*.38, H*.85, 6, '#ffd36a', 'spark'); SND.blip(90, .15, 'square', .06); SND.crunch(); } }
     if (assist && !keys.left && !keys.right && off) P.x -= Math.sign(P.x)*dt*.5;
     P.dist += P.speed*dt;
     // ramps and the loop he drives over
@@ -2547,12 +2792,18 @@ const KART = (() => {
           msg = {t:POW[k2].n + '!', life:1.4, col:POW[k2].col}; return; }
         if (it.type === 'hz' && dxl < it.w + .08){
           if (safe()){ if (['rock','hay','cone'].includes(it.hz) && !it.got){ it.got = true; spark(W/2, H*.7, 10, '#ffd36a', 'spark'); } return; }
-          if (['rock','hay','cone'].includes(it.hz)){ if (it.got || P.hzCD > 0) return; it.got = it.hz !== 'rock'; P.hzCD = 1; P.speed *= it.hz === 'cone' ? .6 : .38; shake = .8; P.spinT = it.hz === 'cone' ? 0 : .8; P.drift = 0; P.wheelie = 0;
-            msg = {t:it.hz === 'cone' ? 'HIT A CONE!' : 'SPIN OUT!', life:1.2, col:'#ff6a5a'}; spark(W/2, H*.75, 12, it.hz === 'hay' ? '#e8c75a' : '#ffd36a', 'spark'); SND.blip(80, .25, 'square', .07); return; }
-          if (it.hz === 'sand' || it.hz === 'mud' || it.hz === 'lava'){ P.slowT = .25; P.slowK = it.hz === 'mud' ? .45 : it.hz === 'lava' ? .5 : .6; if (Math.random() < .5) spark(W/2 + (Math.random() - .5)*W*.1, H*.9, 1, it.hz === 'mud' ? '#5a3d22' : it.hz === 'lava' ? '#ff7a2a' : '#d9b46a', 'smoke');
-            if (P.hzCD <= 0){ P.hzCD = 1.2; msg = {t:{sand:'SAND TRAP!', mud:'STUCK IN THE MUD!', lava:'LAVA! TOO HOT!'}[it.hz], life:.9, col:'#ffb627'}; } return; }
-          // puddles, ice and leaves: a slide
-          if (P.hzCD <= 0){ P.hzCD = .9; P.slideT = .9; P.vx += (Math.random() < .5 ? -1 : 1)*(P.speed/MAXS)*.9; msg = {t:'SLIDING!', life:.8, col:'#6cd4ff'}; }
+          if (['rock','hay','cone'].includes(it.hz)){ if (it.got || P.hzCD > 0) return;
+            // the monster truck drives right over cones and hay bales
+            if (vehK('crush') === true){ it.got = true; P.hzCD = .4; P.speed *= it.hz === 'rock' ? .8 : .95; shake = .5; spark(W/2, H*.78, 16, it.hz === 'hay' ? '#e8c75a' : it.hz === 'cone' ? '#ff8a2a' : '#9aa0b3', 'spark'); SND.crunch(); msg = {t:'CRUSHED IT!', life:1, col:'#ffd23f'}; return; }
+            it.got = it.hz !== 'rock'; P.hzCD = 1; P.speed *= it.hz === 'cone' ? .6 : .38; shake = .8; P.spinT = it.hz === 'cone' ? 0 : .8; P.drift = 0; P.wheelie = 0;
+            msg = {t:it.hz === 'cone' ? 'HIT A CONE!' : 'SPIN OUT!', life:1.2, col:'#ff6a5a'}; spark(W/2, H*.75, 12, it.hz === 'hay' ? '#e8c75a' : '#ffd36a', 'spark'); SND.blip(80, .25, 'square', .07); SND.crash(); return; }
+          if (it.hz === 'sand' || it.hz === 'mud' || it.hz === 'lava'){ P.slowT = .25; const k0 = it.hz === 'mud' ? .45 : it.hz === 'lava' ? .5 : .6; P.slowK = Math.max(.2, Math.min(.95, 1 - (1 - k0)*vehK('mud'))); if (Math.random() < .5) spark(W/2 + (Math.random() - .5)*W*.1, H*.9, 1, it.hz === 'mud' ? '#5a3d22' : it.hz === 'lava' ? '#ff7a2a' : '#d9b46a', 'smoke');
+            if (P.hzCD <= 0){ P.hzCD = 1.2; if (it.hz === 'mud') SND.splash(); else SND.crunch(); spark(W/2, H*.9, 8, it.hz === 'mud' ? '#5a3d22' : it.hz === 'lava' ? '#ff7a2a' : '#e3c27c', 'drop'); msg = {t:{sand:'SAND TRAP!', mud:'STUCK IN THE MUD!', lava:'LAVA! TOO HOT!'}[it.hz], life:.9, col:'#ffb627'}; } return; }
+          // puddles, ice and leaves: a slide (and a big splash in the puddles)
+          if (P.hzCD <= 0){ P.hzCD = .9; P.slideT = .9/Math.max(.6, vehK('mass')*.8); P.vx += (Math.random() < .5 ? -1 : 1)*(P.speed/MAXS)*.9/vehK('mass');
+            if (it.hz === 'puddle'){ msg = {t:'SPLASH!', life:.8, col:'#6cd4ff'}; SND.splash(); splash(Math.min(1.4, .6 + P.speed/MAXS)); }
+            else if (it.hz === 'ice'){ msg = {t:'ON THE ICE!', life:.8, col:'#bff3ff'}; SND.crunch(); spark(W/2, H*.9, 12, '#e8fbff', 'spark'); }
+            else { msg = {t:'SLIDING!', life:.8, col:'#6cd4ff'}; spark(W/2, H*.9, 10, '#c8642a', 'drop'); } }
         }
       });
     }
@@ -2598,6 +2849,8 @@ const KART = (() => {
     if (P.pow && P.pow.d){ const pc = {star:'#ffd23f', shield:'#6cf0ff', magnet:'#ff6ad5'}[P.pow.k]; box(W/2 - 110*s, 64*s, 220*s, 34*s); small({star:'★ STAR POWER', shield:'⛨ SHIELD', magnet:'🧲 COIN MAGNET'}[P.pow.k], W/2 - 98*s, 81*s, pc, 'left', 14); c.fillStyle = '#2b3245'; rr(c, W/2 + 24*s, 76*s, 74*s, 10*s, 5*s); c.fill(); c.fillStyle = pc; rr(c, W/2 + 24*s, 76*s, Math.max(4*s, 74*s*P.pow.t/P.pow.d), 10*s, 5*s); c.fill(); }
     // wind
     if (T.wind && Math.abs(R.wind) > .15 && !R.done){ const wy = P.pow ? 112*s : 80*s; box(W/2 - 70*s, wy - 16*s, 140*s, 32*s); small(R.wind > 0 ? 'WIND  ▶▶' : '◀◀  WIND', W/2, wy, '#bfe6ff', 'center', 15); }
+    // what makes this track different today
+    if (T.conds && T.conds.length && !R.done){ let cy0 = 130*s; T.conds.forEach(([txt, col]) => { c.font = `700 ${13*s}px Barlow,sans-serif`; const tw = c.measureText(txt).width + 18*s; box(14*s, cy0, tw, 24*s); small(txt, 23*s, cy0 + 12*s, col, 'left', 13); cy0 += 28*s; }); }
     // lap and race tracker
     const lapNow = Math.min(R.laps, R.lapsDone + 1);
     box(W/2 - 170*s, 14*s, 340*s, 44*s);
@@ -2700,7 +2953,7 @@ const KART = (() => {
     [.3, .72].forEach(f => { let i = Math.floor(N*f); while (busy(i) && i < N - 20) i += 3; lanes.forEach(l => put(i, {type:'box', x:l, ph:Rn()*6})); });
     // hazards
     const kinds = [T.hz, T.hz2].filter(Boolean); if (!kinds.length) return;
-    const n = Math.round(N/38);
+    const n = Math.round(N/38*(T.hzMul || 1));
     for (let k=0, i=60; k<n && i<N-25; k++, i += Math.floor(N/n*.75) + Math.floor(Rn()*N/n*.5)){
       if (busy(i) || segs[i].items.length) { i += 6; continue; }
       const hz = kinds[Math.floor(Rn()*kinds.length)], solid = ['rock','hay','cone'].includes(hz), lane = lanes[Math.floor(Rn()*3)];
@@ -2738,6 +2991,8 @@ const KART = (() => {
     hold(on){ held = !!on; keys = {}; if (!held){ last = 0; kick(); } },
     setLook(l){ look = l || {}; },
     setAssist(a){ assist = a !== false; },
+    // race speed he picks: relaxed, normal or fast (fast is how every race used to run)
+    setSpeed(k){ MAXS = SEG*50*({relaxed:.72, normal:.85, fast:1}[k] || .85); },
     isFor: sh => curSh === sh && mode === 'race',
     /* opts: track, len, laps, type, diff, rivals, grid (1-6), nitro, resume:{lapsDone, place}, start (text), onLap, onFinish */
     race(sh, opts){
@@ -2746,7 +3001,8 @@ const KART = (() => {
       P = newPlayer(); P.nitro = Math.min(3, opts.nitro || 0);
       R = {type:opts.type || 'race', diff:opts.diff || 'pro', laps:opts.laps, lapsDone:0, lapTimes:[], lapStart:0, clock:0, count:2.9, go:0, done:false, out:false, cb:{onLap:opts.onLap, onFinish:opts.onFinish}, start:opts.start, rivals:[], lapLock:false};
       const skills = [.95,.965,.98,.99,1];
-      R.ref = MAXS*(T.top || 1)*(1 + ((look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0))*.5)*(T.grip ? .97 + .03*T.grip : 1);
+      R.ref = MAXS*(T.top || 1)*(1 + (vehK('top') - 1)*.6)*(1 + ((look.engine ? .07 : 0) + (look.turbo ? .1 : 0) + (look.exhaust ? .02 : 0))*.5)*(T.grip ? .97 + .03*T.grip : 1);
+      bolt = null; boltWait = 3 + Math.random()*3;
       R.pitLo = opts.pitLo || 2; R.pitHi = opts.pitHi || 3; R.pads = !!opts.pads; R.fest = !!opts.fest; R.padsOn = true; R.stunts = {n:0, pts:0, best:0, drifts:0};
       { const Rn = seededRand(7 + N), pm = T.pads || 1, g0 = Math.round((R.pads ? 26 : 58)/pm), g1 = Math.round((R.pads ? 12 : 30)/pm); for (let i=40;i<N-10;i+=g0 + Math.floor(Rn()*g1)){ if (FEAT.some(f => i > f - 34 && i < f + 10)) continue; segs[i].items.push({type:'pad', x:[-.55, 0, .55][Math.floor(Rn()*3)]}); } }
       placeRaceItems();
@@ -2782,19 +3038,19 @@ const KART = (() => {
     snapshot(){ if (!R) return null; return {lapsDone:R.lapsDone, clock:R.clock, lapTimes:R.lapTimes, place:place(), out:R.rivals.map((r, i) => r.out ? i : -1).filter(i => i >= 0), ghostGap:R.ghost ? R.ghost.dist - P.dist : 0, nitro:P.nitro, stunts:R.stunts, coins:R.coins || 0}; },
     nitro: () => P ? P.nitro : 0,
     _step(dt){ if (mode === 'race' && !paused && R) stepRace(dt); },
-    _peek: () => ({P, R, LEN, keys, segs, ps:P ? segAt(wrap(P.dist)).curve : 0}),
+    _peek: () => ({P, R, LEN, keys, segs, msg, parts:parts.length, ps:P ? segAt(wrap(P.dist)).curve : 0}),
     status: () => P ? {x:P.x, dist:P.dist, speed:P.speed, len:LEN, lapsDone:R ? R.lapsDone : 0, clock:R ? R.clock : 0, place:R ? place() : 0, paused, mode, curve:segAt(wrap(P.dist + SEG*6)).curve} : null,
     coinRun(trackId, secs, opts){
       mode = 'coins'; R = null; curSh = null; paused = false; keys = {}; parts = []; msg = null;
       build(TR(trackId), 'medium'); placeItems(); P = newPlayer(); P.nitro = 0;
       D = {count:3, left:secs, coins:0, traffic:[], onEnd:opts.onEnd};
-      for (let k=0;k<6;k++) D.traffic.push({dist:(k+1)*SEG*70, x:[-.5,.5,0][k%3], speed:MAXS*(.45 + k%3*.06), col:RIVAL_COLS[k % RIVAL_COLS.length], num:rnd(2,99)});
+      for (let k=0;k<6;k++) D.traffic.push({dist:(k+1)*SEG*70, x:[-.5,.5,0][k%3], speed:MAXS*(.45 + k%3*.06), col:RIVAL_COLS[k % RIVAL_COLS.length], num:rnd(2,99), veh:VEH_IDS[k % VEH_IDS.length]});
       kick();
     },
     coins: () => D ? D.coins : 0,
     key(name, down){ if (name === 'nitro'){ if (down) keys.nitro = true; } else { if (down && !keys[name]){ keys._e = keys._e || {}; keys._e[name] = true; } keys[name] = down; } },
     stop(){ if (D) D.onEnd = null; D = null; mode = 'idle'; curSh = null; keys = {}; SND.engine(0, false, false); },
-    MAXS
+    get MAXS(){ return MAXS; }
   };
 })();
 
@@ -2842,9 +3098,10 @@ function pitSVG(stop, q){
 /* ===== the garage: his kart, side view (changes with the parts he owns) ===== */
 function kartLook(){
   const g = (S && S.gear) || {}, p = (S && S.paint) || {};
-  return applyMega({col:p.c || '#d23b2f', num:p.num || 7, slicks:!!g.tires, seat:!!g.seat, exhaust:!!g.exhaust, wing:!!g.spoiler, engine:!!g.engine, nitro:!!g.nitro, wheel:!!g.wheel, carbon:!!g.carbon, glow:!!g.glow, turbo:!!g.turbo});
+  return applyMega({veh:(S && VEH[S.veh] && S.vown && S.vown[S.veh]) ? S.veh : 'kart', col:p.c || '#d23b2f', num:p.num || 7, slicks:!!g.tires, seat:!!g.seat, exhaust:!!g.exhaust, wing:!!g.spoiler, engine:!!g.engine, nitro:!!g.nitro, wheel:!!g.wheel, carbon:!!g.carbon, glow:!!g.glow, turbo:!!g.turbo});
 }
 function kartSide(L, x0 = 0, y0 = 0, sc = 1, idp = 'k'){
+  if (L.veh && L.veh !== 'kart') return vehSideSVG(L, x0, y0, sc, idp);
   const col = L.col, dk = 'rgba(0,0,0,.28)';
   const wheel = (cx, cy, r) => `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#111216"/><circle cx="${cx}" cy="${cy}" r="${r*.92}" fill="none" stroke="#24262d" stroke-width="${r*.12}" stroke-dasharray="${r*.18} ${r*.14}"/>
     <circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="${L.rim || (L.slicks ? '#c9ccd5' : '#4a4e5a')}"/>${L.slicks ? `<circle cx="${cx}" cy="${cy}" r="${r*.74}" fill="none" stroke="#e0b21c" stroke-width="${r*.07}"/>` : ''}
@@ -2893,6 +3150,60 @@ function kartSide(L, x0 = 0, y0 = 0, sc = 1, idp = 'k'){
   // wheels last
   s += wheel(250, 290, 40) + wheel(600, 296, 34);
   return s + `</g>`;
+}
+// side views of the other vehicles, for the garage, the shop and the podium
+function vehSideSVG(L, x0 = 0, y0 = 0, sc = 1, idp = 'k'){
+  const col = L.col || '#d23b2f', suit = L.suit || '#1b1d24', helm = L.helmet || '#f4f4f0', hs = L.hstripe || col, visor = L.visor || '#1d2433';
+  const wheel = (cx, cy, r, knobs) => `<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#111216"/>${knobs ? `<circle cx="${cx}" cy="${cy}" r="${r*.96}" fill="none" stroke="#050506" stroke-width="${r*.14}" stroke-dasharray="${r*.22} ${r*.16}"/>` : `<circle cx="${cx}" cy="${cy}" r="${r*.92}" fill="none" stroke="#24262d" stroke-width="${r*.1}" stroke-dasharray="${r*.18} ${r*.14}"/>`}
+    <circle cx="${cx}" cy="${cy}" r="${r*.5}" fill="${L.rim || '#8d93a3'}"/>${[0,72,144,216,288].map(a => `<path d="M${cx} ${cy}L${(cx + Math.cos(a*Math.PI/180)*r*.46).toFixed(1)} ${(cy + Math.sin(a*Math.PI/180)*r*.46).toFixed(1)}" stroke="#2b2e37" stroke-width="${r*.08}"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="${r*.13}" fill="#2b2e37"/></g>`;
+  const helmet = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${helm}"/><path d="M${cx - r*.95} ${cy - r*.1}c${r*.3} ${-r*.2} ${r*1.1} ${-r*.25} ${r*1.85} 0" stroke="${hs}" stroke-width="${r*.28}" fill="none"/><path d="M${cx + r*.28} ${cy - r*.22}c${r*.35} 0 ${r*.68} ${r*.12} ${r*.72} ${r*.4} ${r*.03} ${r*.22}-${r*.16} ${r*.34}-${r*.4} ${r*.34}h-${r*.36}z" fill="${visor}"/>`;
+  const plate = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${L.plate || '#f6f6f2'}"/><text x="${cx}" y="${cy + r*.42}" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="800" font-size="${r*1.25}" fill="${L.plate && lum(L.plate) < .5 ? '#fff' : '#16171c'}">${esc(String(L.num))}</text>`;
+  let s = `<g transform="translate(${x0} ${y0}) scale(${sc})">`;
+  if (L.glowc) s += `<ellipse cx="420" cy="318" rx="270" ry="24" fill="${L.glowc}" opacity=".5"/>`;
+  else if (L.glow) s += `<ellipse cx="420" cy="318" rx="260" ry="22" fill="url(#${idp}glow)"/>`;
+  s += `<ellipse cx="420" cy="322" rx="280" ry="14" fill="rgba(0,0,0,.45)"/>`;
+  if (L.veh === 'buggy'){
+    s += `<path d="M190 250H660" stroke="#2b2e37" stroke-width="12" stroke-linecap="round"/>`;
+    s += `<rect x="150" y="196" width="40" height="70" rx="14" fill="#16171c"/><circle cx="170" cy="231" r="13" fill="${L.rim || '#8d93a3'}"/>`;
+    s += `<path d="M210 250l20-52c6-14 16-20 32-20h70l24 40h190c20 0 34 8 46 22l40 10v12z" fill="${col}"/><path d="M232 196c6-12 14-16 28-16h70l12 20H230z" fill="rgba(255,255,255,.22)"/>`;
+    if (L.decal) s += `<clipPath id="${idp}bpod"><path d="M210 250l20-52c6-14 16-20 32-20h70l24 40h190c20 0 34 8 46 22l40 10v12z"/></clipPath><g clip-path="url(#${idp}bpod)">${decalSVG(L.decal.p, L.decal.c, 210, 180, 440, 70)}</g>`;
+    s += plate(520, 236, 20);
+    s += `<path d="M330 196c-2-24 4-44 22-52 12-6 28-4 38 2l34 20c8 6 8 16 2 22l-10 10-32-14-8 24z" fill="${suit}"/><path d="M378 172l52 4" stroke="${suit}" stroke-width="14" stroke-linecap="round"/><rect x="424" y="150" width="12" height="40" rx="4" transform="rotate(-24 430 170)" fill="#16171c"/>`;
+    s += helmet(366, 118, 30);
+    s += `<path d="M262 250L282 84H470L540 218M300 84l40 100M440 84l-20 90M282 84l-60 110" stroke="#2a2d35" stroke-width="10" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M284 80H468" stroke="rgba(255,255,255,.25)" stroke-width="3"/>`;
+    s += `<rect x="300" y="64" width="150" height="16" rx="5" fill="#16171c"/>${[320,350,380,410,430].map(x => `<circle cx="${x}" cy="72" r="5" fill="#ffd36a"/>`).join('')}`;
+    if (L.flag) s += `<path d="M262 120V40" stroke="#d9dce3" stroke-width="4"/>${flagSVG(L.flag.p, L.flag.c, 264, 42, 58, 34)}`;
+    s += wheel(250, 262, 60, true) + wheel(612, 268, 54, true);
+  } else if (L.veh === 'formula'){
+    const wc = L.wingc || col;
+    s += `<path d="M178 168v80M200 168v80" stroke="#16171c" stroke-width="8"/><path d="M128 150h110l-6 26H132z" fill="${wc}"/><path d="M128 150h110v6H128z" fill="rgba(255,255,255,.3)"/><rect x="120" y="140" width="14" height="60" rx="3" fill="${shade(wc, -.35)}"/>`;
+    s += `<path d="M170 290c0-30 20-48 50-52l100-18c20-4 40-26 60-26h40c20 0 30 18 44 28l110 22c40 8 90 20 120 30 20 6 26 14 26 22v6z" fill="${col}"/>`;
+    s += `<path d="M300 222c20-6 34-26 54-30l30-4" stroke="rgba(255,255,255,.25)" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+    if (L.decal) s += `<clipPath id="${idp}fpod"><path d="M170 290c0-30 20-48 50-52l100-18c20-4 40-26 60-26h40c20 0 30 18 44 28l110 22c40 8 90 20 120 30 20 6 26 14 26 22v6z"/></clipPath><g clip-path="url(#${idp}fpod)">${decalSVG(L.decal.p, L.decal.c, 170, 194, 560, 96)}</g>`;
+    s += `<path d="M250 236l40-80h50l10 40z" fill="${shade(col, -.15)}"/><path d="M262 230l34-66" stroke="rgba(255,255,255,.25)" stroke-width="4"/>`;
+    s += `<path d="M380 196c20-10 46-10 66 0" stroke="#16171c" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+    s += helmet(404, 176, 26);
+    s += plate(560, 262, 20);
+    s += `<path d="M640 296h140l-6 14H646z" fill="${wc}"/><path d="M700 280v18" stroke="#16171c" stroke-width="6"/>`;
+    s += wheel(240, 280, 44) + wheel(640, 286, 38);
+  } else if (L.veh === 'monster'){
+    s += `<path d="M230 236L330 186M590 236L490 186" stroke="#e0b21c" stroke-width="14" stroke-linecap="round"/><path d="M230 236H590" stroke="#3b404c" stroke-width="16" stroke-linecap="round"/>`;
+    s += `<path d="M120 200V150c0-10 8-16 18-16h270l30-60c6-12 16-18 30-18h80c14 0 24 8 30 20l26 58h90c16 0 26 10 26 24v42z" fill="${col}"/><path d="M128 150c0-6 4-10 12-10h264l-4 10z" fill="rgba(255,255,255,.22)"/>`;
+    if (L.decal) s += `<clipPath id="${idp}mpod"><path d="M120 200V150c0-10 8-16 18-16h270l30-60c6-12 16-18 30-18h80c14 0 24 8 30 20l26 58h90c16 0 26 10 26 24v42z"/></clipPath><g clip-path="url(#${idp}mpod)">${decalSVG(L.decal.p, L.decal.c, 120, 140, 570, 60)}</g>`;
+    s += `<path d="M452 128l24-50c4-8 10-12 18-12h62c8 0 14 4 18 12l22 50z" fill="#1a2233"/><path d="M466 120l20-42" stroke="rgba(160,200,255,.4)" stroke-width="5"/>`;
+    s += helmet(520, 104, 22);
+    s += plate(380, 172, 22);
+    s += `<rect x="470" y="40" width="120" height="14" rx="4" fill="#16171c"/>${[488,512,536,560,580].map(x => `<circle cx="${x}" cy="47" r="5" fill="#ffd36a"/>`).join('')}`;
+    if (L.wing || L.wingc) s += `<path d="M130 120h90l-6 16h-80z" fill="${L.wingc || col}"/><path d="M150 136v14M200 136v14" stroke="#16171c" stroke-width="5"/>`;
+    s += `<path d="M150 200v-80" stroke="${L.exhaust ? '#e6e9ef' : '#7d8291'}" stroke-width="12" stroke-linecap="round"/>`;
+    if (L.flag) s += `<path d="M640 150V60" stroke="#d9dce3" stroke-width="4"/>${flagSVG(L.flag.p, L.flag.c, 642, 62, 58, 34)}`;
+    s += wheel(230, 236, 86, true) + wheel(590, 236, 86, true);
+  }
+  return s + `</g>`;
+}
+function rideSVG(id){
+  const L = {...kartLook(), veh:id};
+  return `<svg viewBox="100 20 680 330" width="100%" aria-hidden="true">${svgDefs('r' + id)}${kartSide(L, 0, 0, 1, 'r' + id)}</svg>`;
 }
 function svgDefs(idp = 'k'){
   return `<defs><radialGradient id="${idp}glow"><stop offset="0" stop-color="#5fe0ff" stop-opacity=".8"/><stop offset="1" stop-color="#5fe0ff" stop-opacity="0"/></radialGradient>
@@ -3098,7 +3409,7 @@ function megaIcon(it){
     case 'wing': return w(`<path d="M44 34v26M76 34v26" stroke="#16171c" stroke-width="6"/><path d="M14 18h92l-8 18H22z" fill="${f}"/><path d="M14 18h92v5H14z" fill="rgba(255,255,255,.3)"/>`);
     case 'flame': return w(`<rect x="60" y="28" width="50" height="14" rx="6" fill="#c9ccd5"/><path d="M60 35c-14-14-30-6-50-10 10 6 8 10 0 12 18 0 30 10 50-2z" fill="${f}"/><path d="M60 35c-8-6-16-3-26-4 6 3 4 6 0 7 10 0 16 4 26-3z" fill="#fff8d6"/>`);
     case 'glow': return w(`<ellipse cx="60" cy="56" rx="54" ry="10" fill="${f}" opacity=".7"/><path d="M14 50l10-22c3-7 8-10 16-10h40c10 0 16 4 22 10l8 22z" fill="#2b2e37"/>`);
-    case 'trail': return w(`${[0,1,2].map(k => `<path d="M110 ${22 + k*13}H${30 + k*10}" stroke="${f}" stroke-width="${8 - k*2}" stroke-linecap="round" opacity="${1 - k*.25}"/>`).join('')}<circle cx="112" cy="35" r="6" fill="#fff"/>`);
+    case 'trail': return w(`<rect x="88" y="26" width="26" height="18" rx="5" fill="#9aa0b3"/><path d="M90 35C70 14 44 24 8 22c18 6 14 9 4 13 12 4 16 8-4 13 36-2 62 8 82-13z" fill="${f}"/><path d="M90 35C76 26 60 30 36 30c10 3 8 5 0 5 8 2 10 3 0 5 24 0 40 4 54-5z" fill="#ffffff" opacity=".85"/>`);
     case 'smoke': return w(`<circle cx="40" cy="40" r="16" fill="${f}" opacity=".8"/><circle cx="62" cy="32" r="20" fill="${f}" opacity=".7"/><circle cx="86" cy="42" r="14" fill="${f}" opacity=".6"/><rect x="20" y="54" width="80" height="8" rx="4" fill="#111216"/>`);
     case 'flag': return w(`<path d="M24 8v60" stroke="#d9dce3" stroke-width="4"/><g>${flagSVG(it.p, c, 26, 10, 70, 40)}</g>`);
     case 'plate': return w(`<rect x="30" y="12" width="60" height="46" rx="8" fill="${f}" stroke="#2b2e37" stroke-width="3"/><text x="60" y="46" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="800" font-size="30" fill="${lum(c) < .5 ? '#fff' : '#16171c'}">${S && S.paint ? S.paint.num || 7 : 7}</text>`);
@@ -3500,6 +3811,7 @@ function drawHub(){
       : `${racePicker()}
         <span class="lbl">Rivals</span><div class="seg" role="group" aria-label="Difficulty">${DIFFS.map(d => `<button data-diff="${d.id}" aria-pressed="${(S.diff || 'pro') === d.id}" ${S.level < d.lvl ? 'disabled' : ''}><b>${d.name}</b><small>${S.level < d.lvl ? `Level ${d.lvl}` : d.note}</small></button>`).join('')}</div>
         ${leagueBox()}
+        <span class="lbl">Race speed</span><div class="seg" role="group" aria-label="Race speed">${[['relaxed','Relaxed','More time to steer'],['normal','Normal','Just right'],['fast','Fast','Full speed']].map(([id, n, d]) => `<button data-rspd="${id}" aria-pressed="${(S.rspeed || 'normal') === id}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
         <label class="dov"><input type="checkbox" id="kDov" ${S.pace === 'guided' ? 'checked' : ''}> Ezra helps step by step at every pit stop</label>
         <p class="muted" style="font-size:13.5px;margin:2px 0 10px">${CFG.laps} laps · ${CFG.q === 1 ? 'one challenge' : CFG.q + ' challenges'} per pit stop${(() => { const k = pickedRace().id + ':' + CFG.len; return S.bestLaps && S.bestLaps[k] ? ` · your best lap here: <b>${fmtTime(S.bestLaps[k])}</b>` : ''; })()}</p>`}
       ${!sh && S.mode === 'season' && S.season.done ? '' : `<button class="btn big" id="bGo" style="width:100%">${sh ? 'Back to my race' : S.mode === 'season' ? `Start season race ${S.season.i + 1}` : 'Start the race'}</button>`}
@@ -3530,6 +3842,12 @@ function drawHub(){
       <div class="bar good"><i style="width:${m >= 400 ? 100 : m % 100}%"></i></div><small>${m >= 400 ? 'Mastered!' : `${m % 100}% of the way to the next star`}</small>
       <div class="acts"><button class="btn" data-practice="${s.id}" ${isReview(s.id) && (S.easyWait || 0) > 0 ? `disabled title="Review opens in ${S.easyWait} race${S.easyWait === 1 ? '' : 's'}"` : ''}>${isReview(s.id) && (S.easyWait || 0) > 0 ? `Review in ${S.easyWait} race${S.easyWait === 1 ? '' : 's'}` : 'Race on this'}</button><button class="btn line" data-lesson="${s.id}">Watch how</button></div>`
       : `<small>Unlocks when you understand <b>${prev ? prev.name : ''}</b></small>`}${s.found ? '<span class="tag">Foundation</span>' : ''}${open && understood(s.id) ? '<span class="tag ok">Understood</span>' : ''}</div>`; }).join('')}</div>
+
+  <h3 class="sec">Your ride <span class="newtag">New</span></h3>
+  <p class="muted" style="margin-top:-6px">Pick what you race. Each one drives differently, and all your parts, paint and Mega shop items go on whichever one you pick.</p>
+  <div class="rides">${VEH_IDS.map(id => { const v = VEH[id], own = id === 'kart' || (S.vown && S.vown[id]), on = (kartLook().veh || 'kart') === id;
+    return `<div class="ride ${on ? 'on' : ''}"><div class="ric">${rideSVG(id)}</div><b>${v.name}</b><small>${v.note}</small><ul>${v.how.map(x => `<li>${x}</li>`).join('')}</ul>
+      ${on ? '<span class="owned">Racing this one</span>' : own ? `<button class="btn line" data-vuse="${id}">Race this one</button>` : `<button class="btn" data-vbuy="${id}" ${S.cash < v.price ? 'disabled' : ''}>${S.cash >= v.price ? 'Buy for ' + money(v.price) : 'Need ' + money(v.price - S.cash) + ' more'}</button>`}</div>`; }).join('')}</div>
 
   <h3 class="sec">Parts shop</h3>
   <p class="muted" style="margin-top:-6px">Every part shows up on your kart, makes every race pay more, and helps in the coin run. You earn ${gearBonus()}% extra right now.</p>
@@ -3613,7 +3931,7 @@ function renderDrive(){
   $('#view').innerHTML = `
     <div class="cbar"><button class="ghost" id="bHQ">Back to the garage</button>
       <span class="muted" style="margin-right:auto">${esc(sh.ev.t)} · ${typeName} · ${{rookie:'Rookie',pro:'Pro',champion:'Champion'}[sh.diff]}</span>
-      <button class="ghost" id="bSnd" aria-pressed="${!!S.snd}">${S.snd ? '🔊 Sound on' : '🔈 Sound off'}</button>
+      <button class="ghost" id="bSnd" aria-pressed="${S.snd !== false}">${S.snd !== false ? '🔊 Sound on' : '🔈 Sound off'}</button>
       <span class="combo" title="Prize money this race">+${money(sh.earned)}</span></div>
     <div class="drive">
       <div class="track big" id="trkSlot"></div>
@@ -3627,13 +3945,13 @@ function renderDrive(){
       </div>
       <p class="muted dhelp">${CFG.assist ? 'Steer <b>◀ ▶</b> · <b>▼</b> brake · hold <b>▲</b> for a wheelie · <b>Space</b> nitro.' : 'Steer <b>◀ ▶</b> · hold <b>▲</b> for gas · <b>▼</b> brake · <b>E</b> wheelie · <b>Space</b> nitro.'} <b>Drift:</b> hold ▼ while turning, let go for a turbo. <b>Jumps:</b> in the air press ◀ ▶ to spin, ▲ to flip, ▼ to backflip.</p>
     </div>`;
-  $('#trkSlot').appendChild(TRK); KART.setLook(kartLook()); KART.setAssist(CFG.assist); KART.attach(TRK);
+  $('#trkSlot').appendChild(TRK); KART.setLook(kartLook()); KART.setSpeed(S.rspeed); KART.setAssist(CFG.assist); KART.attach(TRK);
   $$('.dsteer [data-k]').forEach(el => { const k = el.dataset.k;
     const on = e => { e.preventDefault(); el.classList.add('on'); KART.key(k, true); }, off = () => { el.classList.remove('on'); KART.key(k, false); };
     el.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, off)); });
   $('#bHQ').onclick = () => { save(); renderHub(); };
-  $('#bSnd').onclick = () => { S.snd = !S.snd; SND.set(S.snd); save(); const b = $('#bSnd'); b.textContent = S.snd ? '🔊 Sound on' : '🔈 Sound off'; b.setAttribute('aria-pressed', S.snd); b.blur(); };
-  if (S.snd) SND.set(true);
+  $('#bSnd').onclick = () => { S.snd = S.snd === false; SND.set(S.snd); save(); const b = $('#bSnd'); b.textContent = S.snd ? '🔊 Sound on' : '🔈 Sound off'; b.setAttribute('aria-pressed', S.snd); b.blur(); };
+  SND.set(S.snd !== false);
   const pe = sh.pendingExit;
   if (pe && pe.kind === 'qual'){ delete sh.pendingExit; sh.nitro = pe.nitro; KART.race(sh, raceOpts(sh, {grid:sh.grid, nitro:pe.nitro})); save(); }
   else if (pe){
@@ -3689,7 +4007,7 @@ function startShift(mode){
   if (type !== 'trial'){
     if (r.fmt === 'duel') rivals = [{...KESSLER, skill:Math.round((lead + .012)*1000)/1000}];
     else { const rost = kind === 'season' ? S.season.roster : seasonRoster();
-      rivals = rost.map((x, i) => ({name:x.name, col:x.col, num:x.num, k:!!x.k, skill:Math.round((lead + [-.05,-.035,-.02,-.01,0][i] + (Math.random() - .5)*.006)*1000)/1000})); }
+      rivals = rost.map((x, i) => ({name:x.name, col:x.col, num:x.num, k:!!x.k, veh:x.k ? 'formula' : rivalVeh(x.name), skill:Math.round((lead + [-.05,-.035,-.02,-.01,0][i] + (Math.random() - .5)*.006)*1000)/1000})); }
   }
   const pitLo = Math.round((1.5 + .45*CFG.q - (S.rr ?? 35)*.004)*10)/10;
   S.shift = {mode, kind, race:r.id, fmt:r.fmt, season:r.season, weekly:!!r.weekly, wkn:r.weekly ? weekNo() : null, track:r.id, type, diff, lead, pitLo, pitHi:Math.round((pitLo + .7)*10)/10, ghost:lead + .02,
@@ -4211,7 +4529,7 @@ function coinRun(){
     <div class="acts" style="margin-top:8px"><button class="btn line" id="crStop">Stop</button></div></div>`);
   $('#sheet').classList.add('wide');
   crunOn = true;
-  KART.setLook(kartLook()); KART.setAssist(true); KART.attach($('#crc'));
+  KART.setLook(kartLook()); KART.setSpeed(S.rspeed); KART.setAssist(true); KART.attach($('#crc'));
   const hold = (id, name) => { const el = $(id); if (!el) return;
     const on = e => { e.preventDefault(); el.classList.add('on'); KART.key(name, true); }, off = () => { el.classList.remove('on'); KART.key(name, false); };
     el.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, off)); };
@@ -4405,8 +4723,17 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.4';
+const APEX_VER = '4.5';
 const UPD_TUT = [
+  {img:() => garageSVG({look:{...kartLook(), veh:'monster'}}), h:'New rides!', p:'You asked for more than go-karts. Now there are four: the <b>Go-kart</b>, a <b>Dune buggy</b>, a <b>Formula racer</b> and a <b>Monster truck</b>. Each one drives differently. Buy them in the new <b>Your ride</b> section in the garage. Your paint and parts go on all of them. Some of your rivals drive them too.'},
+  {img:() => garageSVG({look:{...kartLook(), veh:'formula'}}), h:'Pick the right ride', p:'<b>Buggy:</b> hardly slows down on sand, mud and grass. <b>Formula:</b> the fastest on a dry road, but it slides on ice and hates grass. <b>Monster truck:</b> crushes cones and hay bales, flies off jumps and grips on ice, but it’s a little slower.'},
+  {ic:'play', h:'Every track is different now', p:'<b>Ice</b> is really slippery: your kart keeps sliding the way it was going, so steer early and gently. At <b>night</b> you only see as far as your headlights. New <b>thunderstorms</b> bring lightning, big puddles and wind that pushes you sideways. Look at the top left of the screen to see what you’re up against.'},
+  {ic:'play', h:'Real tricks', p:'Hit a jump and press <b>▲</b> or <b>▼</b>: your kart flips end over end. Press <b>◀ ▶</b> and it spins all the way around. Jumps send you higher now, so there’s time to do them.'},
+  {ic:'play', h:'Splashes, flames and sound', p:'Puddles <b>splash</b>. Nitro shoots out a <b>real flame</b>. And the game has <b>sound</b> now: the engine, splashes, crashes, nitro and thunder. Turn it off with the 🔊 button on the race screen if you need to.'},
+  {ic:'pencil', h:'You pick the race speed', p:'Races run a little slower now. Want it different? In the garage, under <b>Race speed</b>, pick <b>Relaxed</b>, <b>Normal</b> or <b>Fast</b> (Fast is the old speed).'},
+  {ic:'speak', h:'Keep the ideas coming', p:'Everything on these pages came from your messages. Found something else? Press <b>✉ Messages</b> at the top any time.'}
+];
+const UPD_TUT_OLD = [
   {img:() => pitSVG({kind:'pit', no:1, res:[]}, 2), h:'New in your pit crew', p:'Your crew got an upgrade. Here’s what’s new in the pits. Take a minute. It’ll help you race faster!'},
   {ic:'pencil', h:'A job counts only when it’s right', p:'Get it wrong and your stop gets slower. Miss a problem twice (or miss a multiple-choice one once) and you’ll see how to do it, step by step. But <b>you don’t get paid for it</b>, and your crew hands you a <b>new problem</b> just like it. Your stop is done when you solve one.'},
   {ic:'help', h:'Ezra has your back', p:'Miss two in a row and Ezra jumps in on the next one. He does it with you, one small step at a time. You can also call him any time with <b>Pit help: Ezra</b>.'},
@@ -4483,6 +4810,9 @@ document.addEventListener('click', e => {
   if (b.dataset.buy) return buy(b.dataset.buy);
   if (b.dataset.pace){ S.pace = b.dataset.pace; save(); $$('[data-pace]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.diff){ S.diff = b.dataset.diff; save(); $$('[data-diff]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.rspd){ S.rspeed = b.dataset.rspd; save(); $$('[data-rspd]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
+  if (b.dataset.vbuy){ const id = b.dataset.vbuy, v = VEH[id]; S.vown = S.vown || {}; if (!v || S.vown[id] || S.cash < v.price) return; S.cash = r2(S.cash - v.price); S.vown[id] = 1; S.veh = id; report('buy', {item:v.name, price:v.price}); FX.confetti(120); toast(`Your <b>${v.name}</b> is ready to race!`); save(); renderHub(); return; }
+  if (b.dataset.vuse){ S.vown = S.vown || {}; S.vown.kart = 1; S.veh = b.dataset.vuse; save(); renderHub(); toast(`Racing the <b>${VEH[S.veh].name}</b>.`); return; }
   if (b.dataset.mode){ S.mode = b.dataset.mode; save(); renderHub(); return; }
   if (b.dataset.race){ S.free = b.dataset.race; save(); $$('[data-race]').forEach(x => x.setAttribute('aria-pressed', x === b)); return; }
   if (b.dataset.season){ const n = +b.dataset.season; if (S.season && !S.season.done && S.season.i > 0 && !confirm(`Start ${SEASONS[n-1]}? Your points in the season you’re racing now will start over.`)) return; newSeason(n); S.mode = 'season'; save(); renderHub(); return; }
@@ -4627,6 +4957,7 @@ function repairState(deep){
   if (!isObj(S.own)) S.own = {}; if (!isObj(S.eq)) S.eq = {}; for (const k in S.eq) if (!MEGA_BY[S.eq[k]] || !S.own[S.eq[k]]) delete S.eq[k];
   if (!Array.isArray(S.cos)) S.cos = []; if (!['season','free','weekly'].includes(S.mode)) S.mode = 'season'; if (!RACE(S.free)) S.free = 'r01';
   if (S.season) ensureSeason();
+  if (!isObj(S.vown)) S.vown = {}; if (S.veh && !VEH[S.veh]) S.veh = 'kart'; if (S.rspeed && !['relaxed','normal','fast'].includes(S.rspeed)) S.rspeed = 'normal';
 }
 
 function startGame(state){
@@ -4652,7 +4983,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v44) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v45) setTimeout(() => { if ($('#modal').classList.contains('on')) return; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();

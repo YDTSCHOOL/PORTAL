@@ -1,3 +1,22 @@
+APEX KARTS 4.5 - NEW RIDES, REAL TRACK CONDITIONS, TRICKS, SOUND (from Shlomo's Dec 16 messages)
+
+WHAT'S NEW
+   Your ride: besides the go-kart he can buy a Dune buggy ($2,500), Formula racer ($6,000) and
+   Monster truck ($9,000). Each drives differently (buggy: sand/mud/grass; formula: fastest, slides
+   on ice; monster: crushes cones and hay, big jumps, grips on ice, slower). Some rivals drive them too.
+   Tracks feel different: ice is really slippery, night only shows as far as the headlights, and new
+   thunderstorms (Storm Coast, Autumn Storm, Jungle Storm) bring lightning, wind and more puddles.
+   The conditions show at the top left of the race screen.
+   Tricks: flips now show the kart going end over end, spins turn it all the way round, jumps go higher.
+   Puddles splash, nitro is a real flame, and there are sounds (engine, splash, crash, nitro, thunder).
+   Sound is now ON unless he turns it off with the 🔊 button.
+   Race speed: races run about 15% slower by default. In the garage he can pick Relaxed, Normal or Fast
+   (Fast is the old speed).
+   He sees a 7-page "what's new" tutorial the next time he signs in.
+
+NO SETUP NEEDED for 4.5. Nothing to run in Supabase. Level, cash, parts and progress all carry over.
+
+----- earlier -----
 APEX KARTS 4.1 - MESSAGE CENTER + BETTER STEERING
 
 WHAT'S NEW
