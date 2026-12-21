@@ -3867,7 +3867,8 @@ function drawHub(){
       <p class="muted" style="margin:6px 0 0;font-size:14px">Rare paints come from mystery crates. Season champions get a paint nobody else has.</p></div>
     <div class="card"><b>Number and team name</b>
       <div class="frow2"><label for="kNum" class="muted" style="font-size:14px">Kart number</label><input id="kNum" type="number" min="1" max="99" value="${look.num}" style="width:84px"></div>
-      <div class="frow2"><label for="kTeam" class="muted" style="font-size:14px">Team name</label><input id="kTeam" type="text" maxlength="26" value="${esc(S.company)}" style="flex:1;min-width:160px"></div>
+      <div class="frow2"><label for="kTeam" class="muted" style="font-size:14px">Team name</label><input id="kTeam" type="text" maxlength="26" value="${esc(S.company)}" style="flex:1;min-width:160px" ${teamLocked() ? 'readonly aria-readonly="true" title="Your teacher set your team name"' : ''}></div>
+      ${teamLocked() ? '<p class="muted" style="margin:0;font-size:13.5px">🔒 Your teacher set your team name.</p>' : ''}
       <div class="frow2"><button class="btn line" id="bKSave">Save</button></div></div>
   </div>
 
@@ -3880,7 +3881,7 @@ function drawHub(){
   if ($('#kDov')) $('#kDov').onchange = () => { S.pace = $('#kDov').checked ? 'guided' : 'steady'; save(); };
   $('#bKSave').onclick = () => {
     const n = Math.max(1, Math.min(99, Math.round(+$('#kNum').value || look.num))), tm = $('#kTeam').value.trim();
-    S.paint = {...(S.paint || {}), num:n}; if (tm) S.company = tm; save(); renderHub(); toast('Saved. Looking fast.');
+    S.paint = {...(S.paint || {}), num:n}; if (teamLocked()) S.company = CFG.team; else if (tm) S.company = tm; save(); renderHub(); toast('Saved. Looking fast.');
   };
 }
 
@@ -3907,6 +3908,8 @@ function buy(id){
 /* ===== teacher settings (set in the Teacher view, one set per student) ===== */
 const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy', gate:8, pick:true};
 let CFG = {...CFG_DEFAULT};
+// the teacher can set the team name and lock it so it can't be changed in the game
+const teamLocked = () => CFG.teamLock === true && typeof CFG.team === 'string' && !!CFG.team.trim();
 const LAP_SECS = {short:25, medium:40, long:55};
 const mathShare = c => Math.round(100*c.q*50/(c.q*50 + LAP_SECS[c.len]));
 async function fetchCfg(){
@@ -4759,7 +4762,8 @@ function welcome(){
     <label for="nm">Name your racing team</label>
     <input type="text" id="nm" maxlength="26" placeholder="For example: Lightning Racing">
     <div class="acts"><button class="btn big" id="bW">Start</button></div>`);
-  const go = () => { const again = !!S, nm = $('#nm').value.trim() || 'Lightning Racing'; const keepAct = S && S.act; const prevR = (S && S.restarts) || 0; S = newState(nm); if (keepAct) S.act = keepAct; S.restarts = prevR + (again ? 1 : 0); report('start', {name:nm, again}); flush(); closeModal(); renderHub(); };
+  if (teamLocked()){ $('#nm').value = CFG.team; $('#nm').readOnly = true; }
+  const go = () => { const again = !!S, nm = teamLocked() ? CFG.team : ($('#nm').value.trim() || 'Lightning Racing'); const keepAct = S && S.act; const prevR = (S && S.restarts) || 0; S = newState(nm); if (keepAct) S.act = keepAct; S.restarts = prevR + (again ? 1 : 0); report('start', {name:nm, again}); flush(); closeModal(); renderHub(); };
   $('#bW').onclick = go; $('#nm').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#nm').focus();
 }
 function helpScreen(){
@@ -4879,13 +4883,14 @@ async function loadTeacher(){
       <div class="tcard" style="grid-column:1/-1"><b>Race settings for each student</b>
         <p class="small" style="margin:4px 0 8px">Choose how much of each race is math. The driving share goes down as you add challenges per pit stop or shorten the laps. Changes take effect the next time he signs in.</p>
         ${cfgs === null ? `<div class="notice">To turn on these settings, run <b>race-settings.sql</b> once in the Supabase SQL Editor (it’s in the download, next to setup.sql). Until then every student gets the starting settings: 1 challenge per pit stop, 4 laps, medium laps, driving help on.</div>` : `
-        <div style="overflow-x:auto"><table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th>New star needs (last 10)</th><th>He picks race math</th><th class="n">Math share</th><th></th></tr>
+        <div style="overflow-x:auto"><table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th>New star needs (last 10)</th><th>He picks race math</th><th>Team name</th><th class="n">Math share</th><th></th></tr>
         ${res.students.map(st => { const c = {...CFG_DEFAULT, ...(cfgs[st.id] || {})};
           const sel = (k, opts) => `<select data-cf="${k}" data-sid="${esc(st.id)}">${opts.map(([v, l]) => `<option value="${v}" ${String(c[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
           return `<tr><td><b>${esc(st.name)}</b></td><td>${sel('q', [[1,'1'],[2,'2'],[3,'3']])}</td><td>${sel('laps', [[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</td>
             <td>${sel('len', [['short','Short (25 sec)'],['medium','Medium (40 sec)'],['long','Long (55 sec)']])}</td>
             <td>${sel('assist', [['true','On (auto gas)'],['false','Off (he works the gas)']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle'],['grade','Grade level']])}</td><td>${sel('gate', [[7,'7 of 10'],[8,'8 of 10'],[9,'9 of 10']])}</td><td>${sel('pick', [['true','On'],['false','Off']])}</td>
-            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="11">No students yet.</td></tr>'}</table></div>
+            <td style="min-width:190px"><input type="text" maxlength="26" data-cf="team" data-sid="${esc(st.id)}" value="${esc(c.team || (st.state || {}).company || '')}" style="width:100%"><div style="margin-top:4px">${sel('teamLock', [['false','He can change it'],['true','🔒 Locked']])}</div><div class="small">Now: ${esc((st.state || {}).company || '—')}</div></td>
+            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="12">No students yet.</td></tr>'}</table></div>
         <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose up to 3 extra problems: same level for 1½ times the pay, or a harder “pro” one for double pay and a nitro. The log marks these “BONUS JOB” and “PRO BONUS”, so you can see when he picks more math on his own. <b>Gentle steps:</b> when he earns a new star, the harder problems come in a few at a time, mixed with ones he already knows, over about 6 problems (marked “level-up problem” in the log). <b>He picks race math:</b> once he has more than one skill open, he chooses the kind of math before each race. He can pick an easier review skill only once every 4 races; the other races use what he’s learning now or the crew chief’s mix.</p>`}</div>
       <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
@@ -4905,11 +4910,12 @@ async function loadTeacher(){
     if (r.ok){ await fetchLock(); $('#lkNow').textContent = isClosed() ? 'Closed right now' : 'Open right now'; toast(LOCK.on ? `Saved. Closes at ${fmtT12(LOCK.close)}, reopens at ${fmtT12(LOCK.open)}.` : 'Saved. The daily lock is off.'); }
     else toast(r.error === 'time' ? 'Check the times and try again.' : 'Couldn’t save. Check the password.');
   };
-  const readCfg = sid => { const c = {}; $$(`[data-cf][data-sid="${sid}"]`).forEach(el => { const v = el.value; c[el.dataset.cf] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; }); return c; };
+  const readCfg = sid => { const c = {}; $$(`[data-cf][data-sid="${sid}"]`).forEach(el => { const v = el.value; c[el.dataset.cf] = el.dataset.cf === 'team' ? v.trim().slice(0, 26) : v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; }); return c; };
   $$('[data-cf]').forEach(el => el.onchange = () => { const sid = el.dataset.sid, b = $(`[data-share="${sid}"]`); if (b) b.textContent = mathShare({...CFG_DEFAULT, ...readCfg(sid)}) + '%'; });
   $$('[data-cfgsave]').forEach(b => b.onclick = async () => {
     const sid = b.dataset.cfgsave, c = readCfg(sid);
-    try{ const r = await rpc('stage_admin_set_cfg', {p_pass:TPASS, p_student:sid, p_cfg:c}); toast(r.ok ? 'Saved. It takes effect the next time he signs in.' : 'Couldn’t save. Check the password.'); }
+    if (c.teamLock && !c.team){ toast('Type a team name before you lock it.'); return; }
+    try{ const r = await rpc('stage_admin_set_cfg', {p_pass:TPASS, p_student:sid, p_cfg:c}); toast(r.ok ? (c.teamLock ? `Saved. His team will be “${esc(c.team)}” (locked) the next time he signs in.` : 'Saved. It takes effect the next time he signs in.') : 'Couldn’t save. Check the password.'); }
     catch(e){ toast('Couldn’t reach the school server.'); }
   });
   $$('[data-rsend]').forEach(b => b.onclick = async () => {
@@ -4957,6 +4963,7 @@ function repairState(deep){
   if (!isObj(S.own)) S.own = {}; if (!isObj(S.eq)) S.eq = {}; for (const k in S.eq) if (!MEGA_BY[S.eq[k]] || !S.own[S.eq[k]]) delete S.eq[k];
   if (!Array.isArray(S.cos)) S.cos = []; if (!['season','free','weekly'].includes(S.mode)) S.mode = 'season'; if (!RACE(S.free)) S.free = 'r01';
   if (S.season) ensureSeason();
+  if (teamLocked()) S.company = CFG.team;
   if (!isObj(S.vown)) S.vown = {}; if (S.veh && !VEH[S.veh]) S.veh = 'kart'; if (S.rspeed && !['relaxed','normal','fast'].includes(S.rspeed)) S.rspeed = 'normal';
 }
 
