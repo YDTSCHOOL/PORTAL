@@ -1,3 +1,15 @@
+APEX KARTS 4.6 - LOCK & LAUNCH SOUNDS
+
+WHAT'S NEW
+   The sounds are now the same ones Lock & Launch uses: engine, countdown, coins, boost pads, nitro,
+   bumps, crashes, laps, thunder, the win tune, and right/wrong answers in the pit stops.
+   Puddles keep their own splash (Lock & Launch has no water on its tracks). The steady rain and
+   tire-squeal noises are gone, because Lock & Launch has no background noise.
+   The sound on/off button is now at the top of every screen as well as on the race screen.
+
+NO SETUP NEEDED for 4.6. Level, cash, parts and progress all carry over.
+
+----- earlier -----
 APEX KARTS 4.5 - NEW RIDES, REAL TRACK CONDITIONS, TRICKS, SOUND (from Shlomo's Dec 16 messages)
 
 WHAT'S NEW
