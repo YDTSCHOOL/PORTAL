@@ -7,7 +7,7 @@ let S, TOKEN=null, NAME="", DEMO=/[?&]demo/.test(location.search);
 function normState(st){st=st||{};return {wk:st.wk||1, done:st.done||{}, quiz:st.quiz||{}, xp:st.xp||0, cur:st.cur||null, boss:st.boss||{}, ach:st.ach||[], bestCombo:st.bestCombo||0, dive:st.dive||{}, act:st.act||{}, hist:st.hist||[], vid:st.vid||{}, walk:st.walk||{}, help:st.help||{}, oriented:!!st.oriented}}
 S = normState({});
 const key=(w,d)=>w+"-"+d;
-const UNITS=[["Money and time",1,3],["Earning, spending and borrowing",4,9],["Investing",10,15],["Business",16,20],["A plan for life",21,25],["Advanced: the economy and global money",26,30],["Advanced: markets, valuation and wealth",31,35]];
+const UNITS=[["Money and time",1,3],["Earning, spending and borrowing",4,9],["Investing",10,15],["Business",16,20],["A plan for life",21,25],["Advanced: the economy and global money",26,30],["Advanced: markets, valuation and wealth",31,35],["Expert: prices, strategy and fraud",36,40],["Expert: companies, technology and risk",41,45]];
 const unitOf=w=>UNITS.find(u=>w>=u[1]&&w<=u[2]);
 
 /* ================= Dates and pacing ================= */
@@ -23,7 +23,7 @@ setInterval(()=>{ if(!(TOKEN||DEMO)) return; if(Date.now()-lastAct<60000 && docu
 setInterval(()=>{ if(dirty&&TOKEN){dirty=false; save()} },120000);
 
 /* ================= Game layer ================= */
-const RANKS=[[0,"Intern"],[150,"Bank Teller"],[400,"Analyst"],[800,"Associate"],[1300,"Trader"],[2000,"Portfolio Manager"],[3000,"Fund Manager"],[4500,"Chief Investment Officer"],[6500,"Mogul"],[9000,"Managing Director"],[12000,"Partner"],[16000,"Chairman of the Board"],[21000,"Titan of Finance"]];
+const RANKS=[[0,"Intern"],[150,"Bank Teller"],[400,"Analyst"],[800,"Associate"],[1300,"Trader"],[2000,"Portfolio Manager"],[3000,"Fund Manager"],[4500,"Chief Investment Officer"],[6500,"Mogul"],[9000,"Managing Director"],[12000,"Partner"],[16000,"Chairman of the Board"],[21000,"Titan of Finance"],[27000,"Tycoon"],[34000,"Legend of Wall Street"]];
 function rankOf(xp){let r=RANKS[0];for(const x of RANKS)if(xp>=x[0])r=x;return r[1]}
 const nextRank=xp=>RANKS.find(x=>x[0]>xp);
 function rankProgress(xp){const n=nextRank(xp); if(!n) return 100; let c=RANKS[0]; for(const x of RANKS) if(xp>=x[0]) c=x; return Math.round((xp-c[0])/(n[0]-c[0])*100)}

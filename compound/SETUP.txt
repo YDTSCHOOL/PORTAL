@@ -1,3 +1,15 @@
+COMPOUND 4.4 - WHAT CHANGED (50 more lessons: Weeks 36-45)
+  - Ten new weeks, five lessons each plus a weekly quiz, at a 10th-12th grade and early college level:
+    36 how prices work, 37 competition and monopoly, 38 game theory and hidden information,
+    39 financial fraud, 40 the great builders, 41 comebacks and collapses, 42 oil, gold, food and trade,
+    43 the business of technology, 44 the risk business, 45 the professional's toolkit.
+  - Same format and rules as Weeks 26-35: no typed math, men only, no religious references.
+  - Eleven of the new lessons open with a Khan Academy video narrated by Sal Khan.
+  - Two new ranks above Titan of Finance: Tycoon and Legend of Wall Street.
+  - They open by themselves after the Week 35 quiz. No database changes. His progress is kept.
+  - New files: adv-36.js through adv-45.js.
+
+
 COMPOUND 4.3 - LAUNCH CHECKLIST
 
 WHAT CHANGED IN 4.3 (challenges, tokens and rewards - and you'll know if he stops working)

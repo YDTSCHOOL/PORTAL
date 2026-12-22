@@ -5,7 +5,7 @@ const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL pro
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
 const PASS_MARK = 90;      // quiz percent needed to open the next week
-const VERSION = "4.3 (Dec 2026)";
+const VERSION = "4.4 (Dec 2026)";
 const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
 const MASTERY = 90;       // practice percent needed for a day to count
 const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads

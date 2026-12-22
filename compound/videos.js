@@ -72,5 +72,17 @@ const VIDEOS = {
  "32-5":{id:"3g6P0lRXotI", title:"Futures introduction", listen:["How is a futures contract a standardized forward contract?", "Why would a farmer want one?"]},
  "34-2":{id:"ywOr4OYqXOs", title:"An IPO", listen:["What do the underwriters do in Sal's sock-company IPO?", "Where does the money raised in the IPO go?"]},
  "34-4":{id:"LVMLs2z1JYg", title:"Basic leveraged buyout (LBO)", listen:["How much of the purchase is paid with borrowed money?", "How does paying down debt grow the buyers' equity?"]},
- "34-5":{id:"mxVWyzzMOXM", title:"Chapter 11: Bankruptcy restructuring", listen:["How does the company keep operating during Chapter 11?", "Who ends up owning the company after the restructuring?"]}
+ "34-5":{id:"mxVWyzzMOXM", title:"Chapter 11: Bankruptcy restructuring", listen:["How does the company keep operating during Chapter 11?", "Who ends up owning the company after the restructuring?"]},
+ /* Compound Expert, weeks 36-45 */
+ "36-1":{id:"pkEiHZAtoro", title:"Opportunity cost", listen:["What does the hunter give up each time he goes after one more rabbit?", "Why is the cost measured in berries and not in dollars?"]},
+ "36-2":{id:"PEMkfgrifDw", title:"Market equilibrium", listen:["What happens when the price of apples is set too high?", "What pushes the price back toward equilibrium?"]},
+ "36-3":{id:"8U8egQjcPaI", title:"Rent control and deadweight loss", listen:["What happens to the number of apartments when the rent is capped?", "Who gains and who loses?"]},
+ "36-5":{id:"nBw6KvU51BE", title:"Negative externalities", listen:["Which cost do the makers and buyers of plastic bags leave out?", "Why does the market end up making too many?"]},
+ "37-3":{id:"N0L00FZnhtg", title:"Oligopolies, duopolies, collusion, and cartels", listen:["When does an oligopoly act like a monopoly?", "When does it act more like a competitive market?"]},
+ "38-1":{id:"UkXI-zPcDIM", title:"Prisoners' dilemma and Nash equilibrium", listen:["Why does each prisoner confess, whatever the other one does?", "Why is the result stable even though it's bad for both?"]},
+ "38-2":{id:"S6TvRDwgQag", title:"Why parties to cartels cheat", listen:["Why would two rivals gain by working together?", "What tempts each of them to break the deal?"]},
+ "38-5":{id:"roap32sTgPk", title:"Bailout 10: Moral hazard", listen:["Who takes the risk, and who pays if it goes wrong?", "How could a rescue lead to more risk later?"], note:"This was recorded during the 2008 crisis, so it talks about events of that week. The idea is what matters."},
+ "39-1":{id:"5UVpLPtgdF4", title:"Ponzi schemes", listen:["Where does the money paid to early investors come from?", "What finally makes the scheme collapse?"]},
+ "42-1":{id:"ZxtlcZ-d90o", title:"Short-run oil prices", listen:["Why can a small change in supply or demand move the oil price so much?","Why can't drivers and producers adjust quickly?"]},
+ "44-4":{id:"nTco9qQ2elM", title:"Hedge fund strategies: Long short 1", listen:["Why buy one company and short another at the same time?", "How does this protect the fund if the whole market falls?"]}
 };

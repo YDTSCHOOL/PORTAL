@@ -1,4 +1,4 @@
-/* Compound Advanced (weeks 26-35): fifty lessons written at a 10th-12th grade level.
+/* Compound Advanced (weeks 26-35) and Expert (weeks 36-45): one hundred lessons written at a 10th-12th grade and early college level.
    Each lesson day: a longer lesson, 2 decision questions, a Case File and a Deep Dive.
    Same rules as the rest of the course: no typed math. Numbers are shown and explained, never asked. */
 function advDay(w, d, o){
