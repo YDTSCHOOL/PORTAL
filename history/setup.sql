@@ -112,7 +112,8 @@ begin
   for s in
     select ps.*, hs.grade from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
      where (uid is not null and ps.id::text = uid)
-        or (uid is null and (public.hist_norm(ps.name) = n
+        -- a boy who has a username must use it: his name works only until he is given one (and for the staff trial account)
+        or (uid is null and (ps.username is null or hs.demo) and (public.hist_norm(ps.name) = n
         or (split_part(public.hist_norm(ps.name),' ',1) = split_part(n,' ',1)
             and regexp_replace(public.hist_norm(ps.name),'^.* ','') = regexp_replace(n,'^.* ',''))))
      order by (public.hist_norm(ps.name) = n) desc

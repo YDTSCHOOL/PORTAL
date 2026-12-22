@@ -4293,7 +4293,7 @@ function signInScreen(msg){
     if(!nm){m.textContent="Type your username.";return}const tch=pin.length>=6;if(!tch&&!/^\d{4}$/.test(pin)){m.textContent="Your code is 4 numbers.";return}
     $("sb").disabled=true;m.textContent="Signing in...";
     let j;try{try{j=await hrpc("login",{p_name:nm,p_pin:pin},{wait:8000})}catch(x){m.textContent="The server is slow. Trying again...";j=await hrpc("login",{p_name:nm,p_pin:pin},{wait:12000})}}catch(x){m.textContent="Could not reach the school server. Press Sign in to try again.";$("sb").disabled=false;return}
-    if(!j||!j.ok){m.textContent=j&&j.error==="name"?"That username isn't on the history class list. Type it the way it's written on the portal.":j&&j.error==="locked"?"Too many wrong tries. Wait 5 minutes, then try again.":"That code isn't right. Try again.";$("sb").disabled=false;$("sp").value="";$("sp").focus();return}
+    if(!j||!j.ok){m.textContent=j&&j.error==="name"?"That username isn't on the history class list. Type your username, not your name.":j&&j.error==="locked"?"Too many wrong tries. Wait 5 minutes, then try again.":"That code isn't right. Try again.";$("sb").disabled=false;$("sp").value="";$("sp").focus();return}
     if(j.teacher){try{sessionStorage.setItem("hist_tp",pin)}catch(x){}location.href="teacher.html";return}
     LV.tok=j.token;try{sessionStorage.setItem("hist_tok",j.token)}catch(x){}
     try{start(j)}catch(x){console.error(x);LV.started=false;m.textContent="Your lesson didn't open. Press Sign in to try again.";$("sb").disabled=false}}

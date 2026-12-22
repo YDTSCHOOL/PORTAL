@@ -1,7 +1,7 @@
 -- USERNAMES FOR THE PORTAL AND AMERICAN HISTORY
 -- Run this once in Supabase (SCHOOL project > SQL Editor). Safe to run again.
 -- Adds a username to each portal student. Boys sign in with their username and 4-digit code.
--- Students who don't have a username yet keep signing in with their name, as before.
+-- Students who don't have a username yet keep signing in with their name. In American History, a boy who has one must use it.
 -- No codes are in this file. The codes go in the separate private file, which is never put on GitHub.
 
 set search_path = public, extensions;
@@ -50,41 +50,7 @@ begin
 end $$;
 grant execute on function public.portal_set_username(text, uuid, text) to anon, authenticated;
 
--- History sign-in: username first; if no one has that username, the name (as before).
-create or replace function public.hist_login(p_name text, p_pin text) returns json
-language plpgsql security definer set search_path = public, extensions as $$
-declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; uid text;
-begin
-  select ps.id::text into uid from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
-   where lower(ps.username) = lower(trim(coalesce(p_name,''))) limit 1;
-  for s in
-    select ps.*, hs.grade from public.portal_students ps join public.hist_students hs on hs.student_id = ps.id::text
-     where (uid is not null and ps.id::text = uid)
-        or (uid is null and (public.hist_norm(ps.name) = n
-        or (split_part(public.hist_norm(ps.name),' ',1) = split_part(n,' ',1)
-            and regexp_replace(public.hist_norm(ps.name),'^.* ','') = regexp_replace(n,'^.* ',''))))
-     order by (public.hist_norm(ps.name) = n) desc
-  loop
-    cnt := cnt + 1;
-    if s.locked_until is not null and s.locked_until > now() then tried := true; continue; end if;
-    if s.pin_hash is not null and s.pin_hash = crypt(p_pin, s.pin_hash) then
-      update public.portal_students set fails = 0, locked_until = null where id = s.id;
-      delete from public.hist_sessions where last_seen < now() - interval '2 days';
-      insert into public.hist_sessions(student_id) values (s.id::text) returning token into tok;
-      select * into h from public.hist_students where student_id = s.id::text;
-      insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
-      return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
-        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id));
-    end if;
-    update public.portal_students set
-      fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
-      locked_until = case when coalesce(fails,0)+1 >= 5 then now() + interval '5 minutes' else locked_until end
-      where id = s.id;
-    tried := true;
-  end loop;
-  if cnt = 0 then return json_build_object('ok',false,'error','name'); end if;
-  return json_build_object('ok',false,'error', case when tried then 'pin' else 'locked' end);
-end $$;
+-- The history sign-in (hist_login) lives only in setup.sql, so running this file can never bring back an older copy.
 
 -- Sign-in codes on the teacher page: name, username and code
 create or replace function public.hist_t_codes(p_pass text, p_grade text) returns json
@@ -102,7 +68,6 @@ begin
      where hs.grade = p_grade and not hs.demo) x));
 end $$;
 
-grant execute on function public.hist_login(text, text) to anon, authenticated;
 grant execute on function public.hist_t_codes(text, text) to anon, authenticated;
 
 select 'Usernames are set up' as result;
