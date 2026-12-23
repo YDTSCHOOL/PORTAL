@@ -133,6 +133,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .pbtn button,.pbtn input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:40px;font-size:14px}
 .pbtn input{flex:1 1 140px;font-size:16px}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
+.pnote{font-size:12px;text-align:center;margin:26px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 .d-help{background:var(--bad);box-shadow:0 0 0 3px rgba(200,55,45,.25)}
@@ -557,11 +558,14 @@ function renderStudent(){
   <div class="who"><div class="rank"><span>${esc(S.name||(g==="7"?"Yosef K.":"Avraham S."))}${tierOf(st.dives)?` <em class="fchip">★ ${tierOf(st.dives)[1]}</em>`:""}</span><b>${rankOf(st.pts)}</b><i class="rbar"><i style="width:${rankPct(st.pts)}%"></i></i><small>${(()=>{const i=RANKPTS.filter(x=>st.pts>=x).length;return i<RANKPTS.length?`${st.pts} pts \u00b7 ${RANKPTS[i]-st.pts} to ${RANKS[i]}`:`${st.pts} pts`})()}</small></div>
   ${sc.done?"":checkpoint(st)}<button class="lib" id="lib">Library</button>${window.HIST_LIVE?'<button class="lib" id="so">Sign out</button>':""}${sc.done?"":`<button class="help" id="help">Help</button>`}</div></header>
   <nav class="steps">${STEPN.map((n,i)=>`<div class="${i<sc.step?"done":i===sc.step?"now":""}">${i<sc.step?"\u2713 ":""}${n}</div>`).join("")}</nav>
-  ${(()=>{const vsc=SCR.filter(s=>!s.done&&(!s.tr||s.tr===st.tr)),pg=vsc.indexOf(sc)+1,w=sc.done?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span>Today's work</span><span class="dbar"><i style="width:${w}%"></i></span><b>${sc.done?"\u2713 Finished":`Page ${pg} of ${vsc.length}`}</b></div>`})()}
+  ${(()=>{const vsc=SCR.filter(s=>!s.done&&(!s.tr||hasX(st))),pg=vsc.indexOf(sc)+1,w=sc.done?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span>Today's work</span><span class="dbar"><i style="width:${w}%"></i></span><b>${sc.done?"\u2713 Finished":`Page ${pg} of ${vsc.length}`}</b></div>`})()}
   <main class="stage">${st.needTeacher?`<div class="tlock"><b>Waiting for your teacher.</b> He has been notified and will come help you. <button id="tunl">Preview only: teacher unlocks</button></div>`:""}${body}</main></div>`;
   bindStudent();
 }
-function nextLabel(st){let k=st.step+1;while(SCR[k]&&SCR[k].tr&&SCR[k].tr!==st.tr)k++;const n=SCR[k];if(!n||n.done)return "Finish the lesson";if(n.tr)return "Go on to your Extra mission";if(n.step!==SCR[st.step].step)return `Go on to ${STEPN[n.step]}`;return "Next";}
+// Extra mission: always for the Advanced group; for any other boy who earned an A or B on the Deep Dive with 10 or more minutes of class left
+const hasX=st=>st.tr==="ch"||!!st.xday;
+function earnsX(st){if(!st.diveEarned||window.HIST_TE||!window.HIST_LIVE)return false;if(LV.trial)return true;const u=(LV.cls||{}).until;return !!u&&new Date(u).getTime()-Date.now()>=10*60000}
+function nextLabel(st){let k=st.step+1;while(SCR[k]&&SCR[k].tr&&!hasX(st)&&!earnsX(st))k++;const n=SCR[k];if(!n||n.done)return "Finish the lesson";if(n.tr)return "Go on to your Extra mission";if(n.step!==SCR[st.step].step)return `Go on to ${STEPN[n.step]}`;return "Next";}
 function checkpoint(st){return `<div class="cpt">Today's checkpoint<b>${st.step>=CPI?"\u2713 Reached":"Finish the Verdict"}</b></div>`}
 function ceremony(st){
   const t=tierOf(st.dives),nx=nextTier(st.dives);
@@ -580,7 +584,7 @@ function report(st){const ft=st.tot?Math.round(st.ft/st.tot*100):0,cs=st.grades.
  return `<h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr><tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
- <div class="dayp" style="padding:0;border:0;background:none"><span>This year</span><span class="dbar"><i style="width:${L.n/70*100}%"></i></span><b>Lesson ${L.n} of 70</b></div><p class="note">Your teacher and principal see this report.</p>`}
+ <div class="dayp" style="padding:0;border:0;background:none"><span>This year</span><span class="dbar"><i style="width:${L.n/70*100}%"></i></span><b>Lesson ${L.n} of 70</b></div>`}
 function nextBox(){
   if(window.HIST_LIVE&&LV.started&&!LV.trial&&!window.HIST_TE){const n=nextUp(L.n);
     if(n&&!startedToday())return `<p><b>Ready for more? Lesson ${n} is open for you now.</b></p><button class="go xl" id="nextLes">Start Lesson ${n}</button><p class="note">You can't go back into a finished lesson.</p>`;
@@ -588,13 +592,13 @@ function nextBox(){
   return `<p class="note">Lesson ${L.n+1} opens at your next class. You can't go back into a finished lesson.</p>`;
 }
 function doneScreen(st){
-  return `${ceremony(st)}${st.tr==="boost"?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>42</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>42?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${st.tr==="ch"&&st.ans.xmfb?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">Lesson ${L.n} complete</p><h1>You made the decisions. Now you know how it went.</h1>
+  return `${ceremony(st)}${st.tr==="boost"?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>42</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>42?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${okd(st.ans.xmfb)?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">Lesson ${L.n} complete</p><h1>You made the decisions. Now you know how it went.</h1>
   <div class="done-wrap"><section class="card"><h2>Today's grades</h2>
   <table class="tally">${st.grades.map(t=>`<tr><td>${t.n}</td><td><span class="gr g${t.g}">${t.g}</span>${t.locked?"<small> sent to teacher</small>":""}</td></tr>`).join("")}</table>
   ${report(st)}
   ${nextBox()}</section>
   <section><p class="kicker">Added to your Archive</p><div class="relic f-tel"><h3>${ART.name}</h3>${esc(ART.text).replace(/\n/g,"<br>")}</div>
-  <p class="note">Every lesson you finish adds a real document or photograph from that year to your Archive.</p></section></div>`;
+  <p class="note">Every lesson you finish adds a real document or photograph from that year to your Archive.</p></section></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p>`;
 }
 
 /* ---------- actions ---------- */
@@ -642,7 +646,7 @@ function bindStudent(){
   $("next")&&($("next").onclick=()=>{
     if(st.readUntil>Date.now()+60000)st.readUntil=0;
     if(st.step===0&&Date.now()<st.readUntil){flash("Read the story carefully first. You can go on when the timer ends.");return}
-    if(!screenDone(st,sc)){showLeft(st,sc);return}st.fb=null;S.msg="";st.step++;while(SCR[st.step].tr&&SCR[st.step].tr!==st.tr)st.step++;st.shownAt=Date.now();$("sheet").classList.remove("show");window.scrollTo(0,0);render()});
+    if(!screenDone(st,sc)){showLeft(st,sc);return}st.fb=null;S.msg="";if(sc.deep&&st.tr!=="ch"&&earnsX(st))st.xday=(LV.cls||{}).today||"x";st.step++;while(SCR[st.step].tr&&!hasX(st))st.step++;st.shownAt=Date.now();$("sheet").classList.remove("show");window.scrollTo(0,0);render()});
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t||S.view==="d")return;
@@ -4293,7 +4297,7 @@ function signInScreen(msg){
   <main class="stage"><div class="card signin"><h1>Sign in</h1><p class="note" style="margin-top:-6px">Use the same username and 4-digit code as the school portal.</p>
   <form id="sf" autocomplete="off"><label>Your username<input id="sn" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
   <label>Your 4-digit code<input id="sp" type="password" inputmode="numeric" maxlength="40" autocomplete="off" required></label>
-  <button class="go xl" type="submit" id="sb">Sign in</button><p class="fbmsg" id="sm">${msg||""}</p></form></div></main></div>`;
+  <button class="go xl" type="submit" id="sb">Sign in</button><p class="fbmsg" id="sm">${msg||""}</p></form></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
   $("sn").focus();
   $("sf").onsubmit=async e=>{e.preventDefault();const nm=$("sn").value.trim().replace(/\s+/g," "),pin=$("sp").value.trim(),m=$("sm");
     if(!nm){m.textContent="Type your username.";return}const tch=pin.length>=6;if(!tch&&!/^\d{4}$/.test(pin)){m.textContent="Your code is 4 numbers.";return}
@@ -4350,7 +4354,8 @@ function pickLesson(){
   if(LV.lesson===n)return;
   if(!inProg)s.startedOn=(LV.cls||{}).today;
   LV.lesson=n;loadLesson(n);const g=LV.grade,saved=s.lessons[n];
-  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr})}
+  if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr});const st=ST[g],sc=SCR[st.step];
+    if(sc&&sc.tr&&st.tr!=="ch"&&st.xday!==(LV.cls||{}).today)st.step=SCR.length-1} // class ended during his Extra mission: it doesn't hold up his next lesson
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
   applyOverrides();
 }

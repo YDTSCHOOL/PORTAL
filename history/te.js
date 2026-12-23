@@ -192,7 +192,7 @@ function mainPoint(sc,i,C,n){
     return esc(lab);
   }
   if(sc.step===4)return `<strong>${esc(L.verdict.q)}</strong> They take a side and write their verdict with evidence from two decisions, plus the best argument against them.`;
-  if(sc.tr==="ch")return "Only for Advanced boys, after the Deep Dive. Saved to their Historian's Journal.";
+  if(sc.tr==="ch")return "For Advanced boys, and for any boy who earns an A or B on the Deep Dive with 10 minutes or more of class left. Saved to their Historian's Journal.";
   if(sc.deep)return "Required for any boy who finishes early. An A or B here puts him in the Elite. Slower boys may not reach it, and that's fine.";
   return "";
 }
