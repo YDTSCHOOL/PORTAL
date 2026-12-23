@@ -13,7 +13,7 @@
 -- dashboard's Students page, and every change needs the portal's teacher password.
 --
 -- How each program keeps its students:
---   * Compound, Margin, Apex Racer, Forge Lab, Sketchbook, Passage West, Winter, Schoolhouse use the PORTAL's
+--   * Compound, Margin, Apex Racer, Brightsmith, Sketchbook, Passage West, Winter, Schoolhouse use the PORTAL's
 --     student list (name + 4-digit code). Adding = put the student on the portal list and tick the program.
 --     Removing = untick the program and delete that program's saved work for the student.
 --   * The Workshop and Lock & Launch share their own list (schema sp). Folio, Investor Academy and
@@ -37,7 +37,7 @@ language sql immutable as $$
     ('compound',         'Compound',         'portal',   'finance_',      '%/compound%',         'compound%'),
     ('margin',           'Margin',           'portal',   'margin_',       '%/margin%',           'margin%'),
     ('encore',           'Apex Racer',       'portal',   'stage_',        '%/encore%',           'apex%'),
-    ('gizmo',            'Forge Lab',        'portal',   'gizmo_',        '%/forge%',            'forge%'),
+    ('gizmo',            'Brightsmith',        'portal',   'gizmo_',        '%/brightsmith%',            'brightsmith%'),
     ('sketchbook',       'Sketchbook Math',  'portal',   'sketchbook_',   '%sketchbook%',        'sketchbook%'),
     ('passage-west',     'Passage West',     'portal',   'kirsten_',      '%passage-west%',      'passage west%'),
     ('winter',           'Winter',           'portal',   'winter_',       '%winter%',            'winter%'),
