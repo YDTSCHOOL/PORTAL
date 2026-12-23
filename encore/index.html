@@ -568,6 +568,7 @@ body[data-mode="teacher"] .tview{display:block}
 .vpick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px;padding:10px 12px;background:var(--panel2);border-radius:10px}
 .vpick select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px;max-width:100%}
 .kab{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font-weight:600;margin-top:6px;text-align:left;font-size:16px}
+.lans{color:var(--amber);font-size:1.15em}
 .kab:hover{border-color:var(--amber)}
 .kab svg{width:22px;height:22px;flex:none;color:var(--cyan)}
 .kab small{margin-left:auto;color:var(--amber);font-weight:700}
@@ -693,7 +694,7 @@ function report(kind, d){
     notes: () => ['notes', `Opened pit notes: ${lessonName(d.skill)}`],
     crate: () => ['crate', `Opened a ${d.tier} mystery crate: ${d.got}`],
     season: () => ['season', `${d.name} finished: place ${d.pos}, +$${d.prize}`],
-    lesson: () => ['lesson', `Watched Ezra’s lesson: ${lessonName(d.skill)}`],
+    lesson: () => ['lesson', `Watched Ezra’s lesson: ${lessonName(d.skill)}${d.like ? ' (one like his problem, worked out)' : ''}`],
     unlock: () => ['unlock', `Showed he understands ${SK(d.after).name}. Unlocked ${SK(d.skill).name}`],
     fix: () => ['fix', `Note: ${d.msg}`],
     start: () => ['company', d.again ? `Started over with a new team, "${d.name}"` : `Named his racing team "${d.name}"`]
@@ -4429,15 +4430,22 @@ function newChallenge(o = {}){
 let enterNext = false;
 function maybeLesson(){
   const c = S.shift.list[S.shift.i], lk = lessonKey(c);
-  if (c.step >= 1 && lk !== c.skill && S.seen.lessons[lk] === undefined && S.seen.lessons[c.skill] !== undefined){
-    S.seen.lessons[lk] = 0; c.tip = true; save(); return renderChal();
+  if (c.step >= 1 && S.seen.lessons[c.skill] !== undefined){
+    const sc = S.seen.school = S.seen.school || {}, sk = c.skill + c.step, newTopic = lk !== c.skill && S.seen.lessons[lk] === undefined;
+    if (sc[sk]) return renderChal();
+    sc[sk] = 1; if (newTopic) S.seen.lessons[lk] = 0; save();
+    showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Crew tip from Ezra</p><h2 class="disp">${lessonName(lk)}</h2><p>Before you start this job, watch me do one just like it. It’s quick, and the race waits for you.</p></div></div>
+      <div class="acts"><button class="btn line" id="bSkipL">I’ve got it</button><button class="btn big" id="bWatch">Show me</button></div>`);
+    $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
+    $('#bWatch').onclick = () => playLesson(lk, () => renderChal(), c);
+    return;
   }
   if (lk !== c.skill && S.seen.lessons[lk] === undefined){
     S.seen.lessons[lk] = 0; save();
     showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Something new</p><h2 class="disp">${lessonName(lk)}</h2><p>This pit stop has a kind of problem you haven’t done in Apex Karts yet. Watch the short video first: it shows you exactly how, step by step.</p></div></div>
       <div class="acts"><button class="btn line" id="bSkipL">Skip for now</button><button class="btn big" id="bWatch">Watch the video</button></div>`);
     $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
-    $('#bWatch').onclick = () => playLesson(lk, () => renderChal());
+    $('#bWatch').onclick = () => playLesson(lk, () => renderChal(), c, 'idea');
     return;
   }
   if (S.seen.lessons[c.skill] === undefined){
@@ -4445,7 +4453,7 @@ function maybeLesson(){
     showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO[SK(c.skill).icon]}</div><div><p class="muted" style="margin:0">New skill</p><h2 class="disp">${SK(c.skill).name}</h2><p>This one is about <b>${SK(c.skill).math.toLowerCase()}</b>. Ezra made a short video that shows you exactly how to do it.</p></div></div>
       <div class="acts"><button class="btn line" id="bSkipL">Skip for now</button><button class="btn big" id="bWatch">Watch the video</button></div>`);
     $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
-    $('#bWatch').onclick = () => playLesson(c.skill, () => renderChal());
+    $('#bWatch').onclick = () => playLesson(c.skill, () => renderChal(), c, 'idea');
     return;
   }
   renderChal();
@@ -4555,7 +4563,7 @@ function renderChal(){
             <button id="tNote">${ICO.receipt}Pit notes</button>
             <button id="tVid">${ICO.play}Watch how</button>
             <button id="tRead">${ICO.speak}Read it</button>
-          </div>${c.tip && !cur.solved ? '<p class="muted" style="font-size:14px;margin:8px 0 0">Ezra has a short video for this kind of job. Click <b>Watch how</b>.</p>' : ''}
+          </div>
         </div>
       </div>
     </div>`;
@@ -4563,7 +4571,7 @@ function renderChal(){
   hideTrack();
   $('#bHQ').onclick = () => { save(); renderHub(); };
   $('#tHelp').onclick = openGuide; if (cur.guide || cur.solved) $('#tHelp').disabled = true;
-  $('#tVid').onclick = () => playLesson(lessonKey(c), () => {});
+  $('#tVid').onclick = () => playLesson(lessonKey(c), () => {}, c);
   $('#tNote').onclick = () => pitNotes(c.topic === 'mean' ? 'mean' : c.skill);
   $('#tRead').onclick = () => speakEls([$('#sceneTxt'), $('#askTxt')]);
   if (c.kind === 'choice' && !cur.guide) $$('[data-pick]').forEach(b => b.onclick = () => checkMain(+b.dataset.pick));
@@ -4926,7 +4934,13 @@ const KHAN = {
 // each video only shows with the kind of problem it actually teaches
 const KHAN_T = {div:KHAN.div, fracadd:KHAN.frb, decadd:[{t:'Adding decimals', y:'oLh_sIESQnY'}], decdiv:KHAN.dec, ratefrac:KHAN.rate, prop:KHAN.prop, negadd:KHAN.int,
   negmul:[{t:'Multiplying and dividing negative numbers', y:'d8lP5tR2R3Q'}], pct:KHAN.pct, fracdiv:KHAN.frac, eq:KHAN.eq, circle:KHAN.geo,
-  mean:[{t:'Mean, median and mode', y:'h8EYEJ32oQ8'}], chance:KHAN.prob};
+  mean:[{t:'Mean, median and mode', y:'h8EYEJ32oQ8'}], chance:KHAN.prob,
+  fracof:[{t:'Multiplying a fraction and a whole number', y:'p729tFmpOXg'}], fracmul:[{t:'Multiplying a fraction and a whole number', y:'p729tFmpOXg'}], predict:[{t:'Multiplying a fraction and a whole number', y:'p729tFmpOXg'}],
+  fracsimp:[{t:'Equivalent fractions', y:'U2ovEuEUxXQ'}], decmul:[{t:'Multiplying decimals: filling up the tank', y:'W7dImsrVa0Y'}], fracdec:[{t:'Turning fractions into decimals', y:'Gn2pdkvdbGQ'}],
+  unit:[{t:'Solving a unit rate problem', y:'Zm0KaIw-35k'}], speed:[{t:'Finding average speed', y:'mt6Nq0dzFjo'}], scale:[{t:'Scale drawings', y:'TASA6V5fGT8'}],
+  circum:[{t:'Circles: around, across and pi', y:'jyLRpr2P0MQ'}], area:[{t:'Area of a rectangle', y:'DRg2VCo8lP0'}]};
+// (only videos taught by Sal Khan go in this list: some other Khan Academy videos are taught by women)
+const vidKey = c => c.topic && KHAN_T[c.topic] ? c.topic : c.skill;
 const vidsFor = key => KHAN_T[key] || (SK(key) ? [...new Set((TOPIC_OF[key] || []).filter(t => KHAN_T[t]))].flatMap(t => KHAN_T[t].map(v => ({...v, k:t}))) : []);
 const khanHTML = key => { const vs = vidsFor(key); return vs.length ? `<div class="ka"><p><b>Watch Sal explain it</b><br><small class="muted">A Khan Academy video, right here in the game.</small></p>
   ${vs.map((v, i) => `<button class="kab" data-kv="${v.k || key}:${(KHAN_T[v.k || key] || []).findIndex(x => x.y === v.y)}">${ICO.play}<span>${esc(v.t)}</span><small>Watch</small></button>`).join('')}</div>` : ''; };
@@ -4992,19 +5006,35 @@ function closeYT(){
 let vid = null;
 const lessonKey = c => c && c.topic && LESSONS[c.topic] ? c.topic : c.skill;
 const lessonName = k => TOPIC_NAME[k] || (SK(k) ? SK(k).name : 'Lesson');
-function playLesson(skill, after){
+const ideaFrames = skill => LESSONS[skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(skill)) || {}).id];
+// Ezra works out a problem of the same kind as c, with different numbers, one step at a time
+function likeFrames(c){
+  const make = () => { const ev = S.shift ? S.shift.ev : {t:'the race'}; return typeof c.step === 'number' ? (c.step === 0 ? EASY[c.skill](ev) : c.step === 1 ? MID[c.skill](ev) : GEN[c.skill](c.step - 1, ev)) : c.easy ? EASY[c.skill](ev) : GEN[c.skill](c.tier, ev); };
+  const shape = x => String(x.ask).replace(/<[^>]+>|[\d.,]+/g, '#'), words = x => String(x.scene).replace(/<[^>]+>|[\d.,]+/g, '#').slice(0, 24);
+  let e = null, best = -1;
+  for (let i=0;i<120 && best < 2;i++){ const x = make(); if (x.scene === c.scene || (x.kind !== 'choice' && x.ans === c.ans) || !x.guide || !x.guide.length) continue; const m = (shape(x) === shape(c) ? 1 : 0) + (words(x) === words(c) ? 1 : 0); if (m > best){ best = m; e = x; } }
+  if (!e || best < 1) return null;
+  const say = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post ? (st.post.startsWith('/') ? st.post : ' ' + st.post) : ''}`, pic = k => e.ld ? visLong(e.ld.N, e.ld.d, Math.max(0, Math.min(ldStages(e.ld.N, e.ld.d).length*2, k - e.ld.off))) : e.vis || '';
+  return [{cap:`Here’s one like yours, with different numbers. ${e.scene} <b>${e.ask}</b>`, vis:pic(0)},
+    ...e.guide.map((st, i) => ({cap:`${st.q}<br><b class="lans">${say(st)}</b>${st.hint && st.hint.length < 80 ? `<br><small class="muted">${st.hint}</small>` : ''}`, vis:pic(i + 1)})),
+    {cap:`So the answer to this one is <b>${say(e)}</b>. Yours works the same way.`, vis:pic(99)}];
+}
+function playLesson(skill, after, c, tab){
   stopSpeak();
-  const frames = LESSONS[skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(skill)) || {}).id];
+  const idea = ideaFrames(skill), like = c ? likeFrames(c) : null, frames = like && tab !== 'idea' ? like : idea || like;
   if (!frames){ if (after) after(); return; }
-  vid = {skill, i:0, playing:true, read:!!S.readLessons, after, timer:null};
+  if (vid) clearTimeout(vid.timer);
+  vid = {skill, i:0, playing:true, read:!!S.readLessons, after, timer:null, frames};
   S.stats.lessons++; if (S.stats.lessons >= 3) award('student'); mission('lesson');
-  S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill}); save();
+  S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill, like:frames === like}); save();
   showModal(`<p class="muted" style="margin:0">Lesson video</p><h2 class="disp" style="font-size:32px">${lessonName(skill)}</h2>
+    ${like && idea ? `<div class="seg" role="group" aria-label="Lesson" style="margin-bottom:10px"><button data-ltab="like" aria-pressed="${frames === like}"><b>One like yours</b><small>Worked out step by step</small></button><button data-ltab="idea" aria-pressed="${frames === idea}"><b>The big idea</b><small>How this kind of math works</small></button></div>` : ''}
     <div class="video" id="vScreen"></div><p class="vcap" id="vCap"></p>
     <div class="vprog" id="vProg">${frames.map(() => '<i><b></b></i>').join('')}</div>
     <div class="vctl"><button class="btn line" id="vPrev">Back</button><button class="btn" id="vPlay">Pause</button><button class="btn line" id="vNext">Next</button>
       <button class="btn line" id="vRead" aria-pressed="${vid.read}">${vid.read ? 'Reading aloud' : 'Read aloud'}</button><button class="btn line" id="vClose">Done</button></div>
-    ${khanHTML(skill)}`);
+    ${khanHTML(c ? vidKey(c) : skill)}`);
+  $$('[data-ltab]').forEach(b => b.onclick = () => playLesson(skill, after, c, b.dataset.ltab));
   $$('[data-kv]').forEach(b => b.onclick = () => { const [sk, i] = b.dataset.kv.split(':'); openYT(sk, +i); });
   $('#vPrev').onclick = () => vGo(vid.i - 1);
   $('#vNext').onclick = () => vGo(vid.i + 1);
@@ -5014,7 +5044,7 @@ function playLesson(skill, after){
   vGo(0);
 }
 function vGo(i){
-  const frames = LESSONS[vid.skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(vid.skill)) || {}).id]; i = Math.max(0, Math.min(frames.length-1, i));
+  const frames = vid.frames; i = Math.max(0, Math.min(frames.length-1, i));
   clearTimeout(vid.timer); stopSpeak(); vid.i = i; vid.ended = false;
   const f = frames[i];
   $('#vScreen').innerHTML = `<div class="frame">${f.vis}</div>`;
@@ -5074,7 +5104,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.7';
+const APEX_VER = '4.8';
+const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours.'};
 const UPD_47 = {ic:'play', h:'A new look', p:'You said the graphics were too simple, so the tracks got repainted: real-looking trees, rocks, mountains and clouds, grass and road you can see the texture in, and more detail on the go-karts. Want the old look, or is your Chromebook slow? Pick <b>Simple</b> under <b>Graphics</b> in the garage.'};
 const UPD_46 = {ic:'play', h:'New sounds', p:'Apex Karts now sounds like <b>Lock & Launch</b>: the engine, the start countdown, coins, boost pads, nitro, bumps and the win tune. Right and wrong answers have sounds too. The <b>🔊</b> button at the top turns sound on or off any time.'};
 const UPD_45 = [
@@ -5098,7 +5129,7 @@ const UPD_TUT_OLD = [
   {ic:'speak', h:'Tell us what to build next', p:'You’ve helped design this game. Got an idea or found something broken? Press <b>✉ Messages</b> at the top any time.'}
 ];
 // someone who already saw the 4.5 pages gets only the new one; the help screen shows them all
-let UPD_TUT = [UPD_47, UPD_46, ...UPD_45];
+let UPD_TUT = [UPD_48, UPD_47, UPD_46, ...UPD_45];
 function whatsNew(i = 0){
   const t = UPD_TUT[i], last = i === UPD_TUT.length - 1, p = typeof t.p === 'function' ? t.p() : t.p;
   showModal(`${t.img ? `<div class="tutimg">${t.img()}</div>` : ''}<div class="tut">${t.img ? '' : `<div class="tic" style="color:var(--amber)">${ICO[t.ic] || ICO.play}</div>`}<div><p class="muted" style="margin:0">Apex Karts ${APEX_VER} · what’s new · ${i + 1} of ${UPD_TUT.length}</p><h2 class="disp" style="font-size:32px">${t.h}</h2><p>${p}</p></div></div>
@@ -5138,7 +5169,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5255,6 +5286,8 @@ async function loadTeacher(){
           <td>${m.id === undefined ? '' : `<textarea class="treply" rows="2" maxlength="1500" data-rtxt="${m.id}" placeholder="Type your answer…">${esc(m.reply || '')}</textarea>
             <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="btn" data-rsend="${m.id}" style="padding:4px 12px;font-size:14px">${m.reply ? 'Update' : 'Send'}</button>
             <span class="small">${m.reply ? (m.reply_seen_at ? `✓ He read it ${fmtWhen(m.reply_seen_at)}` : `Sent ${fmtWhen(m.replied_at)} · not read yet`) : ''}</span></div>`}</td></tr>`).join('') || '<tr><td colspan="6" class="small">No messages yet.</td></tr>'}</table>`}</div>
+      <div class="tcard"><b>Videos he can watch</b><p class="small" style="margin:4px 0 8px">These are all the Khan Academy videos in the game. Click one to preview it in a new tab.</p>
+        <ul class="small" style="columns:2;margin:0;padding-left:18px">${[...new Map(Object.values(KHAN_T).flat().map(v => [v.y, v])).values()].map(v => `<li style="margin:3px 0"><a href="https://www.youtube.com/watch?v=${v.y}" target="_blank" rel="noopener" style="color:var(--cyan)">${esc(v.t)}</a></li>`).join('')}</ul></div>
       <div class="tcard"><b>Activity log</b>
         <table class="tbl tlog" style="margin-top:6px"><tr><th>When</th><th>Student</th><th>What happened</th></tr>
         ${res.log.map(l => `<tr><td style="white-space:nowrap">${fmtWhen(l.at)}</td><td>${esc(l.name || '')}</td><td>${esc(l.detail || l.event)}</td></tr>`).join('') || '<tr><td colspan="3" class="small">Nothing yet.</td></tr>'}</table></div>
@@ -5345,7 +5378,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v47) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v46 ? [UPD_47] : S.seen.v45 ? [UPD_47, UPD_46] : [UPD_47, UPD_46, ...UPD_45]; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v48) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v47 ? [UPD_48] : S.seen.v46 ? [UPD_48, UPD_47] : S.seen.v45 ? [UPD_48, UPD_47, UPD_46] : [UPD_48, UPD_47, UPD_46, ...UPD_45]; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();

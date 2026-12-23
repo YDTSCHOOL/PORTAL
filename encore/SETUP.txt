@@ -1,3 +1,15 @@
+APEX KARTS 4.8 - LESSONS FOR EVERY KIND OF PROBLEM
+
+WHAT'S NEW
+   Watch how: Ezra now works out a problem just like the one on the screen, with different numbers, step by
+   step. "The big idea" tab still has the general lesson.
+   The first time each kind of problem comes up, the game offers that worked example before he starts.
+   Khan Academy videos for the kinds of problems that had none. Use only videos taught by Sal Khan.
+   Teacher view has a list of every video, so you can preview them.
+
+NO SETUP NEEDED for 4.8. Nothing to run in Supabase. All progress carries over.
+
+----- earlier -----
 APEX KARTS 4.7 - DETAILED GRAPHICS
 
 WHAT'S NEW
