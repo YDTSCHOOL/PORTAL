@@ -1,9 +1,9 @@
--- BRIGHTSMITH (8th grade ELA, formerly Gizmo Lab, then Forge Lab): setup for the SCHOOL Supabase project (version 1.1).
+-- MASTERMIND (8th grade ELA, formerly Gizmo Lab, then Forge Lab and Brightsmith): setup for the SCHOOL Supabase project (version 1.1).
 -- Table and function names still start with gizmo_ so saved progress is kept.
 -- Paste this whole file into Supabase > SQL Editor > New query, then press Run. Safe to run again.
 -- Adds tables and functions that start with gizmo_. It does not change any other program.
 -- Sign-in uses the portal's students and 4-digit codes. The teacher password is the portal's.
--- Also adds a Brightsmith button to the portal if there isn't one yet.
+-- Also adds a Mastermind button to the portal if there isn't one yet.
 
 set search_path = public, extensions;
 
@@ -114,7 +114,7 @@ begin
 end $$;
 -- END OF PART 1 --
 
--- teacher page: every portal student, with Brightsmith progress if he has any
+-- teacher page: every portal student, with Mastermind progress if he has any
 create or replace function public.gizmo_admin_data(p_pass text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 begin
@@ -163,7 +163,7 @@ begin
   insert into public.gizmo_progress(student_id, state) values (p_student, '{}'::jsonb)
     on conflict (student_id) do update set state = '{}'::jsonb, updated_at = now();
   delete from public.gizmo_sessions where student_id = p_student;
-  insert into public.gizmo_log(student_id, event, detail) values (p_student, 'teacher', 'Teacher reset Brightsmith');
+  insert into public.gizmo_log(student_id, event, detail) values (p_student, 'teacher', 'Teacher reset Mastermind');
   return json_build_object('ok',true);
 end $$;
 
@@ -176,15 +176,15 @@ grant execute on function public.gizmo_admin_student(text,text) to anon, authent
 grant execute on function public.gizmo_admin_set_level(text,text,int) to anon, authenticated;
 grant execute on function public.gizmo_admin_reset(text,text) to anon, authenticated;
 
--- Brightsmith button on the portal (only if there isn't one)
+-- Mastermind button on the portal (only if there isn't one)
 do $$ begin
-  update public.portal_programs set name = 'Brightsmith', url = 'https://ydtschool.github.io/PORTAL/brightsmith/' where url ilike '%/gizmo/%' or url ilike '%/forge/%' or name ilike 'gizmo%' or name ilike 'forge lab%';
-  if not exists (select 1 from public.portal_programs where url ilike '%/brightsmith/%' or name ilike 'brightsmith%') then
+  update public.portal_programs set name = 'Mastermind', url = 'https://ydtschool.github.io/PORTAL/mastermind/' where url ilike '%/gizmo/%' or url ilike '%/forge/%' or url ilike '%/brightsmith/%' or name ilike 'gizmo%' or name ilike 'forge lab%' or name ilike 'brightsmith%';
+  if not exists (select 1 from public.portal_programs where url ilike '%/mastermind/%' or name ilike 'mastermind%') then
     insert into public.portal_programs(id, name, url, icon, sort)
-      values (gen_random_uuid(), 'Brightsmith', 'https://ydtschool.github.io/PORTAL/brightsmith/', '🏎️',
+      values (gen_random_uuid(), 'Mastermind', 'https://ydtschool.github.io/PORTAL/mastermind/', '🏎️',
               coalesce((select max(sort) from public.portal_programs), 0) + 1);
   end if;
 end $$;
 
-select 'Brightsmith is set up' as result;
+select 'Mastermind is set up' as result;
 -- END OF PART 2 --

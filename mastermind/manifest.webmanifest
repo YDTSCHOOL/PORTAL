@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Brightsmith",
-  "short_name": "Brightsmith",
+  "name": "Mastermind",
+  "short_name": "Mastermind",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,19 +12,19 @@
   ],
   "icons": [
     {
-      "src": "../icons/brightsmith-192.png",
+      "src": "../icons/mastermind-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icons/brightsmith-512.png",
+      "src": "../icons/mastermind-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "../icons/brightsmith-maskable.png",
+      "src": "../icons/mastermind-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

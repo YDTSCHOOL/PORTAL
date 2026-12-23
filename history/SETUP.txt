@@ -1,5 +1,5 @@
 AMERICAN HISTORY (7th and 8th grade) - LAUNCH CHECKLIST (about 10 minutes)
-Sign-in and saving work the same way as Brightsmith, Margin and Compound, in the same SCHOOL
+Sign-in and saving work the same way as Mastermind, Margin and Compound, in the same SCHOOL
 Supabase project. Boys sign in with their portal name and 4-digit code.
 
 1. SUPABASE (your SCHOOL project)

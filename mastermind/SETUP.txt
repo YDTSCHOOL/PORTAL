@@ -1,4 +1,4 @@
-BRIGHTSMITH - LAUNCH CHECKLIST (about 5 minutes)
+MASTERMIND - LAUNCH CHECKLIST (about 5 minutes)
 VERSION 2 (Dec 23): a job counts only when cleared at 80%. Wrong answers get a second try with a hint;
 fast wrong answers pause the job and show on the teacher page. Each skill has its own level that moves by itself: up one when a job is cleared (two for a perfect
 first try), down one after three tries without clearing. Starting levels come from his first-version scores.
@@ -7,25 +7,25 @@ turned off in Settings), 4 spelling choices instead of 6, spelling is practice (
 missed word must be typed correctly), writing is half as long and can be spoken (speak to type in Chrome).
 Nonsense writing (repeated words, key-mashing, copied sentences, single letters) is refused and logged.
 The reward is the Print Bay (earn filament, 3D-print gadgets), not racing. After Level 8: review shifts.
-The old addresses (PORTAL/gizmo/ and PORTAL/forge/) forward here. Database names still start with gizmo_ so saved progress is kept.
+The old addresses (PORTAL/gizmo/, PORTAL/forge/ and PORTAL/brightsmith/) forward here. Database names still start with gizmo_ so saved progress is kept.
 Sign-in, saving and the teacher page work the same way as Margin and Compound,
 in the same SCHOOL Supabase project. He uses his school portal name and 4-digit code.
 
 1. SUPABASE (your SCHOOL project)
    SQL Editor > New query: paste ALL of setup.sql and click Run. It should end with
-   "Brightsmith is set up". Safe to run again any time. If the paste gets cut off, run it
+   "Mastermind is set up". Safe to run again any time. If the paste gets cut off, run it
    in two parts at the "END OF PART 1" line.
-   This also adds a Brightsmith button to the portal.
+   This also adds a Mastermind button to the portal.
 
 2. PUT THE FILES ONLINE
    Open the YDTSCHOOL / PORTAL repository on GitHub > Add file > Upload files, drag in the
-   whole "brightsmith" folder (unzip it first), and press Commit changes.
-   After a minute or two the address is  https://ydtschool.github.io/PORTAL/brightsmith/
+   whole "mastermind" folder (unzip it first), and press Commit changes.
+   After a minute or two the address is  https://ydtschool.github.io/PORTAL/mastermind/
 
 3. SCHOOL PORTAL (Teacher page)
-   Make sure he is a student in the portal, and tick Brightsmith in his programs.
+   Make sure he is a student in the portal, and tick Mastermind in his programs.
 
-4. TEACHER PAGE   https://ydtschool.github.io/PORTAL/brightsmith/teacher.html
+4. TEACHER PAGE   https://ydtschool.github.io/PORTAL/mastermind/teacher.html
    Use the portal's teacher password. You see every student's level, every job score
    and hint, his writing, races, today's and this week's minutes, a September-to-July
    week grid, and every sign in, sign out and page close.
