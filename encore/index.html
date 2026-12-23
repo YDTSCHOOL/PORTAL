@@ -412,6 +412,9 @@ h3.sec{font-family:"Big Shoulders Display","Barlow",sans-serif;font-weight:800;f
 .sum small{color:var(--muted);font-size:13px}
 .pay .l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
 .pay .l.tot{border:0;font-size:24px;font-weight:700;padding-top:10px}
+.crewrep{background:var(--panel2);border-radius:12px;padding:12px 14px;margin:10px 0}.crewrep h3{margin:0 0 4px;font-size:18px}.crewrep p{margin:6px 0 0;font-size:16px}
+.crewrep .crpips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}.crewrep .crpips i{font-style:normal;font-weight:800;font-size:14px;min-width:28px;height:28px;border-radius:8px;display:grid;place-items:center;border:2px solid var(--good);color:var(--good)}
+.crewrep .crpips i.t{border-color:var(--amber);color:var(--amber)}.crewrep .crpips i.m{border-color:var(--muted);color:var(--muted)}.crewrep small{color:var(--muted);font-size:13px}
 .notice{background:var(--amber-soft);border-radius:10px;padding:10px 12px;font-size:15.5px;margin-top:10px}
 /* video */
 .video{background:#0f1220;border-radius:14px;padding:18px;min-height:250px;display:grid;place-items:center;color:#ece7da;--panel:#1f2434;--panel2:#283044;--line:#3a4258;--muted:#a8aec0;--text:#ece7da;--good-soft:#1f3a2a;--bad-soft:#40251f;--amber:#f0b44c}
@@ -4670,7 +4673,7 @@ function checkMain(v){
 // a miss: he sees the answer and the steps, but gets no credit, and the job isn't done until he solves a new one
 function missed(){
   const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
-  cur.solved = true; cur.how = 'miss'; cur.reveal = true;
+  cur.solved = true; cur.how = 'miss'; cur.reveal = true; c.how = 'miss';
   const sk = S.skills[c.skill];
   if (!c.bonus){
     sh.combo = 0; sh.miss = (sh.miss || 0) + 1;
@@ -4740,7 +4743,7 @@ function afterGuideStep(){
 function solve(how){
   const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
   cashHold = true;
-  cur.solved = true; cur.how = how;
+  cur.solved = true; cur.how = how; c.how = how; c.fixed = how === 'solo2' && cur.tries > 0;
   sh.combo++; sh.best = Math.max(sh.best, sh.combo);
   if (![3,5,10,15,20].includes(sh.combo)) SND.good();   // a streak bonus plays the win sound instead
   S.stats.best = Math.max(S.stats.best, sh.combo);
@@ -4787,13 +4790,53 @@ function solve(how){
   FX.burst(qc, 22 + Math.min(30, sh.combo*3));
   FX.coins(qc, $('#cashPill'), Math.min(14, 4 + sh.combo), () => { cashHold = false; tweenCash(S.cash); bumpEl($('#cashPill')); });
 }
-const PRAISE = ['Nailed it!','Perfect!','That’s it!','Great work!','You got it!','Exactly right!'];
+/* ===== feedback on the math: what he did right, and a short crew report after each race ===== */
+const DID = {div:'You split it into equal groups.', fracof:'You found the right part of the whole.', fracsimp:'You got the fraction down to its simplest form.', mixednum:'You switched between whole hours and pieces of an hour.', fracdiv:'You figured out how many pieces fit.', fracadd:'You got the pieces to match before you added.',
+  decadd:'You kept the dollars and cents straight.', decmul:'You got the decimal point in the right place.', decdiv:'You split the money right down to the penny.', fracdec:'You turned a fraction into a decimal.', unit:'You worked out the price of just one.', speed:'You worked out the miles in one hour.', ratefrac:'You worked out how much gets done in one whole hour.',
+  prop:'You kept both amounts growing together.', negadd:'You kept track of what’s above zero and below it.', negmul:'You got the minus sign right.', pct:'You got the percent to work for you.', fracmul:'You multiplied with a fraction.', eq:'You tracked down the missing number.',
+  scale:'You turned map inches into real feet.', circum:'You measured all the way around the circle.', circle:'You found the space inside the circle.', area:'You covered the whole floor: length times width.', mean:'You added them all up, then shared the total evenly.', chance:'You thought about every way it could turn out.', predict:'You used a fraction to make a prediction.'};
+const CREW_NAME = {div:'Division', prop:'Proportions', pct:'Percents', eq:'Finding the missing number', mixednum:'Mixed numbers', mean:'Averages', chance:'Chance'};
+const didKey = c => c.skill === 'frb' && c.topic === 'fracdiv' ? 'mixednum' : DID[c.topic] ? c.topic : c.skill;
+const crewName = k => CREW_NAME[k] || TOPIC_NAME[k] || (SK(k) ? SK(k).math : 'Math');
+const ownHow = h => h === 'solo1' || h === 'solo2';
+// says what he actually did, instead of a plain "Great job"
+function praiseFor(sh, c, cur){
+  const k = didKey(c), prev = sh.list.slice(0, sh.i).filter(x => x.how), last = prev[prev.length - 1];
+  if (cur.how === 'team'){
+    const d = cur.guide ? cur.guide.done : [], ok = d.filter(x => x === 'ok').length;
+    return `<b>You and Ezra got it done.</b> ${ok && ok === d.length ? 'You got every step yourself.' : ok ? `You got ${ok} of the ${d.length} steps yourself.` : 'Watch for the same steps in the next one.'} Your combo keeps going.`;
+  }
+  const did = DID[k] || '', end = cur.how === 'solo1' ? ' Fast stop and +1 nitro!' : ' Job done.';
+  if (c.fixed) return `<b>You looked again and fixed it yourself.</b> ${did}${end}`;
+  if (cur.how === 'solo2') return `<b>Ezra got you started, and you finished it.</b> ${did}${end}`;
+  if (last && last.how === 'miss' && last.skill === c.skill) return `<b>The last one got away. You got this one on your own!</b> ${did}${end}`;
+  if (!prev.some(x => ownHow(x.how) && didKey(x) === k)) return `<b>${did || 'That’s it!'}</b>${end}`;
+  let run = 1; for (let i = prev.length - 1; i >= 0 && prev[i].how === 'solo1'; i--) run++;
+  return `<b>${run >= 2 ? `That’s ${run} in a row, all on the first try.` : 'Right on the first try.'}</b> ${did}${end}`;
+}
+function crewReport(sh){
+  try {
+    const L = (sh.list || []).filter(c => c.how && !(c.bonus && c.how === 'miss')); if (!L.length) return '';
+    const n = L.length, first = L.filter(c => c.how === 'solo1').length, own = L.filter(c => ownHow(c.how)).length, team = L.filter(c => c.how === 'team').length, miss = L.filter(c => c.how === 'miss').length;
+    const pips = L.map(c => c.how === 'solo1' ? '<i title="First try">✓</i>' : c.how === 'solo2' ? '<i class="t" title="You finished it yourself">✓</i>' : c.how === 'team' ? '<i class="t" title="With Ezra">E</i>' : '<i class="m" title="This one got away">–</i>').join('');
+    const key = [['✓ green: first try', first], ['✓ gold: took a little more', own - first], ['E: with Ezra', team], ['–: got away, then you did a new one', miss]].filter(x => x[1]).map(x => x[0]).join(' · ');
+    const T = {}; L.forEach(c => { const k = didKey(c), t = T[k] = T[k] || {k, n:0, pts:0, c}; t.n++; t.pts += {solo1:2, solo2:1, team:0, miss:-1}[c.how]; if (c.how !== 'solo1') t.c = c; });
+    const by = Object.values(T).sort((a, b) => b.pts/b.n - a.pts/a.n), top = by[0], low = by[by.length - 1], split = by.length > 1 && top.pts/top.n > low.pts/low.n && top.pts > 0;
+    const back = L.some((c, i) => c.how === 'miss' && L.slice(i + 1).some(x => ownHow(x.how) && x.skill === c.skill)), fixed = L.filter(c => c.fixed).length;
+    const head = first === n ? (n > 1 ? `All ${n} on the first try` : 'Right on the first try') : own === n ? (n > 1 ? `All ${n} on your own` : 'You did it on your own') : own ? `${own} of ${n} on your own` : 'You stuck with it';
+    const good = back ? 'One got away from you, and you came back and solved the next one yourself.' : fixed ? `You caught ${fixed === 1 ? 'a mistake' : fixed + ' mistakes'} and fixed ${fixed === 1 ? 'it' : 'them'} yourself.` : first === n ? DID[top.k] || 'You read each one carefully.' : first ? `${DID[top.k] || 'You read carefully.'}` : 'You finished every job your crew had, even when it took a few tries.';
+    const tip = sh.guess ? 'Read to the very end before you answer. One of your answers was too quick to be your best.' : `Before you click Check, ask yourself: does it make sense? ${checkFor(low.c) || ''}`;
+    return `<div class="crewrep" id="crewRep"><h3>Crew report: ${head}</h3><div class="crpips">${pips}</div><small>${key}</small>
+      <p><b>What went well:</b> ${good}</p>${split ? `<p><b>Strongest today:</b> ${crewName(top.k)}. <b>Work on next:</b> ${crewName(low.k)}.</p>` : `<p><b>Math today:</b> ${by.map(x => crewName(x.k)).join(', ')}.</p>`}
+      <p><b>${first === n && !sh.guess ? 'A pro habit' : 'Try this next race'}:</b> ${tip}</p></div>`;
+  } catch(e){ console.error('crew report', e); return ''; }
+}
 function showSolved(){
   const sh = S.shift, c = sh.list[sh.i], cur = sh.cur;
   const qc = $('#qcard'); qc.classList.add('flash');
   $$('#qcard [data-pick], #bCheck, #ans, #kp button, #tHelp').forEach(e => e.disabled = true);
   const ansTxt = c.kind === 'choice' ? c.choices[c.ans] : `${c.pre||''}${fmtAns(c.ans, c.frac)}${c.post ? ' '+c.post : ''}`;
-  const msg = cur.how === 'miss' ? (c.bonus ? '<b>That bonus one was a tough one.</b> Here’s how to do it. No penalty for trying!' : '<b>Here’s how to do it.</b> Read the steps carefully. Your crew needs this job done, so you’ll get a new problem just like it.') : cur.how === 'team' ? '<b>You and Ezra solved it!</b> Job done. Your combo keeps going.' : `<b>${PRAISE[(S.stats.solved) % PRAISE.length]}</b>${cur.how === 'solo1' ? ' First try: fast stop and +1 nitro!' : ' Job done.'}`;
+  const msg = cur.how === 'miss' ? (c.bonus ? '<b>That bonus one was a tough one.</b> Here’s how to do it. No penalty for trying!' : '<b>Here’s how to do it.</b> Read the steps carefully. Your crew needs this job done, so you’ll get a new problem just like it.') : praiseFor(sh, c, cur);
   const showA = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post && !st.post.startsWith('/') ? ' '+st.post : st.post||''}`;
   const worked = cur.reveal && c.guide && c.guide.length ? `<ol class="worked">${c.guide.map(st => `<li>${st.q} → <b>${showA(st)}</b></li>`).join('')}</ol>` : '';
   const redo = cur.how === 'miss' && !c.bonus && sh.stop;
@@ -4899,6 +4942,7 @@ function showPodium(done, place, pay, order, res, newBest, X = {}){
     <h2 class="disp" style="text-align:center">${title}</h2>
     <p style="text-align:center" class="muted">${sub}</p>
     <div class="sum"><div><b>${trial ? ['','Gold','Silver','Bronze','—'][place] : 'P' + place}</b><small>${trial ? 'Medal' : 'Finish'}</small></div><div><b>${res.best && isFinite(res.best) ? fmtTime(res.best) : '—'}</b><small>${newBest ? 'New best lap!' : 'Best lap'}</small></div><div><b>+${done.xp}</b><small>Level points</small></div></div>
+    ${crewReport(done)}
     <div class="pay"><div class="l"><span>Earned during the race</span><span class="num">+${money(done.earned - pay)}</span></div><div class="l"><span>Prize money for ${trial ? ['','gold','silver','bronze','finishing'][place] : 'P' + place}${X.extra && X.extra.length ? ` <small class="muted">(${X.extra.join(', ')})</small>` : ''}</span><span class="num">+${money(pay)}</span></div>
       <div class="l tot"><span>Total this race</span><span class="num" id="earn">$0</span></div></div>
     ${X.crate ? `<button class="btn big cratebtn" id="bCrate">${X.weeklyWin ? 'Event winner! ' : ''}You earned ${X.crate === 'epic' ? 'an' : 'a'} ${X.crate} mystery crate. Open it!</button>` : ''}
@@ -5164,6 +5208,7 @@ function howTo(st){
   return tip;
 }
 // how he can tell if his answer is right
+const checkFor = c => CHECKS[c.skill === 'div' && c.step === 4 ? 'left' : c.skill === 'frb' && c.topic === 'fracdiv' ? 'mixed' : c.skill === 'prob' && c.topic === 'mean' ? 'mean' : CHECKS[c.topic] ? c.topic : c.skill];
 const CHECKS = {div:'Multiply back. The answer times the number you divided by, plus anything left over, should give the number you started with.', frb:'Look at the size. A piece of something should be smaller than the whole thing.', dec:'Round the numbers to whole dollars and do it in your head. Your answer should be close.', rate:'Multiply back. The amount for one, times how many there are, should give the total.', prop:'If there’s more of one thing, there should be more of the other. Did it go the right way?', int:'Picture the number line. Should you be above zero or below it?', pct:'Is it a sensible size? 50% is half and 10% is a tenth. Your answer should fit with those.', frac:'Multiplying by less than 1 makes it smaller. Dividing by less than 1 makes it bigger. Did that happen?', eq:'Put your answer back into the story. Does everything add up?', geo:'Look at the picture. Does your answer make sense for something that size?', prob:'A chance is never more than 1, because you can’t win more often than you play.', mean:'The average has to land between the smallest number and the biggest one. Does it?', predict:'Part of the group should be less than the whole group. Is it?', fracsimp:'Try one more time: does any number go into both the top and the bottom? If not, it’s as simple as it gets.', fracdec:'The fraction is less than one whole, so the decimal should be less than 1. Is it?', left:'Go back to the story. Would your answer really work, with the leftovers and all?', fracadd:'You added, so the answer should be bigger than each piece you started with. Is it?', mixed:'Turn it back the other way. Do you get what you started with?'};
 
 /* ----- Ezra's walk-through: he pops up beside each part of the problem, one click at a time ----- */
@@ -5175,7 +5220,7 @@ function walk(e, skill, after, c, mode){
   // the long version the first two times, or when he's having trouble; the short one after that. He can switch any time.
   const long = mode ? mode === 'long' : (W[tk + c.step] || 0) < 2 || tr; if (!mode){ W[tk + c.step] = (W[tk + c.step] || 0) + 1; save(); }
   const G = e.guide, z = EZ[e.topic] || EZ[tk], simple = c.skill === 'div' && !e.ld, plan = simple ? 'This is about sharing equally, and that means dividing. Dividing is just multiplying backwards.' : z ? `<ol style="margin:4px 0 0;padding-left:20px">${z.e.map(x => `<li>${x}</li>`).join('')}</ol>` : '';
-  const chk = CHECKS[c.skill === 'div' && c.step === 4 ? 'left' : c.skill === 'frb' && c.topic === 'fracdiv' ? 'mixed' : c.skill === 'prob' && c.topic === 'mean' ? 'mean' : CHECKS[c.topic] ? c.topic : c.skill];
+  const chk = checkFor(c);
   const st = [{t:'#wProb', h:'Read it first', p:long ? 'Read the whole story once. Don’t do any math yet. I marked the numbers so they’re easy to find.' : `I marked the numbers for you. Now look at what it’s asking: <b>${e.ask}</b>`}];
   if (long) st.push({t:'#wAsk', h:'What does it want?', p:'This is the question. Everything we do is to find this one thing.'});
   if (pic(0)) st.push({t:'#wPic', h:'Picture it', p:'Here’s what it looks like. A picture helps you see what to do.'});
@@ -5330,7 +5375,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.8';
+const APEX_VER = '4.10';
+const UPD_410 = {ic:'receipt', h:'Your crew talks back', p:'After every race you get a <b>crew report</b>: how your pit stops went, what you did well, and one thing to try next time. And when you get a problem right, your crew tells you <b>what you did</b> to get it. Real drivers get a report after every race. Now you do too.'};
 const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours. He’ll watch the videos with you too, and explain anything that doesn’t make sense.'};
 const UPD_47 = {ic:'play', h:'A new look', p:'You said the graphics were too simple, so the tracks got repainted: real-looking trees, rocks, mountains and clouds, grass and road you can see the texture in, and more detail on the go-karts. Want the old look, or is your Chromebook slow? Pick <b>Simple</b> under <b>Graphics</b> in the garage.'};
 const UPD_46 = {ic:'play', h:'New sounds', p:'Apex Karts now sounds like <b>Lock & Launch</b>: the engine, the start countdown, coins, boost pads, nitro, bumps and the win tune. Right and wrong answers have sounds too. The <b>🔊</b> button at the top turns sound on or off any time.'};
@@ -5395,7 +5441,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5605,7 +5651,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v48) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v47 ? [UPD_48] : S.seen.v46 ? [UPD_48, UPD_47] : S.seen.v45 ? [UPD_48, UPD_47, UPD_46] : [UPD_48, UPD_47, UPD_46, ...UPD_45]; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v410) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();

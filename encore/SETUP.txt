@@ -1,3 +1,12 @@
+APEX KARTS 4.10 - CREW REPORT
+
+   After each race he sees a short crew report: how each problem went, what he did well, and one thing to try next.
+   When he gets a problem right, the message says what he did ("You looked again and fixed it yourself").
+   Nothing on his screen says the problems are getting harder.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.9.2 - "I'VE GOT IT"
 
    Every Ezra pop-up has "I've got it. Let me try!" (Esc works too). On a real problem he can take over from Ezra.
