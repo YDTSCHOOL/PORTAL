@@ -113,8 +113,8 @@
     ['\u{1F3D4}\uFE0F', 'Mountains', 80, 44, 2.0], ['\u{1F3ED}', 'Factory', 60, 35, 1.4], ['\u2708\uFE0F', 'Airplane', 86, 82, .75], ['\u{1F3A1}', 'Ferris Wheel', 90, 33, 1.5],
     ['\u{1F3DF}\uFE0F', 'Stadium', 70, 34, 1.5], ['\u{1F308}', 'Rainbow', 48, 64, 1.9], ['\u{1F411}', 'Sheep', 86, 4, .55], ['\u{1F5FC}', 'Lookout Tower', 7, 30, 1.6],
     ['\u{1F54D}', 'Shul', 40, 17, 1.4], ['\u{1F309}', 'Bridge', 84, 33, 1.3], ['\u{1F680}', 'Rocket', 91, 58, 1.2]
-  ].map(([icon, name, x, y, s], i) => ({ icon, name, x, y, s, i, cost: 80 + Math.round(3.5 * (i + 1)) }));
-  let acc = 0; F.TOWN.forEach(t => { acc += t.cost; t.at = acc; });
+  ].map(([icon, name, x, y, s], i) => ({ icon, name, x, y, s, i, cost: 5 * Math.round((5 + 27 * s) / 5) }));   // 20 to 60 coins, by size: about one mission's coins or less
+  let acc = 0; F.TOWN.forEach(t => { acc += 80 + Math.round(3.5 * (t.i + 1)); t.at = acc; });   // t.at: only for the old automatic town, kept as it was
   F.PRIZE_EVERY = (window.FOLIO_CONFIG && window.FOLIO_CONFIG.PRIZE_EVERY != null) ? window.FOLIO_CONFIG.PRIZE_EVERY : 5;
   // Old way: the town built itself as coins were earned. Used only when the shop is not set up.
   F.townAuto = coins => F.TOWN.filter(t => coins >= t.at).map(t => t.i);

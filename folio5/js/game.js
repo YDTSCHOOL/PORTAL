@@ -13,6 +13,7 @@
   // cat: power (used up when he uses it), avatar, theme, title, town (extra things for his town).
   // lvl: the level he needs before he can buy it. Prices are in coins.
   // Prices were rebalanced in Dec 2026 so every power-up can pay for itself.
+  // Avatars, themes, titles, and town extras were cut to half price on Dec 23, 2026.
   // gem: true means it is bought with gems in the Gem Vault, not with coins (price is in gems).
   G.POWER = {
     hint:    { icon: '\u{1F4A1}', name: 'Hint Scroll',       price: 10, desc: 'Shows a hint before you answer. In Letter Lab it places the first letter for you.', where: 'Reading questions, spelling, words, and grammar' },
@@ -34,30 +35,30 @@
   G.CATALOG = [
     ...Object.keys(G.POWER).map(id => item('power', id, G.POWER[id].icon, G.POWER[id].name, G.POWER[id].price, 1, { desc: G.POWER[id].desc, gem: !!G.POWER[id].gem })),
     // avatars: shown next to his name and level
-    item('avatar', 'av-owl', '\u{1F989}', 'Owl', 80), item('avatar', 'av-fox', '\u{1F98A}', 'Fox', 80), item('avatar', 'av-turtle', '\u{1F422}', 'Turtle', 80),
-    item('avatar', 'av-panda', '\u{1F43C}', 'Panda', 120, 3), item('avatar', 'av-penguin', '\u{1F427}', 'Penguin', 120, 3), item('avatar', 'av-bear', '\u{1F43B}', 'Bear', 150, 5),
-    item('avatar', 'av-lion', '\u{1F981}', 'Lion', 200, 8), item('avatar', 'av-tiger', '\u{1F42F}', 'Tiger', 200, 8), item('avatar', 'av-eagle', '\u{1F985}', 'Eagle', 300, 12),
-    item('avatar', 'av-dolphin', '\u{1F42C}', 'Dolphin', 300, 12), item('avatar', 'av-shark', '\u{1F988}', 'Shark', 400, 16), item('avatar', 'av-race', '\u{1F3CE}️', 'Race Car', 500, 18),
-    item('avatar', 'av-rocket', '\u{1F680}', 'Rocket', 700, 21), item('avatar', 'av-crown', '\u{1F451}', 'Crown', 1000, 25),
+    item('avatar', 'av-owl', '\u{1F989}', 'Owl', 40), item('avatar', 'av-fox', '\u{1F98A}', 'Fox', 40), item('avatar', 'av-turtle', '\u{1F422}', 'Turtle', 40),
+    item('avatar', 'av-panda', '\u{1F43C}', 'Panda', 60, 3), item('avatar', 'av-penguin', '\u{1F427}', 'Penguin', 60, 3), item('avatar', 'av-bear', '\u{1F43B}', 'Bear', 75, 5),
+    item('avatar', 'av-lion', '\u{1F981}', 'Lion', 100, 8), item('avatar', 'av-tiger', '\u{1F42F}', 'Tiger', 100, 8), item('avatar', 'av-eagle', '\u{1F985}', 'Eagle', 150, 12),
+    item('avatar', 'av-dolphin', '\u{1F42C}', 'Dolphin', 150, 12), item('avatar', 'av-shark', '\u{1F988}', 'Shark', 200, 16), item('avatar', 'av-race', '\u{1F3CE}️', 'Race Car', 250, 18),
+    item('avatar', 'av-rocket', '\u{1F680}', 'Rocket', 350, 21), item('avatar', 'av-crown', '\u{1F451}', 'Crown', 500, 25),
     // themes: change the colors of the whole program
-    item('theme', 'th-ocean', '\u{1F30A}', 'Ocean', 300, 4, { desc: 'Cool blue water colors.', sw: ['#0B1E2D', '#4FD1FF'] }),
-    item('theme', 'th-forest', '\u{1F332}', 'Forest', 300, 6, { desc: 'Deep green woods.', sw: ['#0F1E17', '#8BE36B'] }),
-    item('theme', 'th-sunset', '\u{1F305}', 'Sunset', 450, 10, { desc: 'Warm orange and plum.', sw: ['#24121F', '#FF8A5B'] }),
-    item('theme', 'th-space', '\u{1F30C}', 'Outer Space', 600, 14, { desc: 'Purple night sky with stars.', sw: ['#07061A', '#B69CFF'] }),
-    item('theme', 'th-gold', '\u{1F3C6}', 'Champion Gold', 1200, 22, { desc: 'Black and gold, for champions.', sw: ['#17130A', '#FFD54A'] }),
+    item('theme', 'th-ocean', '\u{1F30A}', 'Ocean', 150, 4, { desc: 'Cool blue water colors.', sw: ['#0B1E2D', '#4FD1FF'] }),
+    item('theme', 'th-forest', '\u{1F332}', 'Forest', 150, 6, { desc: 'Deep green woods.', sw: ['#0F1E17', '#8BE36B'] }),
+    item('theme', 'th-sunset', '\u{1F305}', 'Sunset', 225, 10, { desc: 'Warm orange and plum.', sw: ['#24121F', '#FF8A5B'] }),
+    item('theme', 'th-space', '\u{1F30C}', 'Outer Space', 300, 14, { desc: 'Purple night sky with stars.', sw: ['#07061A', '#B69CFF'] }),
+    item('theme', 'th-gold', '\u{1F3C6}', 'Champion Gold', 600, 22, { desc: 'Black and gold, for champions.', sw: ['#17130A', '#FFD54A'] }),
     // titles: shown under his name
-    item('title', 'ti-reader', '\u{1F4D8}', 'Bookworm', 100, 2), item('title', 'ti-hunter', '\u{1F3F9}', 'Word Hunter', 150, 4),
-    item('title', 'ti-speller', '\u{1F524}', 'Spelling Champ', 200, 7), item('title', 'ti-scout', '\u{1F9ED}', 'Story Scout', 200, 7),
-    item('title', 'ti-guard', '\u{1F6E1}️', 'Grammar Guard', 300, 11), item('title', 'ti-captain', '⚓', 'Story Captain', 350, 13),
-    item('title', 'ti-knight', '⚔️', 'Lexicon Knight', 500, 17), item('title', 'ti-editor', '\u{1F58B}️', 'Master Editor', 800, 21),
-    item('title', 'ti-legend', '\u{1F451}', 'Legend of Letters', 1500, 26),
+    item('title', 'ti-reader', '\u{1F4D8}', 'Bookworm', 50, 2), item('title', 'ti-hunter', '\u{1F3F9}', 'Word Hunter', 75, 4),
+    item('title', 'ti-speller', '\u{1F524}', 'Spelling Champ', 100, 7), item('title', 'ti-scout', '\u{1F9ED}', 'Story Scout', 100, 7),
+    item('title', 'ti-guard', '\u{1F6E1}️', 'Grammar Guard', 150, 11), item('title', 'ti-captain', '⚓', 'Story Captain', 175, 13),
+    item('title', 'ti-knight', '⚔️', 'Lexicon Knight', 250, 17), item('title', 'ti-editor', '\u{1F58B}️', 'Master Editor', 400, 21),
+    item('title', 'ti-legend', '\u{1F451}', 'Legend of Letters', 750, 26),
     // town extras: he chooses these and they appear in his town (x, y = spot in the town picture, s = size)
-    item('town', 'tw-tent', '⛺', 'Campsite', 150, 2, { x: 3, y: 3, s: .7 }), item('town', 'tw-boat', '⛵', 'Sailboat', 200, 4, { x: 57, y: 47, s: .7 }),
-    item('town', 'tw-giraffe', '\u{1F992}', 'Giraffe', 250, 6, { x: 74, y: 3, s: .75 }), item('town', 'tw-elephant', '\u{1F418}', 'Elephant', 250, 6, { x: 42, y: 3, s: .8 }),
-    item('town', 'tw-carousel', '\u{1F3A0}', 'Carousel', 350, 9, { x: 26, y: 46, s: .9 }), item('town', 'tw-island', '\u{1F3DD}️', 'Island', 400, 11, { x: 62, y: 46, s: 1.0 }),
-    item('town', 'tw-volcano', '\u{1F30B}', 'Volcano', 500, 14, { x: 3, y: 46, s: 1.4 }), item('town', 'tw-moon', '\u{1F319}', 'Moon', 500, 15, { x: 80, y: 78, s: .8 }),
-    item('town', 'tw-satellite', '\u{1F6F0}️', 'Satellite', 600, 17, { x: 46, y: 86, s: .7 }), item('town', 'tw-fireworks', '\u{1F386}', 'Fireworks', 700, 19, { x: 24, y: 70, s: 1.0 }),
-    item('town', 'tw-trophy', '\u{1F3C6}', 'Golden Trophy', 1000, 23, { x: 50, y: 15, s: .9 }),
+    item('town', 'tw-tent', '⛺', 'Campsite', 75, 2, { x: 3, y: 3, s: .7 }), item('town', 'tw-boat', '⛵', 'Sailboat', 100, 4, { x: 57, y: 47, s: .7 }),
+    item('town', 'tw-giraffe', '\u{1F992}', 'Giraffe', 125, 6, { x: 74, y: 3, s: .75 }), item('town', 'tw-elephant', '\u{1F418}', 'Elephant', 125, 6, { x: 42, y: 3, s: .8 }),
+    item('town', 'tw-carousel', '\u{1F3A0}', 'Carousel', 175, 9, { x: 26, y: 46, s: .9 }), item('town', 'tw-island', '\u{1F3DD}️', 'Island', 200, 11, { x: 62, y: 46, s: 1.0 }),
+    item('town', 'tw-volcano', '\u{1F30B}', 'Volcano', 250, 14, { x: 3, y: 46, s: 1.4 }), item('town', 'tw-moon', '\u{1F319}', 'Moon', 250, 15, { x: 80, y: 78, s: .8 }),
+    item('town', 'tw-satellite', '\u{1F6F0}️', 'Satellite', 300, 17, { x: 46, y: 86, s: .7 }), item('town', 'tw-fireworks', '\u{1F386}', 'Fireworks', 350, 19, { x: 24, y: 70, s: 1.0 }),
+    item('town', 'tw-trophy', '\u{1F3C6}', 'Golden Trophy', 500, 23, { x: 50, y: 15, s: .9 }),
     // ---------- the Gem Vault: things only gems can buy (price is in gems) ----------
     item('chest', 'gm-chest', '\u{1F381}', 'Mystery Chest', 3, 1, { gem: true, desc: 'Open it right away for 3 surprise power-ups.' }),
     item('avatar', 'gm-trex', '\u{1F996}', 'T-Rex', 8, 1, { gem: true }), item('avatar', 'gm-dragon', '\u{1F409}', 'Dragon', 12, 1, { gem: true }),
