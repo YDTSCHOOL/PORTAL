@@ -576,6 +576,24 @@ body[data-mode="teacher"] .tview{display:block}
 .ytbox{width:min(1180px,100%);background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .ythead{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .ythead b{font-size:18px}
+.walk{position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding:14px 18px}
+.wbar{display:flex;align-items:center;gap:10px;max-width:1160px;margin:0 auto 12px;flex-wrap:wrap}.wbar h2{margin:0;font-size:28px;margin-right:auto}
+.wgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:16px;max-width:1160px;margin:0 auto}
+.wc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:opacity .25s,box-shadow .25s}
+.wc small.wl{display:block;color:var(--muted);font-weight:700;margin-bottom:6px}
+#wProb{font-size:20px;line-height:1.5}#wProb mark{background:rgba(255,182,39,.24);color:inherit;border-radius:5px;padding:0 4px}
+#wProb .q{font-weight:700;margin-top:8px}
+#wWork{min-height:330px}.wln{display:flex;align-items:baseline;gap:12px;padding:7px 10px;border-radius:9px;font-size:22px;font-weight:700;width:fit-content}.wln i{font-style:normal;font-size:14px;color:var(--muted);font-weight:600;min-width:46px}
+#wAns{margin-top:12px;font-size:22px}#wAns .bx{display:inline-block;min-width:150px;padding:8px 14px;border:2px dashed var(--line);border-radius:10px;font-weight:800;min-height:46px;vertical-align:middle}#wAns .bx.on{border:2px solid var(--good);color:var(--good)}
+.walk .dim{opacity:.42}.walk .lit{box-shadow:0 0 0 3px var(--amber),0 0 26px rgba(255,182,39,.28);opacity:1}
+.wbub{position:absolute;z-index:3;width:340px;max-width:calc(100vw - 24px);background:#fffaf0;color:#1b1d24;border-radius:16px;padding:14px 16px 12px;box-shadow:0 14px 44px rgba(0,0,0,.55);font-size:18px;line-height:1.42}
+.wbub.go{animation:wpop .28s cubic-bezier(.2,1.5,.5,1)}@keyframes wpop{from{transform:scale(.7);opacity:0}}
+.wbub .wh{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:6px}.wbub .wh .av{width:36px;height:36px;font-size:16px}.wbub .wh span{margin-left:auto;color:#6b6f7c;font-weight:600;font-size:14px}
+.wbub .big{font-size:24px;font-weight:800;color:#9a5a00;margin-top:4px}.wbub .tip{font-size:15px;color:#555a68;margin-top:6px}
+.wbub .wb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.wbub .wb .btn{flex:1;white-space:nowrap}.wbub .btn.line{color:#1b1d24;border-color:#b9b3a4;background:transparent}
+.warr{position:absolute;width:18px;height:18px;background:#fffaf0;transform:rotate(45deg);z-index:2}
+@media (max-width:820px){.wgrid{grid-template-columns:1fr}#wWork{min-height:0}}
+@media (prefers-reduced-motion:reduce){.wbub.go{animation:none}}
 .ytmain{display:grid;grid-template-columns:minmax(0,1fr) 300px}
 .ytstage{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 170px);background:#000;width:100%;cursor:pointer}
 .ytframe iframe{pointer-events:none}
@@ -635,6 +653,7 @@ body[data-mode="teacher"] .tview{display:block}
 <div class="modal" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<div class="walk" id="walk" hidden></div>
 <div class="yt" id="yt" hidden><div class="ytbox">
   <div class="ythead"><b id="ytTitle"></b><span class="muted">Khan Academy</span><span style="flex:1"></span><button class="btn line" id="ytClose">Done</button></div>
   <div class="ytmain"><div><div class="ytstage" id="ytStage"><div class="ytframe" id="ytFrame"></div><div class="ytcover" id="ytCover" hidden></div></div>
@@ -5090,27 +5109,95 @@ const lessonKey = c => c && c.topic && LESSONS[c.topic] ? c.topic : c.skill;
 const lessonName = k => TOPIC_NAME[k] || (SK(k) ? SK(k).name : 'Lesson');
 const ideaFrames = skill => LESSONS[skill] || LESSONS[(SKILLS.find(s => (TOPIC_OF[s.id] || []).includes(skill)) || {}).id];
 // Ezra works out a problem of the same kind as c, with different numbers, one step at a time
-function likeFrames(c){
+function likeOf(c){
   const make = () => { const ev = S.shift ? S.shift.ev : {t:'the race'}; return typeof c.step === 'number' ? (c.step === 0 ? EASY[c.skill](ev) : c.step === 1 ? MID[c.skill](ev) : GEN[c.skill](c.step - 1, ev)) : c.easy ? EASY[c.skill](ev) : GEN[c.skill](c.tier, ev); };
   const shape = x => String(x.ask).replace(/<[^>]+>|[\d.,]+/g, '#'), words = x => String(x.scene).replace(/<[^>]+>|[\d.,]+/g, '#').slice(0, 24);
   let e = null, best = -1;
   for (let i=0;i<120 && best < 2;i++){ const x = make(); if (x.scene === c.scene || (x.kind !== 'choice' && x.ans === c.ans) || !x.guide || !x.guide.length) continue; const m = (shape(x) === shape(c) ? 1 : 0) + (words(x) === words(c) ? 1 : 0); if (m > best){ best = m; e = x; } }
-  if (!e || best < 1) return null;
-  const say = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post ? (st.post.startsWith('/') ? st.post : ' ' + st.post) : ''}`, pic = k => e.ld ? visLong(e.ld.N, e.ld.d, Math.max(0, Math.min(ldStages(e.ld.N, e.ld.d).length*2, k - e.ld.off))) : e.vis || '';
-  return [{cap:`Here’s one like yours, with different numbers. ${e.scene} <b>${e.ask}</b>`, vis:pic(0)},
-    ...e.guide.map((st, i) => ({cap:`${st.q}<br><b class="lans">${say(st)}</b>${st.hint && st.hint.length < 80 ? `<br><small class="muted">${st.hint}</small>` : ''}`, vis:pic(i + 1)})),
-    {cap:`So the answer to this one is <b>${say(e)}</b>. Yours works the same way.`, vis:pic(99)}];
+  return best < 1 ? null : e;
 }
+const sayAns = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post ? (st.post.startsWith('/') ? st.post : ' ' + st.post) : ''}`;
+// the line Ezra writes on the board: the sum itself when the step has one that really gives that answer
+function workLine(st){
+  const t = String(st.q).replace(/<[^>]+>/g, ' '), m = t.match(/\$?\d[\d,]*(?:\.\d+)?¢?(?:\s*[×÷+−]\s*\$?\d[\d,]*(?:\.\d+)?¢?)+/g);
+  if (m && st.kind !== 'choice') for (const x of m.reverse()){
+    const js = x.replace(/[$,¢\s]/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    if (/^[\d.+*\/-]+$/.test(js) && Math.abs(Function('return ' + js)() - st.ans) < .005) return `${x.trim()} = ${sayAns(st)}`;
+  }
+  return sayAns(st);
+}
+/* ----- Ezra's walk-through: he pops up beside each part of the problem, one click at a time ----- */
+let W_ = null;
+function walk(e, skill, after, c){
+  closeModal();
+  const pic = k => e.ld ? visLong(e.ld.N, e.ld.d, Math.max(0, Math.min(ldStages(e.ld.N, e.ld.d).length*2, k - e.ld.off))) : e.vis || '', v = vidsFor(vidKey(c))[0], idea = !!ideaFrames(skill);
+  const st = [{t:'#wProb', h:'Read it first', p:`I marked the numbers for you. Now look at what it’s asking: <b>${e.ask}</b>`}];
+  if (pic(0)) st.push({t:'#wPic', h:'Picture it', p:'Here’s what it looks like. A picture helps you see what to do.'});
+  const n0 = st.length;
+  e.guide.forEach((g, i) => st.push({t:'#wl' + i, ld:!!g.ld, k:i + 1, h:`Step ${i + 1}`, p:`${g.q}<div class="big">${sayAns(g)}</div>${g.hint && g.hint.length < 80 ? `<div class="tip">${g.hint}</div>` : ''}`}));
+  st.push({t:'#wAns', k:e.guide.length, end:true, h:'That’s it!', p:`The answer to this one is <b>${sayAns(e)}</b>. Yours works the same way, just with different numbers.`});
+  W_ = {e, st, i:0, pic, skill, after, c};
+  $('#walk').innerHTML = `<div class="wbar"><h2 class="disp">One like yours</h2><button class="btn line" id="wRead" aria-pressed="${!!S.readLessons}">${S.readLessons ? 'Reading aloud' : 'Read aloud'}</button>${idea ? '<button class="btn line" id="wIdea">The big idea</button>' : ''}${v ? '<button class="btn line" id="wVid">Watch the video</button>' : ''}<button class="btn line" id="wX">Close</button></div>
+    <div class="wgrid"><div><div class="wc" id="wProb"><small class="wl">Ezra’s problem</small><div id="wSc">${e.scene}</div><div class="q">${e.ask}</div></div>${pic(0) ? `<div class="wc" id="wPic" style="margin-top:14px"><div id="wPicIn">${pic(0)}</div></div>` : ''}</div>
+      <div><div class="wc" id="wWork"><small class="wl">Ezra’s work</small>${e.guide.map((g, i) => `<div class="wln" id="wl${i}" style="visibility:hidden"><i>Step ${i + 1}</i><span>${workLine(g)}</span></div>`).join('')}</div>
+        <div class="wc" id="wAns"><small class="wl">Answer</small><span class="bx" id="wBx"></span></div></div></div>
+    <div class="warr" id="wArr"></div><div class="wbub" id="wBub" role="dialog" aria-live="polite"></div>`;
+  // mark the numbers in the problem (only plain ones; fractions stay as they are)
+  [...$('#wSc').childNodes].forEach(n => { if (n.nodeType !== 3) return; const sp = document.createElement('span'); sp.innerHTML = esc(n.textContent).replace(/−?\$?\d[\d,]*(?:\.\d+)?[%¢°]?/g, m => `<mark>${m}</mark>`); n.replaceWith(...sp.childNodes); });
+  $('#walk').hidden = false; $('#walk').scrollTop = 0;
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  on('#wX', () => walkEnd());
+  on('#wRead', () => { S.readLessons = !S.readLessons; save(); $('#wRead').textContent = S.readLessons ? 'Reading aloud' : 'Read aloud'; $('#wRead').setAttribute('aria-pressed', S.readLessons); stopSpeak(); if (S.readLessons) speakEls([$('#wTxt')]); });
+  on('#wIdea', () => { walkHide(); playLesson(skill, after, c, 'idea'); });
+  on('#wVid', () => { const k = v.k || vidKey(c); walkHide(); openYT(k, Math.max(0, (KHAN_T[k] || []).findIndex(x => x.y === v.y)), {c, after}); });
+  walkGo(0);
+}
+function walkHide(){ stopSpeak(); W_ = null; $('#walk').hidden = true; $('#walk').innerHTML = ''; }
+function walkEnd(help){ const a = W_ && W_.after; walkHide(); if (a) a(); if (help && S.shift && S.shift.phase === 'pit' && !S.shift.cur.solved) openGuide(); }
+function walkGo(i){
+  const w = W_; if (!w) return; stopSpeak(); w.i = i = Math.max(0, Math.min(w.st.length - 1, i));
+  const x = w.st[i], done = x.k || 0;
+  w.e.guide.forEach((g, q) => { $('#wl' + q).style.visibility = q < done ? 'visible' : 'hidden'; });
+  if ($('#wPicIn') && w.e.ld) $('#wPicIn').innerHTML = w.pic(done);
+  $('#wBx').innerHTML = x.end ? sayAns(w.e) : ''; $('#wBx').classList.toggle('on', !!x.end);
+  // long division: point right at the digit he just wrote
+  let tg = $(x.t); const dg = x.ld ? $('#wPicIn .pop.new') || $('#wPicIn .pop') : null; if (dg) tg = dg;
+  $$('#walk .lit').forEach(q => q.classList.remove('lit')); const card = tg.closest('.wc');
+  $$('#walk .wc').forEach(q => q.classList.toggle('dim', q !== card)); (dg ? card : tg).classList.add('lit');
+  const b = $('#wBub'), canHelp = S.shift && S.shift.phase === 'pit' && S.shift.cur && !S.shift.cur.solved && !S.shift.cur.guide;
+  b.innerHTML = `<div class="wh"><div class="av ezra">E</div>${x.h}<span>${i + 1} of ${w.st.length}</span></div><div id="wTxt">${x.p}</div>
+    <div class="wb">${i ? '<button class="btn line" id="wPrev">Back</button>' : ''}${x.end ? `${canHelp ? '<button class="btn line" id="wHelp">Do mine with me</button>' : ''}<button class="btn" id="wNext">Now mine</button>` : `<button class="btn" id="wNext">${i === 0 ? 'Show me' : 'Next'}</button>`}</div>`;
+  $('#wNext').onclick = () => x.end ? walkEnd() : walkGo(i + 1);
+  if (i) $('#wPrev').onclick = () => walkGo(i - 1);
+  if ($('#wHelp')) $('#wHelp').onclick = () => walkEnd(true);
+  tg.scrollIntoView({block:'nearest'}); walkPlace(tg, i);
+  b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); $('#wNext').focus({preventScroll:true});
+  if (S.readLessons) speakEls([$('#wTxt')]);
+}
+// put the bubble beside its target, on whichever side has room (the side it tries first changes, so he moves around)
+function walkPlace(tg, i){
+  const b = $('#wBub'), a = $('#wArr'), box = $('#walk'), sx = box.scrollLeft, sy = box.scrollTop, r = tg.getBoundingClientRect(), bw = b.offsetWidth, bh = b.offsetHeight, VW = box.clientWidth, VH = box.clientHeight, g = 20, cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), P = {right:[r.right + g, cl(cy - bh/2, 8, VH - bh - 8)], left:[r.left - g - bw, cl(cy - bh/2, 8, VH - bh - 8)], below:[cl(cx - bw/2, 8, VW - bw - 8), r.bottom + g], above:[cl(cx - bw/2, 8, VW - bw - 8), r.top - g - bh]};
+  const fits = k => P[k][0] >= 6 && P[k][0] + bw <= VW - 6 && P[k][1] >= 6 && P[k][1] + bh <= VH - 6;
+  const order = i % 2 ? ['left','right','below','above'] : ['right','left','above','below']; let k = order.find(fits);
+  if (!k){ k = 'below'; P.below[1] = r.bottom + g; }
+  const [x, y] = P[k]; b.style.left = x + sx + 'px'; b.style.top = y + sy + 'px';
+  const ax = k === 'right' ? x - 8 : k === 'left' ? x + bw - 10 : cl(cx - 9, x + 16, x + bw - 34), ay = k === 'below' ? y - 8 : k === 'above' ? y + bh - 10 : cl(cy - 9, y + 16, y + bh - 34);
+  a.style.left = ax + sx + 'px'; a.style.top = ay + sy + 'px';
+}
+addEventListener('resize', () => { if (W_ && !$('#walk').hidden) walkGo(W_.i); });
+
 function playLesson(skill, after, c, tab){
   stopSpeak();
-  const idea = ideaFrames(skill), like = c ? likeFrames(c) : null, frames = like && tab !== 'idea' ? like : idea || like;
+  const idea = ideaFrames(skill), like = c ? likeOf(c) : null, frames = idea;
+  if (like && (tab !== 'idea' || !idea)){ S.stats.lessons++; if (S.stats.lessons >= 3) award('student'); mission('lesson'); S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill, like:true}); save(); return walk(like, skill, after, c); }
   if (!frames){ if (after) after(); return; }
   if (vid) clearTimeout(vid.timer);
   vid = {skill, i:0, playing:true, read:!!S.readLessons, after, timer:null, frames};
   S.stats.lessons++; if (S.stats.lessons >= 3) award('student'); mission('lesson');
-  S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill, like:frames === like}); save();
+  S.seen.lessons[skill] = (S.seen.lessons[skill] || 0) + 1; report('lesson', {skill, like:false}); save();
   showModal(`<p class="muted" style="margin:0">Lesson video</p><h2 class="disp" style="font-size:32px">${lessonName(skill)}</h2>
-    ${like && idea ? `<div class="seg" role="group" aria-label="Lesson" style="margin-bottom:10px"><button data-ltab="like" aria-pressed="${frames === like}"><b>One like yours</b><small>Worked out step by step</small></button><button data-ltab="idea" aria-pressed="${frames === idea}"><b>The big idea</b><small>How this kind of math works</small></button></div>` : ''}
+    ${like && idea ? `<div class="seg" role="group" aria-label="Lesson" style="margin-bottom:10px"><button data-ltab="like" aria-pressed="false"><b>One like yours</b><small>Worked out step by step</small></button><button data-ltab="idea" aria-pressed="true"><b>The big idea</b><small>How this kind of math works</small></button></div>` : ''}
     <div class="video" id="vScreen"></div><p class="vcap" id="vCap"></p>
     <div class="vprog" id="vProg">${frames.map(() => '<i><b></b></i>').join('')}</div>
     <div class="vctl"><button class="btn line" id="vPrev">Back</button><button class="btn" id="vPlay">Pause</button><button class="btn line" id="vNext">Next</button>

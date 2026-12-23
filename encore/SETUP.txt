@@ -1,3 +1,11 @@
+APEX KARTS 4.9 - EZRA'S WALK-THROUGH
+
+   "One like yours" is now a walk-through. Ezra pops up beside the problem, then the picture, then each step of
+   the work, and then the answer. Each click moves him to the next spot. It works for every kind of problem.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.8.1 - EZRA WATCHES THE VIDEOS WITH HIM
 
    Videos play only inside the game, with the game's own buttons. There are no links out to YouTube.
