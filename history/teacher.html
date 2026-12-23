@@ -175,7 +175,7 @@ function draw(soft){
   if(!ST.sel&&list.length)ST.sel=list[0].id;
   const s=list.find(x=>x.id===ST.sel)||list[0]||null;const flags=flagsOf(list,c);
   const L=s?(s.live||{}):{};
-  const lessonOpts=LESSONS.map(x=>`<option value="${x.n}" ${x.n===c.lesson?"selected":""}>Lesson ${x.n}: ${esc(x.t)}</option>`).join("");
+  const lessonOpts=`<option value="0" ${c.auto!==false?"selected":""}>Automatic: each boy moves on when he finishes</option>`+LESSONS.map(x=>`<option value="${x.n}" ${c.auto===false&&x.n===c.lesson?"selected":""}>Stop at Lesson ${x.n}: ${esc(x.t)}</option>`).join("");
   const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
@@ -184,8 +184,8 @@ function draw(soft){
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
   <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button><button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
-  <label class="note" style="font-size:14px">Today's lesson <select id="lsn">${lessonOpts}</select></label></div>
-  ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Boys see only lessons up to today's lesson, and start one new lesson per class at most.</p>`}
+  <label class="note" style="font-size:14px">Lessons <select id="lsn">${lessonOpts}</select></label></div>
+  ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Each boy moves to his next lesson when he finishes, and starts one new lesson per class at most. To hold the class back, pick a lesson to stop at.</p>`}
   <div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0),last=(Lx.grades||[]).slice(-1)[0];
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?("Lesson "+Lx.lesson+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
@@ -246,7 +246,7 @@ function bind(s){
   if($("teHere"))$("teHere").onclick=()=>{const L=(s&&s.live)||{};window.open("index.html?te&g="+ST.grade+"&l="+L.lesson+"&p="+L.step,"_blank")};
   $("frz").onclick=()=>act(ST.data.class.freeze?"unfreeze":"freeze",null,null,ST.data.class.freeze?"Screens unfrozen":"All screens frozen");
   $("nudall").onclick=()=>act("nudge_idle",null,null,"Sent to every idle boy");
-  $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Today's lesson changed");
+  $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Lesson setting changed");
   $("ctO").onclick=()=>act(ST.data.class.open?"close":"open",null,null,ST.data.class.open?"Class locked":"Class opened");
   $("ctX").onclick=()=>act("extend",null,null,"Added 10 minutes");
   if($("ctSave"))$("ctSave").onclick=()=>{const days=$("ctD").value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=7),st=$("ctS").value.trim(),en=$("ctE").value.trim();

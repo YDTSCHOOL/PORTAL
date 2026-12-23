@@ -254,7 +254,7 @@ function pickerHTML(){
   const today=TE.todayLesson;
   return `<div class="teg"><div class="wrap"><p class="kick">Teacher's Edition</p><h1>Pick a lesson</h1>
   <p class="sub">Every lesson has a one-page sheet to read out loud from, and every page the boys see with the main point and the answers. Or press <b>Do the lesson</b> to go through it like a student, with the answers marked.</p>
-  <div class="lgrid">${API.LESSONS.map(m=>`<button data-ln="${m.n}" class="${m.n===today?"today":""}"><span class="note">Lesson ${m.n}${m.n===today?" \u00b7 today's lesson":""}</span><b>${esc(m.L.title)}</b></button>`).join("")}</div></div></div>`;
+  <div class="lgrid">${API.LESSONS.map(m=>`<button data-ln="${m.n}" class="${m.n===today?"today":""}"><span class="note">Lesson ${m.n}${m.n===today?" \u00b7 most boys are here":""}</span><b>${esc(m.L.title)}</b></button>`).join("")}</div></div></div>`;
 }
 
 /* ---------- top bar ---------- */
@@ -264,7 +264,7 @@ function bar(){
   let b=$("tebar");if(!b){b=document.createElement("div");b.id="tebar";b.className="tebar";document.body.insertBefore(b,document.body.firstChild)}
   setTimeout(barH,0);
   const today=TE.todayLesson;
-  const opts=`<option value="">Pick a lesson...</option>`+API.LESSONS.map(m=>`<option value="${m.n}" ${m.n===TE.n?"selected":""}>Lesson ${m.n}: ${esc(m.L.title)}${m.n===today?" (today)":""}</option>`).join("");
+  const opts=`<option value="">Pick a lesson...</option>`+API.LESSONS.map(m=>`<option value="${m.n}" ${m.n===TE.n?"selected":""}>Lesson ${m.n}: ${esc(m.L.title)}${m.n===today?" (most boys)":""}</option>`).join("");
   let pg="";if(TE.view==="practice"&&TE.n){const C=API.get(),st=API.P(),vis=C.SCR.map((s,i)=>({s,i})).filter(x=>!x.s.done&&(!x.s.tr||x.s.tr===st.tr));
     pg=`<select id="tePg" aria-label="Jump to page">${vis.map((x,k)=>`<option value="${x.i}" ${x.i===st.step?"selected":""}>Page ${k+1}: ${esc(plabel(x.s))}</option>`).join("")}</select>`}
   const live=followSummary();
@@ -292,7 +292,7 @@ function followSummary(){
   if(!TE.follow)return "";
   if(!TE.cls)return `<span class="chip dim">Loading ${TE.g}th grade...</span>`;
   const c=TE.cls.class||{},here=classHere(),keys=Object.keys(here);
-  if(!keys.length)return `<span class="chip dim">${c.open?"No boys signed in yet":"Class is closed"} \u00b7 today: Lesson ${c.lesson||"?"}</span>`;
+  if(!keys.length)return `<span class="chip dim">${c.open?"No boys signed in yet":"Class is closed"} \u00b7 most boys: Lesson ${TE.todayLesson||"?"}</span>`;
   const top=keys.sort((a,b)=>here[b]-here[a])[0],[ln,st]=top.split(":").map(Number),tot=keys.reduce((s,k)=>s+here[k],0);
   let label="";try{const sc=API.LESSONS.find(m=>m.n===ln).screens()[st];label=sc.done?"Finished":API.STEPN[sc.step]+" "+K+" "+plabel(sc)}catch(e){}
   return `<button class="chip" id="teGo" title="Go to that page">${here[top]} of ${tot} boys: Lesson ${ln} ${K} ${esc(label)} \u2192</button>`;
@@ -336,7 +336,7 @@ function show(soft){
     if(TE.jump!=null){const el=$("p"+TE.jump);TE.jump=null;if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),50)}
     return;
   }
-  if(!TE.n)TE.n=(TE.cls&&TE.cls.class&&TE.cls.class.lesson)||1;
+  if(!TE.n)TE.n=TE.todayLesson||1;
   if(!soft||API.S.lesson!==TE.n||API.S.view!==TE.g){
     API.load(TE.n);API.S.view=TE.g;
     if(TE.jump!=null){API.P().step=Math.min(TE.jump,API.get().SCR.length-1);TE.jump=null}
@@ -359,9 +359,15 @@ function login(msg){
     try{const d=await rpc("t_data",{p_pass:p,p_grade:TE.g});if(!d||!d.ok){$("tee").textContent="That password isn't right.";return}
       try{sessionStorage.setItem("hist_tp",p)}catch(x){}start(p,d)}catch(x){$("tee").textContent="Could not reach the school server."}};
 }
+// the lesson most boys are on now (each boy moves on by himself), or the lesson the teacher stopped the class at
+function classLesson(d){
+  const c=(d&&d.class)||{},all=API.LESSONS.map(m=>m.n),n={};if(c.auto===false)return c.lesson;
+  ((d&&d.students)||[]).forEach(s=>{const k=all.find(x=>!(s.done||[]).includes(x));if(k)n[k]=(n[k]||0)+1});
+  return +(Object.keys(n).sort((a,b)=>n[b]-n[a]||a-b)[0]||1);
+}
 function start(p,d){
-  TE.pass=p;TE.role=d.role;TE.cls=d;
-  if(!TE.n&&qs.get("l")==="today"&&d.class)TE.n=d.class.lesson;
+  TE.pass=p;TE.role=d.role;TE.cls=d;TE.todayLesson=classLesson(d);
+  if(!TE.n&&qs.get("l")==="today"&&d.class)TE.n=TE.todayLesson;
   const n=document.createElement("aside");n.id="tenotes";n.className="tenotes";document.body.appendChild(n);
   const small=document.querySelector(".demo small");if(small)small.textContent="Practice: nothing is saved and no one sees your answers. No timers or lockouts for you.";
   const pick=$("lessonPick");if(pick)pick.addEventListener("change",e=>{TE.n=+e.target.value;bar();notes()});
@@ -371,7 +377,7 @@ function start(p,d){
   window.addEventListener("pagehide",logTime);
   log("open","Opened the Teacher's Edition");
   TE.cls=null; // the class data is only kept while following the class
-  TE.todayLesson=d.class&&d.class.lesson;API.S.name="Teacher practice";
+  API.S.name="Teacher practice";
   show();
 }
 const saved=(()=>{try{return sessionStorage.getItem("hist_tp")||""}catch(e){return ""}})();

@@ -27,7 +27,7 @@ Supabase project. Boys sign in with their portal name and 4-digit code.
    belathxxgwayxdmiqvpd.supabase.co      sign-in and saved work (the portal already uses it)
 
 5. BEFORE THE FIRST CLASS
-   On the teacher page, pick each grade's lesson under "Today's lesson". Class times are
+   Lessons are automatic: each boy moves on when he finishes. Class times are
    7th grade Mon and Wed 3:10-3:55 PM, 8th grade Mon and Wed 4:25-5:10 PM. Outside those times
    the boys see "History is closed right now". The teacher can open, lock or extend a class;
    only the principal can change the schedule.
@@ -42,7 +42,7 @@ Supabase project. Boys sign in with their portal name and 4-digit code.
    "Do the lesson" (the real program with answers marked, nothing saved) and "Follow my class".
 
 GOOD TO KNOW
-  Saves after every page. Boys can't go back, can't skip ahead of today's lesson, and start at
+  Saves after every page. Boys can't go back, move on by themselves when they finish, and start at
   most one new lesson per class. The teacher page refreshes every 3 seconds.
   Student page:  https://ydtschool.github.io/PORTAL/history/
   Teacher page:  https://ydtschool.github.io/PORTAL/history/teacher.html

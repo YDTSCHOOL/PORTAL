@@ -73,7 +73,8 @@ begin
     op := true; until := greatest(coalesce(until, (cl->>'open_until')::timestamptz), (cl->>'open_until')::timestamptz);
   end if;
   if (cl->>'closed_until') is not null and (cl->>'closed_until')::timestamptz > now() then op := false; end if;
-  return jsonb_build_object('open', op, 'until', until, 'lesson', coalesce((cl->>'lesson')::int, 1),
+  -- auto: each boy moves to his next lesson by himself. It is on unless the teacher picks a lesson to stop at.
+  return jsonb_build_object('open', op, 'until', until, 'lesson', coalesce((cl->>'lesson')::int, 1), 'auto', coalesce((cl->>'auto')::boolean, true),
     'freeze', coalesce((cl->>'freeze')::boolean, false), 'days', sc->'days', 'start', sc->>'start', 'end', sc->>'end',
     'today', to_char(loc, 'YYYY-MM-DD'));
 end $$;
@@ -332,8 +333,12 @@ begin
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(coalesce((public.hist_class(p_grade)->>'until')::timestamptz, now()) + interval '10 minutes'));
       d := 'Added 10 minutes';
     else
-      if (p_val->>'lesson')::int < 1 or (p_val->>'lesson')::int > 70 then return json_build_object('ok',false,'error','lesson'); end if;
-      cl := jsonb_set(cl, array[p_grade,'lesson'], to_jsonb((p_val->>'lesson')::int)); d := 'Set today''s lesson to Lesson '||(p_val->>'lesson');
+      if (p_val->>'lesson')::int < 0 or (p_val->>'lesson')::int > 70 then return json_build_object('ok',false,'error','lesson'); end if;
+      if (p_val->>'lesson')::int = 0 then cl := jsonb_set(cl, array[p_grade,'auto'], 'true'); d := 'Set lessons to automatic';
+      else
+        cl := jsonb_set(jsonb_set(cl, array[p_grade,'lesson'], to_jsonb((p_val->>'lesson')::int)), array[p_grade,'auto'], 'false');
+        d := 'Set the class to stop at Lesson '||(p_val->>'lesson');
+      end if;
     end if;
     update public.hist_settings set val = cl where key = 'class';
   elsif p_action = 'schedule' then

@@ -581,12 +581,18 @@ function report(st){const ft=st.tot?Math.round(st.ft/st.tot*100):0,cs=st.grades.
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
  <div class="dayp" style="padding:0;border:0;background:none"><span>This year</span><span class="dbar"><i style="width:${L.n/70*100}%"></i></span><b>Lesson ${L.n} of 70</b></div><p class="note">Your teacher and principal see this report.</p>`}
+function nextBox(){
+  if(window.HIST_LIVE&&LV.started&&!LV.trial&&!window.HIST_TE){const n=nextUp(L.n);
+    if(n&&!startedToday())return `<p><b>Ready for more? Lesson ${n} is open for you now.</b></p><button class="go xl" id="nextLes">Start Lesson ${n}</button><p class="note">You can't go back into a finished lesson.</p>`;
+    if(!n)return `<p class="note">You've finished every lesson that is open. You can't go back into a finished lesson.</p>`}
+  return `<p class="note">Lesson ${L.n+1} opens at your next class. You can't go back into a finished lesson.</p>`;
+}
 function doneScreen(st){
   return `${ceremony(st)}${st.tr==="boost"?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>42</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>42?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${st.tr==="ch"&&st.ans.xmfb?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">Lesson ${L.n} complete</p><h1>You made the decisions. Now you know how it went.</h1>
   <div class="done-wrap"><section class="card"><h2>Today's grades</h2>
   <table class="tally">${st.grades.map(t=>`<tr><td>${t.n}</td><td><span class="gr g${t.g}">${t.g}</span>${t.locked?"<small> sent to teacher</small>":""}</td></tr>`).join("")}</table>
   ${report(st)}
-  <p class="note">Lesson ${L.n+1} opens at your next class. You can't go back into a finished lesson.</p></section>
+  ${nextBox()}</section>
   <section><p class="kicker">Added to your Archive</p><div class="relic f-tel"><h3>${ART.name}</h3>${esc(ART.text).replace(/\n/g,"<br>")}</div>
   <p class="note">Every lesson you finish adds a real document or photograph from that year to your Archive.</p></section></div>`;
 }
@@ -4326,16 +4332,23 @@ function trialBar(){
   const setG=g=>{LV.grade=g;S.view=g;window.scrollTo(0,0);render()};
   $("v7").onclick=()=>setG("7");$("v8").onclick=()=>setG("8");
 }
+// each boy moves on by himself when he finishes. The teacher can stop the class at a lesson (auto = false).
+function openLessons(){const c=LV.cls||{};return LESSONS.map(x=>x.n).filter(n=>c.auto!==false||n<=c.lesson)}
+function nextUp(justDone){const done=new Set(LV.state.done);if(justDone)done.add(justDone);return openLessons().find(n=>!done.has(n))}
+function startedToday(){const d=(LV.cls||{}).today;return !!d&&LV.state.startedOn===d}
+async function goNext(){if(LV.moving||!LV.started||LV.trial||!LV.lesson||!SCR[P().step].done||startedToday())return;LV.moving=true;
+  try{clearTimeout(LV.saveT);await save();if(!LV.started)return;LV.lesson=null;pickLesson();window.scrollTo(0,0);render()}finally{LV.moving=false}}
 function pickLesson(){
   if(LV.trial){LV.caught=false;if(!LV.lesson){LV.lesson=1;loadLesson(1);zero();$("lessonPick").value="1"}return}
-  const c=LV.cls||{lesson:1},s=LV.state,done=new Set(s.done);
-  const avail=LESSONS.map(x=>x.n).filter(n=>n<=c.lesson);
+  const s=LV.state,done=new Set(s.done);
+  const avail=openLessons();
   const inProg=avail.find(n=>!done.has(n)&&s.lessons[n]);
   let n=inProg||avail.find(n=>!done.has(n));
-  if(n&&!inProg&&s.finishedOn&&s.finishedOn===c.today)n=null; // one new lesson per class
+  if(n&&!inProg&&startedToday())n=null; // he can start one new lesson per class; finishing an older one doesn't use it up
   if(!n){LV.caught=true;LV.lesson=null;return}
   LV.caught=false;
   if(LV.lesson===n)return;
+  if(!inProg)s.startedOn=(LV.cls||{}).today;
   LV.lesson=n;loadLesson(n);const g=LV.grade,saved=s.lessons[n];
   if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr})}
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
@@ -4347,12 +4360,12 @@ function applyOverrides(){
     if(st.ans[key+"fb"]&&st.ans[key+"fb"].g!==LV.ov[k]){st.ans[key+"fb"].g=LV.ov[k];st.ans[key+"fb"].teacherSet=true}}
 }
 function caughtScreen(){
-  const s=LV.state,c=LV.cls||{},today=s.finishedOn&&s.finishedOn===c.today;
+  const s=LV.state,today=!!nextUp();
   const p=s.profile.pts||0,t=tierOf(s.profile.dives||0);
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div>
   <div class="who"><div class="rank"><span>${esc(LV.name)}${t?` <em class="fchip">\u2605 ${t[1]}</em>`:""}</span><b>${rankOf(p)}</b><small>${p} pts</small></div><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage"><p class="kicker">All caught up</p><h1>${today?"Great work today.":"You're up to date."}</h1>
-  <p class="setup">${today?"You finished a lesson in this class. The next lesson opens at your next class.":"Your teacher hasn't opened the next lesson yet. It will appear here as soon as he does."}</p>
+  <p class="setup">${today?"You finished today's lesson. The next lesson opens at your next class.":"You've finished every lesson that is open. The next one will appear here as soon as it opens."}</p>
   <section class="card"><h2>Your year so far</h2><p>Lessons finished: <b>${s.done.length}</b> \u00b7 Rank: <b>${rankOf(p)}</b> \u00b7 ${p} points${t?` \u00b7 <b>${t[1]}</b> in the Elite`:""}</p></section></main></div>`;
 }
 function snipOf(st,sc){
@@ -4414,7 +4427,7 @@ function liveStart(){
     backup();queueSave();
   };
   ["mousedown","keydown","input","touchstart","wheel"].forEach(ev=>document.addEventListener(ev,()=>{LV.lastInput=Date.now()},{passive:true}));
-  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#so")){e.preventDefault();signOut(false)}});
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nextLes")){goNext();return}if(e.target.closest&&e.target.closest("#so")){e.preventDefault();signOut(false)}});
   document.addEventListener("visibilitychange",()=>{if(!LV.started)return;LV.events.push({e:document.hidden?"left the lesson":"came back",d:LV.lesson?where(P().step):""});if(document.hidden)save(true);setTimeout(poll,200)});
   window.addEventListener("pagehide",()=>{if(LV.tok)save(true)});
   const tok=(()=>{try{return sessionStorage.getItem("hist_tok")||""}catch(e){return ""}})();
