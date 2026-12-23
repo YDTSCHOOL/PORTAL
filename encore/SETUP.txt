@@ -1,3 +1,12 @@
+APEX KARTS 4.11 - EVERYONE RACES WHAT HE RACES
+
+   When he races a monster truck, buggy or formula racer, every rival (Kessler too) drives the same kind.
+   Fixed: rivals were always drawn as go-karts on the track, whatever they were driving.
+   In the go-kart, rivals still bring their own mix of rides. Coin run traffic follows the same rule.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.10 - CREW REPORT
 
    After each race he sees a short crew report: how each problem went, what he did well, and one thing to try next.

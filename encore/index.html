@@ -1697,9 +1697,11 @@ const PAINTS = [
 
 /* ===== the league: rivals that keep pace with him, seasons, Kessler, mystery crates ===== */
 const KESSLER = {name:'Kessler', col:'#e9ebf0', num:88, k:true, veh:'formula'};
-// each rival always drives the same kind of vehicle
+// what each rival drives when he is in the go-kart
 const RIVAL_VEH = {Katz:'formula', Weiss:'buggy', Adler:'kart', Stern:'monster', Rosen:'kart', Klein:'buggy', Berger:'formula', Gold:'kart', Levine:'monster', Friedman:'kart', Schwartz:'buggy', Feld:'kart'};
 const rivalVeh = name => RIVAL_VEH[name] || 'kart';
+// Shlomo's rule: when he races a monster truck (or buggy, or formula), everyone else does too. In a go-kart the rivals bring their own rides.
+const fieldVeh = own => { const v = kartLook().veh; return v && v !== 'kart' ? v : own; };
 const PTS = [25, 18, 15, 12, 10, 8];
 const smax = () => Math.min(4, Math.max(S.smax || 1, 1 + Math.floor((S.level - 1)/4)));
 const seasonLvl = n => (n - 1)*4 + 1;
@@ -2877,8 +2879,8 @@ const KART = (() => {
       karts.filter(o => o.seg === s.i).sort((a, b) => b.rz - a.rz).forEach(o => {
         const p = (o.rz % SEG)/SEG, sc = s.p1.s.scale + (s.p2.s.scale - s.p1.s.scale)*p;
         const sx = s.p1.s.x + (s.p2.s.x - s.p1.s.x)*p + sc*o.x*RW*W/2, sy = s.p1.s.y + (s.p2.s.y - s.p1.s.y)*p, kw = KW*sc*W/2;
-        drawKartBack(c, sx, sy, kw, {col:o.col, num:o.num, boost:o.boost, brake:o.brake, ghost:o.ghost, tread:o.tread, steer:o.steer, lift:o.lift, yaw:o.yaw, pitch:o.pitch, wing:o.wing});
-        if (o.name && kw > 22 && kw < W*.25){ c.font = `700 ${Math.max(10, H*.03)}px Barlow,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw2 = c.measureText(o.name).width + 12, ty = sy - kw*.62*1.3 - H*.045; c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, sx - tw2/2, ty - H*.022, tw2, H*.044, 6); c.fill(); c.fillStyle = '#fff'; c.fillText(o.name, sx, ty); }
+        drawKartBack(c, sx, sy, kw, {veh:o.veh, col:o.col, num:o.num, boost:o.boost, brake:o.brake, ghost:o.ghost, tread:o.tread, steer:o.steer, lift:o.lift, yaw:o.yaw, pitch:o.pitch, wing:o.wing});
+        if (o.name && kw > 22 && kw < W*.25){ c.font = `700 ${Math.max(10, H*.03)}px Barlow,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const tw2 = c.measureText(o.name).width + 12, ty = sy - kw*.62*(o.veh === 'monster' ? 1.6 : 1.3) - H*.045; c.fillStyle = 'rgba(0,0,0,.6)'; rr(c, sx - tw2/2, ty - H*.022, tw2, H*.044, 6); c.fill(); c.fillStyle = '#fff'; c.fillText(o.name, sx, ty); }
       });
       c.restore();
     }
@@ -3399,7 +3401,7 @@ const KART = (() => {
       mode = 'coins'; R = null; curSh = null; paused = false; keys = {}; parts = []; msg = null;
       build(TR(trackId), 'medium'); placeItems(); P = newPlayer(); P.nitro = 0;
       D = {count:3, left:secs, coins:0, traffic:[], onEnd:opts.onEnd};
-      for (let k=0;k<6;k++) D.traffic.push({dist:(k+1)*SEG*70, x:[-.5,.5,0][k%3], speed:MAXS*(.45 + k%3*.06), col:RIVAL_COLS[k % RIVAL_COLS.length], num:rnd(2,99), veh:VEH_IDS[k % VEH_IDS.length]});
+      for (let k=0;k<6;k++) D.traffic.push({dist:(k+1)*SEG*70, x:[-.5,.5,0][k%3], speed:MAXS*(.45 + k%3*.06), col:RIVAL_COLS[k % RIVAL_COLS.length], num:rnd(2,99), veh:fieldVeh(VEH_IDS[k % VEH_IDS.length])});
       kick();
     },
     coins: () => D ? D.coins : 0,
@@ -3598,10 +3600,10 @@ function podiumSVG(place, rivals){
   steps.forEach(st => {
     s += `<rect x="${st.x + 60}" y="${330 - st.h}" width="200" height="${st.h}" fill="${st.c}"/><text x="${st.x + 160}" y="${330 - st.h/2 + 18}" text-anchor="middle" font-family="'Big Shoulders Display',Impact,sans-serif" font-weight="800" font-size="52" fill="#16171c" opacity=".6">${st.p}</text>`;
     const mine = st.p === place, r = rivals[st.p - (place < st.p ? 2 : 1)] || {};
-    const look = mine ? L : {col:r.col || '#6b7184', num:r.num || ''};
-    const sc = .4, tx = st.x + 160 - 409*sc, ty = 330 - st.h - 338*sc;
+    const look = mine ? L : {col:r.col || '#6b7184', num:r.num || '', veh:fieldVeh(r.veh || 'kart')};
+    const big = look.veh && look.veh !== 'kart', sc = big ? .27 : .4, tx = st.x + 160 - 409*sc, ty = 330 - st.h - 338*sc;
     s += kartSide(look, tx, ty, sc, 'p');
-    s += `<text x="${st.x + 160}" y="${ty + 112*sc}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="20" fill="${mine ? '#f0b44c' : '#c9cede'}">${mine ? 'YOU' : esc(r.name || '')}</text>`;
+    s += `<text x="${st.x + 160}" y="${ty + (big ? 28 : 112)*sc}" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="700" font-size="20" fill="${mine ? '#f0b44c' : '#c9cede'}">${mine ? 'YOU' : esc(r.name || '')}</text>`;
   });
   return s + `</svg>`;
 }
@@ -4203,7 +4205,7 @@ function drawHub(){
       : `<small>Unlocks when you understand <b>${prev ? prev.name : ''}</b></small>`}${s.found ? '<span class="tag">Foundation</span>' : ''}${open && understood(s.id) ? '<span class="tag ok">Understood</span>' : ''}</div>`; }).join('')}</div>
 
   <h3 class="sec">Your ride <span class="newtag">New</span></h3>
-  <p class="muted" style="margin-top:-6px">Pick what you race. Each one drives differently, and all your parts, paint and Mega shop items go on whichever one you pick.</p>
+  <p class="muted" style="margin-top:-6px">Pick what you race. Each one drives differently, and all your parts, paint and Mega shop items go on whichever one you pick. Race a buggy, formula or monster truck and <b>everyone else races one too</b>.</p>
   <div class="rides">${VEH_IDS.map(id => { const v = VEH[id], own = id === 'kart' || (S.vown && S.vown[id]), on = (kartLook().veh || 'kart') === id;
     return `<div class="ride ${on ? 'on' : ''}"><div class="ric">${rideSVG(id)}</div><b>${v.name}</b><small>${v.note}</small><ul>${v.how.map(x => `<li>${x}</li>`).join('')}</ul>
       ${on ? '<span class="owned">Racing this one</span>' : own ? `<button class="btn line" data-vuse="${id}">Race this one</button>` : `<button class="btn" data-vbuy="${id}" ${S.cash < v.price ? 'disabled' : ''}>${S.cash >= v.price ? 'Buy for ' + money(v.price) : 'Need ' + money(v.price - S.cash) + ' more'}</button>`}</div>`; }).join('')}</div>
@@ -4289,7 +4291,7 @@ function syncSnd(){
 function toggleSnd(){ if (!S) return; S.snd = S.snd === false; syncSnd(); save(); if (S.snd) SND.click(); }
 function hideTrack(){ if (TRK.parentNode) TRK.remove(); SND.engine(0, false, false); }
 function raceOpts(sh, extra){
-  return {track:sh.track, len:sh.len, laps:sh.laps, type:sh.type, diff:sh.diff, rivals:sh.rivals, nitro:sh.nitro || 0, pitLo:sh.pitLo, pitHi:sh.pitHi, ghost:sh.ghost, pads:sh.fmt === 'boost', fest:sh.fmt === 'nitro',
+  return {track:sh.track, len:sh.len, laps:sh.laps, type:sh.type, diff:sh.diff, rivals:(sh.rivals || []).map(r => ({...r, veh:fieldVeh(r.veh)})), nitro:sh.nitro || 0, pitLo:sh.pitLo, pitHi:sh.pitHi, ghost:sh.ghost, pads:sh.fmt === 'boost', fest:sh.fmt === 'nitro',
     start:sh.type === 'trial' ? 'Beat the target time' : sh.fmt === 'duel' ? 'One on one with Kessler' : sh.fmt === 'comeback' ? 'Start last. Pass them all!' : `You start P${sh.grid || 6}`,
     onLap:info => lapDone(info), onFinish:res => endShift(res), ...extra};
 }
@@ -5375,7 +5377,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.10';
+const APEX_VER = '4.11';
+const UPD_411 = {img:() => garageSVG({look:{...kartLook(), veh:'monster'}}), h:'Everyone races what you race', p:'You asked for it: when you race a <b>monster truck</b>, everyone else is in a monster truck too, even Kessler. It works the same for the <b>dune buggy</b> and the <b>formula racer</b>. In the go-kart, the other drivers bring their own rides, and now you can really see them.'};
 const UPD_410 = {ic:'receipt', h:'Your crew talks back', p:'After every race you get a <b>crew report</b>: how your pit stops went, what you did well, and one thing to try next time. And when you get a problem right, your crew tells you <b>what you did</b> to get it. Real drivers get a report after every race. Now you do too.'};
 const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours. He’ll watch the videos with you too, and explain anything that doesn’t make sense.'};
 const UPD_47 = {ic:'play', h:'A new look', p:'You said the graphics were too simple, so the tracks got repainted: real-looking trees, rocks, mountains and clouds, grass and road you can see the texture in, and more detail on the go-karts. Want the old look, or is your Chromebook slow? Pick <b>Simple</b> under <b>Graphics</b> in the garage.'};
@@ -5441,7 +5444,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5651,7 +5654,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v410) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v411) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [UPD_411, ...UPD_TUT]; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();
