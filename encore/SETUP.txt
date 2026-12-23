@@ -1,3 +1,10 @@
+APEX KARTS 4.6.1 - TEACHER SETTING: PROBLEM STEPS
+
+   Teacher view > Race settings has a new column for how problems step up (Slow, Steady, Faster, Off).
+   It starts on Steady. The current step shows in the student table and in the activity log.
+   Nothing to run in Supabase. All progress carries over.
+
+----- earlier -----
 APEX KARTS 4.6 - LOCK & LAUNCH SOUNDS
 
 WHAT'S NEW

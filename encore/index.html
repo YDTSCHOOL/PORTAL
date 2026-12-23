@@ -682,7 +682,7 @@ const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'so
 function report(kind, d){
   const ev = {
     pickmath: () => ['pickmath', `Picked the math for his race: ${d.skill === 'mixed' ? 'crew chief’s choice (mixed)' : SK(d.skill).name}`],
-    solve: () => ['solve', `${d.bonus === 'pro' ? 'PRO BONUS (he chose a harder one): ' : d.bonus ? 'BONUS JOB (he chose extra math): ' : ''}${d.fresh ? 'level-up problem, ' : ''}${SK(d.skill).name}, level ${d.tier}: ${TIER_WORD(d.how)}${d.gated ? ' · next star waits until he gets ' + d.gated + ' of his last 10 right' : ''}`],
+    solve: () => ['solve', `${d.bonus === 'pro' ? 'PRO BONUS (he chose a harder one): ' : d.bonus ? 'BONUS JOB (he chose extra math): ' : ''}${d.fresh ? 'level-up problem, ' : ''}${SK(d.skill).name}, ${typeof d.step === 'number' ? `step ${d.step + 1} of 6${d.up ? ' (a step up)' : ''}` : `level ${d.tier}`}: ${TIER_WORD(d.how)}${d.gated ? ' · next star waits until he gets ' + d.gated + ' of his last 10 right' : ''}`],
     guess: () => ['guess', `Answered too fast to have read it (${d.secs} sec, wrong): slowed down for 3 seconds`],
     shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Ezra, best combo ${d.best}${d.miss ? `, ${d.miss} missed (no credit)` : ''}${d.bonus ? `, ${d.bonus} bonus job${d.bonus === 1 ? '' : 's'} by choice${d.pro ? ` (${d.pro} pro)` : ''}` : ''}${d.guess ? `, ${d.guess} too-fast guess${d.guess === 1 ? '' : 'es'}` : ''}, earned $${Math.round(d.earned)}`],
     coinrun: () => ['coinrun', `Coin run: ${d.coins} coins (+$${d.cash})`],
@@ -1274,6 +1274,75 @@ const EASY = {
     return {topic:'chance', scene:`A bag has ${total} key fobs: ${w} gold and ${total - w} silver. You pull one out without looking.`, ask:'What is the chance it’s gold? Write it as a fraction, like 1/4.', ans:w/total, frac:true, vis:visRaffle(w, total),
       guide:[D('How many gold ones are there?', w, {post:'gold'}), D('How many are there in all?', total, {post:'in all'}), D(`Chance = gold ÷ all. Type it as a fraction: ${w}/${total}`, w/total, {frac:true, hint:`Type ${w}/${total}`})]}; }
 };
+
+/* ===== in-between problems: the same stories as EASY with bigger numbers, on the way to the grade-level ones ===== */
+const MID = {
+  div(ev){ const d = rnd(3,8), r = rnd(2,9), q = 10 + r, N = d*q, w = pick([['cones','rows of cones'],['fans','sections of the stands'],['bolts','toolboxes']]);
+    return {topic:'div', scene:`${N} ${w[0]} are shared equally into ${d} ${w[1]}.`, ask:`How many ${w[0]} in each one?`, ans:q, post:w[0], vis:visShare(N, d, w[0]),
+      guide:[D(`Put 10 in each one first. That uses ${d} × 10 = ${d*10}. How many are left? ${N} − ${d*10}`, d*r, {post:w[0]}), D(`Share those: ${d*r} ÷ ${d}`, r, {post:w[0], hint:`${d} × ? = ${d*r}`}), D(`So each one gets 10 + ${r}`, q, {post:w[0]})]}; },
+  frb(ev){ const den = pick([3,4,5,6,8]), num = rnd(2, den-1), k = rnd(4,9), N = den*k;
+    return {topic:'fracof', scene:`The race is ${N} laps long. You lead for ${raw(num,den)} of the laps.`, ask:'How many laps do you lead?', ans:num*k, post:'laps', vis:visBar(den, num, `${N} laps cut into ${den} equal parts`),
+      guide:[D(`First find ${raw(1,den)}: ${N} ÷ ${den}`, k, {post:'laps', hint:`${den} × ? = ${N}`}), D(`${raw(num,den)} is ${num} of those parts: ${num} × ${k}`, num*k, {post:'laps'})]}; },
+  dec(ev){ const da = rnd(4,15), db = rnd(3,12), ca = pick([65,75,85,90]), cb = pick([45,50,55,60]), a = r2(da + ca/100), b = r2(db + cb/100), T = r2(a+b), c = ca + cb;
+    return {topic:'decadd', scene:`A case of sports drinks costs $${fmt(a)} and a box of granola bars costs $${fmt(b)}.`, ask:'What do they cost together?', ans:T, pre:'$', vis:visReceipt([['Sports drinks',a],['Granola bars',b]]),
+      guide:[D(`Add the dollars first: $${da} + $${db}`, da+db, {pre:'$'}), D(`Now the cents: ${ca}¢ + ${cb}¢`, c, {post:'¢'}), D(`${c}¢ is $1 and ${c-100}¢. Put it all together`, T, {pre:'$', hint:`$${da+db} + $1, and then the ${c-100}¢.`})]}; },
+  rate(ev){
+    if (Math.random() < .5){ const n = rnd(3,6), u = rnd(12,24), T = n*u;
+      return {topic:'unit', scene:`A set of ${n} new tires costs $${T}. Every tire costs the same.`, ask:'What does one tire cost?', ans:u, pre:'$', vis:visShare(T, n, 'dollars'),
+        guide:[D(`Take out $10 for each tire: $${T} − $${n*10}`, T - n*10, {pre:'$'}), D(`Share what’s left: $${T - n*10} ÷ ${n}`, u - 10, {pre:'$', hint:`${n} × ? = ${T - n*10}`}), D(`So one tire costs $10 + $${u-10}`, u, {pre:'$'})]}; }
+    const h = pick([3,4,5,6]), sp = pick([35,45,55,65]), m = sp*h;
+    return {topic:'speed', scene:`Your team’s truck drove ${m} miles in ${h} hours. It went the same speed the whole way.`, ask:'How many miles did it go each hour?', ans:sp, post:'mph', vis:visRoad(m, h),
+      guide:[D(`Speed means miles in ONE hour. Share the miles equally over the hours: ${m} ÷ ${h}`, sp, {post:'mph', hint:`${h} × ${sp-5} = ${h*(sp-5)}. Go up from there.`})]}; },
+  prop(ev){ const one = rnd(3,8), k = pick([3,4]), n = rnd(5,9);
+    return {topic:'prop', scene:`${k} laps of the track take ${k*one} minutes.`, ask:`How long do ${n} laps take?`, ans:one*n, post:'minutes', vis:visRatio(['Laps','Minutes'], [k, k*one], [n, '?']),
+      guide:[D(`First find one lap: ${k*one} ÷ ${k}`, one, {post:'minutes'}), D(`Now ${n} laps: ${n} × ${one}`, one*n, {post:'minutes'})]}; },
+  int(ev){ const c = rnd(6,14); let up; do { up = rnd(3,20); } while (up === c); const e = up - c;
+    return {topic:'negadd', scene:`At sunrise it was −${c}°F at the ice track. By noon it warmed up ${up} degrees.`, ask:'What was the temperature at noon?', ans:e, post:'°F', vis:big(`−${c}° + ${up}° = ?`, 30),
+      guide:e > 0 ? [D(`How many degrees does it take to warm up from −${c}° to 0°?`, c, {post:'degrees'}), D(`That used ${c} of the ${up} degrees. The rest goes above zero: ${up} − ${c}`, e, {post:'°F'})]
+        : [D(`It needs ${c} degrees to reach 0°, but only warmed up ${up}. How far below zero is it still? ${c} − ${up}`, -e, {post:'degrees'}), D('It’s still below zero, so write that with a minus sign', e, {post:'°F', hint:'Put a minus sign in front.'})]}; },
+  pct(ev){ const P = pick([40,60,80,120,140,160]), p = pick([15,20,30]);
+    return {topic:'pct', scene:`A racing helmet costs $${P}. Today it’s ${p}% off.`, ask:'How many dollars do you save?', ans:P*p/100, pre:'$', vis:visTen(p, `${p}% of $${P}`), guide:pctGuide(P, p)}; },
+  frac(ev){ const [num, den] = pick([[2,3],[3,4],[2,5],[3,5],[3,8]]), g = rnd(2,5), k = den*g;
+    return {topic:'fracmul', scene:`You need ${k} pieces of trim. Each piece is ${raw(num,den)} of a foot long.`, ask:'How many feet of trim is that in all?', ans:num*g, post:'feet', vis:visBar(den, num, `Each piece is ${raw(num,den)} foot`),
+      guide:[D(`Multiply by the top number: ${k} × ${num}`, k*num), D(`Divide by the bottom number: ${k*num} ÷ ${den}`, num*g, {post:'feet', hint:`${den} × ? = ${k*num}`})]}; },
+  eq(ev){
+    if (Math.random() < .5){ const a = rnd(16,48), x = rnd(17,55), b = a + x;
+      return {topic:'eq', scene:`You had some coins. You picked up ${a} more on the track. Now you have ${b}.`, ask:'How many coins did you have at the start?', ans:x, post:'coins', vis:visEq(['?', `${a}`], `${b}`),
+        guide:[D(`? + ${a} = ${b}. Undo the “+ ${a}” by taking it away: ${b} − ${a}`, x, {post:'coins', hint:`Count up from ${a} to ${b}.`})]}; }
+    const a = rnd(3,8), r = rnd(1,8), x = 10 + r, b = a*x;
+    return {topic:'eq', scene:`${a} karts each need the same number of new bolts. That’s ${b} bolts in all.`, ask:'How many bolts does each kart need?', ans:x, post:'bolts', vis:big(`${a} × ? = ${b}`, 30),
+      guide:[D(`${a} × ? = ${b}. Undo the “× ${a}” by dividing: ${b} ÷ ${a}`, x, {post:'bolts', hint:`${a} × 10 = ${a*10}. How many more ${a}s get you to ${b}?`})]}; },
+  geo(ev){ const L = rnd(11,16), W = rnd(4,9);
+    return {topic:'area', scene:`Your pit box is a rectangle ${L} meters long and ${W} meters wide. You paint the whole floor.`, ask:'What is its area?', ans:L*W, post:'sq m', vis:visRect(L, W, `${L} m`, `${W} m`, 'Area = length × width'),
+      guide:[D(`Area = length × width. Split the ${L} into 10 and ${L-10}. First 10 × ${W}`, 10*W), D(`Now ${L-10} × ${W}`, (L-10)*W), D(`Add them: ${10*W} + ${(L-10)*W}`, L*W, {post:'sq m'})]}; },
+  prob(ev){
+    if (Math.random() < .6){ const m = rnd(9,24), off = pick([[-5,-1,2,4],[-3,0,1,2],[-6,1,2,3],[-4,-2,1,5],[-7,-1,3,5]]), vals = off.map(o => m + o).sort(() => Math.random() - .5), sum = m*4;
+      return {topic:'mean', scene:`Coins you grabbed in your last 4 races: ${vals.join(', ')}.`, ask:'What is your average (mean) per race?', ans:m, post:'coins', vis:visNights(vals),
+        guide:[D(`Step 1. Add them all up: ${vals.join(' + ')}`, sum, {post:'coins', hint:'Add two at a time, then add on the next one.'}), D('Step 2. How many races are there?', 4, {post:'races'}),
+          D(`Step 3. Share the total equally between the races: ${sum} ÷ 4`, m, {post:'coins', hint:'Cut it in half, then cut that in half again.'})]}; }
+    const total = pick([12,15,16,18,20]), w = rnd(3, total - 3);
+    return {topic:'chance', scene:`A bag has ${total - w} silver key fobs and ${w} gold ones. You pull one out without looking.`, ask:'What is the chance it’s gold? Write it as a fraction, like 1/4.', ans:w/total, frac:true, vis:'',
+      guide:[D(`How many are there in all? ${total - w} + ${w}`, total, {post:'in all'}), D(`Chance = gold ÷ all. Type it as a fraction: ${w}/${total}`, w/total, {frac:true, hint:`Type ${w}/${total}`})]}; }
+};
+
+/* ===== steps: K.p is where he is in a skill. 0 = EASY, 1 = MID, 2 to 5 = GEN levels 1 to 4.
+   The part after the decimal point is how often a problem comes from the next step up. ===== */
+const STEP_MAX = 5, CLIMB = {faster:.1, steady:.05, slow:.03};
+const climbOn = () => CFG.math !== 'grade' && !!CLIMB[CFG.climb];
+const stepOf = K => Math.floor((K.p || 0) + 1e-6);
+function climbStart(K, lv){ if (typeof K.p !== 'number' || !isFinite(K.p)){ K.p = lv > 0 ? Math.min(STEP_MAX, lv + 1) : Math.min(.75, Math.floor((K.m || 0)/40)/10); K.hi = []; } }
+function climbMove(c, how){
+  const K = S.skills[c.skill]; if (!climbOn() || typeof c.step !== 'number' || typeof K.p !== 'number') return;
+  const at = stepOf(K), r = CLIMB[CFG.climb], solo = how === 'solo1' || how === 'solo2';
+  if (c.step < at && solo) return;                       // an easier one after a rough patch: no change
+  if (c.step > at) K.hi = [...(K.hi || []), solo].slice(-4);
+  let p = K.p + (how === 'solo1' ? r : how === 'solo2' ? r/2 : how === 'miss' ? -2*r : -r);
+  // the next step only becomes his normal level after he gets 3 of the last 4 of those right on his own
+  if (p > at + .9 - 1e-6 && !((K.hi || []).length >= 4 && K.hi.filter(Boolean).length >= 3)) p = at + .9;
+  p = Math.round(Math.max(0, Math.min(STEP_MAX, p))*100)/100;
+  if (Math.floor(p + 1e-6) !== at) K.hi = [];
+  K.p = p;
+}
 
 /* ===== lesson videos ===== */
 const LESSONS = {
@@ -3921,7 +3990,7 @@ function buy(id){
 }
 
 /* ===== teacher settings (set in the Teacher view, one set per student) ===== */
-const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy', gate:8, pick:true};
+const CFG_DEFAULT = {q:1, laps:4, len:'medium', assist:true, coin:true, math:'easy', gate:8, pick:true, climb:'steady'};
 let CFG = {...CFG_DEFAULT};
 // the teacher can set the team name and lock it so it can't be changed in the game
 const teamLocked = () => CFG.teamLock === true && typeof CFG.team === 'string' && !!CFG.team.trim();
@@ -4073,7 +4142,9 @@ function chooseSkill(){
   if (sh.list && sh.list.length){ sh.skill = sh.list[0].skill; return sh.skill; }
   // most challenges come from the skill he's learning now; about 1 in 4 reviews an earlier skill
   const pool = unlocked(), now = frontier().id, review = pool.filter(s => s.id !== now);
-  if (!review.length || Math.random() < .75) return now;
+  // once every skill is open and the last one is understood, half the races go back to the skill with the most room to grow
+  if (!review.length || Math.random() < (climbOn() && !nextAfter(now) && understood(now) ? .5 : .75)) return now;
+  if (climbOn()){ const at = s => S.skills[s.id].p || 0, lo = Math.min(...review.map(at)); return pick(review.filter(s => at(s) < lo + .5)).id; }
   return pick(review).id;
 }
 const RAMP = 6;
@@ -4096,7 +4167,19 @@ function newChallenge(o = {}){
     if (K.rn >= RAMP) delete K.prev;
   }
   let t, c;
-  if (use === 0 && EASY[sk]){ c = EASY[sk](S.shift.ev); t = 1; c.easy = true; }
+  if (climbOn()){
+    climbStart(K, lv);
+    const at = stepOf(K), f = K.p - at, rec = K.rec || [], last = S.shift.list[S.shift.list.length - 1];
+    let st = at;
+    if (o.bonus === 'pro') st = at + 1;
+    else if (K.ease >= 2) st = at - 1;
+    else if (!o.bonus && rec[rec.length-1] !== false && !(f < .5 && last && last.up) && Math.random() < f) st = at + 1;
+    st = Math.max(0, Math.min(STEP_MAX, st)); fresh = false;
+    if (st < 2){ c = (st ? MID : EASY)[sk](S.shift.ev); t = 1; c.easy = true; }
+    else { t = st - 1; c = GEN[sk](t, S.shift.ev); c.topic = c.topic || (TOPIC_OF[sk] || [])[t - 1] || sk; }
+    c.step = st; if (st > at) c.up = true;
+  }
+  else if (use === 0 && EASY[sk]){ c = EASY[sk](S.shift.ev); t = 1; c.easy = true; }
   else { t = Math.max(1, use); c = GEN[sk](t, S.shift.ev); c.topic = c.topic || (TOPIC_OF[sk] || [])[t - 1] || sk; }
   if (o.bonus) c.bonus = o.bonus;
   if (fresh) c.fresh = true;
@@ -4108,6 +4191,9 @@ function newChallenge(o = {}){
 let enterNext = false;
 function maybeLesson(){
   const c = S.shift.list[S.shift.i], lk = lessonKey(c);
+  if (c.step >= 1 && lk !== c.skill && S.seen.lessons[lk] === undefined && S.seen.lessons[c.skill] !== undefined){
+    S.seen.lessons[lk] = 0; c.tip = true; save(); return renderChal();
+  }
   if (lk !== c.skill && S.seen.lessons[lk] === undefined){
     S.seen.lessons[lk] = 0; save();
     showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Something new</p><h2 class="disp">${lessonName(lk)}</h2><p>This pit stop has a kind of problem you haven’t done in Apex Karts yet. Watch the short video first: it shows you exactly how, step by step.</p></div></div>
@@ -4231,7 +4317,7 @@ function renderChal(){
             <button id="tNote">${ICO.receipt}Pit notes</button>
             <button id="tVid">${ICO.play}Watch how</button>
             <button id="tRead">${ICO.speak}Read it</button>
-          </div>
+          </div>${c.tip && !cur.solved ? '<p class="muted" style="font-size:14px;margin:8px 0 0">Ezra has a short video for this kind of job. Click <b>Watch how</b>.</p>' : ''}
         </div>
       </div>
     </div>`;
@@ -4307,12 +4393,12 @@ function missed(){
   const sk = S.skills[c.skill];
   if (!c.bonus){
     sh.combo = 0; sh.miss = (sh.miss || 0) + 1;
-    sk.rec = [...(sk.rec || []), false].slice(-12); sk.ease = (sk.ease || 0) + 1;
+    sk.rec = [...(sk.rec || []), false].slice(-12); sk.ease = (sk.ease || 0) + 1; climbMove(c, 'miss');
     if (sh.stop){ sh.stop.miss = (sh.stop.miss || 0) + 1; sh.stop.missRun = (sh.stop.missRun || 0) + 1; }
   }
   S.stats.miss = (S.stats.miss || 0) + 1;
   save(); header();
-  report('solve', {skill:c.skill, tier:c.tier, how:'miss', bonus:c.bonus});
+  report('solve', {skill:c.skill, tier:c.tier, how:'miss', bonus:c.bonus, step:c.step, up:c.up});
   renderChal();
 }
 
@@ -4368,7 +4454,8 @@ function solve(how){
   cashHold = true;
   cur.solved = true; cur.how = how;
   sh.combo++; sh.best = Math.max(sh.best, sh.combo);
-  if (![3,5,10,15,20].includes(sh.combo)) SND.good();   // a streak bonus plays the win sound instead S.stats.best = Math.max(S.stats.best, sh.combo);
+  if (![3,5,10,15,20].includes(sh.combo)) SND.good();   // a streak bonus plays the win sound instead
+  S.stats.best = Math.max(S.stats.best, sh.combo);
   // with Ezra: if Ezra had to fill in as many steps as he did, it pays less and earns no star points
   const g = cur.guide, gOwn = g ? g.done.filter(x => x === 'ok').length : 0, gShown = g ? g.done.filter(x => x === 'shown').length : 0, weak = how === 'team' && gShown >= gOwn;
   const own = how !== 'team', base = [20,30,45,60][c.tier-1], mult = comboMult(sh.combo);
@@ -4376,7 +4463,7 @@ function solve(how){
   addCash(coins);
   if (c.bonus === 'pro' && own && sh.stop) sh.stop.bonusNit = 1;
   if (own && !c.easy && c.tier === 1) S.skills[c.skill].c1 = (S.skills[c.skill].c1 || 0) + 1;
-  else if (sh.stop) sh.stop.missRun = 0;
+  if (sh.stop) sh.stop.missRun = 0;
   const sk = S.skills[c.skill], before = tierOf(c.skill);
   sk.rec = [...(sk.rec || []), own].slice(-12);
   // the next star waits until he gets enough of his last 10 right on his own
@@ -4388,6 +4475,7 @@ function solve(how){
   }
   sk.m = Math.max(sk.m, newM);
   sk.ease = how === 'team' ? sk.ease + 1 : 0;
+  climbMove(c, how);
   { const A = dayAct(); A.n++; if (how === 'team') A.t++; }
   S.stats.solved++; if (how === 'team'){ S.stats.team++; sh.team++; } else { S.stats.solo++; sh.solo++; }
   playDay();
@@ -4404,7 +4492,7 @@ function solve(how){
   if ([3,5,10,15,20].includes(sh.combo)){ comboBonus = {3:25, 5:50, 10:150, 15:200, 20:300}[sh.combo]; addCash(comboBonus); banner(`Combo ${sh.combo}!`, `Streak bonus +$${comboBonus}${mult > 1 ? ` · now earning ×${mult}` : ''}`); setTimeout(() => { FX.confetti(sh.combo >= 10 ? 160 : 90); if (sh.combo >= 5) FX.lights(1600); }, 150); }
   if (sh.stop) sh.stop.res.push(how);
   save(); header();
-  report('solve', {skill:c.skill, tier:c.tier, how, coins, bonus:c.bonus, fresh:c.fresh, gated});
+  report('solve', {skill:c.skill, tier:c.tier, how, coins, bonus:c.bonus, fresh:c.fresh, gated, step:c.step, up:c.up});
   renderChal();
   const qc = $('#qcard');
   floatAt(qc, `+$${coins}`); qc.classList.add('win'); bumpEl($('#comboPill'));
@@ -4878,10 +4966,10 @@ function studentRow(s){
   const recent = (ck.rec || []).slice(-10), solo = recent.filter(Boolean).length;
   const td = todayStr(), wd = weekDates(), A = (st.act || {})[td] || {m:0, n:0, t:0};
   const W = wd.reduce((x, d) => { const a = (st.act || {})[d]; if (a){ x.m += a.m; x.n += a.n; x.t += a.t; } return x; }, {m:0, n:0, t:0});
-  const chips = SKILLS.map(sk => `<span class="chip ${sk.id === curId ? 'cur' : und(sk.id) ? 'ok' : open(sk.id) ? '' : 'lock'}" title="${esc(sk.math)}">${esc(sk.name)}${open(sk.id) ? ` ${'★'.repeat(stars(sk.id))}` : ''}${und(sk.id) ? ' ✓' : ''}</span>`).join('');
+  const chips = SKILLS.map(sk => `<span class="chip ${sk.id === curId ? 'cur' : und(sk.id) ? 'ok' : open(sk.id) ? '' : 'lock'}" title="${esc(sk.math)}">${esc(sk.name)}${open(sk.id) ? ` ${'★'.repeat(stars(sk.id))}` : ''}${und(sk.id) ? ' ✓' : ''}${typeof (st.skills[sk.id] || {}).p === 'number' ? ` · step ${Math.floor(st.skills[sk.id].p + 1e-6) + 1}` : ''}</span>`).join('');
   return `<tr>
     <td><b>${esc(s.name)}</b><div class="small">${esc(st.company || '')}, level ${st.level || 1}</div></td>
-    <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div></td>
+    <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div>${typeof ck.p === 'number' ? `<div class="small"><b>Problem step ${Math.floor(ck.p + 1e-6) + 1} of 6</b></div>` : ''}</td>
     <td class="n">${recent.length ? `${solo} of ${recent.length}` : '—'}<div class="small">right on his own</div></td>
     <td><div class="chips">${chips}</div></td>
     <td class="n">${A.n} solved${A.t ? `<div class="small">${A.t} with Ezra</div>` : ''}<div class="small">${Math.round(A.m/60)} min</div></td>
@@ -4910,15 +4998,15 @@ async function loadTeacher(){
       <div class="tcard" style="grid-column:1/-1"><b>Race settings for each student</b>
         <p class="small" style="margin:4px 0 8px">Choose how much of each race is math. The driving share goes down as you add challenges per pit stop or shorten the laps. Changes take effect the next time he signs in.</p>
         ${cfgs === null ? `<div class="notice">To turn on these settings, run <b>race-settings.sql</b> once in the Supabase SQL Editor (it’s in the download, next to setup.sql). Until then every student gets the starting settings: 1 challenge per pit stop, 4 laps, medium laps, driving help on.</div>` : `
-        <div style="overflow-x:auto"><table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th>New star needs (last 10)</th><th>He picks race math</th><th>Team name</th><th class="n">Math share</th><th></th></tr>
+        <div style="overflow-x:auto"><table class="tbl"><tr><th>Student</th><th>Challenges per pit stop</th><th>Laps per race</th><th>Lap length</th><th>Driving help</th><th>Coin run bonus</th><th>Math level</th><th>Quiet step-ups</th><th>New star needs (last 10)</th><th>He picks race math</th><th>Team name</th><th class="n">Math share</th><th></th></tr>
         ${res.students.map(st => { const c = {...CFG_DEFAULT, ...(cfgs[st.id] || {})};
           const sel = (k, opts) => `<select data-cf="${k}" data-sid="${esc(st.id)}">${opts.map(([v, l]) => `<option value="${v}" ${String(c[k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
           return `<tr><td><b>${esc(st.name)}</b></td><td>${sel('q', [[1,'1'],[2,'2'],[3,'3']])}</td><td>${sel('laps', [[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6']])}</td>
             <td>${sel('len', [['short','Short (25 sec)'],['medium','Medium (40 sec)'],['long','Long (55 sec)']])}</td>
-            <td>${sel('assist', [['true','On (auto gas)'],['false','Off (he works the gas)']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle'],['grade','Grade level']])}</td><td>${sel('gate', [[7,'7 of 10'],[8,'8 of 10'],[9,'9 of 10']])}</td><td>${sel('pick', [['true','On'],['false','Off']])}</td>
+            <td>${sel('assist', [['true','On (auto gas)'],['false','Off (he works the gas)']])}</td><td>${sel('coin', [['true','On'],['false','Off']])}</td><td>${sel('math', [['easy','Gentle'],['grade','Grade level']])}</td><td>${sel('climb', [['slow','Slow'],['steady','Steady'],['faster','Faster'],['off','Off']])}</td><td>${sel('gate', [[7,'7 of 10'],[8,'8 of 10'],[9,'9 of 10']])}</td><td>${sel('pick', [['true','On'],['false','Off']])}</td>
             <td style="min-width:190px"><input type="text" maxlength="26" data-cf="team" data-sid="${esc(st.id)}" value="${esc(c.team || (st.state || {}).company || '')}" style="width:100%"><div style="margin-top:4px">${sel('teamLock', [['false','He can change it'],['true','🔒 Locked']])}</div><div class="small">Now: ${esc((st.state || {}).company || '—')}</div></td>
-            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="12">No students yet.</td></tr>'}</table></div>
-        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose up to 3 extra problems: same level for 1½ times the pay, or a harder “pro” one for double pay and a nitro. The log marks these “BONUS JOB” and “PRO BONUS”, so you can see when he picks more math on his own. <b>Gentle steps:</b> when he earns a new star, the harder problems come in a few at a time, mixed with ones he already knows, over about 6 problems (marked “level-up problem” in the log). <b>He picks race math:</b> once he has more than one skill open, he chooses the kind of math before each race. He can pick an easier review skill only once every 4 races; the other races use what he’s learning now or the crew chief’s mix.</p>`}</div>
+            <td class="n"><b data-share="${esc(st.id)}">${mathShare(c)}%</b></td><td><button class="btn" data-cfgsave="${esc(st.id)}" style="padding:5px 12px;font-size:14px">Save</button></td></tr>`; }).join('') || '<tr><td colspan="13">No students yet.</td></tr>'}</table></div>
+        <p class="small" style="margin:8px 0 0">Math share is an estimate of time spent on challenges versus driving. A good start is about half (1 challenge per pit stop, medium laps). When he’s ready for more, try 2 per pit stop. <b>Math level:</b> Gentle uses smaller numbers and fewer steps, and he moves up to grade-level problems by himself after he gets about 12 of a skill right on the first try. Grade level skips the gentle problems. <b>Quiet step-ups:</b> with Gentle on, the problems get harder a little at a time across 6 steps, with nothing on his screen about it. A few from the next step are mixed in as he gets them right on his own, and it eases back if he misses. The step shows here and in the log. Steady takes roughly 5 or 6 good races a step; Faster is twice that speed. <b>New star needs:</b> how many of his last 10 problems he must get right on his own before the problems get harder. <b>Bonus jobs:</b> after each pit stop he can choose up to 3 extra problems: same level for 1½ times the pay, or a harder “pro” one for double pay and a nitro. The log marks these “BONUS JOB” and “PRO BONUS”, so you can see when he picks more math on his own. <b>Gentle steps:</b> when he earns a new star, the harder problems come in a few at a time, mixed with ones he already knows, over about 6 problems (marked “level-up problem” in the log). <b>He picks race math:</b> once he has more than one skill open, he chooses the kind of math before each race. He can pick an easier review skill only once every 4 races; the other races use what he’s learning now or the crew chief’s mix.</p>`}</div>
       <div class="tcard" id="tMsgs" style="grid-column:1/-1"><b>Messages from students</b>
         ${msgs === null ? `<div class="notice">Students can now message you with the ✉ button. Until you run <b>messages.sql</b> once in the Supabase SQL Editor, their messages show up in the activity log below (look for “MESSAGE TO TEACHER”). After that they’re also emailed to you, using the same email and Resend key as Compound’s Help emails.</div>`
         : `<p class="small" style="margin:4px 0 8px">${msgs.email_on ? 'These are also emailed to you (the address saved in Compound’s teacher view).' : 'Email is off: save your email and Resend key under “Help emails” in Compound’s teacher view to get these by email too.'}</p>
