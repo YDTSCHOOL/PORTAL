@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0F1318;--panel:#171C23;--panel2:#1E252E;--line:#2A333F;--ink:#ECF0F5;--muted:#9AA6B6;--dim:#6B7787;
@@ -182,6 +182,16 @@ input:focus,textarea:focus{outline:2px solid rgba(250,104,49,.5);border-color:va
 .ovbox.wide{max-width:62rem}
 .ovbox h2{font-size:1.9rem;margin:.2rem 0 .5rem}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90}
+/* easy-read mode: a font built for readers who mix up letters, more space between letters, words and lines */
+body.easy{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;letter-spacing:.02em;word-spacing:.12em}
+body.easy .qtext,body.easy .sub,body.easy .opt,body.easy .sentence,body.easy .lesson,body.easy .passbox,body.easy .note,body.easy #wTxt,body.easy .clue,body.easy .whelp,body.easy p{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;line-height:1.6}
+body.easy .opts.six .opt,body.easy .opt{font-family:'Atkinson Hyperlegible',Verdana,sans-serif;font-weight:700;letter-spacing:.05em}
+body.easy .passbox{columns:1;max-width:46rem;font-size:1.15rem}
+body.easy i,body.easy em{font-style:normal}
+.say{flex:none;width:2.6rem;height:2.6rem;border-radius:.7rem;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:1.15rem}
+.say:hover{border-color:var(--orange)}
+.qrow{display:flex;gap:.7rem;align-items:flex-start}
+.mic.on{border-color:var(--red);color:var(--red)}
 @media (max-width:900px){.home,.pb,.wgrid{grid-template-columns:1fr}.opts,.opts.six{grid-template-columns:1fr}.passbox{columns:1}.bgrid{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -576,7 +586,7 @@ const stopIdx=k=>STOPS.findIndex(s=>s.k===k);
 const stopName=k=>k==="review"?"Review shift":STOPS[stopIdx(k)].name;
 const lvName=ci=>LEVELS[ci][0];
 
-const defaults=()=>({name:"",m:null,bay:null,sessions:[],settings:{muted:false,sfx:true,volume:0.7,autoSpeak:true,reportMin:30}});
+const defaults=()=>({name:"",m:null,bay:null,sessions:[],settings:{muted:false,sfx:true,volume:0.7,autoSpeak:true,readAloud:true,easy:true,reportMin:30}});
 const newM=()=>({v:2,start:START_DEFAULT,placedAt:Date.now(),done:{},att:{},fast:{},missed:[],guess:0,writing:{},streak:{n:0,last:""},rev:{n:0,day:"",paid:0},drops:0});
 const newBay=()=>({fil:0,earned:0,prints:[],color:0,quality:1});
 let S=load();
@@ -660,6 +670,7 @@ const IC={
  printer:'<svg viewBox="0 0 220 170" aria-hidden="true"><rect x="20" y="10" width="180" height="12" rx="4" fill="#2A333F"/><rect x="24" y="10" width="10" height="150" rx="3" fill="#2A333F"/><rect x="186" y="10" width="10" height="150" rx="3" fill="#2A333F"/><rect x="34" y="60" width="152" height="8" rx="3" fill="#3A4452"/><rect x="96" y="52" width="30" height="26" rx="4" fill="#FA6831"/><path d="M106 78h10l-5 8z" fill="#C9D2DD"/><rect x="40" y="132" width="140" height="8" rx="2" fill="#3A4452"/><rect x="14" y="156" width="192" height="8" rx="3" fill="#2A333F"/><circle cx="200" cy="40" r="16" fill="none" stroke="#FA6831" stroke-width="6"/><path d="M126 60 Q170 40 186 40" fill="none" stroke="#FA6831" stroke-width="2"/></svg>'
 };
 function hud(){
+  document.body.classList.toggle("easy",S.settings.easy!==false);
   $("#top").classList.toggle("nohud",!S.name);
   $("#cFil").textContent=B().fil+" g";
   $("#sndBtn").innerHTML=S.settings.muted?IC.mute:IC.sound;
@@ -670,7 +681,7 @@ function render(){
   if((Acct.on&&!Acct.token)||!S.name){viewLogin();return;}
   if(V.name==="home")viewHome();else if(V.name==="act")viewAct();else if(V.name==="bay")viewBay();
 }
-function go(name,p){Say.stop();bayStop();closeOverlay();V=Object.assign({name},p||{});render();}
+function go(name,p){Say.stop();bayStop();if(rec)rec.stop();closeOverlay();V=Object.assign({name},p||{});render();}
 
 /* ================================================================
    Sign in and saving (the SCHOOL Supabase project, portal names and codes)
@@ -752,7 +763,7 @@ function viewHome(){
     left=`<div class="card today"><div class="lvtag">${lvName(ci)} · ${LEVELS[ci][1]}</div><h1>Next job: ${nx.name}</h1>
       <p class="muted" style="margin:0">${nx.desc}${a&&a.n?` You have tried this job ${a.n} time${a.n===1?"":"s"}. Best so far: ${Math.round(a.best*100)}%.`:""}</p>
       <div class="steps" aria-label="${passCount(ci)} of 7 jobs cleared on this level">${steps}</div>
-      <div class="rule">Score 80% or better to clear a job. Each clear earns filament for the Print Bay.</div>
+      <div class="rule">${nx.k==="spelling"?"Spelling is practice: finish it and fix each missed word by typing it.":nx.k==="writing"?"Write real sentences in your own words. You can type or speak them.":"Score 80% or better to clear a job."} Each clear earns filament for the Print Bay.</div>
       <div class="row"><button class="btn go big" data-act="go">${a&&a.n?"Try it again":"Start job"}</button></div></div>`;
   }
   shell(`<div class="home">${left}
@@ -812,8 +823,8 @@ function jobTop(){
 function viewQuiz(){
   if(A.phase==="intro"){
     const c=CAMPS[A.ci];
-    const body=A.k==="grammar"?`<h2>Quick lesson</h2><div class="lesson">${c.grammar.lesson}</div>`
-      :`<h2>${c.reading.title}</h2><div class="passbox">${c.reading.text.map(p=>`<p>${p}</p>`).join("")}</div><div class="row"><button class="btn sm" data-act="hearPassage">Listen</button><button class="btn sm" data-act="stopSay">Stop</button></div>`;
+    const body=A.k==="grammar"?`<h2>Quick lesson</h2><div class="lesson">${c.grammar.lesson}</div><div class="row"><button class="btn sm" data-act="hearLesson">🔊 Listen</button><button class="btn sm" data-act="stopSay">Stop</button></div>`
+      :`<h2>${c.reading.title}</h2><div class="passbox">${c.reading.text.map(p=>`<p>${p}</p>`).join("")}</div><div class="row"><button class="btn sm" data-act="hearPassage">🔊 Listen</button><button class="btn sm" data-act="stopSay">Stop</button></div>`;
     shell(`<div class="job">${jobTop()}<div class="card qcard">${body}<div class="row"><button class="btn go big" data-act="qstart">${A.k==="reading"?"I read it. Show the questions":"Got it. Start"}</button></div></div></div>`);
     return;
   }
@@ -822,18 +833,26 @@ function viewQuiz(){
   const head=sp?`${A.i===0&&A.k==="spelling"?`<p class="clue" style="color:var(--muted)">${esc(CAMPS[ci].spelling.rule)}</p>`:""}
      <div class="row"><button class="btn" data-act="hearWord" data-w="${esc(it.meta.word)}">🔊 Hear the word</button><button class="btn" data-act="hearSent">Hear the sentence</button></div>
      ${clueHTML(it.meta.word)}<p class="sentence">${mask(it.meta.sentence,it.meta.word)}</p><h3 class="qtext" style="font-size:1.25rem">Pick the correct spelling.</h3>`
-    :`${it.sub?`<p class="sub">${it.sub}</p>`:""}<h3 class="qtext">${it.q}</h3>${A.k==="vocab"||it.meta.word?"":wordHelp(it.q)}`;
+    :`<div class="qrow"><button class="say" data-act="readQ" aria-label="Read the question and answers out loud" title="Read it to me">🔊</button><div style="flex:1">${it.sub?`<p class="sub">${it.sub}</p>`:""}<h3 class="qtext">${it.q}</h3></div></div>${A.k==="vocab"||it.meta.word?"":wordHelp(it.q)}`;
   shell(`<div class="job">${jobTop()}<div class="card qcard">${head}
     <div class="opts ${it.opts.length>=6?"six":""}" role="group" aria-label="Answers">${it.opts.map((o,i)=>`<button class="opt" data-act="answer" data-i="${i}"><span class="ltr">${LET[i]}</span><span>${o}</span></button>`).join("")}</div>
     <div class="fb" id="fb" aria-live="polite"></div><div id="fixslot"></div>${sp?`<p class="small muted" id="spNote" style="margin:0"></p>`:""}
     <div class="row"><button class="btn sm" id="hintBtn" data-act="hint">${IC.bulb} Hint</button><span class="sp"></span><button class="btn go" id="nextBtn" data-act="qnext" hidden>${A.i===A.items.length-1?"See my score":"Next"}</button></div></div></div>`);
   A.shownAt=Date.now();A.tries=0;A.hl=0;
   if(sp){if(S.settings.autoSpeak)Say.play([[it.meta.word,0.8],[it.meta.sentence,0.92],[it.meta.word,0.8]]);if(!Say.ok||Say.failed)Say.refresh();}
+  else if(S.settings.readAloud)readQ();
+}
+const plain=h=>String(h||"").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/_{2,}/g," blank ").replace(/\s+/g," ").trim();
+function readQ(){
+  const it=A&&A.items&&A.items[A.i];if(!it)return;
+  const list=[];if(it.sub)list.push([plain(it.sub),0.9]);list.push([plain(it.q),0.9]);
+  it.opts.forEach((o,i)=>{const b=$$(".opt")[i];if(!b||!b.classList.contains("gone"))list.push([LET[i]+". "+plain(o)+".",0.9]);});
+  Say.play(list);
 }
 function answer(i){
   const it=A.items[A.i];if(A.locked)return;const btn=$$(".opt")[i];if(!btn||btn.disabled)return;
   /* rushing check: three quick answers in a row pause the job */
-  const dt=Date.now()-A.shownAt;A.shownAt=Date.now();
+  const dt=Date.now()-A.shownAt;A.shownAt=Date.now();Say.stop();
   const ok=i===it.ans,sp=!!it.meta.spell,fb=$("#fb");
   if(dt>=FAST_MS)A.fastRun=0;else if(!ok)A.fastRun++;
   if(ok){
@@ -901,7 +920,7 @@ function giveHint(){
 
 /* ---------- finishing a job ---------- */
 function finishQuiz(){
-  const score=A.score/A.items.length,pass=score>=PASS-1e-9;
+  const score=A.score/A.items.length,pass=score>=PASS-1e-9||A.k==="spelling";
   A.phase="done";A.fscore=score;A.pass=pass;
   if(A.k==="review"){
     const r=M().rev;if(r.day!==today()){r.day=today();r.paid=0;}
@@ -919,10 +938,10 @@ function finishQuiz(){
 }
 function record(ci,k,score,hints,rushed){
   const key=jobKey(ci,k),m=M(),a=m.att[key]||{n:0,best:0,first:null,h:0,r:0};
-  const wasLevel=levelCleared(ci),pass=score>=PASS-1e-9;
+  const wasLevel=levelCleared(ci),pass=score>=PASS-1e-9||k==="spelling";
   a.n++;a.best=Math.max(a.best,score);if(a.first===null)a.first=score;a.last=score;a.h+=hints||0;a.r+=rushed||0;a.at=Date.now();m.att[key]=a;
   let gain=0,fast=false,drop=false;
-  if(pass&&!m.done[key]){m.done[key]={score,tries:a.n,at:Date.now(),h:a.h};gain=k==="writing"?40:20+(score>=0.9?10:0);}
+  if(pass&&!m.done[key]){m.done[key]={score,tries:a.n,at:Date.now(),h:a.h};gain=k==="writing"?40:k==="spelling"?10+Math.round(score*20):20+(score>=0.9?10:0);}
   /* fast track: three quiz jobs cleared on the first try with 90%+ clears the level */
   if(!levelCleared(ci)&&k!=="writing"){
     const firsts=STOPS.filter(s=>s.k!=="writing"&&m.att[jobKey(ci,s.k)]).map(s=>m.att[jobKey(ci,s.k)]);
@@ -939,11 +958,12 @@ function record(ci,k,score,hints,rushed){
 }
 function viewDone(){
   const pct=Math.round(A.fscore*100),pass=A.pass,rev=A.k==="review";
-  const msg=pass?(A.gain?`<p class="gain">+${A.gain} g filament</p>`:rev?`<p class="muted">Cleared. No more paid review shifts today, but the practice counts.</p>`:"")
+  const spNote=A.k==="spelling"?`<p class="muted">Spelling is practice. It counts once you finish, and every word you fixed by typing it is practice that sticks. Missed words come back in review shifts.</p>`:"";
+  const msg=pass?spNote+(A.gain?`<p class="gain">+${A.gain} g filament</p>`:rev?`<p class="muted">Cleared. No more paid review shifts today, but the practice counts.</p>`:"")
     :`<p>You need 80% to clear this job. The questions come back in a new order, and anything you missed is shown below.</p>`;
   const rv=A.missed.length?`<div class="review">${A.missed.map(m=>`<div><b>${m.title}</b><br>${m.body}</div>`).join("")}</div>`:"";
   shell(`<div class="res"><div class="card"><div class="big">${pct}%</div>
-    <p style="margin:.6rem 0">${pass?`<span class="badge ok">${IC.ok} Cleared</span>`:`<span class="badge no">Not cleared yet</span>`}</p>
+    <p style="margin:.6rem 0">${pass&&A.k==="spelling"&&pct<80?`<span class="badge ok">${IC.ok} Practice done</span>`:pass?`<span class="badge ok">${IC.ok} Cleared</span>`:`<span class="badge no">Not cleared yet</span>`}</p>
     <h2 style="font-size:1.5rem;margin-bottom:.4rem">${rev?"Review shift":stopName(A.k)}</h2>${msg}${rv}
     <div class="row" style="justify-content:center;margin-top:.6rem">${pass?`<button class="btn go big" data-act="${rev?"home":"go"}">${rev?"Done":"Next job"}</button>`:`<button class="btn go big" data-act="${rev?"review":"go"}">Run it again</button>`}<button class="btn" data-act="bay">Print Bay</button><button class="btn ghost" data-act="home">Home</button></div></div></div>`);
 }
@@ -960,34 +980,68 @@ function dropOverlay(){
 
 /* ---------- writing ---------- */
 const wordsOf=t=>(t.toLowerCase().match(/[a-z’'-]+/g)||[]);
+/* a power word counts when it is spelled close enough to sound right: "relucktant" counts for "reluctant" */
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
+function usedWord(target,ws){
+  const t=target.toLowerCase(),tol=t.length>=8?2:t.length>=5?1:0;
+  return ws.some(w=>{const x=w.replace(/(ing|ness|ly|ed|es|s|d)$/,"");return w===t||x===t||(w.length>=4&&(lev(w,t)<=tol||lev(x,t)<=tol));});
+}
+const minWords=w=>Math.max(25,Math.round(w.min*0.5));   /* shorter pieces; the quality checks below still apply */
+/* real-writing checks. Misspelled words are fine (sound-it-out spelling passes); repeated filler and key-mashing do not. */
+function nonsense(t){
+  const ws=wordsOf(t),n=ws.length;if(!n)return "Write your answer first.";
+  for(let i=2;i<n;i++)if(ws[i]===ws[i-1]&&ws[i]===ws[i-2])return `“${ws[i]} ${ws[i]} ${ws[i]}” repeats the same word. Write real sentences instead.`;
+  const counts={};ws.forEach(x=>counts[x]=(counts[x]||0)+1);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  if(new Set(ws).size/n<0.45||top[1]>Math.max(5,n*0.15))return `You used “${top[0]}” ${top[1]} times. Say more, in different words.`;
+  const single=ws.filter(x=>x.length===1&&x!=="a"&&x!=="i").length;if(single>Math.max(2,n*0.05))return "Some of those are single letters, not words. Write real words.";
+  const mashed=ws.filter(x=>!/[aeiouy]/.test(x)||/[bcdfghjklmnpqrstvwxz]{5,}/.test(x)).length;if(mashed>Math.max(2,n*0.1))return "Some of those are not words. Write what you really mean, even if the spelling isn't perfect.";
+  const sents=t.split(/[.!?]+/).map(x=>wordsOf(x)).filter(x=>x.length>=3);
+  if(sents.length>=3){const seen=new Set();for(const x of sents){const k=x.join(" ");if(seen.has(k))return "The same sentence appears twice. Each sentence should say something new.";seen.add(k);}}
+  return "";
+}
 function viewWrite(){
   const w=CAMPS[A.ci].writing,saved=M().writing[A.ci]||{text:""};
-  shell(`<div class="job" style="max-width:none">${jobTop()}<div class="wgrid"><div class="wcol card"><p style="margin:0;font-size:1.08rem">${esc(w.prompt)}</p>
+  shell(`<div class="job" style="max-width:none">${jobTop()}<div class="wgrid"><div class="wcol card"><div class="qrow"><button class="say" data-act="readPrompt" aria-label="Read the prompt out loud">🔊</button><p style="margin:0;font-size:1.08rem;flex:1">${esc(w.prompt).replace(/Write at least [a-z]+ sentences\.?/i,"Write at least 4 sentences.")}</p></div>
     <textarea id="wTxt" aria-label="Write here" spellcheck="true" placeholder="Write here. It saves as you go.">${esc(saved.text||"")}</textarea>
-    <div class="row"><span class="muted"><b id="sWords">0</b> of ${w.min} words</span><button class="btn sm" data-act="wRead">Read it to me</button><button class="btn sm" data-act="stopSay">Stop</button></div><div class="meter" id="sMeter"><i id="sBar"></i></div></div>
+    <div class="row"><span class="muted"><b id="sWords">0</b> of ${minWords(w)} words</span>${SR?`<button class="btn sm mic" id="micBtn" data-act="mic">🎤 Speak to type</button>`:""}<button class="btn sm" data-act="wRead">🔊 Read it to me</button><button class="btn sm" data-act="stopSay">Stop</button></div><div class="meter" id="sMeter"><i id="sBar"></i></div></div>
    <div class="wcol card"><b class="fd" style="font-size:1.15rem">Use at least 2 of these words</b><div class="chips">${w.targets.map(t=>`<span class="chp" data-w="${t}">${t}</span>`).join("")}</div>
     <b class="fd" style="font-size:1.15rem;margin-top:.4rem">Before you submit</b>${w.checks.map((c,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}"><span>${esc(c)}</span></label>`).join("")}
     <div class="fb" id="wfb" aria-live="polite"></div><div class="row"><button class="btn sm" data-act="hint">${IC.bulb} Need an idea?</button><span class="sp"></span><button class="btn go" data-act="wSubmit">Submit</button></div></div></div></div>`);
-  const ta=$("#wTxt"),upd=()=>{const t=ta.value,wc=wordsOf(t).length;$("#sWords").textContent=wc;$("#sBar").style.width=Math.min(100,Math.round(wc/w.min*100))+"%";$("#sMeter").classList.toggle("full",wc>=w.min);
-    const low=t.toLowerCase();$$(".chp").forEach(ch=>ch.classList.toggle("on",new RegExp("\\b"+ch.dataset.w+"(s|es|ed|d|ing|ly|ness)?\\b").test(low)));
+  const ta=$("#wTxt"),upd=()=>{const t=ta.value,wc=wordsOf(t).length;$("#sWords").textContent=wc;$("#sBar").style.width=Math.min(100,Math.round(wc/minWords(w)*100))+"%";$("#sMeter").classList.toggle("full",wc>=minWords(w));
+    const ws=wordsOf(t);$$(".chp").forEach(ch=>ch.classList.toggle("on",usedWord(ch.dataset.w,ws)));
     M().writing[A.ci]=Object.assign({},M().writing[A.ci],{text:t,words:wc,submitted:false});try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
   ta.addEventListener("input",upd);upd();
 }
 function wSubmit(){
   const w=CAMPS[A.ci].writing,t=$("#wTxt").value,ws=wordsOf(t),wc=ws.length,fb=$("#wfb");
   const say=(title,body)=>{Snd.wrong();fb.innerHTML=note("no",title,`<div>${body}</div>`);fit();};
-  if(wc<w.min)return say("Keep going",`You need at least ${w.min} words. You have ${wc}.`);
-  const sentences=(t.match(/[A-Za-z][^.!?]*[.!?]/g)||[]).length;
-  if(sentences<3)return say("Write full sentences","End each sentence with a period, question mark, or exclamation point. You need at least 3.");
-  const uniq=new Set(ws).size,counts={};ws.forEach(x=>counts[x]=(counts[x]||0)+1);const top=Math.max(...Object.values(counts));
-  if(uniq/wc<0.4||top>Math.max(6,wc*0.2))return say("Too much repeating","Some words repeat a lot. Say more, in different words.");
+  if(wc<minWords(w))return say("Keep going",`You need at least ${minWords(w)} words. You have ${wc}.`);
+  const sentences=t.split(/[.!?]+/).filter(x=>wordsOf(x).length>=3).length;
+  if(sentences<4)return say("Write full sentences",`End each sentence with a period, question mark, or exclamation point. You need at least 4 sentences of 3 or more words. You have ${sentences}.`);
+  const bad=nonsense(t);if(bad){A.blocked=(A.blocked||0)+1;if(A.blocked===1||A.blocked%3===0)logEv("writing blocked",`${lvName(A.ci)}: ${bad.replace(/<[^>]+>/g,"")}`);return say("That isn't real writing yet",bad);}
   const used=$$(".chp.on").length;if(used<2)return say("Use the power words",`Use at least 2 of the words on the right. You have used ${used}.`);
   if(!$$("[data-chk]").every(x=>x.checked))return say("Check your work","Tick each box once your writing does it.");
-  M().writing[A.ci]={text:t,words:wc,submitted:true,at:Date.now()};
+  M().writing[A.ci]={text:t,words:wc,submitted:true,at:Date.now(),spoke:!!A.spoke};
   const out=record(A.ci,"writing",1,0,0);
   A={kind:"quiz",k:"writing",ci:A.ci,phase:"done",fscore:1,pass:true,gain:out.gain,missed:[],items:[]};
   viewQuiz();Snd.snap();FX.burst(innerWidth/2,innerHeight*.35,out.levelDone?180:80);
   if(out.levelDone)setTimeout(()=>levelOverlay(out),1300);
+}
+
+/* speak to type (Chrome and Chromebooks) */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function toggleMic(){
+  const b=$("#micBtn"),ta=$("#wTxt");if(!SR||!ta)return;
+  if(rec){rec.stop();return;}
+  try{rec=new SR();}catch(e){return;}
+  rec.lang="en-US";rec.continuous=true;rec.interimResults=false;
+  rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){let x=e.results[i][0].transcript.trim();if(!x)continue;
+      const cur=ta.value.replace(/\s+$/,"");const cap=!cur||/[.!?]$/.test(cur);if(cap)x=x[0].toUpperCase()+x.slice(1);
+      ta.value=(cur?cur+" ":"")+x;A.spoke=true;ta.dispatchEvent(new Event("input"));}};
+  rec.onend=()=>{rec=null;if(b){b.classList.remove("on");b.textContent="🎤 Speak to type";}};
+  rec.onerror=()=>{};
+  rec.start();if(b){b.classList.add("on");b.textContent="■ Stop listening";}
 }
 
 /* ================================================================
@@ -1081,12 +1135,14 @@ function overlay(html,after,left,keepFocus){
 function closeOverlay(){const o=$("#ovl");o.hidden=true;o.innerHTML="";}
 function settingsOverlay(){
   const st=S.settings;
-  overlay(`<h2>Settings</h2><label class="chk"><input type="checkbox" id="sSfx" ${st.sfx?"checked":""}><span>Sound effects</span></label><label class="chk"><input type="checkbox" id="sSay" ${st.autoSpeak?"checked":""}><span>Say spelling words out loud automatically</span></label>
+  overlay(`<h2>Settings</h2><label class="chk"><input type="checkbox" id="sSfx" ${st.sfx?"checked":""}><span>Sound effects</span></label><label class="chk"><input type="checkbox" id="sRead" ${st.readAloud?"checked":""}><span>Read every question and its answers out loud</span></label><label class="chk"><input type="checkbox" id="sSay" ${st.autoSpeak?"checked":""}><span>Say spelling words out loud automatically</span></label><label class="chk"><input type="checkbox" id="sEasy" ${st.easy?"checked":""}><span>Easy-read font with extra spacing</span></label>
    <label class="field"><span>Volume</span><input type="range" id="sVol" min="0" max="1" step="0.05" value="${st.volume}" style="width:100%"></label>
    <div class="row"><button class="btn sm" id="sTest">Test the voice</button></div><p class="small muted" id="sTestOut"></p>
    <div class="row" style="justify-content:center"><button class="btn go" id="ovGo">Done</button></div>`,null,true);
   $("#sSfx").onchange=e=>{S.settings.sfx=e.target.checked;save();Snd.apply();};
   $("#sSay").onchange=e=>{S.settings.autoSpeak=e.target.checked;save();};
+  $("#sRead").onchange=e=>{S.settings.readAloud=e.target.checked;save();};
+  $("#sEasy").onchange=e=>{S.settings.easy=e.target.checked;save();document.body.classList.toggle("easy",S.settings.easy);fit();};
   $("#sVol").oninput=e=>{S.settings.volume=+e.target.value;save();Snd.apply();};
   $("#sTest").onclick=()=>{Say.failed=false;Say.retry=false;Say.noVoice=false;Say.play([["Forge Lab voice test.",0.9]]);$("#sTestOut").textContent="Listening…";setTimeout(()=>{$("#sTestOut").textContent=Say.started?"The voice works.":"No voice started. Check the volume, or try another browser.";},5000);};
 }
@@ -1124,12 +1180,16 @@ document.addEventListener("click",e=>{
   else if(a==="hint")giveHint();
   else if(a==="reread"){Snd.click();passageOverlay();}
   else if(a==="showLesson"){Snd.click();lessonOverlay();}
+  else if(a==="readQ"){readQ();}
+  else if(a==="hearLesson"){Say.play(Say.sentences(plain(CAMPS[A.ci].grammar.lesson)).map(x=>[x,0.92]));}
+  else if(a==="mic"){toggleMic();}
   else if(a==="hearPassage"){Say.play(Say.sentences(CAMPS[A.ci].reading.text.join(" ")).map(x=>[x,0.95]));}
   else if(a==="stopSay")Say.stop();
   else if(a==="hearWord"){Say.play([[t.dataset.w,0.8]]);}
   else if(a==="hearSent"){const it=A.items[A.i];Say.play([[it.meta.sentence,0.92]]);}
   else if(a==="wRead"){const v=$("#wTxt").value.trim();if(v)Say.play(Say.sentences(v).map(x=>[x,0.95]));}
   else if(a==="wSubmit")wSubmit();
+  else if(a==="readPrompt"){Say.play([[CAMPS[A.ci].writing.prompt.replace(/Write at least [a-z]+ sentences\.?/i,"Write at least 4 sentences."),0.9]]);}
 });
 document.addEventListener("keydown",e=>{
   if(!$("#ovl").hidden){if(e.key==="Enter"&&$("#ovGo")&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();$("#ovGo").click();}return;}
@@ -1366,7 +1426,7 @@ function misspellings(word,avoid,n){
 }
 function spellItem(word,sentence,c){
   const avoid=new Set(c.spelling.words.map(x=>x[0].toLowerCase()));
-  return mkq("Which spelling is correct?","",word,misspellings(word,avoid,5),`The correct spelling is <b>${word}</b>.`,{spell:true,word,sentence});
+  return mkq("Which spelling is correct?","",word,misspellings(word,avoid,3),`The correct spelling is <b>${word}</b>.`,{spell:true,word,sentence});
 }
 /* writing */
 
