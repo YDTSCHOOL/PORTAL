@@ -5029,24 +5029,24 @@ function notYet(){
   const y = ytCur; report('ezra', {what:'notyet', skill:y.skill});
   if (!y.c){ if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); ytCover('paused'); return ezSide(true); }
   const after = vid ? vid.after : y.after; y.after = null; closeYT();
-  playLesson(lessonKey(y.c), () => { if (after) after(); const sh = S.shift; if (sh && sh.phase === 'pit' && sh.list[sh.i] && sh.list[sh.i].id === y.c.id) openGuide(); }, y.c, 'like');
+  playLesson(lessonKey(y.c), () => { if (after) after(); const sh = S.shift; if (sh && sh.phase === 'pit' && sh.list[sh.i] && sh.list[sh.i].id === (y.gid || y.c.id)) openGuide(); }, y.c, 'like');
 }
 // Ezra notices when he keeps having trouble with one kind of problem, and points him to the video
 function noteTrouble(c, ok){ const t = vidKey(c), T = S.trouble = S.trouble || {}; T[t] = [...(T[t] || []), ok].slice(-3); }
 function helpThen(prev, next){
   const t = prev && vidKey(prev), r = (S.trouble || {})[t] || [], c = S.shift.list[S.shift.i];
-  if (r.filter(x => !x).length < 2 || !vidsFor(t).length || !c || vidKey(c) !== t) return next();
+  if (r.filter(x => !x).length < 2 || !vidsFor(t).length || !c || c.skill !== prev.skill) return next();
   // simple sharing problems don't need the long division video: Ezra just does the next one with him
-  if (t === 'div' && c.easy){ delete S.trouble[t]; next(); return openGuide(); }
+  if (t === 'div' && prev.easy && prev.step !== 1){ delete S.trouble[t]; next(); return openGuide(); }
   delete S.trouble[t]; save(); const v = vidsFor(t)[0]; report('ezra', {what:'offer', skill:t});
   showModal(`<div class="tut"><div class="av ezra" style="flex:none">E</div><div><p class="muted" style="margin:0">Ezra</p><h2 class="disp" style="font-size:30px">Let’s look at this together</h2><p>This kind takes a little practice, and that’s normal. There’s a short video called <b>“${esc(v.t)}”</b> right here in the game. I’ll sit with you and explain anything that doesn’t make sense. The race waits.</p></div></div>
     <div class="acts"><button class="btn line" id="ezNo">Not now</button><button class="btn line" id="ezOne">Just show me one</button><button class="btn big" id="ezYes">Watch it with Ezra</button></div>`);
   $('#ezNo').onclick = () => { closeModal(); next(); };
-  $('#ezOne').onclick = () => playLesson(lessonKey(c), next, c, 'like');
-  $('#ezYes').onclick = () => { closeModal(); openYT(v.k || t, Math.max(0, (KHAN_T[v.k || t] || []).findIndex(x => x.y === v.y)), {c, after:next}); };
+  $('#ezOne').onclick = () => playLesson(lessonKey(prev), next, prev, 'like');
+  $('#ezYes').onclick = () => { closeModal(); openYT(v.k || t, Math.max(0, (KHAN_T[v.k || t] || []).findIndex(x => x.y === v.y)), {c:prev, gid:c.id, after:next}); };
 }
 async function openYT(skill, i, o = {}){
-  const v = (KHAN_T[skill] || KHAN[skill])[i], me = ytCur = {skill, v, c:o.c, after:o.after, teach:o.teach}; ytWatched = 0; $('#ytPP').textContent = 'Play'; $('#ytSeek').value = 0; $('#ytTime').textContent = '0:00'; ezSide(false);
+  const v = (KHAN_T[skill] || KHAN[skill])[i], me = ytCur = {skill, v, c:o.c, gid:o.gid, after:o.after, teach:o.teach}; ytWatched = 0; $('#ytPP').textContent = 'Play'; $('#ytSeek').value = 0; $('#ytTime').textContent = '0:00'; ezSide(false);
   if (vid && vid.playing) $('#vPlay').click();
   $('#yt').hidden = false; $('#ytTitle').textContent = v.t; ytCover('loading');
   try{ await loadYT(); }catch(e){ if (ytCur === me) ytCover('error'); return; }
