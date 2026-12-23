@@ -1,3 +1,14 @@
+APEX KARTS 4.8.1 - EZRA WATCHES THE VIDEOS WITH HIM
+
+   Videos play only inside the game, with the game's own buttons. There are no links out to YouTube.
+   Ezra sits beside each video: what to watch for, "Ezra, explain it", and one worked out like his problem.
+   After two misses (or two with help) out of three on the same kind of problem, Ezra points him to the video.
+   Teacher view > "Videos he can watch" now plays them right there.
+   The videos still stream from YouTube, so they need YouTube to be allowed on the school network.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.8 - LESSONS FOR EVERY KIND OF PROBLEM
 
 WHAT'S NEW

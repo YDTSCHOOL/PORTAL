@@ -573,10 +573,18 @@ body[data-mode="teacher"] .tview{display:block}
 .kab svg{width:22px;height:22px;flex:none;color:var(--cyan)}
 .kab small{margin-left:auto;color:var(--amber);font-weight:700}
 .yt{position:fixed;inset:0;z-index:80;background:rgba(8,10,16,.82);display:grid;place-items:center;padding:12px}
-.ytbox{width:min(1000px,100%);background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ytbox{width:min(1180px,100%);background:var(--panel);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .ythead{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .ythead b{font-size:18px}
-.ytstage{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 110px);background:#000;margin:0 auto}
+.ytmain{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.ytstage{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 170px);background:#000;width:100%;cursor:pointer}
+.ytframe iframe{pointer-events:none}
+.ytctl{display:flex;align-items:center;gap:10px;padding:9px 14px}
+.ytctl input{flex:1;accent-color:var(--amber);min-width:60px}
+.ytez{padding:14px;border-left:1px solid var(--line);overflow:auto;max-height:calc(100vh - 170px);font-size:16px;line-height:1.45}
+.ytez .who{display:flex;align-items:center;gap:9px;font-weight:700;margin-bottom:8px}.ytez .who i{width:34px;height:34px;border-radius:50%;background:var(--amber);color:#16171c;display:grid;place-items:center;font-style:normal;font-weight:800}
+.ytez ol{margin:8px 0 10px;padding-left:20px}.ytez li{margin:7px 0}.ytez .btn{width:100%;margin-top:8px}.ytez .exb{background:var(--panel2);border-radius:9px;padding:9px 11px}
+@media (max-width:860px){.ytmain{grid-template-columns:1fr}.ytez{border-left:0;border-top:1px solid var(--line);max-height:34vh}}
 .ytframe,.ytframe iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .ytcover{position:absolute;inset:0;background:#0f1220;color:#fff8ea;display:grid;place-items:center;text-align:center;cursor:pointer;padding:20px}
 [hidden]{display:none!important}
@@ -629,7 +637,9 @@ body[data-mode="teacher"] .tview{display:block}
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="yt" id="yt" hidden><div class="ytbox">
   <div class="ythead"><b id="ytTitle"></b><span class="muted">Khan Academy</span><span style="flex:1"></span><button class="btn line" id="ytClose">Done</button></div>
-  <div class="ytstage"><div class="ytframe" id="ytFrame"></div><div class="ytcover" id="ytCover" hidden></div></div>
+  <div class="ytmain"><div><div class="ytstage" id="ytStage"><div class="ytframe" id="ytFrame"></div><div class="ytcover" id="ytCover" hidden></div></div>
+    <div class="ytctl"><button class="btn" id="ytPP">Pause</button><button class="btn line" id="ytBack">Back 10 sec</button><input type="range" id="ytSeek" min="0" max="1000" value="0" aria-label="Place in the video"><span class="muted" id="ytTime">0:00</span></div></div>
+    <aside class="ytez" id="ytEz"></aside></div>
 </div></div>
 <div class="banner" id="banner" role="status"></div>
 <script>
@@ -691,6 +701,7 @@ function report(kind, d){
     pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')}${d.miss ? `; ${d.miss} missed and redone` : ''})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
     khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${lessonName(d.skill)}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
+    ezra: () => ['ezra', d.what === 'offer' ? `Ezra saw he was having trouble and pointed him to the video: ${lessonName(d.skill)}` : d.what === 'ask' ? `Asked Ezra to explain during the video: ${lessonName(d.skill)}` : `Said “not yet” about the video, so Ezra worked through one with him: ${lessonName(d.skill)}`],
     notes: () => ['notes', `Opened pit notes: ${lessonName(d.skill)}`],
     crate: () => ['crate', `Opened a ${d.tier} mystery crate: ${d.got}`],
     season: () => ['season', `${d.name} finished: place ${d.pos}, +$${d.prize}`],
@@ -1222,7 +1233,7 @@ const GEN = {
 const TOPIC_OF = {div:['div','div','div','div'], frb:['fracof','fracsimp','fracdiv','fracadd'], dec:['decadd','decmul','decdiv','fracdec'], rate:['unit','speed','unit','ratefrac'],
   prop:['prop','prop','prop','prop'], int:['negadd','negadd','negadd','negmul'], pct:['pct','pct','pct','pct'], frac:['fracmul','fracdiv','fracmul','fracdiv'], eq:['eq','eq','eq','eq'],
   geo:['scale','scale','circum','circle'], prob:['mean','chance','predict','chance']};
-const TOPIC_NAME = {mean:'Averages (the mean)', chance:'Chance (probability)', speed:'Average speed', negmul:'Multiplying and dividing negatives', unit:'Price for one', area:'Area of a rectangle'};
+const TOPIC_NAME = {fracof:'A fraction of a number', fracsimp:'Simplest form', fracdiv:'Dividing fractions', fracadd:'Adding fractions', decadd:'Adding decimals', decmul:'Multiplying decimals', decdiv:'Dividing decimals', fracdec:'Fractions to decimals', ratefrac:'Rates with fractions', negadd:'Adding and subtracting negatives', fracmul:'Multiplying fractions', scale:'Scale drawings', circum:'Distance around a circle', circle:'Area of a circle', predict:'Predicting', mean:'Averages (the mean)', chance:'Chance (probability)', speed:'Average speed', negmul:'Multiplying and dividing negatives', unit:'Price for one', area:'Area of a rectangle'};
 
 /* ===== gentle problems: smaller numbers and shorter steps (the teacher's "Gentle" math level) ===== */
 const EASY = {
@@ -4304,7 +4315,7 @@ function lapDone(info){
   report('lap', {lap:info.lap, laps:info.laps, place:info.place, time:sh.snap.lapTimes[sh.snap.lapTimes.length - 1]});
   save();
   if (!S.seen.pit) return pitTutorial();
-  maybeLesson();
+  helpThen(sh.list[sh.i - 1], maybeLesson);
 }
 function pitResult(stop){
   const per = {solo1:.3, solo2:1.4, team:2.6};
@@ -4639,7 +4650,7 @@ function missed(){
   const sk = S.skills[c.skill];
   if (!c.bonus){
     sh.combo = 0; sh.miss = (sh.miss || 0) + 1;
-    sk.rec = [...(sk.rec || []), false].slice(-12); sk.ease = (sk.ease || 0) + 1; climbMove(c, 'miss');
+    sk.rec = [...(sk.rec || []), false].slice(-12); sk.ease = (sk.ease || 0) + 1; climbMove(c, 'miss'); noteTrouble(c, false);
     if (sh.stop){ sh.stop.miss = (sh.stop.miss || 0) + 1; sh.stop.missRun = (sh.stop.missRun || 0) + 1; }
   }
   S.stats.miss = (S.stats.miss || 0) + 1;
@@ -4721,7 +4732,7 @@ function solve(how){
   }
   sk.m = Math.max(sk.m, newM);
   sk.ease = how === 'team' ? sk.ease + 1 : 0;
-  climbMove(c, how);
+  climbMove(c, how); noteTrouble(c, how !== 'team');
   { const A = dayAct(); A.n++; if (how === 'team') A.t++; }
   S.stats.solved++; if (how === 'team'){ S.stats.team++; sh.team++; } else { S.stats.solo++; sh.solo++; }
   playDay();
@@ -4774,11 +4785,11 @@ function nextChal(){
     sh.i++; newChallenge();
     // missed twice in a row in this job: Ezra works the next one with him, step by step
     if (sh.stop.missRun >= 2) sh.cur.guide = {step:0, tries:0, done:[]};
-    save(); window.scrollTo({top:0}); return maybeLesson();
+    save(); window.scrollTo({top:0}); return helpThen(pc, maybeLesson);
   }
   if (sh.stop.res.length >= sh.q) return finishStop();
   sh.i++; newChallenge(); save();
-  window.scrollTo({top:0}); maybeLesson();
+  window.scrollTo({top:0}); helpThen(pc, maybeLesson);
 }
 function endShift(res){
   const sh = S.shift; if (!sh || !res) return;
@@ -4945,6 +4956,35 @@ const vidsFor = key => KHAN_T[key] || (SK(key) ? [...new Set((TOPIC_OF[key] || [
 const khanHTML = key => { const vs = vidsFor(key); return vs.length ? `<div class="ka"><p><b>Watch Sal explain it</b><br><small class="muted">A Khan Academy video, right here in the game.</small></p>
   ${vs.map((v, i) => `<button class="kab" data-kv="${v.k || key}:${(KHAN_T[v.k || key] || []).findIndex(x => x.y === v.y)}">${ICO.play}<span>${esc(v.t)}</span><small>Watch</small></button>`).join('')}</div>` : ''; };
 
+/* what Ezra says beside each video: w = what to watch for, e = the idea in small steps, x = a quick example */
+const EZ = {
+  div:{w:'Watch how it goes one digit at a time, from left to right.', e:['Look at the first digit (or first two). How many times does your number fit?','Write that on top, multiply, and subtract.','Bring down the next digit and do it again until there are no digits left.'], x:'96 ÷ 4: 4 fits in 9 two times, with 1 left. Bring down the 6 to make 16. 4 fits in 16 four times. Answer: 24.'},
+  fracof:{w:'Watch what happens to the top number and what happens to the bottom number.', e:['The bottom number tells you how many equal parts to make, so divide by it.','The top number tells you how many of those parts you want, so multiply by it.'], x:'2/3 of 12: 12 ÷ 3 = 4 in each part. 2 parts is 2 × 4 = 8.'},
+  fracsimp:{w:'Watch how two fractions can look different but be the same size.', e:['Find a number that goes into both the top and the bottom.','Divide both of them by that number.','Do it again until nothing else goes into both.'], x:'6/8: 2 goes into both. 6 ÷ 2 = 3 and 8 ÷ 2 = 4, so it’s 3/4.'},
+  fracdiv:{w:'Watch how he changes the mixed number into a fraction first.', e:['Turn a mixed number into a plain fraction: whole number × bottom, plus the top.','To divide, flip the second fraction over and multiply.','Then simplify.'], x:'1 1/2 is 3/2, because 1 × 2 + 1 = 3. And 3 ÷ 3/2 = 3 × 2/3 = 2.'},
+  fracadd:{w:'Watch how he makes the bottom numbers match before adding.', e:['You can only add pieces that are the same size, so the bottoms have to match.','Find a number both bottoms go into, and change both fractions to that.','Add the tops. The bottom stays the same.'], x:'1/2 + 1/3 = 3/6 + 2/6 = 5/6.'},
+  decadd:{w:'Watch how he lines up the decimal points.', e:['Write one number under the other with the points lined up.','Fill empty places with zeros.','Add from right to left, and bring the point straight down.'], x:'3.5 + 1.25: write 3.50 + 1.25 = 4.75.'},
+  decmul:{w:'Watch how he decides where the decimal point goes at the end.', e:['Forget the point for a minute and multiply like regular numbers.','Count how many digits come after the point in the numbers you started with.','Put the point in so your answer has that many digits after it.'], x:'3 × $1.25: 3 × 125 = 375. Two digits after the point, so $3.75.'},
+  decdiv:{w:'Watch where the decimal point goes in the answer.', e:['Set it up like regular long division.','Put the point in the answer right above the point in the number.','Divide as usual. With money, you can also turn it all into cents first.'], x:'$8.40 ÷ 4: 840¢ ÷ 4 = 210¢, which is $2.10.'},
+  fracdec:{w:'Watch how the fraction turns into a division problem.', e:['A fraction means top ÷ bottom.','Write a decimal point and some zeros after the top number so you can keep dividing.','Divide as usual.'], x:'1/4 = 1.00 ÷ 4 = 0.25, the same as one quarter of a dollar.'},
+  unit:{w:'Watch for the words “per” or “each.” They mean how much for one.', e:['Figure out what you want to know about just one of.','Divide the total by how many there are.','Check: multiply back, and you should get the total.'], x:'6 bolts cost $18. $18 ÷ 6 = $3 for each bolt.'},
+  speed:{w:'Watch which number gets divided by which.', e:['Speed is how far you go in one hour.','Divide the distance by the time.','If the time has a half in it, double both numbers first.'], x:'100 miles in 2 1/2 hours: double both to get 200 miles in 5 hours. 200 ÷ 5 = 40 miles per hour.'},
+  ratefrac:{w:'Watch how “per hour” turns into dividing by a fraction.', e:['“Per hour” means divide by the hours, even when the hours are a fraction.','To divide by a fraction, flip it and multiply.','Then simplify.'], x:'1/2 of a tire in 1/4 of an hour: 1/2 × 4/1 = 4/2 = 2 tires per hour.'},
+  prop:{w:'Watch how both numbers grow by the same amount of times.', e:['Find how much goes with just one.','Multiply that by how many you need.','Or ask how many times bigger the new number is, and make the other one that many times bigger too.'], x:'2 laps take 6 minutes, so 1 lap takes 3. Then 5 laps take 15 minutes.'},
+  negadd:{w:'Watch which way he moves on the number line.', e:['Start at the first number.','Adding moves you up. Taking away moves you down.','Zero is in the middle. If you don’t get past it, your answer is still negative.'], x:'−5 + 8: it takes 5 to get up to 0, and 3 more are left. Answer: 3.'},
+  negmul:{w:'Watch how the signs decide if the answer is negative.', e:['Do the multiplying or dividing without the signs first.','If the signs are different, the answer is negative.','If the signs are the same, the answer is positive.'], x:'4 × (−3) = −12. And −12 ÷ 4 = −3.'},
+  pct:{w:'Remember that percent just means “out of 100.”', e:['To find 10%, divide by 10. To find 1%, divide by 100.','Build the percent you need out of those pieces.','Read the question again: do you add it on (tax) or take it off (a sale)?'], x:'20% of $50: 10% is $5, so 20% is $10.'},
+  fracmul:{w:'Watch what he does with the whole number.', e:['Multiply the tops together. A whole number is just itself over 1.','Multiply the bottoms together.','Then simplify, or turn it into a mixed number.'], x:'3 × 3/4 = 9/4, and that’s 2 1/4.'},
+  eq:{w:'Watch how he always does the same thing to both sides.', e:['First undo the adding or subtracting.','Then undo the multiplying or dividing.','Put your answer back in to check it.'], x:'2x + 3 = 11. Take away 3: 2x = 8. Divide by 2: x = 4.'},
+  scale:{w:'Watch how one small length on the drawing stands for a bigger real one.', e:['Find the scale: how many real feet does 1 inch stand for?','Multiply each length on the drawing by that number.','If you need the area, find the real lengths first, then multiply them.'], x:'1 inch = 5 feet, so 3 inches on the map is 15 real feet.'},
+  circum:{w:'Watch the difference between the radius (halfway) and the diameter (all the way across).', e:['The diameter goes all the way across the circle.','The distance around is pi times the diameter. Pi is about 3.14.','If you only know the radius, double it to get the diameter.'], x:'A circle 10 feet across: 3.14 × 10 = 31.4 feet around.'},
+  circle:{w:'Watch how he uses the radius, not the whole way across.', e:['The radius goes from the middle to the edge.','Multiply the radius by itself.','Multiply that by pi, about 3.14.'], x:'Radius 2 feet: 2 × 2 = 4, and 3.14 × 4 = 12.56 square feet.'},
+  area:{w:'Watch how the little squares fill up the rectangle.', e:['Area is how many squares cover the inside.','One side tells you how many are in a row. The other tells you how many rows.','Multiply them.'], x:'6 meters by 3 meters: 6 × 3 = 18 square meters.'},
+  mean:{w:'He covers a few things here. The mean is the one you need, and it’s the same as the average.', e:['Add all the numbers together.','Count how many numbers there are.','Divide the total by that count.'], x:'4, 6 and 8: they add up to 18. 18 ÷ 3 = 6.'},
+  chance:{w:'Watch for two numbers: how many ways you win, and how many ways there are in all.', e:['Count the ways you want. That goes on top.','Count all the ways there are. That goes on the bottom.','Simplify if you can.'], x:'3 gold ones in a bag of 12: 3/12, which is 1/4.'},
+  predict:{w:'The video shows a fraction times a number. That’s how you guess how many people will do something.', e:['Divide the number of people by the bottom of the fraction.','Multiply by the top.'], x:'About 2/3 of 60 fans: 60 ÷ 3 = 20, and 2 × 20 = 40 fans.'}
+};
+
 /* ----- the in-program video player (YouTube's player, privacy mode, covered between plays) ----- */
 let ytReady = null, ytPlayer = null, ytCur = null, ytWatched = 0, ytTick = null;
 function loadYT(){
@@ -4962,28 +5002,65 @@ function ytCover(kind){
   if (!kind){ c.hidden = true; return; }
   c.hidden = false;
   c.innerHTML = kind === 'paused' ? `<div><b>Paused</b><p>Tap to keep watching</p></div>`
-    : kind === 'ended' ? `<div><b>Nice work!</b><p>Now try a challenge on your own.</p><button class="btn" id="ytAgain">Watch again</button> <button class="btn line" id="ytDone">Done</button></div>`
+    : kind === 'start' ? `<div><b>Ready?</b><p>Tap to start the video</p></div>`
+    : kind === 'ended' ? (ytCur && ytCur.teach ? `<div><b>That’s the end.</b><p></p><button class="btn" id="ytAgain">Watch again</button> <button class="btn line" id="ytDone">Close</button></div>` : `<div><b>Did that make sense?</b><p>Either answer is fine.</p><button class="btn" id="ytDone">Yes, I’m ready</button> <button class="btn line" id="ytNot">Not yet. Help me, Ezra</button> <button class="btn line" id="ytAgain">Watch again</button></div>`)
     : kind === 'loading' ? `<div><b>Loading the video…</b></div>`
     : `<div><b>This video can’t play on this computer.</b><p>The school may be blocking YouTube. Ask your teacher.</p><button class="btn line" id="ytDone">Close</button></div>`;
-  c.onclick = e => { if (kind === 'paused' && ytPlayer) ytPlayer.playVideo(); };
   const a = $('#ytAgain'); if (a) a.onclick = e => { e.stopPropagation(); ytPlayer.seekTo(0); ytPlayer.playVideo(); };
   const d = $('#ytDone'); if (d) d.onclick = e => { e.stopPropagation(); closeYT(); };
+  const n = $('#ytNot'); if (n) n.onclick = e => { e.stopPropagation(); notYet(); };
 }
-async function openYT(skill, i){
-  const v = (KHAN_T[skill] || KHAN[skill])[i]; ytCur = {skill, v}; ytWatched = 0;
+const mmss = x => `${Math.floor(x/60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+function ytBar(){ if (!ytPlayer || !ytPlayer.getDuration) return; const d = ytPlayer.getDuration() || 0, n = ytPlayer.getCurrentTime() || 0; $('#ytTime').textContent = `${mmss(n)} / ${mmss(d)}`; if (d && document.activeElement !== $('#ytSeek')) $('#ytSeek').value = Math.round(n/d*1000); }
+function ytToggle(){ if (!ytPlayer || !ytPlayer.getPlayerState) return; if (ytPlayer.getPlayerState() === 1) ytPlayer.pauseVideo(); else { stopSpeak(); ytPlayer.playVideo(); } }
+// Ezra sits next to the video: what to watch for, and the idea in small steps whenever he asks
+function ezSide(open){
+  const z = EZ[ytCur.skill], el = $('#ytEz'); el.hidden = !z; if (!z) return;
+  el.innerHTML = `<div class="who"><i>E</i> Ezra</div><div id="ezTxt">${open ? `<p style="margin:0">No problem. Here’s the idea in small steps:</p><ol>${z.e.map(x => `<li>${x}</li>`).join('')}</ol><p class="exb"><b>Quick example.</b> ${z.x}</p>` : `<p style="margin:0">${z.w}</p><p class="muted">If you get stuck, stop me any time.</p>`}</div>
+    ${open ? '<button class="btn" id="ezGo">Keep watching</button><button class="btn line" id="ezRead">Read it to me</button>' : '<button class="btn" id="ezAsk">Ezra, explain it</button>'}${ytCur.c ? '<button class="btn line" id="ezLike">Show me one like mine</button>' : ''}`;
+  const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
+  on('#ezAsk', () => { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); if (!ytCur.teach) report('ezra', {what:'ask', skill:ytCur.skill}); ezSide(true); });
+  on('#ezGo', () => { stopSpeak(); ezSide(false); if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo(); });
+  on('#ezRead', () => speakEls([$('#ezTxt')]));
+  on('#ezLike', notYet);
+}
+// the video wasn't enough: Ezra does one like his, then works his real problem with him step by step
+function notYet(){
+  const y = ytCur; report('ezra', {what:'notyet', skill:y.skill});
+  if (!y.c){ if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); ytCover('paused'); return ezSide(true); }
+  const after = vid ? vid.after : y.after; y.after = null; closeYT();
+  playLesson(lessonKey(y.c), () => { if (after) after(); const sh = S.shift; if (sh && sh.phase === 'pit' && sh.list[sh.i] && sh.list[sh.i].id === y.c.id) openGuide(); }, y.c, 'like');
+}
+// Ezra notices when he keeps having trouble with one kind of problem, and points him to the video
+function noteTrouble(c, ok){ const t = vidKey(c), T = S.trouble = S.trouble || {}; T[t] = [...(T[t] || []), ok].slice(-3); }
+function helpThen(prev, next){
+  const t = prev && vidKey(prev), r = (S.trouble || {})[t] || [], c = S.shift.list[S.shift.i];
+  if (r.filter(x => !x).length < 2 || !vidsFor(t).length || !c || vidKey(c) !== t) return next();
+  // simple sharing problems don't need the long division video: Ezra just does the next one with him
+  if (t === 'div' && c.easy){ delete S.trouble[t]; next(); return openGuide(); }
+  delete S.trouble[t]; save(); const v = vidsFor(t)[0]; report('ezra', {what:'offer', skill:t});
+  showModal(`<div class="tut"><div class="av ezra" style="flex:none">E</div><div><p class="muted" style="margin:0">Ezra</p><h2 class="disp" style="font-size:30px">Let’s look at this together</h2><p>This kind takes a little practice, and that’s normal. There’s a short video called <b>“${esc(v.t)}”</b> right here in the game. I’ll sit with you and explain anything that doesn’t make sense. The race waits.</p></div></div>
+    <div class="acts"><button class="btn line" id="ezNo">Not now</button><button class="btn line" id="ezOne">Just show me one</button><button class="btn big" id="ezYes">Watch it with Ezra</button></div>`);
+  $('#ezNo').onclick = () => { closeModal(); next(); };
+  $('#ezOne').onclick = () => playLesson(lessonKey(c), next, c, 'like');
+  $('#ezYes').onclick = () => { closeModal(); openYT(v.k || t, Math.max(0, (KHAN_T[v.k || t] || []).findIndex(x => x.y === v.y)), {c, after:next}); };
+}
+async function openYT(skill, i, o = {}){
+  const v = (KHAN_T[skill] || KHAN[skill])[i], me = ytCur = {skill, v, c:o.c, after:o.after, teach:o.teach}; ytWatched = 0; $('#ytPP').textContent = 'Play'; $('#ytSeek').value = 0; $('#ytTime').textContent = '0:00'; ezSide(false);
   if (vid && vid.playing) $('#vPlay').click();
   $('#yt').hidden = false; $('#ytTitle').textContent = v.t; ytCover('loading');
-  try{ await loadYT(); }catch(e){ ytCover('error'); return; }
+  try{ await loadYT(); }catch(e){ if (ytCur === me) ytCover('error'); return; }
+  if (ytCur !== me) return;
   if (ytPlayer){ try{ ytPlayer.destroy(); }catch(e){} }
   $('#ytFrame').innerHTML = '<div id="ytInner"></div>';
   ytPlayer = new YT.Player('ytInner', {
     host:'https://www.youtube-nocookie.com', videoId:v.y, width:'100%', height:'100%',
-    playerVars:{rel:0, modestbranding:1, iv_load_policy:3, playsinline:1, fs:0, disablekb:0, autoplay:1, cc_load_policy:0},
+    playerVars:{rel:0, modestbranding:1, iv_load_policy:3, playsinline:1, controls:0, fs:0, disablekb:1, autoplay:1, cc_load_policy:0},
     events:{
-      onReady:e => { ytCover(null); try{ e.target.playVideo(); }catch(x){} },
+      onReady:e => { if (ytCur !== me) return; const fr = $('#ytFrame iframe'); if (fr) fr.tabIndex = -1; ytCover(null); try{ e.target.playVideo(); }catch(x){} ytBar(); setTimeout(() => { if (ytCur === me && ytPlayer && ytPlayer.getPlayerState && ![1,2,3,0].includes(ytPlayer.getPlayerState())) ytCover('start'); }, 2500); },
       onStateChange:e => {
-        if (e.data === YT.PlayerState.PLAYING){ ytCover(null); clearInterval(ytTick); ytTick = setInterval(() => { ytWatched++; poke(); }, 1000); }
-        else { clearInterval(ytTick); }
+        if (e.data === YT.PlayerState.PLAYING){ ytCover(null); clearInterval(ytTick); ytTick = setInterval(() => { ytWatched++; if (!me.teach) poke(); ytBar(); }, 1000); $('#ytPP').textContent = 'Pause'; }
+        else { clearInterval(ytTick); if (e.data !== YT.PlayerState.BUFFERING) $('#ytPP').textContent = 'Play'; ytBar(); }
         if (e.data === YT.PlayerState.PAUSED) ytCover('paused');
         if (e.data === YT.PlayerState.ENDED){ ytCover('ended'); ytCur.done = true; }
       },
@@ -4992,15 +5069,20 @@ async function openYT(skill, i){
   });
 }
 function closeYT(){
-  clearInterval(ytTick);
+  clearInterval(ytTick); stopSpeak(); const aft = ytCur && ytCur.after;
   if (ytPlayer){ try{ ytPlayer.stopVideo(); ytPlayer.destroy(); }catch(e){} ytPlayer = null; }
   $('#ytFrame').innerHTML = ''; $('#yt').hidden = true;
-  if (ytCur && ytWatched >= 5){
+  if (ytCur && !ytCur.teach && ytWatched >= 5){
     report('khan', {skill:ytCur.skill, video:ytCur.v.t, secs:ytWatched, done:!!ytCur.done});
     if (S){ S.stats.ka = (S.stats.ka || 0) + 1; if (ytCur.done) mission('lesson'); header(); save(); }
   }
   ytCur = null;
+  if (aft) aft();
 }
+
+$('#ytPP').onclick = ytToggle; $('#ytStage').onclick = ytToggle;
+$('#ytBack').onclick = () => { if (ytPlayer && ytPlayer.seekTo){ ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() - 10), true); ytBar(); } };
+$('#ytSeek').onchange = e => { if (ytPlayer && ytPlayer.getDuration){ ytPlayer.seekTo(ytPlayer.getDuration()*e.target.value/1000, true); e.target.blur(); } };
 
 /* ===== lesson video player ===== */
 let vid = null;
@@ -5035,7 +5117,7 @@ function playLesson(skill, after, c, tab){
       <button class="btn line" id="vRead" aria-pressed="${vid.read}">${vid.read ? 'Reading aloud' : 'Read aloud'}</button><button class="btn line" id="vClose">Done</button></div>
     ${khanHTML(c ? vidKey(c) : skill)}`);
   $$('[data-ltab]').forEach(b => b.onclick = () => playLesson(skill, after, c, b.dataset.ltab));
-  $$('[data-kv]').forEach(b => b.onclick = () => { const [sk, i] = b.dataset.kv.split(':'); openYT(sk, +i); });
+  $$('[data-kv]').forEach(b => b.onclick = () => { const [sk, i] = b.dataset.kv.split(':'); openYT(sk, +i, {c}); });
   $('#vPrev').onclick = () => vGo(vid.i - 1);
   $('#vNext').onclick = () => vGo(vid.i + 1);
   $('#vPlay').onclick = () => { vid.playing = !vid.playing; $('#vPlay').textContent = vid.playing ? 'Pause' : 'Play'; if (vid.playing){ if (vid.i >= frames.length-1 && vid.ended) vGo(0); else vGo(vid.i); } else { clearTimeout(vid.timer); stopSpeak(); $$('#vProg i.cur b').forEach(b => b.style.animationPlayState = 'paused'); } };
@@ -5105,7 +5187,7 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
 const APEX_VER = '4.8';
-const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours.'};
+const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours. He’ll watch the videos with you too, and explain anything that doesn’t make sense.'};
 const UPD_47 = {ic:'play', h:'A new look', p:'You said the graphics were too simple, so the tracks got repainted: real-looking trees, rocks, mountains and clouds, grass and road you can see the texture in, and more detail on the go-karts. Want the old look, or is your Chromebook slow? Pick <b>Simple</b> under <b>Graphics</b> in the garage.'};
 const UPD_46 = {ic:'play', h:'New sounds', p:'Apex Karts now sounds like <b>Lock & Launch</b>: the engine, the start countdown, coins, boost pads, nitro, bumps and the win tune. Right and wrong answers have sounds too. The <b>🔊</b> button at the top turns sound on or off any time.'};
 const UPD_45 = [
@@ -5286,8 +5368,8 @@ async function loadTeacher(){
           <td>${m.id === undefined ? '' : `<textarea class="treply" rows="2" maxlength="1500" data-rtxt="${m.id}" placeholder="Type your answer…">${esc(m.reply || '')}</textarea>
             <div style="display:flex;gap:8px;align-items:center;margin-top:4px"><button class="btn" data-rsend="${m.id}" style="padding:4px 12px;font-size:14px">${m.reply ? 'Update' : 'Send'}</button>
             <span class="small">${m.reply ? (m.reply_seen_at ? `✓ He read it ${fmtWhen(m.reply_seen_at)}` : `Sent ${fmtWhen(m.replied_at)} · not read yet`) : ''}</span></div>`}</td></tr>`).join('') || '<tr><td colspan="6" class="small">No messages yet.</td></tr>'}</table>`}</div>
-      <div class="tcard"><b>Videos he can watch</b><p class="small" style="margin:4px 0 8px">These are all the Khan Academy videos in the game. Click one to preview it in a new tab.</p>
-        <ul class="small" style="columns:2;margin:0;padding-left:18px">${[...new Map(Object.values(KHAN_T).flat().map(v => [v.y, v])).values()].map(v => `<li style="margin:3px 0"><a href="https://www.youtube.com/watch?v=${v.y}" target="_blank" rel="noopener" style="color:var(--cyan)">${esc(v.t)}</a></li>`).join('')}</ul></div>
+      <div class="tcard"><b>Videos he can watch</b><p class="small" style="margin:4px 0 8px">These are all the Khan Academy videos in the game. Click one to watch it here, the same way he sees it.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[...new Map(Object.entries(KHAN_T).flatMap(([k, vs]) => vs.map((v, i) => [v.y, {...v, k, i}]))).values()].map(v => `<button class="kab" style="margin:0;font-size:14px;padding:7px 10px" data-tv="${v.k}:${v.i}">${ICO.play}<span>${esc(v.t)}</span></button>`).join('')}</div></div>
       <div class="tcard"><b>Activity log</b>
         <table class="tbl tlog" style="margin-top:6px"><tr><th>When</th><th>Student</th><th>What happened</th></tr>
         ${res.log.map(l => `<tr><td style="white-space:nowrap">${fmtWhen(l.at)}</td><td>${esc(l.name || '')}</td><td>${esc(l.detail || l.event)}</td></tr>`).join('') || '<tr><td colspan="3" class="small">Nothing yet.</td></tr>'}</table></div>
@@ -5315,6 +5397,7 @@ async function loadTeacher(){
     b.disabled = false; b.textContent = 'Send';
   });
   if (GO_MSGS && $('#tMsgs')) setTimeout(() => $('#tMsgs').scrollIntoView({behavior:'smooth', block:'start'}), 150);
+  $$('[data-tv]').forEach(b => b.onclick = () => { const [k, i] = b.dataset.tv.split(':'); openYT(k, +i, {teach:true}); });
   $('#tRefresh').onclick = loadTeacher;
   $('#tClose').onclick = () => { TPASS = ''; showGate(); };
   $$('[data-reset]').forEach(b => b.onclick = async () => {
