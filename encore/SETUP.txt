@@ -1,3 +1,15 @@
+APEX KARTS 4.7 - DETAILED GRAPHICS
+
+WHAT'S NEW
+   Trees, rocks, hills, mountains, clouds, grandstands, buildings, grass, road, guard rails and karts are
+   painted with real texture and shading. Same flat view, same speed, same tracks and rules.
+   In the garage, Graphics can be set to Detailed or Simple (the old look). If a Chromebook is too slow
+   for Detailed, the game turns the detail down by itself.
+   Students see a one-page note about it the next time they sign in.
+
+NO SETUP NEEDED for 4.7. Nothing to run in Supabase. All progress carries over.
+
+----- earlier -----
 APEX KARTS 4.6.1 - TEACHER SETTING: PROBLEM STEPS
 
    Teacher view > Race settings has a new column for how problems step up (Slow, Steady, Faster, Off).
