@@ -582,7 +582,7 @@ body[data-mode="teacher"] .tview{display:block}
 .wc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:opacity .25s,box-shadow .25s}
 .wc small.wl{display:block;color:var(--muted);font-weight:700;margin-bottom:6px}
 #wProb{font-size:20px;line-height:1.5}#wProb mark{background:rgba(255,182,39,.24);color:inherit;border-radius:5px;padding:0 4px}
-#wProb .q{font-weight:700;margin-top:8px}
+#wProb .q{font-weight:700;margin-top:8px;border-radius:8px;width:fit-content;padding:2px 6px;margin-left:-6px}
 #wWork{min-height:330px}.wln{display:flex;align-items:baseline;gap:12px;padding:7px 10px;border-radius:9px;font-size:22px;font-weight:700;width:fit-content}.wln i{font-style:normal;font-size:14px;color:var(--muted);font-weight:600;min-width:46px}
 #wAns{margin-top:12px;font-size:22px}#wAns .bx{display:inline-block;min-width:150px;padding:8px 14px;border:2px dashed var(--line);border-radius:10px;font-weight:800;min-height:46px;vertical-align:middle}#wAns .bx.on{border:2px solid var(--good);color:var(--good)}
 .walk .dim{opacity:.42}.walk .lit{box-shadow:0 0 0 3px var(--amber),0 0 26px rgba(255,182,39,.28);opacity:1}
@@ -5117,29 +5117,65 @@ function likeOf(c){
   return best < 1 ? null : e;
 }
 const sayAns = st => st.kind === 'choice' ? st.choices[st.ans] : `${st.pre||''}${fmtAns(st.ans, st.frac)}${st.post ? (st.post.startsWith('/') ? st.post : ' ' + st.post) : ''}`;
-// the line Ezra writes on the board: the sum itself when the step has one that really gives that answer
-function workLine(st){
+// the sum inside a step, if it has one that really gives that step's answer
+function stepSum(st){
   const t = String(st.q).replace(/<[^>]+>/g, ' '), m = t.match(/\$?\d[\d,]*(?:\.\d+)?¢?(?:\s*[×÷+−]\s*\$?\d[\d,]*(?:\.\d+)?¢?)+/g);
   if (m && st.kind !== 'choice') for (const x of m.reverse()){
     const js = x.replace(/[$,¢\s]/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-    if (/^[\d.+*\/-]+$/.test(js) && Math.abs(Function('return ' + js)() - st.ans) < .005) return `${x.trim()} = ${sayAns(st)}`;
+    if (/^[\d.+*\/-]+$/.test(js) && Math.abs(Function('return ' + js)() - st.ans) < .005) return x.trim();
   }
-  return sayAns(st);
+  return '';
 }
+const workLine = (st, ask) => { const x = stepSum(st); return x ? `${x} = ${ask ? '?' : sayAns(st)}` : ask ? '?' : sayAns(st); };
+// how to get the number, for a boy nobody has shown yet: counting up, splitting into tens and ones, and so on
+function howTo(st){
+  const t = String(st.q).replace(/<[^>]+>/g, ' ').replace(/,(?=\d{3})/g, ''), I = Number.isInteger, by = (d, n) => Array.from({length:n}, (_, i) => d*(i + 1)).join(', '), tip = st.hint ? st.hint : '';
+  const fit = (d, N, q) => { const r = N - d*q;
+    if (q === 0) return `${d} is bigger than ${N}, so it doesn’t fit even once. That’s a 0.`;
+    if (q <= 10) return r ? `Try it: ${d} × ${q} = ${d*q}. One more would be ${d} × ${q+1} = ${d*(q+1)}, and that’s more than ${N}. So ${q} is as many as fit.` : q === 1 ? `${d} × 1 = ${d}. It fits exactly one time.` : `Count by ${d}s until you get to ${N}: ${by(d, q)}. That’s ${q} of them.`;
+    if (q < 100 && !r){ const T = Math.floor(q/10)*10, o = q - T; return o ? `Do it in two easy pieces. ${d} × ${T} = ${d*T}. That leaves ${N - d*T}. ${d} × ${o} = ${d*o}. So it’s ${T} + ${o} = ${q}.` : `${d} × ${q/10} = ${d*q/10}, so ${d} × ${q} = ${N}.`; }
+    return ''; };
+  let m = t.match(/How many (\d+)s fit into (\d+)/); if (m && st.ans === Math.floor(m[2]/m[1])) return fit(+m[1], +m[2], st.ans) || tip;
+  m = t.match(/(\d+) × \? = (\d+)/); if (m && m[1]*st.ans === +m[2]) return fit(+m[1], +m[2], st.ans) || tip;
+  const x = stepSum(st).replace(/[$,¢]/g, ''); m = x.match(/^(\d+(?:\.\d+)?)\s*([×÷+−])\s*(\d+(?:\.\d+)?)$/); if (!m) return tip;
+  const A = +m[1], B = +m[3], op = m[2], ans = st.ans; if (!I(A) || !I(B) || !I(ans) || ans < 0) return tip;
+  if (op === '÷'){ if (B === 10 || B === 100) return `Dividing by ${B} takes ${B === 10 ? 'one zero' : 'two zeros'} off the end of ${fmt(A)}. That leaves ${fmt(ans)}.`; if (B === 2 && A > 20) return `That’s half. Half of ${fmt(A)} is ${fmt(ans)}. Check: ${fmt(ans)} + ${fmt(ans)} = ${fmt(A)}.`; return B > 1 ? fit(B, A, ans) || tip : tip; }
+  if (op === '×'){ const lo = Math.min(A, B), hi = Math.max(A, B); if (lo < 2) return tip;
+    if (hi === 10 || hi === 100) return `Multiplying by ${hi} just puts ${hi === 10 ? 'one zero' : 'two zeros'} on the end of ${lo}. That makes ${ans}.`;
+    if (hi <= 12) return `That’s ${lo} groups of ${hi}. Count by ${hi}s: ${by(hi, lo)}.`;
+    if (lo <= 12 && hi < 100){ const T = Math.floor(hi/10)*10, o = hi - T; return o ? `Split ${hi} into ${T} and ${o}. ${lo} × ${T} = ${lo*T}. ${lo} × ${o} = ${lo*o}. Put them together: ${lo*T} + ${lo*o} = ${ans}.` : `${lo} × ${hi/10} = ${lo*hi/10}. Put the zero back: ${ans}.`; }
+    return tip; }
+  if (op === '+'){ if (A >= 10 && B >= 10 && A < 1000 && B < 1000){ const a = Math.floor(A/10)*10, b = Math.floor(B/10)*10; if (A - a && B - b) return `Tens first: ${a} + ${b} = ${a + b}. Then ones: ${A - a} + ${B - b} = ${A - a + B - b}. Put them together: ${a + b} + ${A - a + B - b} = ${ans}.`; } return tip || `Start at ${fmt(Math.max(A, B))} and go up ${fmt(Math.min(A, B))} more.`; }
+  if (op === '−'){ if (B === 0) return 'Nothing to take away, so it stays the same.'; if (ans === 0) return 'They’re the same number, so nothing is left.'; if (B >= 10 && B < 1000 && B % 10 && A < 10000){ const b = Math.floor(B/10)*10; return `Take away ${b} first: ${fmt(A)} − ${b} = ${fmt(A - b)}. Then ${B - b} more: ${fmt(A - b)} − ${B - b} = ${fmt(ans)}.`; } if (B % 10 === 0 && B <= 100 && A >= 20 && ans > 12) return B === 10 ? `Taking away 10 means one less ten. ${fmt(A)} becomes ${fmt(ans)}.` : `Count down by tens from ${fmt(A)}: ${Array.from({length:B/10}, (_, i) => fmt(A - 10*(i + 1))).join(', ')}. That’s ${B/10} tens, which is ${B}.`; return ans <= 12 ? `Count up from ${fmt(B)} to ${fmt(A)}. That’s ${ans}.` : tip || `Start at ${fmt(A)} and go down ${fmt(B)}.`; }
+  return tip;
+}
+// how he can tell if his answer is right
+const CHECKS = {div:'Multiply back. The answer times the number you divided by, plus anything left over, should give the number you started with.', frb:'Look at the size. A piece of something should be smaller than the whole thing.', dec:'Round the numbers to whole dollars and do it in your head. Your answer should be close.', rate:'Multiply back. The amount for one, times how many there are, should give the total.', prop:'If there’s more of one thing, there should be more of the other. Did it go the right way?', int:'Picture the number line. Should you be above zero or below it?', pct:'Is it a sensible size? 50% is half and 10% is a tenth. Your answer should fit with those.', frac:'Multiplying by less than 1 makes it smaller. Dividing by less than 1 makes it bigger. Did that happen?', eq:'Put your answer back into the story. Does everything add up?', geo:'Look at the picture. Does your answer make sense for something that size?', prob:'A chance is never more than 1, because you can’t win more often than you play.', mean:'The average has to land between the smallest number and the biggest one. Does it?', predict:'Part of the group should be less than the whole group. Is it?', fracsimp:'Try one more time: does any number go into both the top and the bottom? If not, it’s as simple as it gets.', fracdec:'The fraction is less than one whole, so the decimal should be less than 1. Is it?', left:'Go back to the story. Would your answer really work, with the leftovers and all?', fracadd:'You added, so the answer should be bigger than each piece you started with. Is it?', mixed:'Turn it back the other way. Do you get what you started with?'};
+
 /* ----- Ezra's walk-through: he pops up beside each part of the problem, one click at a time ----- */
 let W_ = null;
-function walk(e, skill, after, c){
+function walk(e, skill, after, c, mode){
   closeModal();
   const pic = k => e.ld ? visLong(e.ld.N, e.ld.d, Math.max(0, Math.min(ldStages(e.ld.N, e.ld.d).length*2, k - e.ld.off))) : e.vis || '', v = vidsFor(vidKey(c))[0], idea = !!ideaFrames(skill);
-  const st = [{t:'#wProb', h:'Read it first', p:`I marked the numbers for you. Now look at what it’s asking: <b>${e.ask}</b>`}];
+  const tk = vidKey(c), W = S.seen.wk = S.seen.wk || {}, tr = ((S.trouble || {})[tk] || []).includes(false);
+  // the long version the first two times, or when he's having trouble; the short one after that. He can switch any time.
+  const long = mode ? mode === 'long' : (W[tk + c.step] || 0) < 2 || tr; if (!mode){ W[tk + c.step] = (W[tk + c.step] || 0) + 1; save(); }
+  const G = e.guide, z = EZ[e.topic] || EZ[tk], simple = c.skill === 'div' && !e.ld, plan = simple ? 'This is about sharing equally, and that means dividing. Dividing is just multiplying backwards.' : z ? `<ol style="margin:4px 0 0;padding-left:20px">${z.e.map(x => `<li>${x}</li>`).join('')}</ol>` : '';
+  const chk = CHECKS[c.skill === 'div' && c.step === 4 ? 'left' : c.skill === 'frb' && c.topic === 'fracdiv' ? 'mixed' : c.skill === 'prob' && c.topic === 'mean' ? 'mean' : CHECKS[c.topic] ? c.topic : c.skill];
+  const st = [{t:'#wProb', h:'Read it first', p:long ? 'Read the whole story once. Don’t do any math yet. I marked the numbers so they’re easy to find.' : `I marked the numbers for you. Now look at what it’s asking: <b>${e.ask}</b>`}];
+  if (long) st.push({t:'#wAsk', h:'What does it want?', p:'This is the question. Everything we do is to find this one thing.'});
   if (pic(0)) st.push({t:'#wPic', h:'Picture it', p:'Here’s what it looks like. A picture helps you see what to do.'});
-  const n0 = st.length;
-  e.guide.forEach((g, i) => st.push({t:'#wl' + i, ld:!!g.ld, k:i + 1, h:`Step ${i + 1}`, p:`${g.q}<div class="big">${sayAns(g)}</div>${g.hint && g.hint.length < 80 ? `<div class="tip">${g.hint}</div>` : ''}`}));
-  st.push({t:'#wAns', k:e.guide.length, end:true, h:'That’s it!', p:`The answer to this one is <b>${sayAns(e)}</b>. Yours works the same way, just with different numbers.`});
+  if (long && plan) st.push({t:'#wWork', h:'Make a plan', p:`Before you start, know where you’re going.<div class="tip" style="font-size:16px">${plan}</div>`});
+  G.forEach((g, i) => { const how = howTo(g), sum = stepSum(g), h = `Step ${i + 1}`, big = `<div class="big">${sum ? sum + ' = ' : ''}${sayAns(g)}</div>`;
+    // small steps: first what to do, then how to get the number (very long ones, like long division, stay at one stop each)
+    if (long && G.length <= 5){ st.push({t:'#wl' + i, k:i, ask:i, h, p:`${g.q}<div class="tip">See if you can get it before you click.</div>`}); st.push({t:'#wl' + i, k:i + 1, ld:!!g.ld, h:`${h}: here’s how`, p:`${how ? how : 'Here’s what you get:'}${big}`}); }
+    else st.push({t:'#wl' + i, ld:!!g.ld, k:i + 1, h, p:`${g.q}<div class="big">${sayAns(g)}</div>${how && (long || how.length < 80) ? `<div class="tip">${how}</div>` : ''}`}); });
+  if (long && chk) st.push({t:'#wAns', k:G.length, fin:true, h:'Check it', p:chk});
+  st.push({t:'#wAns', k:G.length, end:true, fin:true, h:'That’s it!', p:`The answer to this one is <b>${sayAns(e)}</b>. Yours works the same way, just with different numbers.`});
   W_ = {e, st, i:0, pic, skill, after, c};
-  $('#walk').innerHTML = `<div class="wbar"><h2 class="disp">One like yours</h2><button class="btn line" id="wRead" aria-pressed="${!!S.readLessons}">${S.readLessons ? 'Reading aloud' : 'Read aloud'}</button>${idea ? '<button class="btn line" id="wIdea">The big idea</button>' : ''}${v ? '<button class="btn line" id="wVid">Watch the video</button>' : ''}<button class="btn line" id="wX">Close</button></div>
-    <div class="wgrid"><div><div class="wc" id="wProb"><small class="wl">Ezra’s problem</small><div id="wSc">${e.scene}</div><div class="q">${e.ask}</div></div>${pic(0) ? `<div class="wc" id="wPic" style="margin-top:14px"><div id="wPicIn">${pic(0)}</div></div>` : ''}</div>
-      <div><div class="wc" id="wWork"><small class="wl">Ezra’s work</small>${e.guide.map((g, i) => `<div class="wln" id="wl${i}" style="visibility:hidden"><i>Step ${i + 1}</i><span>${workLine(g)}</span></div>`).join('')}</div>
+  $('#walk').innerHTML = `<div class="wbar"><h2 class="disp">One like yours</h2><button class="btn line" id="wRead" aria-pressed="${!!S.readLessons}">${S.readLessons ? 'Reading aloud' : 'Read aloud'}</button><button class="btn line" id="wMode">${long ? 'Shorter version' : 'Break it down more'}</button>${idea ? '<button class="btn line" id="wIdea">The big idea</button>' : ''}${v ? '<button class="btn line" id="wVid">Watch the video</button>' : ''}<button class="btn line" id="wX">Close</button></div>
+    <div class="wgrid"><div><div class="wc" id="wProb"><small class="wl">Ezra’s problem</small><div id="wSc">${e.scene}</div><div class="q" id="wAsk">${e.ask}</div></div>${pic(0) ? `<div class="wc" id="wPic" style="margin-top:14px"><div id="wPicIn">${pic(0)}</div></div>` : ''}</div>
+      <div><div class="wc" id="wWork"><small class="wl">Ezra’s work</small>${e.guide.map((g, i) => `<div class="wln" id="wl${i}" style="visibility:hidden"><i>Step ${i + 1}</i><span></span></div>`).join('')}</div>
         <div class="wc" id="wAns"><small class="wl">Answer</small><span class="bx" id="wBx"></span></div></div></div>
     <div class="warr" id="wArr"></div><div class="wbub" id="wBub" role="dialog" aria-live="polite"></div>`;
   // mark the numbers in the problem (only plain ones; fractions stay as they are)
@@ -5148,6 +5184,7 @@ function walk(e, skill, after, c){
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
   on('#wX', () => walkEnd());
   on('#wRead', () => { S.readLessons = !S.readLessons; save(); $('#wRead').textContent = S.readLessons ? 'Reading aloud' : 'Read aloud'; $('#wRead').setAttribute('aria-pressed', S.readLessons); stopSpeak(); if (S.readLessons) speakEls([$('#wTxt')]); });
+  on('#wMode', () => { stopSpeak(); walk(e, skill, after, c, long ? 'short' : 'long'); });
   on('#wIdea', () => { walkHide(); playLesson(skill, after, c, 'idea'); });
   on('#wVid', () => { const k = v.k || vidKey(c); walkHide(); openYT(k, Math.max(0, (KHAN_T[k] || []).findIndex(x => x.y === v.y)), {c, after}); });
   walkGo(0);
@@ -5157,9 +5194,9 @@ function walkEnd(help){ const a = W_ && W_.after; walkHide(); if (a) a(); if (he
 function walkGo(i){
   const w = W_; if (!w) return; stopSpeak(); w.i = i = Math.max(0, Math.min(w.st.length - 1, i));
   const x = w.st[i], done = x.k || 0;
-  w.e.guide.forEach((g, q) => { $('#wl' + q).style.visibility = q < done ? 'visible' : 'hidden'; });
+  w.e.guide.forEach((g, q) => { const el = $('#wl' + q), ask = x.ask === q; el.style.visibility = q < done || ask ? 'visible' : 'hidden'; el.querySelector('span').textContent = ''; el.querySelector('span').innerHTML = workLine(g, ask); });
   if ($('#wPicIn') && w.e.ld) $('#wPicIn').innerHTML = w.pic(done);
-  $('#wBx').innerHTML = x.end ? sayAns(w.e) : ''; $('#wBx').classList.toggle('on', !!x.end);
+  $('#wBx').innerHTML = x.fin ? sayAns(w.e) : ''; $('#wBx').classList.toggle('on', !!x.fin);
   // long division: point right at the digit he just wrote
   let tg = $(x.t); const dg = x.ld ? $('#wPicIn .pop.new') || $('#wPicIn .pop') : null; if (dg) tg = dg;
   $$('#walk .lit').forEach(q => q.classList.remove('lit')); const card = tg.closest('.wc');

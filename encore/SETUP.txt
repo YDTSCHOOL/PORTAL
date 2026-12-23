@@ -1,3 +1,12 @@
+APEX KARTS 4.9.1 - SMALLER STEPS
+
+   Ezra's walk-through now goes in smaller steps: read it, what it's asking, the picture, a plan, what to do in
+   each step, how to get each number, and how to check it. He sees the long version the first two times for each
+   kind of problem and whenever he's having trouble, then a shorter one. A button switches between them.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.9 - EZRA'S WALK-THROUGH
 
    "One like yours" is now a walk-through. Ezra pops up beside the problem, then the picture, then each step of
