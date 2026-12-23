@@ -596,8 +596,22 @@ function fix(s){
   if(!s.bay)s.bay=newBay();
   /* the teacher page sets a starting level: use it if it is newer than this record */
   const pl=s.placement;
-  if(pl&&pl.at&&pl.at>s.m.placedAt&&typeof pl.start==="number"){s.m.start=Math.max(0,Math.min(7,pl.start));s.m.placedAt=pl.at;}
+  if(!s.m.sk){s.m.sk=seedSkills(s);s.m.turn=0;}
+  if(pl&&pl.at&&pl.at>s.m.placedAt&&typeof pl.start==="number"){const L=Math.max(0,Math.min(7,pl.start));s.m.start=L;STOPS.forEach(x=>s.m.sk[x.k]=L);s.m.placedAt=pl.at;}
   return s;
+}
+/* each skill gets its own level. Starting points come from the first version's scores:
+   the highest level where he scored 80% or more on that skill; weak skills start at Level 3; writing starts at Level 4 */
+function seedSkills(s){
+  const old=s.done||{},sk={};
+  STOPS.forEach(x=>{
+    if(x.k==="writing"){sk[x.k]=START_DEFAULT;return;}
+    let hi=-1,sum=0,n=0;
+    for(let ci=0;ci<8;ci++){const v=old[ci+"."+x.k];if(v&&typeof v.best==="number"){sum+=v.best;n++;if(v.best>=0.8)hi=ci;}}
+    sk[x.k]=hi>=0?Math.max(2,Math.min(7,hi)):(n&&sum/n<0.5?2:START_DEFAULT);
+  });
+  Object.keys((s.m&&s.m.done)||{}).forEach(key=>{const [ci,k]=key.split(".");if(sk[k]!=null&&+ci+1>sk[k])sk[k]=Math.min(8,+ci+1);});
+  return sk;
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}srvPush();}
 const Acct={on:false,token:"",user:"",rev:1};
@@ -606,11 +620,12 @@ const M=()=>S.m,B=()=>S.bay;
 /* progress rules */
 const jobKey=(ci,k)=>ci+"."+k;
 const jobPassed=(ci,k)=>!!(M().done[jobKey(ci,k)]);
-const passCount=ci=>STOPS.filter(s=>jobPassed(ci,s.k)).length;
-const levelCleared=ci=>passCount(ci)===STOPS.length||!!M().fast[ci];
-function curLevel(){for(let i=M().start;i<LEVELS.length;i++)if(!levelCleared(i))return i;return -1;} /* -1: every level cleared */
-const nextJob=ci=>STOPS.find(s=>!jobPassed(ci,s.k))||null;
-const levelsCleared=()=>{let n=0;for(let i=M().start;i<LEVELS.length;i++)if(levelCleared(i))n++;return n;};
+const SKL=k=>M().sk[k];                      /* 0..7 = Level 1..8, 8 = every level of that skill cleared */
+/* the next job: skills take turns, so he never spends a whole day on his weakest skill */
+function nextJob(){const m=M(),n=STOPS.length;for(let i=0;i<n;i++){const s=STOPS[((m.turn||0)+i)%n];if(SKL(s.k)<8)return s;}return null;}
+function curLevel(){const s=nextJob();return s?SKL(s.k):-1;}  /* -1: every skill cleared at Level 8 */
+const clears=()=>Object.keys(M().done).length;
+const levelsCleared=()=>Math.floor(clears()/7);   /* Print Bay unlocks: one step for every 7 jobs cleared */
 function streakTick(){const st=M().streak;if(st.last!==today()){st.n=st.last===yesterday()?st.n+1:1;st.last=today();}}
 
 /* ================================================================
@@ -753,16 +768,17 @@ function viewHome(){
   let left;
   if(ci<0){
     const paidLeft=Math.max(0,REVIEW_PAID_PER_DAY-(M().rev.day===today()?M().rev.paid:0));
-    left=`<div class="card today"><div class="lvtag">All 8 levels cleared</div><h1>Review shift</h1>
+    left=`<div class="card today"><div class="lvtag">Every skill cleared at Level 8</div><h1>Review shift</h1>
       <p class="muted" style="margin:0">Eight mixed questions from every level, starting with the ones you missed before. ${M().missed.length?`<b>${M().missed.length}</b> missed questions are waiting.`:""}</p>
       <div class="rule">Clear it with 80% or better. ${paidLeft?`Earns 15 g of filament (${paidLeft} paid shift${paidLeft===1?"":"s"} left today).`:"No more filament today, but the practice still counts."}</div>
       <div class="row"><button class="btn go big" data-act="review">Start review shift</button></div></div>`;
   }else{
-    const nx=nextJob(ci),steps=STOPS.map(s=>`<div class="st ${jobPassed(ci,s.k)?"ok":s===nx?"cur":""}"><i></i><span>${s.name.replace(" and antonyms","").replace(" comprehension","")}</span></div>`).join("");
+    const nx=nextJob(),steps=STOPS.map(x=>{const L=SKL(x.k);return `<div class="st ${L>=8?"ok":x===nx?"cur":""}"><i style="${L<8?`background:linear-gradient(90deg,${x===nx?"var(--orange)":"var(--green)"} ${Math.round(L/8*100)}%,var(--line) 0)`:""}"></i><span>${x.name.replace(" and antonyms","").replace(" comprehension","")}<br><b style="font-size:.85rem">${L>=8?"done":"L"+(L+1)}</b></span></div>`;}).join("");
     const a=M().att[jobKey(ci,nx.k)];
-    left=`<div class="card today"><div class="lvtag">${lvName(ci)} · ${LEVELS[ci][1]}</div><h1>Next job: ${nx.name}</h1>
-      <p class="muted" style="margin:0">${nx.desc}${a&&a.n?` You have tried this job ${a.n} time${a.n===1?"":"s"}. Best so far: ${Math.round(a.best*100)}%.`:""}</p>
-      <div class="steps" aria-label="${passCount(ci)} of 7 jobs cleared on this level">${steps}</div>
+    left=`<div class="card today"><div class="lvtag">${nx.name} · ${lvName(ci)} · ${LEVELS[ci][1]}</div><h1>Next job: ${nx.name}</h1>
+      <p class="muted" style="margin:0">${nx.desc}${a&&a.n?` You have tried this one ${a.n} time${a.n===1?"":"s"}. Best so far: ${Math.round(a.best*100)}%.`:""}</p>
+      <div class="steps" aria-label="Your level in each skill">${steps}</div>
+      <div class="small muted" style="margin-top:-.3rem">Each skill has its own level. Clear a job and that skill moves up. A perfect first try skips a level.</div>
       <div class="rule">${nx.k==="spelling"?"Spelling is practice: finish it and fix each missed word by typing it.":nx.k==="writing"?"Write real sentences in your own words. You can type or speak them.":"Score 80% or better to clear a job."} Each clear earns filament for the Print Bay.</div>
       <div class="row"><button class="btn go big" data-act="go">${a&&a.n?"Try it again":"Start job"}</button></div></div>`;
   }
@@ -792,14 +808,14 @@ function buildItems(ci,k){
   return (k==="reading"?idx:shuffle(idx)).map(j=>oneItem(ci,k,j));
 }
 function buildReview(){
-  const lo=M().start,pool=[];
-  for(let ci=lo;ci<LEVELS.length;ci++)["spelling","vocab","synant","conn","grammar"].forEach(k=>{for(let j=0;j<srcLen(ci,k);j++)pool.push({ci,k,j});});
+  const pool=[];
+  for(let ci=2;ci<LEVELS.length;ci++)["spelling","vocab","synant","conn","grammar"].forEach(k=>{for(let j=0;j<srcLen(ci,k);j++)pool.push({ci,k,j});});
   const missed=shuffle(M().missed).slice(0,5),seen=new Set(missed.map(s=>s.ci+"."+s.k+"."+s.j));
   const fill=shuffle(pool).filter(s=>!seen.has(s.ci+"."+s.k+"."+s.j)).slice(0,8-missed.length);
   return shuffle(missed.concat(fill)).map(s=>oneItem(s.ci,s.k,s.j));
 }
 function startJob(){
-  const ci=curLevel();if(ci<0){go("home");return;}const nx=nextJob(ci);if(!nx){go("home");return;}
+  const nx=nextJob();if(!nx){go("home");return;}const ci=SKL(nx.k);
   Snd.click();Say.stop();logEv("start",`${lvName(ci)} ${nx.name}`);
   if(nx.k==="writing"){A={kind:"writing",k:"writing",ci};go("act");return;}
   A={kind:"quiz",ci,k:nx.k,phase:(nx.k==="grammar"||nx.k==="reading")?"intro":"q",i:0,score:0,tries:0,hl:0,hints:0,fastRun:0,rushed:0,missed:[],items:buildItems(ci,nx.k)};
@@ -931,53 +947,42 @@ function finishQuiz(){
   }
   const out=record(A.ci,A.k,score,A.hints,A.rushed);A.out=out;A.gain=out.gain;
   viewQuiz();
-  if(pass){Snd.snap();setTimeout(()=>{Snd.coin();FX.burst(innerWidth/2,innerHeight*.35,out.levelDone?180:80);},250);}
-  if(out.levelDone)setTimeout(()=>levelOverlay(out),1300);
-  else if(out.fast)setTimeout(()=>levelOverlay(out),1300);
-  else if(out.drop)setTimeout(()=>dropOverlay(out),900);
+  if(pass){Snd.snap();setTimeout(()=>{Snd.coin();FX.burst(innerWidth/2,innerHeight*.35,out.up===2?180:80);},250);}
+  if(out.up&&out.to>=8)setTimeout(()=>{Snd.fanfare();FX.burst(innerWidth/2,innerHeight*.35,200);},900);
 }
 function record(ci,k,score,hints,rushed){
   const key=jobKey(ci,k),m=M(),a=m.att[key]||{n:0,best:0,first:null,h:0,r:0};
-  const wasLevel=levelCleared(ci),pass=score>=PASS-1e-9||k==="spelling";
+  const pass=score>=PASS-1e-9||k==="spelling",from=SKL(k);
   a.n++;a.best=Math.max(a.best,score);if(a.first===null)a.first=score;a.last=score;a.h+=hints||0;a.r+=rushed||0;a.at=Date.now();m.att[key]=a;
-  let gain=0,fast=false,drop=false;
+  let gain=0,up=0,drop=false;
   if(pass&&!m.done[key]){m.done[key]={score,tries:a.n,at:Date.now(),h:a.h};gain=k==="writing"?40:k==="spelling"?10+Math.round(score*20):20+(score>=0.9?10:0);}
-  /* fast track: three quiz jobs cleared on the first try with 90%+ clears the level */
-  if(!levelCleared(ci)&&k!=="writing"){
-    const firsts=STOPS.filter(s=>s.k!=="writing"&&m.att[jobKey(ci,s.k)]).map(s=>m.att[jobKey(ci,s.k)]);
-    if(firsts.length>=3&&firsts.every(x=>x.n===1&&x.first>=0.9)){m.fast[ci]=true;fast=true;}
+  if(pass&&from===ci){
+    /* clear: up one level. Perfect first try with no hints: up two (spelling and writing go one step at a time) */
+    up=(a.n===1&&score>=1&&!a.h&&k!=="spelling"&&k!=="writing")?2:1;
+    m.sk[k]=Math.min(8,ci+up);
+    m.turn=(stopIdx(k)+1)%STOPS.length;
+    if(m.sk[k]>=8)gain+=50;
   }
-  /* struggling: three tries without clearing the same job drops back one level */
-  if(!pass&&a.n>=3&&ci>0&&ci<=m.start&&!m.done[key]){m.start=ci-1;m.drops++;drop=true;}
-  const levelDone=!wasLevel&&levelCleared(ci);
-  if(levelDone)gain+=50;
+  /* three tries without clearing: that skill moves down one level, and the next skill takes its turn */
+  if(!pass&&a.n>=3&&from===ci&&ci>0){m.sk[k]=ci-1;m.drops++;drop=true;m.turn=(stopIdx(k)+1)%STOPS.length;}
   earn(gain);streakTick();
-  logEv("job",`${lvName(ci)} ${stopName(k)}: ${k==="writing"?"writing submitted ("+((m.writing[ci]||{}).words||0)+" words)":Math.round(score*100)+"%"} (try ${a.n}${pass?", cleared":", not cleared"})${hints?`, ${hints} hint${hints===1?"":"s"}`:""}${rushed?", rushed "+rushed+"x":""}${levelDone?" (level cleared)":""}${drop?" (moved back to "+lvName(m.start)+")":""}`);
+  logEv("job",`${lvName(ci)} ${stopName(k)}: ${k==="writing"?"writing submitted ("+((m.writing[ci]||{}).words||0)+" words)":Math.round(score*100)+"%"} (try ${a.n}${pass?", cleared":", not cleared"})${hints?`, ${hints} hint${hints===1?"":"s"}`:""}${rushed?", rushed "+rushed+"x":""}${up?` (${stopName(k)} now ${m.sk[k]>=8?"finished":lvName(m.sk[k])})`:""}${drop?` (${stopName(k)} moved down to ${lvName(m.sk[k])})`:""}`);
   save();
-  return {gain,pass,fast,drop,levelDone:levelDone||fast,ci};
+  return {gain,pass,up,drop,ci,k,to:m.sk[k]};
 }
 function viewDone(){
   const pct=Math.round(A.fscore*100),pass=A.pass,rev=A.k==="review";
   const spNote=A.k==="spelling"?`<p class="muted">Spelling is practice. It counts once you finish, and every word you fixed by typing it is practice that sticks. Missed words come back in review shifts.</p>`:"";
   const msg=pass?spNote+(A.gain?`<p class="gain">+${A.gain} g filament</p>`:rev?`<p class="muted">Cleared. No more paid review shifts today, but the practice counts.</p>`:"")
     :`<p>You need 80% to clear this job. The questions come back in a new order, and anything you missed is shown below.</p>`;
+  const o=A.out,move=!o?"":o.drop?`<div class="note hint" style="text-align:left;margin:.4rem 0"><div><b class="t">${stopName(o.k)} moves down to ${lvName(o.to)}</b>to build the skill it needs. Your other skills stay where they are.</div></div>`
+    :o.up?`<p class="gain" style="color:var(--green)">${o.to>=8?`${stopName(o.k)}: all 8 levels done!`:`${stopName(o.k)} moves up to ${lvName(o.to)}${o.up===2?" (perfect first try: skipped a level)":""}`}</p>`:"";
   const rv=A.missed.length?`<div class="review">${A.missed.map(m=>`<div><b>${m.title}</b><br>${m.body}</div>`).join("")}</div>`:"";
   shell(`<div class="res"><div class="card"><div class="big">${pct}%</div>
     <p style="margin:.6rem 0">${pass&&A.k==="spelling"&&pct<80?`<span class="badge ok">${IC.ok} Practice done</span>`:pass?`<span class="badge ok">${IC.ok} Cleared</span>`:`<span class="badge no">Not cleared yet</span>`}</p>
-    <h2 style="font-size:1.5rem;margin-bottom:.4rem">${rev?"Review shift":stopName(A.k)}</h2>${msg}${rv}
+    <h2 style="font-size:1.5rem;margin-bottom:.4rem">${rev?"Review shift":stopName(A.k)}</h2>${move}${msg}${rv}
     <div class="row" style="justify-content:center;margin-top:.6rem">${pass?`<button class="btn go big" data-act="${rev?"home":"go"}">${rev?"Done":"Next job"}</button>`:`<button class="btn go big" data-act="${rev?"review":"go"}">Run it again</button>`}<button class="btn" data-act="bay">Print Bay</button><button class="btn ghost" data-act="home">Home</button></div></div></div>`);
 }
-function levelOverlay(o){
-  Snd.fanfare();FX.burst(innerWidth/2,innerHeight*.35,200);
-  const nx=curLevel();
-  overlay(`<h2>${lvName(o.ci)} cleared</h2><p>${o.fast&&passCount(o.ci)<7?"Strong scores on your first tries, so you skip the rest of this level. ":""}+50 g filament bonus.</p>
-    <p>${nx<0?"That was the last level. From now on you run review shifts to stay sharp.":`Next: ${lvName(nx)} (${LEVELS[nx][1]}). New blueprints and colors may be unlocked in the Print Bay.`}</p>
-    <div class="row" style="justify-content:center"><button class="btn go big" id="ovGo">Continue</button></div>`,()=>go("home"));
-}
-function dropOverlay(){
-  overlay(`<h2>Building the base first</h2><p>That job has been tough three times in a row. You move back to ${lvName(M().start)} to strengthen the skills it needs, then come back up.</p><div class="row" style="justify-content:center"><button class="btn go big" id="ovGo">OK</button></div>`,()=>go("home"));
-}
-
 /* ---------- writing ---------- */
 const wordsOf=t=>(t.toLowerCase().match(/[a-z’'-]+/g)||[]);
 /* a power word counts when it is spelled close enough to sound right: "relucktant" counts for "reluctant" */
@@ -1024,9 +1029,8 @@ function wSubmit(){
   if(!$$("[data-chk]").every(x=>x.checked))return say("Check your work","Tick each box once your writing does it.");
   M().writing[A.ci]={text:t,words:wc,submitted:true,at:Date.now(),spoke:!!A.spoke};
   const out=record(A.ci,"writing",1,0,0);
-  A={kind:"quiz",k:"writing",ci:A.ci,phase:"done",fscore:1,pass:true,gain:out.gain,missed:[],items:[]};
-  viewQuiz();Snd.snap();FX.burst(innerWidth/2,innerHeight*.35,out.levelDone?180:80);
-  if(out.levelDone)setTimeout(()=>levelOverlay(out),1300);
+  A={kind:"quiz",k:"writing",ci:A.ci,phase:"done",fscore:1,pass:true,gain:out.gain,out,missed:[],items:[]};
+  viewQuiz();Snd.snap();FX.burst(innerWidth/2,innerHeight*.35,80);
 }
 
 /* speak to type (Chrome and Chromebooks) */
@@ -1052,8 +1056,8 @@ function viewBay(){
   const b=B(),lc=levelsCleared(),tab=V.tab||"print";
   const sel=V.sel||BLUEPRINTS[0].id,bp=BLUEPRINTS.find(x=>x.id===sel);
   const right=tab==="print"?`
-     <div class="bgrid">${BLUEPRINTS.map(x=>{const lock=lc<x.need;return `<button class="bp ${x.id===sel?"on":""} ${lock?"lock":""}" data-act="bpSel" data-id="${x.id}" ${lock?"disabled":""}>${bpSVG(x,lock?"#3A414B":COLORS[b.color].c)}<span>${x.n}</span><span class="small">${lock?`Clear ${x.need} level${x.need===1?"":"s"}`:x.cost+" g"}</span></button>`;}).join("")}</div>
-     <div><b class="fd">Filament</b><div class="swatches" style="margin-top:.35rem">${COLORS.map((c,i)=>{const lock=lc<c.need;return `<button class="sw ${i===b.color?"on":""} ${lock?"lock":""}" data-act="color" data-i="${i}" title="${c.n}${lock?` (clear ${c.need} level${c.need===1?"":"s"})`:""}" style="background:${c.c}" ${lock?"disabled":""}></button>`;}).join("")}</div></div>
+     <div class="bgrid">${BLUEPRINTS.map(x=>{const lock=lc<x.need;return `<button class="bp ${x.id===sel?"on":""} ${lock?"lock":""}" data-act="bpSel" data-id="${x.id}" ${lock?"disabled":""}>${bpSVG(x,lock?"#3A414B":COLORS[b.color].c)}<span>${x.n}</span><span class="small">${lock?`Clear ${x.need*7-clears()} more job${x.need*7-clears()===1?"":"s"}`:x.cost+" g"}</span></button>`;}).join("")}</div>
+     <div><b class="fd">Filament</b><div class="swatches" style="margin-top:.35rem">${COLORS.map((c,i)=>{const lock=lc<c.need;return `<button class="sw ${i===b.color?"on":""} ${lock?"lock":""}" data-act="color" data-i="${i}" title="${c.n}${lock?` (clear ${c.need*7-clears()} more jobs)`:""}" style="background:${c.c}" ${lock?"disabled":""}></button>`;}).join("")}</div></div>
      <div class="row qsel"><b class="fd">Quality</b>${QUALITY.map((q,i)=>`<button class="btn sm ${i===b.quality?"on":""}" data-act="quality" data-i="${i}">${q.n} ${q.lh} mm</button>`).join("")}</div>`
    :`<div class="bgrid">${b.prints.length?b.prints.slice().reverse().map(p=>{const x=BLUEPRINTS.find(y=>y.id===p.id);return x?`<div class="bp" style="cursor:default">${bpSVG(x,COLORS[p.color].c)}<span>${esc(p.name)}</span><span class="small">${QUALITY[p.q||0].n} · ${new Date(p.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></div>`:"";}).join(""):`<p class="muted">Nothing printed yet.</p>`}</div>`;
   shell(`<div class="pb"><div class="card pbl"><div class="row" style="justify-content:space-between"><h2>${bp.n}</h2><span class="chip">${IC.spool}<b>${b.fil} g</b></span></div>

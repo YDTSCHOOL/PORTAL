@@ -1,6 +1,7 @@
 FORGE LAB - LAUNCH CHECKLIST (about 5 minutes)
 VERSION 2 (Dec 23): a job counts only when cleared at 80%. Wrong answers get a second try with a hint;
-fast wrong answers pause the job and show on the teacher page. Starts at Level 4 (about grade 6).
+fast wrong answers pause the job and show on the teacher page. Each skill has its own level that moves by itself: up one when a job is cleared (two for a perfect
+first try), down one after three tries without clearing. Starting levels come from his first-version scores.
 DYSLEXIA SUPPORTS: questions and answers are read aloud, easy-read font with extra spacing (both can be
 turned off in Settings), 4 spelling choices instead of 6, spelling is practice (it never blocks him, but each
 missed word must be typed correctly), writing is half as long and can be spoken (speak to type in Chrome).
