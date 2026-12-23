@@ -1,4 +1,7 @@
 FORGE LAB - LAUNCH CHECKLIST (about 5 minutes)
+VERSION 2 (Dec 23): a job counts only when cleared at 80%. Wrong answers get a second try with a hint;
+fast wrong answers pause the job and show on the teacher page. Starts at Level 4 (about grade 6).
+The reward is the Print Bay (earn filament, 3D-print gadgets), not racing. After Level 8: review shifts.
 The old address (PORTAL/gizmo/) forwards here. Database names still start with gizmo_ so saved progress is kept.
 Sign-in, saving and the teacher page work the same way as Margin and Compound,
 in the same SCHOOL Supabase project. He uses his school portal name and 4-digit code.

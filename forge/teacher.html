@@ -56,9 +56,9 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:#FAFBFF}
   <div id="app" class="hidden">
     <div class="card"><div class="row"><h2>Students</h2><div class="sp"></div><label class="small muted"><input type="checkbox" id="all"> Show every portal student</label></div>
       <p class="small muted" style="margin:.2rem 0 .6rem">Click a student for his scores, writing, school-year activity, starting level and reset.</p>
-      <table><thead><tr><th>Student</th><th>Now on</th><th>Jobs done</th><th>Average</th><th>Hints</th><th>Coins</th><th>Races</th><th>Last active</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <table><thead><tr><th>Student</th><th>Now on</th><th>Jobs cleared</th><th>First-try average</th><th>Tries</th><th>Rushed</th><th>Prints</th><th>Last active</th></tr></thead><tbody id="rows"></tbody></table></div>
     <div class="card hidden" id="detail"></div>
-    <div class="card"><h2>Recent activity, all students</h2><p class="small muted">Sign in, sign out, page closed, every job with its score, races, and a "working" note every 5 minutes he is active.</p><div class="log" id="alllog"></div></div>
+    <div class="card"><h2>Recent activity, all students</h2><p class="small muted">Sign in, sign out, page closed, every job with its score and try number, rushed answers, prints, and a "working" note every 5 minutes he is active.</p><div class="log" id="alllog"></div></div>
   </div>
 </main>
 <script>
@@ -66,7 +66,7 @@ tr.pick{cursor:pointer}tr.pick:hover td{background:#FAFBFF}
 const SUPABASE_URL="https://belathxxgwayxdmiqvpd.supabase.co";
 const SUPABASE_KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
 const STOPS=[["spelling","Spelling"],["vocab","Vocabulary"],["synant","Synonyms"],["conn","Connections"],["grammar","Grammar"],["reading","Reading"],["writing","Writing"]];
-const LEVELS=["Level 1 (foundation)","Level 2 (foundation)","Level 3 (about grade 5)","Level 4","Level 5","Level 6","Level 7","Level 8 (grade 8 and up)"];
+const LEVELS=["Level 1 (foundation)","Level 2 (foundation)","Level 3 (about grade 5)","Level 4 (about grade 6)","Level 5","Level 6","Level 7","Level 8 (grade 8 and up)"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let PASS="",DATA=null,OPEN=null;
@@ -80,26 +80,36 @@ async function rpc(fn,args){
 }
 const fmtD=t=>t?new Date(t).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}):"never";
 /* the same leveling rules as the student app */
+/* Forge Lab 2 keeps its progress in st.m (mastery) and st.bay (Print Bay). A job counts only when cleared at 80%. */
 function prog(st){
-  st=st||{};const done=st.done||{},pl=st.placement||{},start=pl.start||0,skips=st.skips||{},fast=st.fast||{};
-  const cnt=ci=>STOPS.filter(s=>done[ci+"."+s[0]]).length,comp=ci=>cnt(ci)===7||!!fast[ci];
-  const passed=ci=>comp(ci)||!!skips[ci]||ci<start,unl=ci=>ci===0||ci<=start||passed(ci-1);
-  let cur=7;for(let i=start;i<8;i++)if(unl(i)&&!passed(i)){cur=i;break;}
-  const scores=Object.entries(done).filter(([k])=>!k.endsWith(".writing")).map(([,v])=>v.best);
-  const hints=Object.values(done).reduce((a,v)=>a+(v.h||0),0);
-  return {placed:!!pl.done,start,cur,curDone:cnt(cur),jobs:Object.keys(done).length,avg:scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:null,hints,comp,cnt};
+  st=st||{};const m=st.m&&st.m.v===2?st.m:null,bay=st.bay||{};
+  if(!m)return {v2:false,old:oldProg(st)};
+  const done=m.done||{},att=m.att||{},fast=m.fast||{},start=m.start==null?3:m.start;
+  const cnt=ci=>STOPS.filter(x=>done[ci+"."+x[0]]).length,comp=ci=>cnt(ci)===7||!!fast[ci];
+  let cur=-1;for(let i=start;i<8;i++)if(!comp(i)){cur=i;break;}
+  const atts=Object.entries(att).filter(([k])=>!k.endsWith(".writing")).map(([,v])=>v);
+  const firstAvg=atts.length?atts.reduce((a,v)=>a+(v.first||0),0)/atts.length:null;
+  const tries=atts.reduce((a,v)=>a+(v.n||0),0),hints=Object.values(att).reduce((a,v)=>a+(v.h||0),0);
+  return {v2:true,m,start,cur,curDone:cur<0?7:cnt(cur),cleared:Object.keys(done).length,firstAvg,tries,hints,rushed:m.guess||0,fil:bay.fil||0,prints:(bay.prints||[]).length,bay,cnt,comp,rev:(m.rev||{}).n||0,missed:(m.missed||[]).length,drops:m.drops||0,old:oldProg(st)};
+}
+/* the record from the first version (Gizmo Lab), where a job counted even when it was failed */
+function oldProg(st){
+  const done=st.done||{},q=Object.entries(done).filter(([k])=>!k.endsWith(".writing")).map(([,v])=>v.best);
+  const w=Object.values(st.writing||{}).filter(x=>x.submitted);
+  return {jobs:Object.keys(done).length,avg:q.length?q.reduce((a,b)=>a+b,0)/q.length:null,low:q.filter(b=>b<0.7).length,quiz:q.length,writing:w.length,words:w.reduce((a,x)=>a+(x.words||0),0)};
 }
 const scCls=v=>v==null?"n":v>=.9?"g":v>=.7?"y":"r";
 function renderRows(){
   const all=$("all").checked,list=DATA.students.filter(s=>all||s.has);
-  $("rows").innerHTML=list.length?list.map(s=>{const p=prog(s.state),r=(s.state&&s.state.race)||{};
-    return `<tr class="pick" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b></td><td>${!s.has?'<span class="muted">not started</span>':!p.placed?'<span class="pill">level check</span>':esc(LEVELS[p.cur].split(" (")[0])+` <span class="muted small">${p.curDone}/7</span>`}</td>
-      <td>${s.has?p.jobs+" of 56":""}</td><td>${p.avg==null?"":`<span class="sc ${scCls(p.avg)}">${Math.round(p.avg*100)}%</span>`}</td><td>${s.has?p.hints:""}</td>
-      <td>${s.state&&s.state.points!=null?s.state.points:""}</td><td>${r.races?`${r.races} (${r.wins||0} won)`:""}</td><td class="small">${fmtD(s.last_seen)}</td></tr>`;}).join("")
+  $("rows").innerHTML=list.length?list.map(s=>{const p=prog(s.state);
+    if(!p.v2)return `<tr class="pick" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b></td><td colspan="6"><span class="muted">${s.has?"Has not opened the new Forge Lab yet":"not started"}</span></td><td class="small">${fmtD(s.last_seen)}</td></tr>`;
+    return `<tr class="pick" data-id="${esc(s.id)}"><td><b>${esc(s.name)}</b></td><td>${p.cur<0?"Review shifts":esc(LEVELS[p.cur].split(" (")[0])+` <span class="muted small">${p.curDone}/7</span>`}</td>
+      <td>${p.cleared}</td><td>${p.firstAvg==null?"":`<span class="sc ${scCls(p.firstAvg)}">${Math.round(p.firstAvg*100)}%</span>`}</td><td>${p.tries}</td>
+      <td>${p.rushed?`<span class="sc r">${p.rushed}</span>`:"0"}</td><td>${p.prints}</td><td class="small">${fmtD(s.last_seen)}</td></tr>`;}).join("")
     :`<tr><td colspan="8" class="muted">No one has opened Forge Lab yet. Tick "Show every portal student" to set a starting level before he begins.</td></tr>`;
   $("alllog").innerHTML=logHTML(DATA.log,true);
 }
-function evCls(e){return e==="job"?"job":e==="race"?"race":/sign|page/.test(e)?"sign":e==="teacher"?"teacher":"";}
+function evCls(e){return e==="job"?"job":e==="race"||e==="print"?"race":e==="rushing"?"teacher":/sign|page/.test(e)?"sign":e==="teacher"?"teacher":"";}
 function logHTML(log,withName){
   if(!log||!log.length)return '<p class="muted">Nothing yet.</p>';
   return log.map(l=>`<div><span class="small muted">${fmtD(l.at)}</span><span class="ev ${evCls(l.event)}">${esc(withName&&l.name?l.name+": ":"")}${esc(l.event)}</span><span class="small">${esc(l.detail||"")}</span></div>`).join("");
@@ -117,26 +127,35 @@ async function openStudent(id){
   const s=DATA.students.find(x=>x.id===id);if(!s)return;OPEN=id;
   const box=$("detail");box.classList.remove("hidden");box.innerHTML='<p class="muted">Loading…</p>';
   let d;try{d=await rpc("admin_student",{p_pass:PASS,p_student:id});}catch(e){box.innerHTML=`<p style="color:#B42318">${esc(e.message)}</p>`;return;}
-  const st=d.state||{},p=prog(st),log=d.log||[],r=st.race||{};
+  const st=d.state||{},p=prog(st),log=d.log||[];
   const now=Date.now(),wkStart=(()=>{const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x.getTime();})();
   const today=new Date();today.setHours(0,0,0,0);
-  const lv=LEVELS.map((n,ci)=>{const row=STOPS.map(([k])=>{const v=(st.done||{})[ci+"."+k];if(!v)return '<td><span class="sc n">·</span></td>';
-      if(k==="writing")return `<td><span class="sc g">sent</span></td>`;return `<td><span class="sc ${scCls(v.best)}">${Math.round(v.best*100)}%</span>${v.h?`<span class="small muted"> ${v.h}h</span>`:""}</td>`;}).join("");
-    const tag=(st.fast||{})[ci]?" fast-tracked":ci<p.start?" placed out":(st.skips||{})[ci]?" skipped (90%+)":"";
-    return `<tr><td><b>${esc(n)}</b><span class="small muted">${tag}</span></td>${row}</tr>`;}).join("");
-  const wr=Object.entries(st.writing||{}).filter(([,w])=>w.submitted).map(([ci,w])=>`<b>${esc(LEVELS[ci])}</b> <span class="small muted">${w.words||0} words · ${fmtD(w.at)}</span><div class="wr">${esc(w.text||"")}</div>`).join("")||'<p class="muted">No writing submitted yet.</p>';
-  box.innerHTML=`<div class="row"><h2>${esc(s.name)}</h2><span class="pill">${p.placed?"Now on "+esc(LEVELS[p.cur]):"Has not done the level check"}</span><div class="sp"></div><button class="btn" id="close">Close</button></div>
+  const o=p.old,oldBox=o.jobs?`<div class="card" style="background:#FAFBFF;margin:.6rem 0"><b>First version (Gizmo Lab), before Dec 23</b><p class="small" style="margin:.3rem 0 0">${o.jobs} jobs marked done: ${o.quiz} quizzes and ${o.writing} writing pieces (${o.words} words in total). Average quiz score ${o.avg==null?"–":Math.round(o.avg*100)+"%"}. <b>${o.low} quiz${o.low===1?"":"zes"} below 70%</b>, which the old version still counted as done.</p></div>`:"";
+  let lv="",wr='<p class="muted">No writing submitted yet.</p>',bayH="";
+  if(p.v2){
+    const m=p.m,att=m.att||{},done=m.done||{};
+    lv=LEVELS.map((n,ci)=>{const row=STOPS.map(([k])=>{const key=ci+"."+k,a=att[key],c=done[key];if(!a)return '<td><span class="sc n">·</span></td>';
+        if(k==="writing")return `<td><span class="sc ${c?"g":"n"}">${c?"sent":"draft"}</span></td>`;
+        return `<td><span class="sc ${c?scCls(a.best):"r"}">${Math.round(a.best*100)}%</span><span class="small muted"> ${a.n} tr${a.n===1?"y":"ies"}${a.h?", "+a.h+"h":""}${a.r?", rushed":""}</span></td>`;}).join("");
+      const tag=(m.fast||{})[ci]?" fast-tracked":ci<p.start?" below start":"";
+      return `<tr><td><b>${esc(n)}</b><span class="small muted">${tag}</span></td>${row}</tr>`;}).join("");
+    wr=Object.entries(m.writing||{}).filter(([,w])=>w.submitted).map(([ci,w])=>`<b>${esc(LEVELS[ci])}</b> <span class="small muted">${w.words||0} words · ${fmtD(w.at)}</span><div class="wr">${esc(w.text||"")}</div>`).join("")||wr;
+    const pr=(p.bay.prints||[]).slice().reverse().map(x=>`${esc(x.name)} <span class="muted">(${esc(x.id)}, ${fmtD(x.at)})</span>`).join("<br>");
+    bayH=`<h3 style="margin-top:.8rem">Print Bay</h3><p class="small">${p.fil} g filament now, ${p.bay.earned||0} g earned in total. ${p.prints} print${p.prints===1?"":"s"}.</p>${pr?`<p class="small">${pr}</p>`:""}`;
+  }
+  box.innerHTML=`<div class="row"><h2>${esc(s.name)}</h2><span class="pill">${!p.v2?"Has not opened the new Forge Lab yet":p.cur<0?"All levels cleared: review shifts":"Now on "+esc(LEVELS[p.cur])}</span><div class="sp"></div><button class="btn" id="close">Close</button></div>
+   ${oldBox}
    <div class="stats"><div class="stat"><span class="small muted">Today</span><b>${minutes(log,today.getTime(),now+1)} min</b></div><div class="stat"><span class="small muted">This week</span><b>${minutes(log,wkStart,now+1)} min</b></div>
-    <div class="stat"><span class="small muted">Jobs finished</span><b>${p.jobs} of 56</b></div><div class="stat"><span class="small muted">Average score</span><b>${p.avg==null?"–":Math.round(p.avg*100)+"%"}</b></div>
-    <div class="stat"><span class="small muted">Hints used</span><b>${p.hints}</b></div><div class="stat"><span class="small muted">Races</span><b>${r.races||0} <span class="small muted">${r.wins||0} won · ${r.tickets||0} tickets</span></b></div></div>
+    <div class="stat"><span class="small muted">Jobs cleared (80%+)</span><b>${p.v2?p.cleared:0}</b></div><div class="stat"><span class="small muted">First-try average</span><b>${p.v2&&p.firstAvg!=null?Math.round(p.firstAvg*100)+"%":"–"}</b></div>
+    <div class="stat"><span class="small muted">Rushed answers</span><b>${p.v2?p.rushed:0}</b></div><div class="stat"><span class="small muted">Review shifts</span><b>${p.v2?p.rev:0} <span class="small muted">${p.v2?p.missed:0} missed questions waiting</span></b></div></div>
    <h3>School year</h3>${yearGrid(log)}
-   <h3 style="margin-top:.8rem">Scores by level</h3><p class="small muted">Percent on each job (one try each). "2h" means 2 hints used.</p>
+   <h3 style="margin-top:.8rem">Scores by level</h3><p class="small muted">Best percent on each job and how many tries it took. Green or yellow means cleared (80%+); red means not cleared yet. "2h" means 2 hints used; "rushed" means fast wrong answers.</p>
    <div style="overflow:auto"><table><thead><tr><th>Level</th>${STOPS.map(s=>`<th>${s[1]}</th>`).join("")}</tr></thead><tbody>${lv}</tbody></table></div>
-   <h3 style="margin-top:.8rem">Writing</h3>${wr}
+   <h3 style="margin-top:.8rem">Writing</h3>${wr}${bayH}
    <h3 style="margin-top:.8rem">Teacher controls</h3>
-   <div class="row" style="margin:.4rem 0"><span>Starting level</span><select id="lvSel">${LEVELS.map((n,i)=>`<option value="${i}" ${i===p.start?"selected":""}>${esc(n)}</option>`).join("")}</select><button class="btn" id="setLv">Set starting level</button>
+   <div class="row" style="margin:.4rem 0"><span>Starting level</span><select id="lvSel">${LEVELS.map((n,i)=>`<option value="${i}" ${i===(p.v2?p.start:3)?"selected":""}>${esc(n)}</option>`).join("")}</select><button class="btn" id="setLv">Set starting level</button>
     <span class="sp"></span><button class="btn warn" id="reset">Reset Forge Lab for ${esc(s.name)}</button></div>
-   <p class="small muted">Setting a level skips the level check and starts him there. Reset erases his Forge Lab progress (not the activity log). Either one signs him out of Forge Lab.</p><p id="dmsg" class="small" style="font-weight:600"></p>
+   <p class="small muted">Setting a level starts him there (Level 4 is about grade 6, the default). Reset erases his Forge Lab progress (not the activity log). Either one signs him out of Forge Lab.</p><p id="dmsg" class="small" style="font-weight:600"></p>
    <h3 style="margin-top:.8rem">Activity this year</h3><div class="log">${logHTML(log,false)}</div>`;
   $("close").onclick=()=>{box.classList.add("hidden");OPEN=null;};
   $("setLv").onclick=async()=>{try{await rpc("admin_set_level",{p_pass:PASS,p_student:id,p_level:+$("lvSel").value});await load();openStudent(id);}catch(e){$("dmsg").textContent=e.message;}};
