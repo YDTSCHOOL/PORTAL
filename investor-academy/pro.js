@@ -416,7 +416,7 @@ function chk(p,raw){if(p.mc)return +raw===p.a;let s=String(raw||"").replace(/[$,
  const ab=Math.max(p.abs,/one decimal/.test(p.h)?0.051:/two decimals|to the cent/.test(p.h)?0.0051:0);const ok=v=>Math.abs(v-p.a)<=Math.max(ab,Math.abs(p.a)*p.tol);if(ok(x))return true;if(p.u==="%"&&Math.abs(x)<1&&Math.abs(p.a)>=1&&ok(x*100))return true;return false;}
 let LASTIN="";
 function probHTML(p,id,disabled,picked){return`<div class="prob">${p.q}</div>${p.mc?p.mc.map((o,i)=>`<button class="choice ${picked===i?(i===p.a?"right":"wrong"):""} ${disabled&&i===p.a?"right":""}" ${disabled?"disabled":""} data-mc="${i}">${o}</button>`).join(""):
- `<div class="muted" style="font-size:.85rem;margin-top:6px">${p.h}</div><div class="ansrow"><input id="${id}" inputmode="decimal" autocomplete="off" ${disabled?`disabled value="${esc(LASTIN)}"`:""} placeholder="Your answer"><button id="${id}-go" ${disabled?"disabled":""}>Check</button></div>`}`;}
+ `<div class="muted" style="font-size:.85rem;margin-top:6px">${p.h}</div><div class="ansrow"><input id="${id}" inputmode="decimal" autocomplete="off" ${disabled?`disabled value="${esc(LASTIN)}"`:""} placeholder="Your answer"><button id="${id}-go" ${disabled?"disabled":""}>Check</button></div>`}${disabled?"":phBox(p,id)}`;}
 function wireProb(p,id,cb){document.querySelectorAll("[data-mc]").forEach(b=>b.onclick=()=>cb(+b.dataset.mc));const i=document.getElementById(id),g=document.getElementById(id+"-go");
  if(i){i.focus();const f=()=>{const r=chk(p,i.value);if(r===null)return toast("Type a number (you can use decimals and a minus sign).");LASTIN=i.value;cb(i.value);};g.onclick=f;i.onkeydown=e=>{if(e.key==="Enter")f();};}}
 
@@ -486,7 +486,7 @@ function stDrill(B,M,d){const L=LV(M.id),key=d===4?"boss":"d"+d,name=["","🥉 B
  if(R.show){$("#nxt").onclick=()=>{R.i++;R.show=false;R.picked=null;render();};$("#nxt").focus();return;}
  wireProb(p,"pa",v=>{const ok=chk(p,v);R.res[R.i]=!!ok;R.picked=p.mc?+v:null;R.show=true;rate(!!ok,d);render();});}
 function DRF(id,d){DR=newDrill(PRO.find(x=>x.id===id),d);render();}
-function fbHTML(p,ok){return`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"❌ Not quite."}${p.mc?"":` Answer: <b>${p.u==="$"?prM(p.a):pr$(p.a,2)+(p.u==="%"?"%":"")}</b>`}</div><div class="sol">${p.s}</div>`;}
+function fbHTML(p,ok){return`<div class="fb ${ok?"ok":"no"}">${ok?"✅ Correct!":"❌ Not quite."}${p.mc?"":` Answer: <b>${p.u==="$"?prM(p.a):pr$(p.a,2)+(p.u==="%"?"%":"")}</b>`}</div>${ok?"":phAfter(p)}<div class="sol">${p.s}</div>`;}
 function rate(ok,d){const p=PS();p.rating=Math.max(100,p.rating+(ok?6+3*d:-5));}
 
 /* ---- live desk ---- */
@@ -535,16 +535,17 @@ function showProIntro(){const d=document.createElement("div");d.className="modal
  <ul><li>🎬 <b>Briefings</b>: Khan Academy videos right inside the program, plus Desk Notes. A quick check unlocks the drills.</li>
  <li>🥉🥈🥇 <b>Drills</b>: real problems analysts solve (compounding, present value, P/E, bonds, DCF). New numbers every time, so you have to actually work them out. 4 of 5 to pass.</li>
  <li>📡 <b>Live Desk</b>: real companies, live market data.</li><li>🏆 <b>Promotion exams</b>: 8 problems at the end of each tier. Get 7 right to climb 15 ranks, from Analyst Trainee to Managing Partner.</li>
+ <li>💡 Stuck on the math? Press <b>Show me how</b>. It teaches the steps, not the answer. Hints are off in exams.</li>
  <li>📈 Your <b>Analyst Rating</b> goes up with every correct answer and down with every miss.</li></ul>
  <p class="muted">Your Part 1 work, portfolios and XP are all still here (top menu → 📘 Part 1). Use the 🧮 calculator button any time.</p><button id="pgo" style="width:100%">Start my career ▶</button></div>`;
  d.querySelector("#pgo").onclick=()=>{PS().intro=today();save();d.remove();const n=prompt("First, name your fund (example: Lion Capital). You can change it later.","");if(n&&n.trim()){PS().fund=n.trim().slice(0,40);save();}render();};}
 function teacherPro(d){const p=d.pro;if(!p)return`<div class="card" style="margin-top:12px"><h3>🏦 Investor Pro</h3><p class="muted">Not started yet.</p></div>`;
- const rows=PRO.map(M=>{const L=p.lv[M.id]||{};const st=proStages(M);return`<tr><td>${M.ic} ${esc(M.title)}</td><td>${st.map(s=>`${s}${L[s]?" ✅":" —"}`).join(" · ")}</td><td>${["d1","d2","d3"].map(k=>L[k+"n"]?`${k}: ${L[k+"n"]} tries`:"").filter(Boolean).join(", ")}</td></tr>`;}).join("");
+ const rows=PRO.map(M=>{const L=p.lv[M.id]||{};const st=proStages(M);return`<tr><td>${M.ic} ${esc(M.title)}</td><td>${st.map(s=>`${s}${L[s]?" ✅":" —"}`).join(" · ")}</td><td>${["d1","d2","d3"].map(k=>L[k+"n"]?`${k}: ${L[k+"n"]} tries`:"").filter(Boolean).join(", ")}</td><td>${L.hint||""}</td></tr>`;}).join("");
  const vids=Object.entries(KV).filter(([k])=>p.v[k]).map(([k,v])=>`${esc(v[1])}: ${p.v[k].err?"couldn't play":Math.round(p.v[k].pct*100)+"%"}`).join(" · ")||"none yet";
  const memos=Object.entries(p.memo||{}).map(([id,t])=>`<div style="border-bottom:1px solid var(--line);padding:.4em 0"><b>${esc((PRO.find(x=>x.id===id)||{}).title||id)}</b><p style="white-space:pre-wrap;margin:.2em 0">${esc(t)}</p></div>`).join("")||'<p class="muted">None yet.</p>';
  const lw=PRO.filter(M=>(p.lv[M.id]||{}).liveW).map(M=>`<p style="margin:.3em 0"><b>${esc(M.title)}</b> (${esc(p.lv[M.id].liveCo||"")}): ${esc(p.lv[M.id].liveW)}</p>`).join("")||'<p class="muted">None yet.</p>';
  return`<div class="card" style="margin-top:12px"><h3>🏦 Investor Pro</h3><p>Fund: <b>${esc(p.fund||"—")}</b> · Analyst Rating: <b>${p.rating}</b> · Sprint record: <b>${p.sprint.best}</b> · Daily briefings done: <b>${Object.keys(p.daily||{}).length}</b></p>
- <table><tr><th>Mission</th><th>Steps</th><th>Drill attempts</th></tr>${rows}</table><h3 style="margin-top:12px">🎬 Videos watched</h3><p>${vids}</p></div>`;}
+ <table><tr><th>Mission</th><th>Steps</th><th>Drill attempts</th><th>💡 Hints used</th></tr>${rows}</table><h3 style="margin-top:12px">🎬 Videos watched</h3><p>${vids}</p></div>`;}
 
 /* ================= badges ================= */
 window.ANALYST_BADGES=(window.ANALYST_BADGES||[]).concat([
