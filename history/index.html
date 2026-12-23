@@ -133,6 +133,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .pbtn button,.pbtn input{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px;min-height:40px;font-size:14px}
 .pbtn input{flex:1 1 140px;font-size:16px}
 .note{font-size:13px;color:var(--mute);margin-top:6px}
+.pinv{margin-top:18px}.pq{display:block;width:100%;margin:10px 0;text-align:left;font-size:18px}.pf{max-height:360px;overflow:auto}.pcard{border-top:1px solid var(--line);padding:8px 0}.pcard p{margin:4px 0}.pdoc{margin-top:22px}.holdb{background:#fff4d6;color:#5b3d00;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-weight:700}
 .pnote{font-size:12px;text-align:center;margin:26px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -559,7 +560,7 @@ function renderStudent(){
   ${sc.done?"":checkpoint(st)}<button class="lib" id="lib">Library</button>${window.HIST_LIVE?'<button class="lib" id="so">Sign out</button>':""}${sc.done?"":`<button class="help" id="help">Help</button>`}</div></header>
   <nav class="steps">${STEPN.map((n,i)=>`<div class="${i<sc.step?"done":i===sc.step?"now":""}">${i<sc.step?"\u2713 ":""}${n}</div>`).join("")}</nav>
   ${(()=>{const vsc=SCR.filter(s=>!s.done&&(!s.tr||hasX(st))),pg=vsc.indexOf(sc)+1,w=sc.done?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span>Today's work</span><span class="dbar"><i style="width:${w}%"></i></span><b>${sc.done?"\u2713 Finished":`Page ${pg} of ${vsc.length}`}</b></div>`})()}
-  <main class="stage">${st.needTeacher?`<div class="tlock"><b>Waiting for your teacher.</b> He has been notified and will come help you. <button id="tunl">Preview only: teacher unlocks</button></div>`:""}${body}</main></div>`;
+  <main class="stage">${st.holdUntil>Date.now()&&st.holdUntil<Date.now()+60000?`<div class="holdb">Read this page carefully. Your questions open again in a few seconds.</div>`:""}${st.needTeacher?`<div class="tlock"><b>Waiting for your teacher.</b> He has been notified and will come help you. <button id="tunl">Preview only: teacher unlocks</button></div>`:""}${body}</main></div>`;
   bindStudent();
 }
 // Extra mission: always for the Advanced group; for any other boy who earned an A or B on the Deep Dive with 10 or more minutes of class left
@@ -579,20 +580,21 @@ function ceremony(st){
   </div></section>`;
 }
 function report(st){const ft=st.tot?Math.round(st.ft/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C").length;
- const r=ft>=80&&!cs&&!st.leaves?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Needs more effort","#b45309"];
+ const r=(st.rush||0)>=2||st.fast>=5?["Rushed: did not read carefully","#b91c1c"]:ft>=80&&!cs&&!st.leaves&&!st.rush?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Needs more effort","#b45309"];
  const i=RANKPTS.filter(x=>st.pts>=x).length;
- return `<h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr><tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
+ return `<h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
  <div class="dayp" style="padding:0;border:0;background:none"><span>This year</span><span class="dbar"><i style="width:${L.n/70*100}%"></i></span><b>Lesson ${L.n} of 70</b></div>`}
 function nextBox(){
   if(window.HIST_LIVE&&LV.started&&!LV.trial&&!window.HIST_TE){const n=nextUp(L.n);
     if(n&&!startedToday())return `<p><b>Ready for more? Lesson ${n} is open for you now.</b></p><button class="go xl" id="nextLes">Start Lesson ${n}</button><p class="note">You can't go back into a finished lesson.</p>`;
-    if(!n)return `<p class="note">You've finished every lesson that is open. You can't go back into a finished lesson.</p>`}
-  return `<p class="note">Lesson ${L.n+1} opens at your next class. You can't go back into a finished lesson.</p>`;
+    if(!n)return `<p class="note">You've finished every lesson that is open. You can't go back into a finished lesson.</p>${pprojBtn()}`}
+  return `<p class="note">Lesson ${L.n+1} opens at your next class. You can't go back into a finished lesson.</p>${pprojBtn()}`;
 }
+function lastPts(){if(!window.HIST_LIVE||!LV.state)return 0;const x=LV.state.lessons[L.n-1];return x?Math.max(0,(x.pts||0)-(x.p0||0)):0}
 function doneScreen(st){
-  return `${ceremony(st)}${st.tr==="boost"?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>42</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>42?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${okd(st.ans.xmfb)?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">Lesson ${L.n} complete</p><h1>You made the decisions. Now you know how it went.</h1>
+  return `${ceremony(st)}${st.tr==="boost"&&lastPts()?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>${lastPts()}</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>lastPts()?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${okd(st.ans.xmfb)?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">Lesson ${L.n} complete</p><h1>You made the decisions. Now you know how it went.</h1>
   <div class="done-wrap"><section class="card"><h2>Today's grades</h2>
   <table class="tally">${st.grades.map(t=>`<tr><td>${t.n}</td><td><span class="gr g${t.g}">${t.g}</span>${t.locked?"<small> sent to teacher</small>":""}</td></tr>`).join("")}</table>
   ${report(st)}
@@ -617,8 +619,20 @@ function setGrade(st,name,res,key){
 }
 function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("hintN").style.display=h==="Hint"?"":"none";$("sheet").classList.add("show")}
 let lockT,locking=false;
-function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}locking=true;$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;if(!S.freeze&&!P().tlock){$("ovT").textContent=t;$("ovP").textContent=`${p} (${n})`;$("ovB").style.display="none"}if(n<=0){clearInterval(lockT);locking=false;$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0;render()}},1000)}
-function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
+function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}locking=true;$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;if(!S.freeze&&!P().tlock){$("ovT").textContent=t;$("ovP").textContent=`${p} (${n})`;$("ovB").style.display="none"}if(n<=0){clearInterval(lockT);locking=false;$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0;q.refAt=Date.now();render()}},1000)}
+// Guessing guard: counts answers given faster than anyone can read AND wrong. A fast boy who gets them right is never stopped.
+function rushCheck(st,right){const nw=Date.now(),ref=Math.max(st.shownAt||0,st.lastMc||0,st.refAt||0),need=(st.refAt||0)>=ref?4000:(st.shownAt||0)>=(st.lastMc||0)?7000:5000,r=ref<=nw&&nw-ref<need;
+  const w=st.rw=(st.rw||[]).concat([[r?1:0,right?1:0]]).slice(-5);
+  if(right||w.length<5||w.filter(x=>x[0]).length<4||w.filter(x=>x[0]&&!x[1]).length<3)return false;
+  st.rw=[];st.rush=(st.rush||0)+1;LV.events.push({e:"rushing",d:"Warning "+st.rush+": "+where(st.step)});
+  const n=(st.rush-1)%3;
+  if(n===0)lockout("Slow down","You're answering before you read, and your teacher can see it. Go back and read.",10);
+  else if(n===1||LV.trial){st.holdUntil=nw+35000;lockout("Go back and read","Your questions will open again after you've had time to read.",5);setTimeout(()=>{if(LV.started&&P()===st)render()},35200)}
+  else{st.rl=true;st.tlock=true;LV.lockHold=nw+8000;LV.events.push({e:"rush lock",d:where(st.step)});save();render()}
+  return true}
+function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();
+  if(st.holdUntil>nw&&st.holdUntil<nw+60000){flash(`Read this page first. Your questions open in ${Math.ceil((st.holdUntil-nw)/1000)} seconds.`,"Read first");return true}
+  if(window.HIST_LIVE&&rushCheck(st,right))return true;if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
@@ -4353,7 +4367,7 @@ function pickLesson(){
   LV.caught=false;
   if(LV.lesson===n)return;
   if(!inProg)s.startedOn=(LV.cls||{}).today;
-  LV.lesson=n;loadLesson(n);const g=LV.grade,saved=s.lessons[n];
+  LV.lesson=n;loadLesson(n);if(!inProg)LV.proj=false;const g=LV.grade,saved=s.lessons[n];
   if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr});const st=ST[g],sc=SCR[st.step];
     if(sc&&sc.tr&&st.tr!=="ch"&&st.xday!==(LV.cls||{}).today)st.step=SCR.length-1} // class ended during his Extra mission: it doesn't hold up his next lesson
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
@@ -4371,7 +4385,7 @@ function caughtScreen(){
   <div class="who"><div class="rank"><span>${esc(LV.name)}${t?` <em class="fchip">\u2605 ${t[1]}</em>`:""}</span><b>${rankOf(p)}</b><small>${p} pts</small></div><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage"><p class="kicker">All caught up</p><h1>${today?"Great work today.":"You're up to date."}</h1>
   <p class="setup">${today?"You finished today's lesson. The next lesson opens at your next class.":"You've finished every lesson that is open. The next one will appear here as soon as it opens."}</p>
-  <section class="card"><h2>Your year so far</h2><p>Lessons finished: <b>${s.done.length}</b> \u00b7 Rank: <b>${rankOf(p)}</b> \u00b7 ${p} points${t?` \u00b7 <b>${t[1]}</b> in the Elite`:""}</p></section></main></div>`;
+  <section class="card"><h2>Your year so far</h2><p>Lessons finished: <b>${s.done.length}</b> \u00b7 Rank: <b>${rankOf(p)}</b> \u00b7 ${p} points${t?` \u00b7 <b>${t[1]}</b> in the Elite`:""}</p></section>${s.done.length?pprojBtn():""}</main></div>`;
 }
 function snipOf(st,sc){
   if(sc.done)return "Finished the lesson";
@@ -4382,28 +4396,29 @@ function snipOf(st,sc){
 function livePayload(){
   if(!LV.started)return {};
   const away=document.hidden;
+  if(LV.proj){const d=pbox().draft,p=pcur();return {status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>60000?"idle":"work",label:"Historian's Project"+(p?` (${p.cards.length} of ${PNEED} facts)`:""),snip:String(d.w||d.claim||(p&&p.claim)||"").slice(0,260),lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0}}
   if(LV.caught||!LV.lesson)return {status:away?"away":"caught",label:"All caught up",snip:"",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0};
   const st=P(),sc=SCR[st.step],idle=Date.now()-LV.lastInput>60000;
   return {lesson:LV.lesson,step:st.step,of:SCR.length-1,status:st.tlock?"locked":st.needTeacher?"help":away?"away":sc.done?"done":idle?"idle":"work",
-    label:where(st.step),snip:String(snipOf(st,sc)).slice(0,260),leaves:st.leaves,fast:st.fast,hints:st.hints,libs:st.libs,pts:st.pts,lp:st.pts-(st.p0||0),
+    label:where(st.step),snip:String(snipOf(st,sc)).slice(0,260),leaves:st.leaves,fast:st.fast,rush:st.rush||0,hints:st.hints,libs:st.libs,pts:st.pts,lp:st.pts-(st.p0||0),
     dives:st.dives,ft:st.ft||0,tot:st.tot||0,lk:st.lk||0,quiet:st.quiet||0,track:S.tr,
     grades:st.grades.map(x=>({n:x.n,g:x.g,key:x.key,locked:!!x.locked}))};
 }
-function sig(){const st=LV.lesson?P():{};return JSON.stringify([S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
+function sig(){const st=LV.lesson?P():{};return JSON.stringify([LV.proj&&LV.locked,S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
 async function poll(){
   if(!LV.tok||LV.busy)return;
   const tk=LV.tok;LV.busy=true;let j;try{j=await hrpc("poll",{p_token:tk,p_live:livePayload()})}catch(e){return}finally{LV.busy=false}
   if(tk!==LV.tok||!LV.started)return; // he signed out or changed accounts while this was on its way
   if(!j||!j.ok){if(j&&j.error==="session")signOut(true);return}
-  const before=sig(),g=LV.grade;applyClass(j.class);
-  if(!LV.trial&&j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson)P().tr=j.track}
+  const before=sig(),g=LV.grade;applyClass(j.class);LV.locked=!!j.locked;
+  if(!LV.trial&&j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson&&!SCR[P().step].done)P().tr=j.track}
   LV.ov=j.overrides||{};
-  if(LV.lesson){const st=P();st.tlock=!!j.locked;const ib=j.inbox||{};
+  if(LV.lesson){const st=P();st.tlock=!!j.locked||Date.now()<(LV.lockHold||0);if(!st.tlock)st.rl=false;const ib=j.inbox||{};
     if(ib.fb)st.fb=ib.fb;
     if(ib.unstick&&st.needTeacher)teacherUnlock(g);
     if(ib.msgid&&+ib.msgid!==LV.msgid){S.msg=ib.msg||"";LV.msgid=+ib.msgid}
     applyOverrides()}
-  else{const ib=j.inbox||{};if(ib.msgid)LV.msgid=+ib.msgid}
+  else{const ib=j.inbox||{};if(ib.msgid){if(LV.proj&&+ib.msgid!==LV.msgid)S.msg=ib.msg||"";LV.msgid=+ib.msgid}}
   if(LV.caught)pickLesson();
   if(sig()!==before)render();
 }
@@ -4416,17 +4431,18 @@ async function save(keep){
     if(SCR[st.step]&&SCR[st.step].done&&!s.done.includes(LV.lesson)){s.done.push(LV.lesson);s.finishedOn=(LV.cls||{}).today;LV.events.push({e:"finished lesson",d:"Lesson "+LV.lesson})}}
   if(keep)backup();
   const ev=LV.events.splice(0),tk=LV.tok,small=JSON.stringify(s).length<50000; // browsers refuse "keepalive" saves over 64 KB
-  try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true)}catch(e){LV.events.unshift(...ev)}
+  try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true);else if(j&&j.track&&tk===LV.tok&&(!LV.lesson||SCR[P().step].done))S.tr=j.track}catch(e){LV.events.unshift(...ev)}
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
 }
 function liveStart(){
   const baseRender=render;
   render=function(){
     if(!LV.started){return}
+    if(LV.proj){if(!S.open[LV.grade])renderClosed();else projScreen();const stop=S.open[LV.grade]&&(S.freeze||LV.locked);if(stop){$("ovT").textContent=S.freeze?"Eyes up front":"Your screen is locked";$("ovP").textContent=S.freeze?"Your teacher has paused the class.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}$("over").classList.toggle("show",!!stop);queueSave();return}
     if(LV.caught||!LV.lesson){if(!S.open[LV.grade]){renderClosed()}else{caughtScreen()}$("over").classList.toggle("show",false);return}
     try{baseRender()}catch(e){console.error(e);LV.events.push({e:"page repaired",d:String(e&&e.message||e).slice(0,200)});repairPage(P());baseRender()}
     backup();queueSave();
@@ -4444,13 +4460,62 @@ function liveStart(){
     try{start(j)}catch(e){console.error(e);fail("Your lesson didn't open. Sign in again.")}}).catch(()=>fail("Could not reach the school server. Sign in again."));
 }
 
+
+/* ---------- Historian's Project: one big question, worked on over many classes, for boys who finish early ---------- */
+const PQ=[["Who really built modern America: the owners or the workers?",["The owners","The workers"]],["Did the big changes help ordinary people, or hurt them?",["Helped them","Hurt them"]],["When there is a big problem, should the government step in or stay out?",["Step in","Stay out"]],["What changes history more: one person, or forces bigger than any one person?",["One person","Bigger forces"]]];
+const PNEED=12,PLES=4,PMAX=4; // 12 facts, from at least 4 lessons, no more than 4 from each: it takes a few weeks
+const PW={claim:[25,"My answer","Write your answer to the big question. Use at least two of your facts."],ctr:[25,"The other side","What is the strongest argument against your answer? How do you reply to it?"],con:[30,"Why it matters","What should people today learn from this?"]};
+function pbox(){const s=LV.state;s.project=s.project&&typeof s.project==="object"?s.project:{};s.project.list=s.project.list||[];s.project.draft=s.project.draft||{};return s.project}
+const pcur=()=>pbox().list.find(p=>!p.done);
+const pdone=()=>LV.trial?LESSONS.map(m=>m.n).filter(n=>n<=(LV.lesson||1)):LV.state.done.slice().sort((a,b)=>b-a);
+function pfacts(n){const M=LESSONS.find(m=>m.n===n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
+const pprojBtn=()=>window.HIST_LIVE&&LV.started&&!window.HIST_TE?`<div class="card pinv"><h2>Historian's Project</h2><p>${pcur()?`Your question: <b>${PQ[pcur().q][0]}</b> You have ${pcur().cards.length} of ${PNEED} facts.`:"You finished early. Take on one big question and build your own case, using facts from the lessons you've finished. It takes a few weeks."}</p><button class="go xl" id="projGo">${pcur()?"Keep working on my project":"Start my project"}</button></div>`:"";
+function pdoc(p){const by=i=>p.cards.filter(c=>c.side===i);return `<article class="card read pdoc"><p class="kicker">A Historian's Project by ${esc(LV.name)}</p><h2>${PQ[p.q][0]}</h2><p>${esc(p.claim)}</p>${[0,1].map(i=>by(i).length?`<h3 class="sh">Evidence: ${PQ[p.q][1][i]}</h3>${by(i).map(c=>`<p><b>${c.t}</b> ${esc(c.w)} <span class="note">(Lesson ${c.n})</span></p>`).join("")}`:"").join("")}<h3 class="sh">The other side</h3><p>${esc(p.ctr)}</p><h3 class="sh">Why it matters</h3><p>${esc(p.con)}</p></article>`}
+function projScreen(){
+  const b=pbox(),p=pcur(),d=b.draft,done=b.list.filter(x=>x.done);let body;
+  if(!p){const used=new Set(b.list.map(x=>x.q)),left=PQ.map((q,i)=>i).filter(i=>!used.has(i));
+    body=`<h1>Pick your big question</h1><p class="setup">There is no single right answer. You will spend a few weeks collecting facts, then make your case.</p>${left.length?left.map(i=>`<button class="opt dec pq" data-pj="q" data-v="${i}">${PQ[i][0]}</button>`).join(""):`<p class="setup">You have answered all four questions. Show your teacher.</p>`}`}
+  else{const Q=PQ[p.q],cnt=n=>p.cards.filter(c=>c.n===n).length,les=pdone(),open=les.filter(n=>cnt(n)<PMAX),nl=new Set(p.cards.map(c=>c.n)).size,full=p.cards.length>=PNEED&&nl>=PLES;
+    if(!open.includes(d.n)){d.n=open[0];d.f=undefined}
+    const fs=d.n?pfacts(d.n).filter(f=>!p.cards.some(c=>c.n===f.n&&c.i===f.i&&c.k===f.k)):[];
+    const wr=k=>`<section class="card"><h2>${PW[k][1]}</h2><p>${PW[k][2]}</p>${p[k]?`<div class="fb A"><span class="gr gA">\u2713</span>Saved. You can keep improving it.</div>`:""}<textarea data-pt="${k}" placeholder="Write in full sentences. At least ${PW[k][0]} words.">${esc(d[k]!==undefined?d[k]:p[k]||"")}</textarea><p class="fbmsg">${esc(d.e===k?d.m:"")}</p><button class="go" data-pj="w" data-k="${k}">Save</button></section>`;
+    body=`<h1>${Q[0]}</h1><div class="dayp" style="padding:0;border:0;background:none"><span>Facts</span><span class="dbar"><i style="width:${Math.min(100,p.cards.length/PNEED*100)}%"></i></span><b>${p.cards.length} of ${PNEED}</b></div><p class="note">You need ${PNEED} facts from at least ${PLES} different lessons, no more than ${PMAX} from each. You have used ${nl} lesson${nl===1?"":"s"}.</p>
+    <div class="grid"><div class="col"><section class="card"><h2>Add a fact</h2>${fs.length?`<label class="note">Lesson <select data-pj="les">${open.map(n=>`<option value="${n}" ${n===d.n?"selected":""}>${n}: ${esc(LESSONS.find(m=>m.n===n).L.title)}</option>`).join("")}</select></label>
+     <p><b>1. Pick a fact that helps answer the question.</b></p><div class="opts pf">${fs.map(f=>`<button class="opt ${d.f===f.i+":"+f.k?"sel":""}" data-pj="f" data-v="${f.i}:${f.k}">${f.t}</button>`).join("")}</div>
+     <p><b>2. Which side does it help?</b></p><div class="opts">${Q[1].map((x,i)=>`<button class="opt ${d.sd===i?"sel":""}" data-pj="sd" data-v="${i}">${x}</button>`).join("")}</div>
+     <p><b>3. How does this fact help prove it?</b></p><textarea data-pt="w" placeholder="This fact shows... because... At least 12 words.">${esc(d.w||"")}</textarea><p class="fbmsg">${esc(d.e==="w"?d.m:"")}</p><button class="go" data-pj="add">Add this fact</button>`:`<p>You have used ${PMAX} facts from every lesson you finished. More open when you finish your next lesson.</p><p>Until then, improve your answer, or swap a weak fact for a stronger one.</p>`}</section></div>
+    <div class="col">${p.cards.length>=2?wr("claim"):`<section class="card"><h2>My answer</h2><p class="note">Opens after 2 facts.</p></section>`}${full?wr("ctr")+wr("con"):""}
+    ${full&&p.claim&&p.ctr&&p.con?`<section class="card"><h2>Ready?</h2><p>Read it over once. After you finish, you can't change it.</p><button class="go xl" data-pj="fin">Finish my project</button></section>`:""}
+    <section class="card"><h2>My facts</h2>${p.cards.length?p.cards.map((c,i)=>`<div class="pcard"><p><b>${Q[1][c.side]}:</b> ${c.t}</p><p>${esc(c.w)}</p><p class="note">Lesson ${c.n} <button class="ilib" data-pj="rm" data-v="${i}">${d.rm===i?"Tap again to take it out":"Take it out"}</button></p></div>`).join(""):`<p class="note">None yet.</p>`}</section></div></div>`}
+  $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">Historian's Project<span>${LV.grade==="7"?"Turning Points":"The Verdict"} \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="projBack">Back</button><button class="lib" id="so">Sign out</button></div></header><main class="stage">${body}${done.map(pdoc).join("")}<p class="note pnote">Saved as you work. Your teacher can read your project.</p></main></div>`;
+}
+function projSay(k,m){const d=pbox().draft;d.e=k;d.m=m;render()}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.pt;if(!k||!LV.proj)return;pbox().draft[k]=e.target.value;queueSave()});
+document.addEventListener("change",e=>{if(LV.proj&&e.target.dataset&&e.target.dataset.pj==="les"){const d=pbox().draft;d.n=+e.target.value;d.f=undefined;render()}});
+document.addEventListener("click",e=>{if(!e.target.closest)return;
+  if(e.target.closest("#projGo")){LV.proj=true;window.scrollTo(0,0);render();return}
+  if(e.target.closest("#projBack")){LV.proj=false;window.scrollTo(0,0);render();return}
+  const t=e.target.closest("button[data-pj]");if(!t||!LV.proj||LV.locked||S.freeze)return;const b=pbox(),d=b.draft,p=pcur(),a=t.dataset.pj,v=t.dataset.v;
+  if(a!=="rm")d.rm=undefined;
+  if(a==="q"&&!p){b.list.push({q:+v,cards:[],at:(LV.cls||{}).today});b.draft={};window.scrollTo(0,0)}
+  if(!p){render();return}
+  if(a==="f"){d.f=v}if(a==="sd"){d.sd=+v}
+  if(a==="add"){const f=pfacts(d.n).find(x=>x.i+":"+x.k===d.f),w=(d.w||"").trim();if(!f){projSay("w","Pick a fact first.");return}if(d.sd===undefined){projSay("w","Choose which side it helps.");return}
+    const j=junk(w,12,f.t.replace(/<[^>]+>/g," "));if(j){projSay("w",j==="You copied the question. Now answer it."?"You copied the fact. Explain it in your own words.":j);return}
+    if(p.cards.some(c=>c.w.toLowerCase()===w.toLowerCase())){projSay("w","You wrote this for another fact. Explain this one.");return}
+    p.cards.push({n:f.n,i:f.i,k:f.k,t:f.t,side:d.sd,w});b.draft={n:d.n,claim:d.claim,ctr:d.ctr,con:d.con};LV.events.push({e:"project",d:"Added a fact ("+p.cards.length+")"})}
+  if(a==="rm"){if(d.rm===+v){p.cards.splice(+v,1);d.rm=undefined}else d.rm=+v}
+  if(a==="w"){const k=t.dataset.k,x=(d[k]!==undefined?d[k]:p[k]||"").trim(),j=junk(x,PW[k][0],PW[k][2]);if(j){projSay(k,j);return}p[k]=x;d.e=undefined;d[k]=undefined}
+  if(a==="fin"&&p.claim&&p.ctr&&p.con){p.done=(LV.cls||{}).today||true;b.draft={};LV.events.push({e:"project",d:"Finished his project"});window.scrollTo(0,0)}
+  render()});
+
 /* ---------- shell ---------- */
 function awayText(p){$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display=""}
 function render(){
   if($("tcore")){["tcore","tboost","tch"].forEach(id=>$(id).classList.toggle("on",{tcore:"core",tboost:"boost",tch:"ch"}[id]===S.tr));
   ["v7","v8","vd"].forEach(id=>$(id).classList.toggle("on",(id==="v7"&&S.view==="7")||(id==="v8"&&S.view==="8")||(id==="vd"&&S.view==="d")));}
   if(S.view==="d")renderDash();else if(!S.open[S.view]){renderClosed();$("over").classList.remove("show")}else{renderStudent();
-    const tl=P().tlock;const aw=P().away&&!window.HIST_TE;if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent="Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}else if(aw&&!locking)awayText(P());$("over").classList.toggle("show",!!(S.freeze||tl||aw||locking))}
+    const tl=P().tlock;const aw=P().away&&!window.HIST_TE;if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent=P().rl?"You kept answering without reading. Raise your hand. Your teacher will come to you.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}else if(aw&&!locking)awayText(P());$("over").classList.toggle("show",!!(S.freeze||tl||aw||locking))}
 }
 const hideSheet=()=>$("sheet").classList.remove("show");$("hintX").onclick=hideSheet;$("hintC").onclick=hideSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape")hideSheet()});$("libX").onclick=()=>$("libD").classList.remove("show");
 $("ovB").onclick=()=>{$("over").classList.remove("show");const p=P();p.away=false};
@@ -4461,7 +4526,7 @@ const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);if(S.view==="d"
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){if(window.HIST_LIVE&&(!LV.started||LV.caught||!LV.lesson||!S.open[S.view]))return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){if(window.HIST_LIVE&&(!LV.started||LV.proj||LV.caught||!LV.lesson||!S.open[S.view]))return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}});
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
 window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};

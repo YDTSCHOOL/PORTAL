@@ -51,6 +51,16 @@ revoke all on public.hist_students, public.hist_sessions, public.hist_log, publi
 create index if not exists hist_log_student_at on public.hist_log(student_id, at desc);
 create index if not exists hist_tlog_at on public.hist_tlog(at desc);
 
+-- added Dec 23, 2026: parents' emails (principal only), automatic groups and the rushing lock, kept apart from his work
+create table if not exists public.hist_extra(
+  student_id text primary key, emails jsonb not null default '[]'::jsonb, grp text, auto_key text, rush_until timestamptz);
+-- one row for each boy and day he worked: his totals when he started and his totals now (for daily and weekly reports)
+create table if not exists public.hist_days(
+  student_id text not null, day date not null, base jsonb not null, cur jsonb not null, primary key(student_id, day));
+alter table public.hist_extra enable row level security;
+alter table public.hist_days enable row level security;
+revoke all on public.hist_extra, public.hist_days from anon, authenticated;
+
 -- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
 insert into public.hist_settings(key, val) values
   ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
@@ -100,6 +110,62 @@ begin
   return sid;
 end $$;
 
+create or replace function public._hist_n(j jsonb) returns numeric language sql immutable as $$
+  select case when jsonb_typeof(j) = 'number' then (j#>>'{}')::numeric else 0 end $$;
+
+-- his totals over every lesson
+create or replace function public._hist_tot(s jsonb) returns jsonb language sql immutable set search_path = public, extensions as $$
+  select jsonb_build_object('ft',coalesce(sum(_hist_n(v->'ft')),0),'tot',coalesce(sum(_hist_n(v->'tot')),0),'hints',coalesce(sum(_hist_n(v->'hints')),0),
+    'leaves',coalesce(sum(_hist_n(v->'leaves')),0),'fast',coalesce(sum(_hist_n(v->'fast')),0),'rush',coalesce(sum(_hist_n(v->'rush')),0),
+    'pts',_hist_n(s#>'{profile,pts}'),
+    'done',case when jsonb_typeof(s->'done') = 'array' then s->'done' else '[]'::jsonb end,
+    'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
+  from (select value v from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object') q $$;
+
+-- puts each boy in the right group by himself: once after each finished lesson, and at sign-in if he is stuck in the middle of one.
+-- Guessing never moves a boy to easier work. The principal can fix a boy's group; then this leaves him alone.
+create or replace function public._hist_autogroup(sid text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare h record; x record; n int; k text; les jsonb; p numeric; c int; rushing boolean; mid boolean := false; t text; nm text;
+begin
+  select * into h from public.hist_students where student_id = sid;
+  if h.student_id is null or h.demo then return; end if;
+  insert into public.hist_extra(student_id) values (sid) on conflict do nothing;
+  select * into x from public.hist_extra where student_id = sid;
+  if x.grp is not null then return; end if;
+  if jsonb_typeof(h.state->'lessons') is distinct from 'object' or jsonb_typeof(coalesce(h.state->'done','[]')) <> 'array' then return; end if;
+  select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$' and not coalesce(h.state->'done','[]') @> to_jsonb(key::int);
+  if n is not null then mid := true;
+  else select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$'; end if;
+  if n is null then return; end if;
+  k := n::text||case when mid then '*' else '' end;
+  if x.auto_key is not distinct from k then return; end if;
+  les := h.state->'lessons'->(n::text);
+  if _hist_n(les->'tot') < (case when mid then 10 else 8 end) then return; end if;
+  p := _hist_n(les->'ft') / _hist_n(les->'tot');
+  rushing := _hist_n(les->'fast') >= 3 or _hist_n(les->'rush') >= 2;
+  select count(*) into c from jsonb_array_elements(case when jsonb_typeof(les->'grades') = 'array' then les->'grades' else '[]'::jsonb end) g
+   where coalesce(h.overrides->>(n::text||':'||(g->>'key')), g->>'g') = 'C';
+  t := h.track;
+  if mid then
+    if p < 0.5 and not rushing and _hist_n(les->'rush') = 0 then t := case h.track when 'ch' then 'core' else 'boost' end; end if;
+    if t = h.track then return; end if; -- nothing to change yet: look again next time he signs in
+  elsif h.track = 'core' then
+    if p >= 0.8 and c = 0 and _hist_n(les->'fast') < 3 and _hist_n(les->'rush') = 0 then t := 'ch';
+    elsif not rushing and (p < 0.5 or (p < 0.6 and c >= 2)) then t := 'boost'; end if;
+  elsif h.track = 'ch' then
+    if p < 0.6 or c >= 2 or rushing then t := 'core'; end if;
+  elsif p >= 0.7 and c <= 1 and not rushing then t := 'core'; end if;
+  update public.hist_extra set auto_key = k where student_id = sid;
+  if t <> h.track then
+    update public.hist_students set track = t where student_id = sid;
+    select name into nm from public.portal_students where id::text = sid;
+    insert into public.hist_tlog(grade, who, kind, detail) values (h.grade, 'program', 'track',
+      'Moved '||nm||' to '||case t when 'ch' then 'Advanced' when 'boost' then 'Support' else 'Average' end||' (Lesson '||n||': '||round(p*100)||'% right on the first try)');
+  end if;
+end $$;
+revoke all on function public._hist_autogroup(text) from public, anon, authenticated;
+
 -- sign in with the portal name and code. Accepts small differences in how the name is typed,
 -- and first + last name when that matches only one history student.
 create or replace function public.hist_login(p_name text, p_pin text) returns json
@@ -125,6 +191,7 @@ begin
       update public.portal_students set fails = 0, locked_until = null where id = s.id;
       delete from public.hist_sessions where last_seen < now() - interval '2 days';
       insert into public.hist_sessions(student_id) values (s.id::text) returning token into tok;
+      begin perform public._hist_autogroup(s.id::text); exception when others then null; end;
       select * into h from public.hist_students where student_id = s.id::text;
       insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
       return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
@@ -153,7 +220,7 @@ end $$;
 -- saves his work. Finished lessons and points never go backwards from his computer.
 create or replace function public.hist_save(p_token uuid, p_state jsonb, p_events jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare sid text := public._hist_sid(p_token); old jsonb; nw jsonb; e jsonb; done jsonb;
+declare sid text := public._hist_sid(p_token); old jsonb; nw jsonb; e jsonb; done jsonb; tr text;
 begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
   if p_state is not null and jsonb_typeof(p_state) = 'object' then
@@ -170,13 +237,26 @@ begin
         nw := jsonb_set(nw, '{profile,dives}', old#>'{profile,dives}', true); end if;
     end if;
     update public.hist_students set state = nw, updated_at = now() where student_id = sid;
+    -- records for reports and groups. If anything here ever fails, his work is still saved.
+    begin
+      insert into public.hist_days(student_id, day, base, cur)
+        values (sid, (now() at time zone 'America/Detroit')::date, public._hist_tot(coalesce(old,'{}'::jsonb)), public._hist_tot(nw))
+        on conflict (student_id, day) do update set cur = excluded.cur;
+      if jsonb_array_length(coalesce(nw->'done','[]')) > jsonb_array_length(coalesce(old->'done','[]')) then perform public._hist_autogroup(sid); end if;
+    exception when others then null; end;
   end if;
   if p_events is not null and jsonb_typeof(p_events) = 'array' then
     for e in select * from jsonb_array_elements(p_events) loop
       insert into public.hist_log(student_id, event, detail) values (sid, left(e->>'e',40), left(e->>'d',400));
+      if e->>'e' = 'rush lock' then -- third time rushing: locked until the teacher opens it, or for 3 minutes
+        insert into public.hist_extra(student_id, rush_until) values (sid, now() + interval '3 minutes')
+          on conflict (student_id) do update set rush_until = excluded.rush_until;
+        update public.hist_students set locked = true where student_id = sid;
+      end if;
     end loop;
   end if;
-  return json_build_object('ok',true);
+  select track into tr from public.hist_students where student_id = sid;
+  return json_build_object('ok',true,'track',tr);
 end $$;
 
 -- every few seconds: he reports where he is, and gets the teacher's messages, locks and class status.
@@ -185,6 +265,10 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare sid text := public._hist_sid(p_token); h record;
 begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
+  if exists (select 1 from public.hist_extra where student_id = sid and rush_until < now()) then
+    update public.hist_students set locked = false where student_id = sid;
+    update public.hist_extra set rush_until = null where student_id = sid;
+  end if;
   update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
     returning * into h;
   update public.hist_students set inbox = inbox - 'fb' - 'unstick' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick');
@@ -249,8 +333,10 @@ begin
     'teacherUser', case when r = 'principal' then (select val->>'user' from public.hist_settings where key = 'teacher_user') else null end,
     'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
-              coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile
+              coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
+              case when r = 'principal' then coalesce(hx.emails,'[]'::jsonb) else null end as emails
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
+         left join public.hist_extra hx on hx.student_id = hs.student_id
         where hs.grade = p_grade and not hs.demo) x),
     'tlog', case when r = 'principal' then (select coalesce(json_agg(y),'[]'::json) from (
        select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end,
@@ -266,6 +352,8 @@ begin
   return json_build_object('ok',true,
     'state', (select state from public.hist_students where student_id = p_student),
     'overrides', (select overrides from public.hist_students where student_id = p_student),
+    'days', (select coalesce(json_agg(w order by w.day desc),'[]'::json) from (
+       select day, base, cur from public.hist_days where student_id = p_student order by day desc limit 40) w),
     'log', (select coalesce(json_agg(y order by y.at desc),'[]'::json) from (
        select at, event, detail from public.hist_log where student_id = p_student order by at desc limit 200) y));
 end $$;
@@ -306,14 +394,34 @@ begin
     update public.hist_students set inbox = inbox || jsonb_build_object('msg', left(p_val->>'text',200), 'msgid', extract(epoch from now())::bigint)
      where student_id = p_student; d := 'Message to '||nm||': "'||left(p_val->>'text',200)||'"';
   elsif p_action = 'lock' then
-    update public.hist_students set locked = true where student_id = p_student; d := 'Locked '||nm||'''s screen';
+    update public.hist_students set locked = true where student_id = p_student;
+    update public.hist_extra set rush_until = null where student_id = p_student; d := 'Locked '||nm||'''s screen';
   elsif p_action = 'unlock' then
-    update public.hist_students set locked = false where student_id = p_student; d := 'Unlocked '||nm||'''s screen';
+    update public.hist_students set locked = false where student_id = p_student;
+    update public.hist_extra set rush_until = null where student_id = p_student; d := 'Unlocked '||nm||'''s screen';
   elsif p_action = 'unstick' then
     update public.hist_students set inbox = inbox || '{"unstick":true}'::jsonb where student_id = p_student; d := 'Unlocked '||nm||' after three tries';
   elsif p_action = 'track' then
-    if p_val->>'track' not in ('core','boost','ch') then return json_build_object('ok',false,'error','track'); end if;
-    update public.hist_students set track = p_val->>'track' where student_id = p_student; d := 'Moved '||nm||' to group '||(p_val->>'track');
+    -- groups are automatic. Only the principal can fix a boy's group, or set him back to automatic.
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if coalesce(p_val->>'track','') not in ('auto','core','boost','ch') then return json_build_object('ok',false,'error','track'); end if;
+    insert into public.hist_extra(student_id, grp) values (p_student, nullif(p_val->>'track','auto'))
+      on conflict (student_id) do update set grp = excluded.grp, auto_key = null;
+    if p_val->>'track' = 'auto' then d := 'Set '||nm||'''s group back to automatic';
+    else update public.hist_students set track = p_val->>'track' where student_id = p_student;
+      d := 'Fixed '||nm||'''s group: '||case p_val->>'track' when 'ch' then 'Advanced' when 'boost' then 'Support' else 'Average' end; end if;
+  elsif p_action = 'emails' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if nm is null or jsonb_typeof(p_val->'emails') is distinct from 'array' or jsonb_array_length(p_val->'emails') > 2
+       or exists (select 1 from jsonb_array_elements_text(p_val->'emails') m where m !~ '^[^@\s,;?&]+@[^@\s,;?&]+\.[^@\s,;?&]+$' or length(m) > 120) then
+      return json_build_object('ok',false,'error','email'); end if;
+    insert into public.hist_extra(student_id, emails) values (p_student, p_val->'emails') on conflict (student_id) do update set emails = excluded.emails;
+    d := 'Saved the parent email for '||nm;
+  elsif p_action = 'report' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    d := 'Opened an email to '||nm||'''s parents ('||left(coalesce(p_val->>'kind',''),30)||')';
+  elsif p_action = 'suggest' then
+    d := 'Asked you to send '||nm||'''s parents a report';
   elsif p_action = 'grade' then
     if p_val->>'g' not in ('A','B','C') then return json_build_object('ok',false,'error','grade'); end if;
     update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')

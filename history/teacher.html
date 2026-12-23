@@ -89,7 +89,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
 const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
-const TRN={core:"Core",boost:"Support",ch:"Challenge"};
+const TRN={core:"Average",boost:"Support",ch:"Advanced"};
 const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0,rf:{name:"",username:"",pin:""},rmArm:null,rosterMsg:""};
 async function rpc(fn,args){
   const hd={"Content-Type":"application/json","apikey":KEY};if(KEY.startsWith("eyJ"))hd.Authorization="Bearer "+KEY;
@@ -120,7 +120,7 @@ async function refresh(){
 async function loadDetail(){const id=ST.sel;ST.detailFor=id;try{const d=await rpc("t_student",{p_pass:ST.pass,p_student:id});if(ST.sel===id){ST.detail=d;draw()}}catch(e){}}
 async function act(action,student,val,msg){
   try{const d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:action,p_student:student||null,p_val:val||null});
-    if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="short"?"Use at least 6 characters.":d.error==="username"?"A username can only have letters and numbers (3 or more).":d.error==="taken"?"A boy already has that username. Pick another.":"That didn't work.");return false}
+    if(!d.ok){toast(d.error==="principal"?"Only the principal can do that.":d.error==="email"?"Check the email address.":d.error==="short"?"Use at least 6 characters.":d.error==="username"?"A username can only have letters and numbers (3 or more).":d.error==="taken"?"A boy already has that username. Pick another.":"That didn't work.");return false}
     if(msg)toast(msg);await refresh();return true}catch(e){toast("Could not reach the school server.");return false}
 }
 async function rosterAct(action,student,val){
@@ -150,19 +150,75 @@ function drawCodes(){
   document.querySelectorAll("[data-cg]").forEach(b=>b.onclick=()=>{CD.q="";openCodes(b.dataset.cg)});
   const i=$("cq");i.oninput=()=>{CD.q=i.value;const p=i.selectionStart;drawCodes();const j=$("cq");j.focus();j.setSelectionRange(p,p)};
 }
-function signOut(m){closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
+function signOut(m){closeReport();closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
 function status(s){
   const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
   if(!fresh||L.status==="off")return "off";
   if(s.locked)return "locked";return L.status||"work";
 }
 const SL={off:"not signed in",work:"working",idle:"idle",away:"left the program",help:"needs teacher",done:"finished",caught:"caught up",locked:"locked by teacher"};
+
+/* ---------- parent reports (principal only) ---------- */
+const RP={id:null,kind:"day",tone:"auto",d:null,sub:"",body:"",note:""};
+const RK={day:"Today",week:"This week",all:"So far this year"};
+const rNum=o=>({ft:0,tot:0,hints:0,leaves:0,rush:0,cards:0,done:[],...(o||{})});
+const rDate=(d,o)=>new Date(d+"T12:00:00").toLocaleDateString("en-US",o||{weekday:"long",month:"long",day:"numeric"});
+function rDays(det,kind){const t=((ST.data||{}).class||{}).today,days=(det&&det.days)||[];if(kind==="day")return days.filter(x=>x.day===t);
+  const from=new Date(t+"T12:00:00");from.setDate(from.getDate()-6);const f=from.toISOString().slice(0,10);return days.filter(x=>x.day>=f&&x.day<=t)}
+function rTotals(det,kind){
+  if(kind==="all"){const s=(det&&det.state)||{},o=rNum({done:s.done||[]});Object.values(s.lessons||{}).forEach(l=>["ft","tot","hints","leaves","rush"].forEach(k=>o[k]+=+l[k]||0));(((s.project||{}).list)||[]).forEach(p=>o.cards+=(p.cards||[]).length);return o.tot||o.done.length||o.rush?o:null}
+  const ds=rDays(det,kind);if(!ds.length)return null;const o=rNum();
+  ds.forEach(x=>{const a=rNum(x.base),b=rNum(x.cur);["ft","tot","hints","leaves","rush","cards"].forEach(k=>o[k]+=Math.max(0,b[k]-a[k]));o.done=o.done.concat(b.done.filter(n=>!a.done.includes(n)))});return o}
+function rBuild(){
+  const s=(ST.data.students||[]).find(x=>x.id===RP.id);if(!s)return;const t=rTotals(RP.d,RP.kind),nm=s.name,today=ST.data.class.today;
+  const when=RP.kind==="day"?"today, "+rDate(today):RP.kind==="week"?"in the past week":"so far this year";
+  RP.sub=`American History: ${nm}, ${RP.kind==="day"?rDate(today,{month:"long",day:"numeric"}):RP.kind==="week"?"weekly report":"progress report"}`;
+  if(!t){RP.body="";RP.note=RP.kind==="all"?"He has no saved work yet.":RP.kind==="day"?"No work is recorded for him today.":"No work is recorded for him in the past week. Daily records began on December 23.";return}
+  RP.note="";const p=t.tot?Math.round(t.ft/t.tot*100):null,tone=RP.tone==="auto"?(t.rush>0?"slow":t.tot>=8&&p>=80?"good":"plain"):RP.tone,L=n=>{const x=LESSONS.find(y=>y.n===n);return `Lesson ${n}${x?", "+x.t:""}`};
+  const li=[];if(t.done.length)li.push(t.done.length>3?`Lessons finished: ${t.done.length}`:`Finished: ${t.done.slice().sort((a,b)=>a-b).map(L).join("; ")}`);else li.push("Still working on his current lesson");
+  if(p!==null)li.push(`Right on the first try: ${p}% (${t.ft} of ${t.tot})`);
+  if(t.cards)li.push(`Facts added to his Historian's Project: ${t.cards}`);
+  if(t.rush)li.push(`Warnings for answering too quickly to have read: ${t.rush}`);
+  if(t.leaves)li.push(`Times he left the lesson screen: ${t.leaves}`);
+  RP.body=`Dear Parents,\n\n${tone==="good"?`I'm glad to share some good news about ${nm}'s work in American History. This is how he did ${when}:`:tone==="slow"?`I'm writing to ask for your help with ${nm}'s work in American History. This is how he did ${when}:`:`I want to keep you up to date on ${nm}'s work in American History. This is how he did ${when}:`}\n\n${li.map(x=>"- "+x).join("\n")}\n\n${tone==="good"?"He should be proud of this. Please tell him we noticed.":tone==="slow"?(t.rush?"The program noticed him answering before he had time to read. He can do better than this, and a few words from you about reading carefully would help.":"He can do better than this, and a few words from you about working carefully would help."):"Asking him what he learned is a great way to help him remember it."}\n\nPlease write back if you have any questions.\n\nYDT`;
+}
+async function openReport(id){RP.id=id;RP.kind="day";RP.tone="auto";RP.d=null;RP.note="Loading...";RP.body="";RP.sub="";RP.adr=null;drawReport();
+  try{RP.d=await rpc("t_student",{p_pass:ST.pass,p_student:id});if(!rTotals(RP.d,"day"))RP.kind=rTotals(RP.d,"week")?"week":"all";rBuild()}catch(e){RP.note="Could not reach the school server."}if(RP.id===id)drawReport()}
+const closeReport=()=>{RP.id=null;$("cmodal").innerHTML=""};
+function drawReport(){
+  const s=(ST.data.students||[]).find(x=>x.id===RP.id);if(!s)return;const em=s.emails||[],a=RP.adr||[em[0]||"",em[1]||""],c=encodeURIComponent;RP.adr=a;
+  $("cmodal").innerHTML=`<div class="cmodal"><div class="cbox" role="dialog" aria-modal="true" aria-label="Email his parents" style="max-width:720px"><h2>Email ${esc(s.name)}'s parents</h2>
+   <div class="pbtn"><input id="re1" type="email" placeholder="Parent email" value="${esc(a[0])}" autocomplete="off"><input id="re2" type="email" placeholder="Second email (optional)" value="${esc(a[1])}" autocomplete="off"><button id="reS">Save emails</button></div>
+   <div class="pbtn"><label class="note">Report <select id="rk">${Object.keys(RK).map(k=>`<option value="${k}" ${RP.kind===k?"selected":""}>${RK[k]}</option>`).join("")}</select></label>
+   <label class="note">Kind of letter <select id="rt">${[["auto","Fit his work"],["plain","Regular update"],["good","Good news"],["slow","Needs to slow down"]].map(k=>`<option value="${k[0]}" ${RP.tone===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select></label></div>
+   ${RP.note?`<p class="note"><b>${esc(RP.note)}</b></p>`:""}
+   <label class="note" for="rs">Subject</label><input id="rs" value="${esc(RP.sub)}" style="width:100%;padding:8px"><label class="note" for="rb">Letter (you can change anything)</label><textarea id="rb" style="width:100%;min-height:270px;padding:10px;font:15px/1.5 Arial,sans-serif">${esc(RP.body)}</textarea>
+   <p class="note">Nothing is sent from here. A button opens the letter in your email, and you press Send there.</p>
+   <div class="pbtn"><button class="good" id="rGm">Open in Gmail</button><button id="rMl">Open in my email program</button><button id="rCp">Copy the letter</button><button id="rCl">Close</button></div></div></div>`;
+  $("rCl").onclick=closeReport;[["re1",0],["re2",1]].forEach(([i,k])=>$(i).oninput=e=>{RP.adr[k]=e.target.value});$("rs").oninput=e=>{RP.sub=e.target.value};$("rb").oninput=e=>{RP.body=e.target.value};
+  $("rk").onchange=e=>{RP.kind=e.target.value;rBuild();drawReport()};$("rt").onchange=e=>{RP.tone=e.target.value;rBuild();drawReport()};
+  const list=()=>RP.adr.map(x=>x.trim()).filter(Boolean);
+  $("reS").onclick=()=>act("emails",s.id,{emails:list()},"Parent emails saved");
+  const go=u=>{if(!RP.body.trim()){toast("There is no letter to send yet.");return}if(!list().length){toast("Type a parent's email first.");return}window.open(u(),"_blank");act("report",s.id,{kind:RK[RP.kind]})};
+  $("rGm").onclick=()=>go(()=>`https://mail.google.com/mail/?view=cm&fs=1&to=${c(list().join(","))}&su=${c(RP.sub)}&body=${c(RP.body)}`);
+  $("rMl").onclick=()=>go(()=>`mailto:${list().map(c).join(",").replace(/%40/g,"@")}?subject=${c(RP.sub)}&body=${c(RP.body.replace(/\n/g,"\r\n"))}`);
+  $("rCp").onclick=()=>{const b=$("rb");b.focus();b.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}toast(ok?"Copied":"Press Ctrl+C to copy")};
+}
+/* ---------- his Historian's Project ---------- */
+const plain=t=>esc(String(t||"").replace(/<[^>]+>/g," "));
+const PQT=["Who really built modern America: the owners or the workers?","Did the big changes help ordinary people, or hurt them?","When there is a big problem, should the government step in or stay out?","What changes history more: one person, or forces bigger than any one person?"];
+const PSD=[["The owners","The workers"],["Helped them","Hurt them"],["Step in","Stay out"],["One person","Bigger forces"]];
+function projHTML(p){return `<h2>${PQT[p.q]||""}</h2>${p.claim?`<p>${esc(p.claim)}</p>`:""}${[0,1].map(i=>{const c=(p.cards||[]).filter(x=>x.side===i);return c.length?`<h3>Evidence: ${PSD[p.q][i]}</h3>${c.map(x=>`<p><b>${plain(x.t)}</b> ${esc(x.w)} (Lesson ${+x.n})</p>`).join("")}`:""}).join("")}${p.ctr?`<h3>The other side</h3><p>${esc(p.ctr)}</p>`:""}${p.con?`<h3>Why it matters</h3><p>${esc(p.con)}</p>`:""}`}
+function projPanel(st,s){const l=((st||{}).project||{}).list||[];if(!l.length)return "";return `<div class="panel"><h3>Historian's Project</h3>${l.map((p,i)=>`<div class="flag"><b>${PQT[p.q]||""}</b><br>${p.done?"Finished":`${(p.cards||[]).length} of 12 facts`} <button data-pp="${i}">Read or print</button></div>`).join("")}</div>`}
+function printProj(p,s){const w=window.open("","_blank");if(!w){toast("Allow pop-ups to open his project.");return}w.document.write(`<!doctype html><meta charset="utf-8"><title>Historian's Project</title><style>body{font:16px/1.6 Georgia,serif;max-width:680px;margin:40px auto;padding:0 20px}h2{font-size:28px;line-height:1.2}h3{margin-top:26px}@media print{button{display:none}}</style><p>A Historian's Project by <b>${esc(s.name)}</b>, ${ST.grade}th grade</p>${projHTML(p)}<button onclick="print()">Print</button>`);w.document.close()}
+
 function flagsOf(list,c){
   const out=[],soon=c.open&&c.until&&(new Date(c.until)-Date.now()<10*60000);
   list.forEach(s=>{const L=s.live||{},st=status(s);
     if(st==="help")out.push(`<b>${esc(s.name)}</b> is stuck: three answers with no evidence. Go to his desk, then press Unstick.`);
     if((L.leaves||0)>=2)out.push(`<b>${esc(s.name)}</b> left the program ${L.leaves} times this lesson.`);
     if((L.fast||0)>=3)out.push(`<b>${esc(s.name)}</b> is guessing: ${L.fast} answers too fast to have read them.`);
+    if(L.rush)out.push(`<b>${esc(s.name)}</b> is answering without reading: ${L.rush} warning${L.rush>1?"s":""} this lesson.${s.locked?" His screen may be locked. Go to his desk, then press Unlock his screen.":""}`);
     if(L.quiet)out.push(`<b>${esc(s.name)}</b> (Support) needed step-by-step help on ${L.quiet} answer${L.quiet>1?"s":""}. Check in quietly.`);
     if(s.track==="boost"&&(L.tot||0)>=6&&(L.ft||0)/(L.tot||1)<.4)out.push(`<b>${esc(s.name)}</b> (Support) is missing most first tries and may be discouraged. A quick word helps.`);
     if(soon&&st!=="off"&&L.of&&L.lesson&&L.step/L.of<.75)out.push(`<b>${esc(s.name)}</b> is behind today's checkpoint with under 10 minutes left. If he misses it, Deep Dive and the Elite are off until he catches up.`)});
@@ -190,7 +246,7 @@ function draw(soft){
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?("Lesson "+Lx.lesson+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
     <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
-    ${Lx.leaves?`<span class="chip f">left ${Lx.leaves}\u00d7</span>`:""}${(Lx.fast||0)>=3?`<span class="chip f">guessing</span>`:""}${x.locked?`<span class="chip f">locked</span>`:""}${t?`<span class="chip gold">\u2605 ${t[1]}</span>`:""}</div></button>`}).join(""):`<p class="note">No boys on this class list yet.</p>`}</div>
+    ${Lx.leaves?`<span class="chip f">left ${Lx.leaves}\u00d7</span>`:""}${(Lx.fast||0)>=3||Lx.rush?`<span class="chip f">guessing</span>`:""}${x.locked?`<span class="chip f">locked</span>`:""}${t?`<span class="chip gold">\u2605 ${t[1]}</span>`:""}</div></button>`}).join(""):`<p class="note">No boys on this class list yet.</p>`}</div>
   <aside class="side">${s?studentPanel(s,L):""}
   <div class="panel"><h3>Class time \u00b7 ${ST.grade}th grade</h3><p style="margin:0"><b>${(c.days||[]).map(x=>DN[x]).join(" and ")}, ${t12(c.start)} to ${t12(c.end)}</b></p>
    <p class="note" style="margin-top:4px">${c.open?`Open now${c.until?". Locks automatically at "+new Date(c.until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}.`:"Locked. The boys see \u201cHistory is closed right now.\u201d"}</p>
@@ -212,10 +268,10 @@ function studentPanel(s,L){
    ${L.lesson&&L.step!=null?`<p style="margin:4px 0"><button id="teHere" style="border:1px solid var(--line);background:#fff8e1;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer">Open his page in the Teacher's Edition</button></p>`:""}<p class="note">Today: ${L.lp||0} points \u00b7 right on first try ${L.tot?Math.round((L.ft||0)/L.tot*100):0}% \u00b7 ${L.hints||0} hints \u00b7 ${L.libs||0} library visits \u00b7 ${L.lk||0} timeouts \u00b7 Year: ${pr.pts||0} points, ${(s.done||[]).length} lessons finished</p></div>
    <div class="pbtn"><button class="good" id="thu">\ud83d\udc4d Good work</button><button class="warn" id="nud">Get back to work</button><button id="lck">${s.locked?"Unlock his screen":"Lock his screen"}</button>${status(s)==="help"?`<button id="uns">Unstick him</button>`:""}</div>
    <div class="pbtn"><input id="msg" placeholder="Message to ${esc(s.name)}'s screen" maxlength="200"><button id="snd">Send</button></div>
-   <div class="pbtn"><label class="note" style="font-size:14px">Group <select id="grp">${Object.keys(TRN).map(k=>`<option value="${k}" ${s.track===k?"selected":""}>${TRN[k]}</option>`).join("")}</select></label></div>
-   <p class="note">Groups are set by you. Boys never see their group.</p>
+   ${ST.role==="principal"?`<div class="pbtn"><button class="good" id="rpt">Email his parents</button><label class="note" style="font-size:14px">Group <select id="grp"><option value="auto" ${s.grp?"":"selected"}>Automatic (now ${TRN[s.track]||s.track})</option>${Object.keys(TRN).map(k=>`<option value="${k}" ${s.grp===k?"selected":""}>Always ${TRN[k]}</option>`).join("")}</select></label></div>`:`<div class="pbtn"><button id="sug">Ask the principal to email his parents</button></div>`}
+   <p class="note">Group: ${TRN[s.track]||s.track}. The program moves each boy by itself after every lesson. Boys never see their group.</p>
    ${ST.role==="principal"?`<div class="pbtn"><button id="rmBoy" class="${ST.rmArm===s.id?"warn":""}">${ST.rmArm===s.id?"Click again to take "+esc(s.name)+" out":"Take him out of American History"}</button></div>`:""}</div>
-   <div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">Every grade change is written to the log.</p></div>`;
+   ${projPanel(st,s)}<div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">Every grade change is written to the log.</p></div>`;
 }
 function rosterPanel(d){
   const rm=d.removed||[];
@@ -266,7 +322,10 @@ function bind(s){
   if($("uns"))$("uns").onclick=()=>act("unstick",s.id,null,"He can rewrite his answer now");
   $("snd").onclick=()=>{const v=$("msg").value.trim();if(!v)return;act("msg",s.id,{text:v},"Message sent");$("msg").value=""};
   $("msg").onkeydown=e=>{if(e.key==="Enter")$("snd").click()};
-  $("grp").onchange=e=>act("track",s.id,{track:e.target.value},"Group changed");
+  if($("rpt"))$("rpt").onclick=()=>openReport(s.id);
+  if($("sug"))$("sug").onclick=()=>act("suggest",s.id,null,"The principal will see this");
+  document.querySelectorAll("[data-pp]").forEach(b=>b.onclick=()=>{const l=(((ST.detail||{}).state||{}).project||{}).list||[];if(l[+b.dataset.pp])printProj(l[+b.dataset.pp],s)});
+  if($("grp"))$("grp").onchange=e=>act("track",s.id,{track:e.target.value},"Group changed");
   document.querySelectorAll("[data-gr]").forEach(el=>el.onchange=async()=>{if(!el.value)return;if(await act("grade",s.id,{lesson:+el.dataset.ln,key:el.dataset.gr,g:el.value,label:el.dataset.lb},"Grade changed")){ST.detailFor=null;loadDetail()}});
 }
 const saved=(()=>{try{return sessionStorage.getItem("hist_tp")||""}catch(e){return ""}})();
