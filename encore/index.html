@@ -591,6 +591,8 @@ body[data-mode="teacher"] .tview{display:block}
 .wbub .wh{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;margin-bottom:6px}.wbub .wh .av{width:36px;height:36px;font-size:16px}.wbub .wh span{margin-left:auto;color:#6b6f7c;font-weight:600;font-size:14px}
 .wbub .big{font-size:24px;font-weight:800;color:#9a5a00;margin-top:4px}.wbub .tip{font-size:15px;color:#555a68;margin-top:6px}
 .wbub .wb{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.wbub .wb .btn{flex:1;white-space:nowrap}.wbub .btn.line{color:#1b1d24;border-color:#b9b3a4;background:transparent}
+.ezstop{display:block;width:100%;margin-top:8px;padding:7px;background:none;border:0;color:#4a4f5e;font-size:16px;font-weight:700;text-decoration:underline;cursor:pointer}.sheet .ezstop,.guide .ezstop{color:var(--muted);font-size:15px}.guide .ezstop{width:auto;margin:10px 0 0;padding:4px 0}
+.tools button.nudge{border-color:var(--amber);color:var(--amber)}
 .warr{position:absolute;width:18px;height:18px;background:#fffaf0;transform:rotate(45deg);z-index:2}
 @media (max-width:820px){.wgrid{grid-template-columns:1fr}#wWork{min-height:0}}
 @media (prefers-reduced-motion:reduce){.wbub.go{animation:none}}
@@ -720,7 +722,7 @@ function report(kind, d){
     pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')}${d.miss ? `; ${d.miss} missed and redone` : ''})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
     khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${lessonName(d.skill)}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
-    ezra: () => ['ezra', d.what === 'offer' ? `Ezra saw he was having trouble and pointed him to the video: ${lessonName(d.skill)}` : d.what === 'ask' ? `Asked Ezra to explain during the video: ${lessonName(d.skill)}` : `Said “not yet” about the video, so Ezra worked through one with him: ${lessonName(d.skill)}`],
+    ezra: () => ['ezra', d.what === 'offer' ? `Ezra saw he was having trouble and pointed him to the video: ${lessonName(d.skill)}` : d.what === 'stop' ? `Told Ezra “I’ve got it” at pop-up ${d.at} of ${d.of}: ${lessonName(d.skill)}` : d.what === 'took' ? `Told Ezra “I’ve got it” and finished the problem himself: ${lessonName(d.skill)}` : d.what === 'quiet' ? 'Asked Ezra to wait until he clicks for help' : d.what === 'loud' ? 'Turned Ezra’s pop-ups back on' : d.what === 'ask' ? `Asked Ezra to explain during the video: ${lessonName(d.skill)}` : `Said “not yet” about the video, so Ezra worked through one with him: ${lessonName(d.skill)}`],
     notes: () => ['notes', `Opened pit notes: ${lessonName(d.skill)}`],
     crate: () => ['crate', `Opened a ${d.tier} mystery crate: ${d.got}`],
     season: () => ['season', `${d.name} finished: place ${d.pos}, +$${d.prize}`],
@@ -4166,6 +4168,7 @@ function drawHub(){
         <span class="lbl">Race speed</span><div class="seg" role="group" aria-label="Race speed">${[['relaxed','Relaxed','More time to steer'],['normal','Normal','Just right'],['fast','Fast','Full speed']].map(([id, n, d]) => `<button data-rspd="${id}" aria-pressed="${(S.rspeed || 'normal') === id}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
         <span class="lbl">Graphics</span><div class="seg" role="group" aria-label="Graphics">${[['hd','Detailed','Real textures and shading'],['simple','Simple','The old look, runs lightest']].map(([id, n, d]) => `<button data-gfx="${id}" aria-pressed="${(S.gfx || 'hd') === id}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
         <label class="dov"><input type="checkbox" id="kDov" ${S.pace === 'guided' ? 'checked' : ''}> Ezra helps step by step at every pit stop</label>
+        <label class="dov"><input type="checkbox" id="kEzq" ${S.ezq ? '' : 'checked'}> Ezra pops up when I might need him</label>
         <p class="muted" style="font-size:13.5px;margin:2px 0 10px">${CFG.laps} laps · ${CFG.q === 1 ? 'one challenge' : CFG.q + ' challenges'} per pit stop${(() => { const k = pickedRace().id + ':' + CFG.len; return S.bestLaps && S.bestLaps[k] ? ` · your best lap here: <b>${fmtTime(S.bestLaps[k])}</b>` : ''; })()}</p>`}
       ${!sh && S.mode === 'season' && S.season.done ? '' : `<button class="btn big" id="bGo" style="width:100%">${sh ? 'Back to my race' : S.mode === 'season' ? `Start season race ${S.season.i + 1}` : 'Start the race'}</button>`}
       ${!sh && S.crate ? `<button class="btn big cratebtn" id="bCrateH">Open your ${S.crate} mystery crate</button>` : ''}
@@ -4231,6 +4234,7 @@ function drawHub(){
   if ($('#bGo')) $('#bGo').onclick = () => S.shift ? renderChal() : pickRaceMath();
   if ($('#bCrateH')) $('#bCrateH').onclick = openCrate;
   if ($('#bBonus')) $('#bBonus').onclick = coinRun;
+  if ($('#kEzq')) $('#kEzq').onchange = () => ezQuiet(!$('#kEzq').checked);
   if ($('#kDov')) $('#kDov').onchange = () => { S.pace = $('#kDov').checked ? 'guided' : 'steady'; save(); };
   $('#bKSave').onclick = () => {
     const n = Math.max(1, Math.min(99, Math.round(+$('#kNum').value || look.num))), tm = $('#kTeam').value.trim();
@@ -4462,10 +4466,11 @@ function maybeLesson(){
   const c = S.shift.list[S.shift.i], lk = lessonKey(c);
   if (c.step >= 1 && S.seen.lessons[c.skill] !== undefined){
     const sc = S.seen.school = S.seen.school || {}, sk = c.skill + c.step, newTopic = lk !== c.skill && S.seen.lessons[lk] === undefined;
-    if (sc[sk]) return renderChal();
+    if (sc[sk] || S.ezq) return renderChal();
     sc[sk] = 1; if (newTopic) S.seen.lessons[lk] = 0; save();
     showModal(`<div class="tut"><div class="tic" style="color:var(--amber)">${ICO.play}</div><div><p class="muted" style="margin:0">Crew tip from Ezra</p><h2 class="disp">${lessonName(lk)}</h2><p>Before you start this job, watch me do one just like it. It’s quick, and the race waits for you.</p></div></div>
-      <div class="acts"><button class="btn line" id="bSkipL">I’ve got it</button><button class="btn big" id="bWatch">Show me</button></div>`);
+      <div class="acts"><button class="btn line" id="bSkipL">I’ve got it</button><button class="btn big" id="bWatch">Show me</button></div><button class="ezstop" id="ezQ">Ezra, wait until I ask you</button>`);
+    $('#ezQ').onclick = () => { closeModal(); ezQuiet(true); renderChal(); };
     $('#bSkipL').onclick = () => { closeModal(); renderChal(); };
     $('#bWatch').onclick = () => playLesson(lk, () => renderChal(), c);
     return;
@@ -4591,7 +4596,7 @@ function renderChal(){
           <div class="tools">
             <button class="help" id="tHelp">${ICO.help}Pit help: Ezra</button>
             <button id="tNote">${ICO.receipt}Pit notes</button>
-            <button id="tVid">${ICO.play}Watch how</button>
+            <button id="tVid" class="${c.nudge && !cur.solved ? 'nudge' : ''}">${ICO.play}Watch how</button>
             <button id="tRead">${ICO.speak}Read it</button>
           </div>
         </div>
@@ -4645,7 +4650,7 @@ function checkMain(v){
   if (cur.solved) return;
   if (c.mixed && /^\s*\d+\s*\/\s*\d+\s*$/.test(v) && parseNum(v) > 1) return fb('soft', 'Right idea! Now write it as a mixed number, like 3 1/4 (whole number, space, fraction).');
   if (c.kind !== 'choice'){ v = parseNum(v); if (isNaN(v)) return fb('soft', 'Type your answer with the keypad first.'); }
-  if (isRight(c, v)) return solve(cur.tries === 0 ? 'solo1' : 'solo2');
+  if (isRight(c, v)) return solve(cur.helped === 'shown' ? 'team' : cur.tries === 0 && !cur.helped ? 'solo1' : 'solo2');
   const secs = (Date.now() - (SHOWN[c.id] || 0))/1000, fast = secs*1000 < FAST_MS;
   cur.tries++; SND.bad(); if (sh.stop && !c.bonus) sh.stop.wrong++;
   save();
@@ -4685,6 +4690,12 @@ function openGuide(){
   if (!cur.guide) cur.guide = {step:0, tries:0, done:[]};
   save(); renderChal();
 }
+// he takes over from Ezra. Steps they did together still count as help, so it earns a little less than doing it all alone.
+function stopGuide(){
+  const cur = S.shift.cur, g = cur.guide; if (!g || cur.solved || g.wait) return;
+  if (g.step > 0) cur.helped = cur.helped === 'shown' || g.done.includes('shown') ? 'shown' : 'some';
+  cur.guide = null; report('ezra', {what:'took', skill:vidKey(S.shift.list[S.shift.i])}); save(); renderChal();
+}
 function renderGuide(){
   const c = S.shift.list[S.shift.i], g = S.shift.cur.guide, steps = c.guide;
   const box = $('#guideBox');
@@ -4696,7 +4707,8 @@ function renderGuide(){
       : `<div class="row">${inputHTML('gIn', st, true)}<button class="btn" id="gCheck">Check</button></div>`}<div id="gHint"></div></div></div>`;
     else h += `<div class="gs later"><span class="n">${i+1}</span><div class="q">${i === steps.length-1 ? 'Last step' : 'Next step'}</div></div>`;
   });
-  box.innerHTML = h + '</div>';
+  box.innerHTML = h + '<button class="ezstop" id="gStop">I’ve got it. Let me finish!</button></div>';
+  $('#gStop').onclick = stopGuide;
   const vb = $('#visBox'); if (vb && c.ld) vb.innerHTML = chalVis(c, S.shift.cur);
   const st = steps[g.step]; if (!st) return;
   if (st.kind === 'choice') $$('[data-gpick]').forEach(b => b.onclick = () => checkGuide(+b.dataset.gpick));
@@ -5055,12 +5067,14 @@ function noteTrouble(c, ok){ const t = vidKey(c), T = S.trouble = S.trouble || {
 function helpThen(prev, next){
   const t = prev && vidKey(prev), r = (S.trouble || {})[t] || [], c = S.shift.list[S.shift.i];
   if (r.filter(x => !x).length < 2 || !vidsFor(t).length || !c || c.skill !== prev.skill) return next();
+  if (S.ezq || S.shift.ezNo){ c.nudge = true; return next(); }   // he asked Ezra to wait: just light up the button
   // simple sharing problems don't need the long division video: Ezra just does the next one with him
   if (t === 'div' && prev.easy && prev.step !== 1){ delete S.trouble[t]; next(); return openGuide(); }
   delete S.trouble[t]; save(); const v = vidsFor(t)[0]; report('ezra', {what:'offer', skill:t});
   showModal(`<div class="tut"><div class="av ezra" style="flex:none">E</div><div><p class="muted" style="margin:0">Ezra</p><h2 class="disp" style="font-size:30px">Let’s look at this together</h2><p>This kind takes a little practice, and that’s normal. There’s a short video called <b>“${esc(v.t)}”</b> right here in the game. I’ll sit with you and explain anything that doesn’t make sense. The race waits.</p></div></div>
-    <div class="acts"><button class="btn line" id="ezNo">Not now</button><button class="btn line" id="ezOne">Just show me one</button><button class="btn big" id="ezYes">Watch it with Ezra</button></div>`);
-  $('#ezNo').onclick = () => { closeModal(); next(); };
+    <div class="acts"><button class="btn line" id="ezNo">Not now</button><button class="btn line" id="ezOne">Just show me one</button><button class="btn big" id="ezYes">Watch it with Ezra</button></div><button class="ezstop" id="ezQ">Ezra, wait until I ask you</button>`);
+  $('#ezQ').onclick = () => { closeModal(); ezQuiet(true); next(); };
+  $('#ezNo').onclick = () => { closeModal(); S.shift.ezNo = true; save(); next(); };   // no more offers this race
   $('#ezOne').onclick = () => playLesson(lessonKey(prev), next, prev, 'like');
   $('#ezYes').onclick = () => { closeModal(); openYT(v.k || t, Math.max(0, (KHAN_T[v.k || t] || []).findIndex(x => x.y === v.y)), {c:prev, gid:c.id, after:next}); };
 }
@@ -5191,6 +5205,11 @@ function walk(e, skill, after, c, mode){
 }
 function walkHide(){ stopSpeak(); W_ = null; $('#walk').hidden = true; $('#walk').innerHTML = ''; }
 function walkEnd(help){ const a = W_ && W_.after; walkHide(); if (a) a(); if (help && S.shift && S.shift.phase === 'pit' && !S.shift.cur.solved) openGuide(); }
+// he understands already: Ezra steps aside, and does the shorter version next time
+function walkStop(){ const w = W_; if (!w) return; const k = vidKey(w.c) + w.c.step; S.seen.wk = S.seen.wk || {}; S.seen.wk[k] = Math.max(2, S.seen.wk[k] || 0); report('ezra', {what:'stop', skill:vidKey(w.c), at:w.i + 1, of:w.st.length}); save(); walkEnd(); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && W_ && !$('#walk').hidden && $('#yt').hidden) walkStop(); });
+// "Don't pop up by yourself": Ezra waits until he's asked
+function ezQuiet(q){ S.ezq = !!q; save(); report('ezra', {what:q ? 'quiet' : 'loud'}); toast(q ? 'Okay! Ezra will wait until you click <b>Watch how</b> or <b>Pit help</b>. You can change it in the garage.' : 'Ezra will pop up when you might need him.'); }
 function walkGo(i){
   const w = W_; if (!w) return; stopSpeak(); w.i = i = Math.max(0, Math.min(w.st.length - 1, i));
   const x = w.st[i], done = x.k || 0;
@@ -5203,7 +5222,8 @@ function walkGo(i){
   $$('#walk .wc').forEach(q => q.classList.toggle('dim', q !== card)); (dg ? card : tg).classList.add('lit');
   const b = $('#wBub'), canHelp = S.shift && S.shift.phase === 'pit' && S.shift.cur && !S.shift.cur.solved && !S.shift.cur.guide;
   b.innerHTML = `<div class="wh"><div class="av ezra">E</div>${x.h}<span>${i + 1} of ${w.st.length}</span></div><div id="wTxt">${x.p}</div>
-    <div class="wb">${i ? '<button class="btn line" id="wPrev">Back</button>' : ''}${x.end ? `${canHelp ? '<button class="btn line" id="wHelp">Do mine with me</button>' : ''}<button class="btn" id="wNext">Now mine</button>` : `<button class="btn" id="wNext">${i === 0 ? 'Show me' : 'Next'}</button>`}</div>`;
+    <div class="wb">${i ? '<button class="btn line" id="wPrev">Back</button>' : ''}${x.end ? `${canHelp ? '<button class="btn line" id="wHelp">Do mine with me</button>' : ''}<button class="btn" id="wNext">Now mine</button>` : `<button class="btn" id="wNext">${i === 0 ? 'Show me' : 'Next'}</button>`}</div>${x.end ? '' : '<button class="ezstop" id="wStop">I’ve got it. Let me try!</button>'}`;
+  if ($('#wStop')) $('#wStop').onclick = walkStop;
   $('#wNext').onclick = () => x.end ? walkEnd() : walkGo(i + 1);
   if (i) $('#wPrev').onclick = () => walkGo(i - 1);
   if ($('#wHelp')) $('#wHelp').onclick = () => walkEnd(true);
@@ -5446,7 +5466,7 @@ function studentRow(s){
   const chips = SKILLS.map(sk => `<span class="chip ${sk.id === curId ? 'cur' : und(sk.id) ? 'ok' : open(sk.id) ? '' : 'lock'}" title="${esc(sk.math)}">${esc(sk.name)}${open(sk.id) ? ` ${'★'.repeat(stars(sk.id))}` : ''}${und(sk.id) ? ' ✓' : ''}${typeof (st.skills[sk.id] || {}).p === 'number' ? ` · step ${Math.floor(st.skills[sk.id].p + 1e-6) + 1}` : ''}</span>`).join('');
   return `<tr>
     <td><b>${esc(s.name)}</b><div class="small">${esc(st.company || '')}, level ${st.level || 1}</div></td>
-    <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div>${typeof ck.p === 'number' ? `<div class="small"><b>Problem step ${Math.floor(ck.p + 1e-6) + 1} of 6</b></div>` : ''}</td>
+    <td><b>${esc(SK(curId).name)}</b><div class="small">${esc(SK(curId).math)}</div><div class="small">${stars(curId)} of 4 stars</div>${typeof ck.p === 'number' ? `<div class="small"><b>Problem step ${Math.floor(ck.p + 1e-6) + 1} of 6</b></div>` : ''}${st.ezq ? '<div class="small">Ezra waits until he asks</div>' : ''}</td>
     <td class="n">${recent.length ? `${solo} of ${recent.length}` : '—'}<div class="small">right on his own</div></td>
     <td><div class="chips">${chips}</div></td>
     <td class="n">${A.n} solved${A.t ? `<div class="small">${A.t} with Ezra</div>` : ''}<div class="small">${Math.round(A.m/60)} min</div></td>

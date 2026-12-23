@@ -1,3 +1,12 @@
+APEX KARTS 4.9.2 - "I'VE GOT IT"
+
+   Every Ezra pop-up has "I've got it. Let me try!" (Esc works too). On a real problem he can take over from Ezra.
+   He can ask Ezra to wait until he clicks for help; the garage has a checkbox to turn the pop-ups back on.
+   "Not now" stops Ezra's video offers for the rest of that race. The activity log and student table show this.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.9.1 - SMALLER STEPS
 
    Ezra's walk-through now goes in smaller steps: read it, what it's asking, the picture, a plan, what to do in
