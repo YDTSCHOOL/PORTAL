@@ -2499,7 +2499,7 @@ const KART = (() => {
   let look = {}, assist = true;
   let mode = 'idle', paused = false, keys = {}, parts = [], shake = 0, msg = null;
   let P = null, R = null, D = null, sky = 0, curSh = null, held = false, FEAT = [];
-  const LOOP_SECS = 2.4;
+  const LOOP_SECS = 2.4;   // about how long a well-driven loop takes (rivals' pace is balanced on this)
 
   function seededRand(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
   const ease = (a, b, p) => a + (b - a)*((-Math.cos(p*Math.PI)/2) + .5);
@@ -2643,7 +2643,69 @@ const KART = (() => {
     c.fillStyle = '#0e121d'; c.font = `800 ${Math.max(1, tb*.8)}px "Big Shoulders Display",Impact,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LOOP-DE-LOOP', cx, cy - R0 - tb*1.75);
   }
   function LK(){ if (!look.rb) return look; const o = {...look}, hue = (t*90) % 360; for (const k in look.rb) o[k] = hslHex((hue + (k === 'col' ? 0 : 70)) % 360, 85, 55); return o; }
-  // the loop itself: the camera steps back and he goes all the way around
+  // the loop from behind his kart: the road curls up ahead of him and the sky and ground go around
+  function loopDrive(){
+    const L = P.lp, RR = 3.4, TAU = Math.PI*2, F = H*.8, cy = H*.5, hw = 1.12;
+    const at = (a, r) => a < 0 ? [a*RR, RR - r] : a > TAU ? [(a - TAU)*RR, RR - r] : [r*Math.sin(a), RR - r*Math.cos(a)];
+    const ca = L.th - .42, cp = at(ca, RR - .9), pit = Math.max(0, Math.min(TAU, ca)), cs = Math.cos(pit), sn = Math.sin(pit);
+    const pr = (a, r, x) => { const q = at(a, r), dx = q[0] - cp[0], dy = q[1] - cp[1], z = dx*cs + dy*sn, y = dy*cs - dx*sn, k = F/Math.max(.12, z); return {x:W/2 + (x - P.x)*k, y:cy - y*k, k, z}; };
+    if (shake > 0) c.translate((Math.random() - .5)*shake*W*.01, (Math.random() - .5)*shake*W*.01);
+    // sky and ground: a is the angle above the middle of the screen
+    const nrm = a => Math.atan2(Math.sin(a), Math.cos(a)), scr = a => cy - F*Math.tan(a), grass = `rgb(${C.grass[0].join(',')})`;
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, T.sky[0]); g.addColorStop(1, T.sky[1]); c.fillStyle = g; c.fillRect(-20, -20, W + 40, H + 40);
+    for (let k=0;k<(T.night ? 90 : 16);k++){ const a = nrm(.25 + seeded(k + 5)*2.65 - pit); if (Math.abs(a) > .8) continue;
+      const x = seeded(k + 31)*W, y = scr(a);
+      if (T.night){ c.fillStyle = 'rgba(255,255,255,.75)'; c.fillRect(x, y, 2, 2); }
+      else { c.fillStyle = 'rgba(255,255,255,.6)'; const r = H*(.05 + seeded(k + 12)*.05); c.beginPath(); c.ellipse(x, y, r*2, r*.5, 0, 0, TAU); c.ellipse(x + r*.3, y - r*.3, r, r*.55, 0, 0, TAU); c.fill(); } }
+    const a1 = nrm(-pit), a2 = nrm(Math.PI - pit), hill = mixc(C.grass[0], [40,60,80], .35);
+    const land = (y, up) => { c.fillStyle = hill; c.beginPath(); c.moveTo(-20, y); for (let k=0;k<=24;k++) c.lineTo(k/24*W, y + up*H*(.02 + .06*seeded(k + 60))); c.lineTo(W + 20, y); c.fill(); c.fillStyle = grass; if (up < 0) c.fillRect(-20, y - 1, W + 40, H*3); else c.fillRect(-20, y + 1 - H*3, W + 40, H*3); };
+    if (Math.abs(a1) < .9) land(scr(a1), -1); else if (Math.abs(a2) < .9) land(scr(a2), 1); else if (Math.sin(pit) < 0){ c.fillStyle = grass; c.fillRect(-20, -20, W + 40, H + 40); }
+    // the road, far to near
+    const st = .1, k0 = Math.floor((ca + .06)/st), k1 = Math.ceil((ca + 2.3)/st);
+    const quad = (A, B, x0, x1, col) => { const m = (p, x) => p.x + (x)*p.k; poly(m(A, x0), A.y + 1, m(A, x1), A.y + 1, m(B, x1), B.y, m(B, x0), B.y, col); };
+    for (let k=k1;k>=k0;k--){
+      const A = pr(k*st, RR, 0), B = pr((k + 1)*st, RR, 0); if (B.z < .14 || A.z < .14) continue;
+      const odd = ((k % 2) + 2) % 2, far = Math.min(.45, Math.max(0, (k*st - L.th)*.2));
+      quad(A, B, -hw - .16, hw + .16, odd ? '#d23b2f' : '#f0f0f0');
+      quad(A, B, -hw, hw, mixc(C.road[odd] || C.road[0], [200,215,235], far));
+      if (odd) quad(A, B, -.03, .03, 'rgba(255,255,255,.75)');
+      // guard rails
+      const A2 = pr(k*st, RR - .26, 0), B2 = pr((k + 1)*st, RR - .26, 0), e = hw + .16;
+      [-e, e].forEach(x => poly(A.x + x*A.k, A.y, A2.x + x*A2.k, A2.y, B2.x + x*B2.k, B2.y, B.x + x*B.k, B.y, odd ? '#3fd0ff' : '#2a9cc4'));
+      L.coins.forEach(q => { if (q.got || Math.floor(q.a/st) !== k) return; const o = pr(q.a, RR - .2, q.x), r = o.k*.13, sq = Math.max(.15, Math.abs(Math.cos(t*5 + q.a))); c.fillStyle = '#a76a08'; c.beginPath(); c.ellipse(o.x, o.y, r*sq + r*.14, r*1.12, 0, 0, TAU); c.fill(); c.fillStyle = '#f0b44c'; c.beginPath(); c.ellipse(o.x, o.y, r*sq, r, 0, 0, TAU); c.fill(); });
+    }
+    const me = pr(L.th, RR, P.x), kw = me.k*.6, lk = LK();
+    for (let k=0;k<8 && L.w > 3;k++){ const a = seeded(k + Math.floor(t*24))*TAU; c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = Math.max(1, W/450); c.beginPath(); c.moveTo(W/2 + Math.cos(a)*W*.42, cy + Math.sin(a)*W*.21); c.lineTo(W/2 + Math.cos(a)*W*.7, cy + Math.sin(a)*W*.35); c.stroke(); }
+    c.save(); c.translate(me.x, me.y); c.rotate(P.lean*.06);
+    drawKartBack(c, 0, 0, kw, {...lk, t, boost:P.boost > 0, nitro:P.nitroOn, brake:P.braking || L.back, steer:P.lean, tread:(((L.th*4) % 1) + 1) % 1}); c.restore();
+  }
+  // what to press, and a little map of where he is on the loop
+  function hudLoop(){
+    const L = P.lp; if (!L) return;
+    const s = H/450, x = W - 62*s, y = 142*s, r = 32*s;
+    c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (!reduceMotion()){
+      c.fillStyle = 'rgba(8,10,18,.72)'; rr(c, x - 48*s, y - 48*s, 96*s, 96*s, 10*s); c.fill();
+      c.strokeStyle = '#5a6278'; c.lineWidth = 7*s; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.stroke();
+      c.strokeStyle = '#3fd0ff'; c.beginPath(); c.arc(x, y, r, Math.PI/2, Math.PI/2 - L.th, true); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(x + r*Math.sin(L.th), y + r*Math.cos(L.th), 7*s, 0, Math.PI*2); c.fill();
+    }
+    const steerTip = reduceMotion() ? '' : '  ·  ◀ ▶ steer';
+    let tx = '', col = '#fff';
+    if (L.back){ tx = L.th > 0 ? 'Not enough speed! Sliding back…' : 'Hold ▲ to go again!'; col = '#ffd23f'; }
+    else if (L.tries >= 2 && L.th < Math.PI) tx = 'Your crew is giving you a push!';
+    else if (!L.gas && L.th < Math.PI*.9){ tx = 'Hold ▲ to climb!'; col = '#ffd23f'; }
+    else if (L.th < 1.6) tx = 'Keep holding ▲' + steerTip;
+    if (tx){ c.font = `800 ${24*s}px Barlow,sans-serif`; const w = c.measureText(tx).width + 34*s; c.fillStyle = 'rgba(8,10,18,.78)'; rr(c, W/2 - w/2, H*.2 - 21*s, w, 42*s, 10*s); c.fill(); c.fillStyle = col; c.fillText(tx, W/2, H*.2); }
+    c.restore();
+  }
+  function loopAhead(){
+    if (!P || P.loopT || P.air || msg || (R && (R.done || R.count > 0 || P.pit > 0)) || (D && D.count > 0)) return;
+    const i0 = Math.floor(wrap(P.dist)/SEG); let hit = false; for (let k=1;k<70;k++) if (segs[(i0 + k) % N].loop){ hit = true; break; }
+    if (!hit) return;
+    const s = H/450, tx = 'LOOP AHEAD! Hold ▲ to climb it'; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${22*s}px Barlow,sans-serif`; const w = c.measureText(tx).width + 30*s; c.fillStyle = 'rgba(8,10,18,.72)'; rr(c, W/2 - w/2, H*.3 - 19*s, w, 38*s, 10*s); c.fill(); c.fillStyle = '#3fd0ff'; c.fillText(tx, W/2, H*.3); c.restore();
+  }
+  // the same loop from the side, for anyone whose computer is set to less motion
   function loopScene(p){
     background();
     const gy = H*.9, tb = H*.06, Ri = H*.28, cx = W*.5, cy = gy - tb - Ri, road = `rgb(${C.road[0].join(',')})`;
@@ -2832,7 +2894,7 @@ const KART = (() => {
     if (!paused && !held){ t += dt; if (mode === 'race') stepRace(dt); else if (mode === 'coins') stepCoins(dt); }
     if (!P) return;
     SND.engine(P.speed/MAXS, P.boost > 0, mode !== 'idle' && !paused && !held);
-    if (P.loopT > 0){ c.save(); loopScene(Math.min(1, P.loopT/LOOP_SECS)); c.restore(); if (mode === 'coins') hudCoins(); else hudRace(); return; }
+    if (P.loopT > 0){ c.save(); if (reduceMotion()) loopScene(.2 + .62*Math.min(1, P.lp.th/(Math.PI*2))); else loopDrive(); c.restore(); shake = Math.max(0, shake - dt*3); if (mode === 'coins') hudCoins(); else hudRace(); hudLoop(); return; }
     const pz = wrap(P.dist), camZ = wrap(pz - PZ);
     const base = segAt(camZ), pct = (camZ % SEG)/SEG, ps = segAt(pz), ppct = (pz % SEG)/SEG;
     const py = ps.p1.w.y + (ps.p2.w.y - ps.p1.w.y)*ppct;
@@ -2908,6 +2970,7 @@ const KART = (() => {
     weather();
     if (ART.lv()) ART.grade(c, W, H);
     if (mode === 'coins') hudCoins(); else hudRace();
+    loopAhead();
   }
   function kartsOnTrack(camZ){
     const out = [];
@@ -2959,19 +3022,63 @@ const KART = (() => {
     if (tr.type === 'heli') P.yaw = a; else P.pitch = a;
     if (f >= 1){ P.yaw = 0; P.pitch = 0; P.airTricks.push(tr.type); P.trick = null; msg = {t:TRICKS[tr.type].n + (P.airTricks.length > 1 ? ` ×${P.airTricks.length}` : ''), life:.8, col:'#ffd23f'}; }
   }
+  /* the loop-de-loop. th = how far around he is (0 to 2π), w = how fast he is going around.
+     Hold ▲ to climb, ◀ ▶ to steer. Too slow and he slides back down and goes again; after two slides the crew helps push. */
+  function startLoop(top){
+    P.loopT = .0001; P.drift = 0; P.wheelie = 0; P.vx = 0; P.yaw = 0; P.spinT = 0; msg = null; SND.turbo();
+    const ph = Math.random()*6.28;
+    P.lp = {th:0, w:2.5 + .6*Math.min(1.35, P.speed/top), max:0, tries:0, wait:0, hits:0, hitCD:0, got:0, dir:Math.random() < .5 ? -1 : 1, d0:P.dist, cap:(Math.floor(P.dist/LEN) + 1)*LEN - SEG*3,
+      coins:[0,1,2,3,4,5,6].map(k => ({a:1 + k*.7, x:reduceMotion() ? 0 : .55*Math.sin(ph + k*.85), got:false}))};
+  }
+  function stepLoop(dt, top, steer, allowGas){
+    const L = P.lp, ts = Math.max(.85, Math.min(1.18, MAXS/(SEG*42.5))), d = dt*ts*(P.lp.back ? 1.2 : .86), auto = L.tries >= 2;
+    const gas = auto || (allowGas && (keys.gas || keys.wheelie)), brake = allowGas && keys.brake && !auto;
+    P.loopT += dt; L.hitCD = Math.max(0, L.hitCD - dt); L.gas = gas; P.braking = brake;
+    if (mode === 'coins') keys.nitro = false;
+    if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1; P.nitroOn = true; keys.nitro = false; L.w = Math.max(L.w, 1) + 1.1; SND.nitro(); }
+    P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
+    if (L.back && L.th <= 0){   // back at the bottom, waiting for gas
+      L.th = 0; L.w = 0; L.wait += dt;
+      if (gas || L.wait > 4){ L.back = false; L.wait = 0; L.w = 3.3; SND.turbo(); }
+    } else {
+      L.w += ((gas ? 3.1 : 0) - (brake ? 2.5*Math.sign(L.w) : 0) - 3.2*Math.sin(L.th) - .17*L.w*Math.abs(L.w))*d;
+      if (L.w < .25 && L.th < Math.PI && !L.back){
+        if (auto) L.w = .9;   // the crew's push always gets him over
+        else { L.back = true; L.tries++; SND.rough(); }
+      }
+      if (L.back) L.w = Math.min(L.w, -1.4);
+      else if (L.th >= Math.PI) L.w = Math.max(L.w, 1.2);
+      L.w = Math.max(-3.2, Math.min(P.boost > 0 ? 5 : 4.2, L.w));
+      L.th = Math.max(0, L.th + L.w*d);
+    }
+    // steering: the track twists a little to one side, always weaker than his steering
+    if (reduceMotion()) P.x += (0 - P.x)*Math.min(1, dt*4);
+    else {
+      P.x += steer*dt*1.9 + (L.w ? L.dir*Math.sin(L.th*1.5)*dt*.55 : 0);
+      if (Math.abs(P.x) > .98){ P.x = Math.sign(P.x)*.98; if (!L.hitCD){ L.hitCD = .5; L.hits++; if (!L.back) L.w *= .9; SND.bump(); shake = .4; } }
+    }
+    P.lean += (steer - P.lean)*Math.min(1, dt*7); P.yaw = 0;
+    L.coins.forEach(q => { if (q.got || L.back || Math.abs(q.a - L.th) > .16 || Math.abs(q.x - P.x) > (P.pow && P.pow.k === 'magnet' ? 1.1 : .3)) return; q.got = true; L.got++; SND.coin(); if (mode === 'coins'){ D.coins++; D.pop = .4; } else if (R){ R.coins++; R.coinPop = .35; } });
+    if (R) R.coinPop = Math.max(0, (R.coinPop || 0) - dt);
+    // he moves along the track as far as he has made it around
+    L.max = Math.max(L.max, L.th);
+    P.dist = Math.max(P.dist, Math.min(L.cap, L.d0 + Math.min(1, L.max/(Math.PI*2))*topSpeed()*.95*LOOP_SECS));
+    P.speed = top*Math.min(1.3, Math.abs(L.w)/3.4);
+    if (L.th >= Math.PI*2){
+      const all = L.got === L.coins.length, clean = !L.tries && !L.hits;
+      P.loopT = 0; P.lp = null; P.vx = 0; P.speed = Math.max(P.speed, top*.9);
+      addStunt(all && clean ? 'PERFECT LOOP!' : clean ? 'CLEAN LOOP!' : 'LOOP-DE-LOOP', all && clean ? 60 : clean ? 45 : 30);
+      if (clean){ P.boost = Math.max(P.boost, .9); P.nitroOn = false; }
+    }
+  }
   function drive(dt, allowGas){
     const top = topSpeed()*(P.wheelie > .5 ? 1.05 : 1), sp = P.speed/top, grip = 1 + (look.slicks ? .14 : 0) + (look.wing ? .08 : 0) + (look.wheel ? .14 : 0);
     const ed = keys._e || {}; keys._e = {};
     const steer = (keys.left ? -1 : 0) + (keys.right ? 1 : 0);
     const seg0 = Math.floor(P.dist/SEG);
     P.padCD = Math.max(0, (P.padCD || 0) - dt);
-    // the loop-de-loop rides itself
-    if (P.loopT > 0){
-      P.loopT += dt; P.x += (0 - P.x)*Math.min(1, dt*4); P.lean *= .9; P.yaw = 0;
-      P.speed = Math.max(P.speed, top*.95); P.dist += P.speed*dt;
-      if (P.loopT >= LOOP_SECS){ P.loopT = 0; addStunt('LOOP-DE-LOOP', 40); P.boost = Math.max(P.boost, .9); P.nitroOn = false; }
-      return;
-    }
+    // the loop-de-loop: he drives it
+    if (P.loopT > 0){ stepLoop(dt, top, steer, allowGas); return; }
     // in the air: ◀ ▶ helicopter, ▲ front flip, ▼ backflip
     if (P.air){
       P.airE += dt; P.dist += P.speed*dt;
@@ -3047,7 +3154,7 @@ const KART = (() => {
     for (let q = seg0 + 1; q <= seg1; q++){
       const sq = segs[((q % N) + N) % N];
       if (sq.ramp === 3 && Math.abs(P.x) < .66 && P.speed > top*.3){ launch(top); break; }
-      if (sq.loop && P.speed > top*.2 && !(R && R.done)){ P.loopT = .0001; P.drift = 0; P.wheelie = 0; msg = null; SND.turbo(); break; }
+      if (sq.loop && P.speed > top*.2 && !(R && R.done)){ startLoop(top); break; }
     }
   }
 
@@ -3098,7 +3205,7 @@ const KART = (() => {
       if (rl > (r.lapN || 0)){ r.lapN = rl; if (rl < R.laps && R.type !== 'trial' && !R.done) r.pit = R.pitLo + Math.random()*(R.pitHi - R.pitLo); }
       // bumping
       const dz = r.dist - P.dist;
-      if (!R.done && P.pit <= 0 && Math.abs(dz) < 300 && Math.abs(r.x - P.x) < .34){
+      if (!R.done && P.pit <= 0 && !P.loopT && Math.abs(dz) < 300 && Math.abs(r.x - P.x) < .34){
         if (safe()){ r.speed *= .6; r.x += r.x > P.x ? .25 : -.25; spark(W/2, H*.7, 8, '#6cf0ff', 'spark'); }
         else if (dz > 0 && P.speed > r.speed){ P.speed = r.speed*.85; shake = .7; SND.bump(); spark(W/2, H*.72, 10, '#ffd36a', 'spark'); P.x += P.x > r.x ? .12 : -.12; }
         else if (dz < 0){ r.dist = P.dist - 310; r.speed *= .9; }
@@ -3106,12 +3213,12 @@ const KART = (() => {
       if (!r.fin && r.dist >= R.laps*LEN){ r.fin = R.clock; }
     });
     // boost pads on the track (boost-pad races)
-    if (R.padsOn && !R.done && P.pit <= 0 && !P.air && !P.padCD){
+    if (R.padsOn && !R.done && P.pit <= 0 && !P.air && !P.loopT && !P.padCD){
       const pz = wrap(P.dist);
       for (let k=-1;k<=1;k++){ const s2 = segs[(Math.floor(pz/SEG) + k + N) % N];
         s2.items.forEach(it => { if (it.type !== 'pad' || P.padCD > 0 || Math.abs(it.x - P.x) > .28 || Math.abs((s2.i*SEG + SEG/2) - pz) > SEG*1.1) return; P.padCD = .7; SND.pad(); P.boost = Math.max(P.boost, 1.3); P.nitroOn = false; shake = .4; spark(W/2, H*.75, 8, '#6cf0ff', 'spark'); }); }
     }
-    if (!R.done && P.pit <= 0 && R.count <= 0) touchItems(dt);
+    if (!R.done && P.pit <= 0 && !P.loopT && R.count <= 0) touchItems(dt);
     if (T.wind && R.count <= 0){ R.windT -= dt; if (R.windT <= 0){ R.windT = 3 + Math.random()*3; R.windTo = (Math.random() < .5 ? -1 : 1)*(.5 + Math.random()*.5); if (Math.random() < .3) R.windTo = 0; } R.wind += ((R.windTo || 0) - R.wind)*Math.min(1, dt*1.2); }
     if (R.ghost && R.count <= 0) R.ghost.dist += R.ghost.speed*dt*(1 - Math.min(.06, Math.abs(segAt(wrap(R.ghost.dist + SEG*12)).curve)*.009));
     if (msg){ msg.life -= dt; if (msg.life <= 0) msg = null; }
@@ -3269,7 +3376,7 @@ const KART = (() => {
     d.left -= dt;
     drive(dt, true);
     const pz = wrap(P.dist);
-    for (let k=-1;k<=1;k++){
+    if (!P.loopT) for (let k=-1;k<=1;k++){
       const s = segs[(Math.floor(pz/SEG) + k + N) % N];
       s.items.forEach(it => { if (it.got || Math.abs(it.x - P.x) > .26) return; if (Math.abs((s.i*SEG + SEG/2) - pz) > SEG*1.1) return;
         if (it.type === 'coin'){ it.got = true; d.coins++; d.pop = .4; SND.coin(); spark(W/2, H*.72, 5, '#ffd36a', 'spark'); }
@@ -3278,7 +3385,7 @@ const KART = (() => {
     d.traffic.forEach(o => {
       o.dist += o.speed*dt;
       const dz = o.dist - P.dist;
-      if (dz > 0 && dz < 280 && Math.abs(o.x - P.x) < .38 && P.speed > o.speed){ P.speed = o.speed*.85; shake = .6; SND.bump(); spark(W/2, H*.72, 8, '#ffd36a', 'spark'); P.x += P.x > o.x ? .14 : -.14; }
+      if (!P.loopT && dz > 0 && dz < 280 && Math.abs(o.x - P.x) < .38 && P.speed > o.speed){ P.speed = o.speed*.85; shake = .6; SND.bump(); spark(W/2, H*.72, 8, '#ffd36a', 'spark'); P.x += P.x > o.x ? .14 : -.14; }
     });
     d.pop = Math.max(0, (d.pop || 0) - dt);
     if (msg){ msg.life -= dt; if (msg.life <= 0) msg = null; }
@@ -4506,7 +4613,7 @@ const RACE_TUT = [
   {img:null, ic:'pencil', h:'The crew needs it right', p:'Wrong answers slow your stop down. Miss one twice (or miss a multiple-choice one) and you’ll see how to do it, but <b>you don’t get paid</b> and the crew needs a <b>new problem</b> solved before you can go. Guessing fast just costs you time, so read it first.'},
   {img:null, ic:'receipt', h:'Bonus job: double pay', p:'After a pit stop you can pick a <b>bonus job</b>: one harder problem. Get it right on your own for <b>double money and a nitro</b>. Miss it and nothing bad happens. It’s your call!'},
   {img:null, ic:'play', h:'Qualifying decides where you start', p:'Before the race, solve the qualifying challenge. Ace it and you start near the front. Then the lights go red, red, red, red… <b>GO!</b>'},
-  {img:null, ic:'play', h:'Stunts, jumps and loops', p:'Drive over a <b>JUMP</b> ramp, then in the air press <b>◀ ▶</b> to spin like a helicopter, <b>▲</b> to front flip or <b>▼</b> to backflip. Finish the trick before you land! Hold <b>▲</b> on a straight for a <b>wheelie</b>. The loop-de-loop drives itself. Stunts fill your stunt meter: a full meter gives you a nitro.'},
+  {img:null, ic:'play', h:'Stunts, jumps and loops', p:'Drive over a <b>JUMP</b> ramp, then in the air press <b>◀ ▶</b> to spin like a helicopter, <b>▲</b> to front flip or <b>▼</b> to backflip. Finish the trick before you land! Hold <b>▲</b> on a straight for a <b>wheelie</b>. In the <b>loop-de-loop</b>, hold <b>▲</b> to climb and steer with <b>◀ ▶</b>. Let go too soon and you slide back down! Stunts fill your stunt meter: a full meter gives you a nitro.'},
   {img:null, ic:'play', h:'Drift for a turbo', p:'In a turn, hold <b>▼</b> while you steer. Your kart slides and sparks fly: blue, then orange. Let go of <b>▼</b> for a mini turbo. The blue speed pads on the road boost you, and the other karts use them too!'},
   {img:null, ic:'play', h:'Grab stuff on the track', p:'Drive through <b>coins</b> (they’re paid out after the race), blue <b>N₂O cans</b> for nitro, and <b>?</b> mystery boxes: Star Power, a Shield, a Coin Magnet or a bag of coins. Every track has its own danger, like ice, sand, mud or rocks. Check the race card before you start.'},
   {img:null, ic:'pencil', h:'Your pit tools', p:'<b>Pit help: Ezra</b> breaks a problem into small steps. <b>Pit notes</b> shows the steps for that skill. <b>Watch how</b> plays a short video. <b>Read it</b> reads the challenge out loud.'}
@@ -5377,7 +5484,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.11';
+const APEX_VER = '4.12';
+const UPD_412 = {ic:'play', h:'You drive the loop', p:'You asked for it: the <b>loop-de-loop</b> doesn’t drive itself anymore. Hold <b>▲</b> to climb and steer with <b>◀ ▶</b> to grab the coins. If you let go of <b>▲</b> too soon, you slide back down and have to go again. Get around without sliding back or hitting the rail for a <b>clean loop</b> and a boost. Grab every coin too and it’s a <b>perfect loop</b>.'};
 const UPD_411 = {img:() => garageSVG({look:{...kartLook(), veh:'monster'}}), h:'Everyone races what you race', p:'You asked for it: when you race a <b>monster truck</b>, everyone else is in a monster truck too, even Kessler. It works the same for the <b>dune buggy</b> and the <b>formula racer</b>. In the go-kart, the other drivers bring their own rides, and now you can really see them.'};
 const UPD_410 = {ic:'receipt', h:'Your crew talks back', p:'After every race you get a <b>crew report</b>: how your pit stops went, what you did well, and one thing to try next time. And when you get a problem right, your crew tells you <b>what you did</b> to get it. Real drivers get a report after every race. Now you do too.'};
 const UPD_48 = {ic:'play', h:'The whole game is moving up', p:'You’ve been racing well, so Apex Karts is growing with you: new-look tracks, more detailed karts, and pit stops that keep up with a better driver. Your crew is there any time you want help: click <b>Watch how</b> at a pit stop and Ezra will do one just like yours. He’ll watch the videos with you too, and explain anything that doesn’t make sense.'};
@@ -5444,7 +5552,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_412, UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5654,7 +5762,7 @@ function startGame(state){
     if (S.shift && (!S.shift.laps || !S.shift.phase)) S.shift = null;
     S.act = S.act || {};
     header(); renderHub(); save();
-    if (S.kart && !S.seen.v411) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [UPD_411, ...UPD_TUT]; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v412) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [UPD_412, ...(S.seen.v411 ? [] : [UPD_411]), ...UPD_TUT]; S.seen.v412 = true; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();

@@ -1,3 +1,13 @@
+APEX KARTS 4.12 - HE DRIVES THE LOOP
+
+   The loop-de-loop no longer drives itself. Hold the up arrow to climb, steer with left and right, grab coins.
+   Let go too soon and he slides back and goes again. After two slides the crew pushes him over, so he can't get stuck.
+   Clean loop (no slide, no rail) = boost. Every coin too = perfect loop. Works in races and the coin run.
+   If the computer is set to "reduce motion", the loop shows from the side and only needs the up arrow.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.11 - EVERYONE RACES WHAT HE RACES
 
    When he races a monster truck, buggy or formula racer, every rival (Kessler too) drives the same kind.
