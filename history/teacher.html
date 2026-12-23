@@ -75,6 +75,12 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 .ctab td.cd em{font-family:inherit;font-size:13px;font-weight:400;letter-spacing:0;font-style:normal;color:var(--mut,#667)}
 .cfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
 @media print{#root,.toast{display:none!important}.cmodal{position:static;background:none;padding:0}.cbox{box-shadow:none;max-width:none}.chead,.cfoot{display:none}}
+.pv{width:100%;border-collapse:collapse;font-size:15px}.pv th{text-align:left;font-size:13px;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}.pv td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.pvp{overflow-x:auto}.pv td:nth-child(2){width:34%;min-width:170px}.pv td:nth-child(1),.pv td:nth-child(3),.pv td:nth-child(5){white-space:nowrap}
+.plink{background:none;border:0;padding:4px 0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;text-align:left}
+.pseg{display:flex;gap:3px}.pseg i{flex:1 1 0;max-width:34px;height:16px;background:#e3e6eb;border-radius:4px;overflow:hidden}.pseg u{display:block;height:100%;background:var(--acc)}.pseg u.half{background:#8fb0ee}
+.pvsort button.on{background:var(--ink);color:#fff}
+@media print{body.pvon #root{display:block!important}body.pvon #cmodal,body.pvon .tabs,body.pvon .pvsort{display:none}body.pvon{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.pvon .pvp{border:0;padding:0;overflow:visible}body.pvon .pv{font-size:11px}body.pvon .pv td{padding:4px 6px}body.pvon .pv tr{break-inside:avoid}body.pvon .wrap{padding:0}body.pvon .kpis{grid-template-columns:repeat(4,1fr);margin-bottom:6px}body.pvon .kpi{padding:4px 10px}body.pvon .kpi b{font-size:18px}body.pvon .kpi span{font-size:10px}body.pvon h1{font-size:22px}body.pvon .plink{padding:0;font-size:11px}body.pvon .chip{font-size:10px}body.pvon .pv td:nth-child(2){min-width:110px;width:24%}}
 </style>
 </head>
 <body>
@@ -224,8 +230,38 @@ function flagsOf(list,c){
     if(soon&&st!=="off"&&L.of&&L.lesson&&L.step/L.of<.75)out.push(`<b>${esc(s.name)}</b> is behind today's checkpoint with under 10 minutes left. If he misses it, Deep Dive and the Elite are off until he catches up.`)});
   return out;
 }
+/* ---------- class progress (principal only) ---------- */
+const PS={need:"Needs a look first",far:"Farthest along first",name:"By name"};
+function progRow(s,mid){
+  const done=(s.done||[]).map(Number).filter(n=>n>0).sort((a,b)=>a-b),L=s.live||{},t=s.tot||null,cur=L.lesson&&!done.includes(+L.lesson)?+L.lesson:0;
+  const pg=cur&&L.of?Math.min(1,Math.max(0,(L.step||0)/L.of)):0,p=t&&+t.tot?Math.round(t.ft/t.tot*100):null,why=[];
+  if(!s.last_seen)why.push("Never signed in");
+  else{if(done.length<=mid-2)why.push("Behind the class");if(p!==null&&+t.tot>=8&&p<50)why.push("Missing most first tries");if(t&&+t.rush)why.push(`Rushed ${+t.rush}\u00d7`)}
+  return {s,done,cur,pg,p,t,why,where:done.length+pg}
+}
+function progRows(list){const n=list.filter(s=>s.last_seen).map(s=>(s.done||[]).length).sort((a,b)=>a-b),mid=n.length?n[Math.floor(n.length/2)]:0;return {mid,rows:list.map(s=>progRow(s,mid))}}
+function seenOn(x){if(!x)return "\u2014";const d=new Date(x);return d.toDateString()===new Date().toDateString()?"Today":d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+function drawProg(){
+  const list=ST.data.students||[],{mid,rows}=progRows(list),so=ST.psort||"need",nm=(a,b)=>a.s.name.localeCompare(b.s.name);
+  rows.sort(so==="name"?nm:so==="far"?(a,b)=>b.where-a.where||nm(a,b):(a,b)=>b.why.length-a.why.length||a.where-b.where||nm(a,b));
+  const max=Math.max(1,...rows.map(r=>Math.max(r.cur,...r.done,0))),ft=rows.reduce((a,r)=>a+(r.t?+r.t.ft||0:0),0),tot=rows.reduce((a,r)=>a+(r.t?+r.t.tot||0:0),0),need=rows.filter(r=>r.why.length).length;
+  const seg=r=>`<span class="pseg" role="img" aria-label="${r.done.length} lessons finished">${Array.from({length:max},(_,i)=>{const n=i+1,x=LESSONS[i],w=r.done.includes(n)?100:n===r.cur?Math.max(8,Math.round(r.pg*100)):0;return `<i title="Lesson ${n}${x?": "+esc(x.t):""}"><u class="${w===100?"":"half"}" style="width:${w}%"></u></i>`}).join("")}</span>`;
+  const now=r=>r.cur?`Lesson ${r.cur}, ${Math.round(r.pg*100)}% done`:r.done.length?`Finished Lesson ${r.done[r.done.length-1]}`:"Not started";
+  const h=`<div class="wrap"><div class="dhead"><div><p class="kicker">Principal view</p><h1>${ST.grade}th grade progress</h1></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-pg="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-pg="8">8th grade</button><button class="tab" id="pvPrint">Print</button><button class="tab" id="pvBack">Back to live class</button></div></div>
+  <div class="kpis"><div class="kpi"><b>${mid}</b><span>lessons finished by a typical boy</span></div><div class="kpi"><b>${tot?Math.round(ft/tot*100)+"%":"\u2014"}</b><span>right on the first try, whole class</span></div><div class="kpi"><b>${rows.filter(r=>r.s.last_seen).length}/${rows.length}</b><span>boys have signed in</span></div><div class="kpi"><b style="${need?"color:var(--bad)":""}">${need}</b><span>need a look</span></div></div>
+  <div class="ctl pvsort"><span class="note">Sort</span>${Object.keys(PS).map(k=>`<button data-ps="${k}" aria-pressed="${so===k}" class="${so===k?"on":""}">${PS[k]}</button>`).join("")}</div>
+  <div class="panel pvp"><table class="pv"><thead><tr><th>Boy</th><th>Lessons (one box each)</th><th>Where he is</th><th>First try</th><th>Last signed in</th><th>Needs a look</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button class="plink" data-pb="${esc(r.s.id)}">${esc(r.s.name)}</button></td><td>${seg(r)}</td><td>${now(r)}</td><td>${r.p===null?"\u2014":r.p+"%"}</td><td>${seenOn(r.s.last_seen)}</td><td>${r.why.map(w=>`<span class="chip f">${w}</span>`).join(" ")}</td></tr>`).join("")||`<tr><td colspan="6" class="note">No boys on this class list yet.</td></tr>`}</tbody></table></div>
+  <p class="note">A blue box is a finished lesson. A partly filled box is the lesson he is in now. \u201cBehind the class\u201d means two or more lessons behind a typical boy. Only the principal sees this page.</p></div>`;
+  if(ST.ph===h&&$("pvBack"))return;ST.ph=h;$("root").innerHTML=h;
+  $("pvBack").onclick=()=>{ST.view="";draw()};$("pvPrint").onclick=()=>window.print();
+  document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.pg;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
+  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ST.psort=b.dataset.ps;drawProg()});
+  document.querySelectorAll("[data-pb]").forEach(b=>b.onclick=()=>{ST.view="";ST.sel=b.dataset.pb;ST.detail=null;ST.detailFor=null;draw();loadDetail();window.scrollTo(0,0)});
+}
 function draw(soft){
   const d=ST.data;if(!d)return;
+  const pv=ST.view==="prog"&&ST.role==="principal";document.body.classList.toggle("pvon",pv);if(pv){drawProg();return}
   const a=document.activeElement;if(soft&&a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))return;
   const c=d.class||{},list=d.students||[],cnt=k=>list.filter(s=>status(s)===k).length,on=list.filter(s=>status(s)!=="off").length;
   if(!ST.sel&&list.length)ST.sel=list[0].id;
@@ -235,7 +271,7 @@ function draw(soft){
   const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
-  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button>${ST.role==="principal"?`<button class="tab" id="pvOpen" style="background:#1f3b73;color:#fff;border-color:#1f3b73;font-weight:700">Class progress</button>`:""}<button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
@@ -297,6 +333,7 @@ function bind(s){
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.rosterMsg="";ST.rmArm=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
+  if($("pvOpen"))$("pvOpen").onclick=()=>{ST.view="prog";draw();window.scrollTo(0,0)};
   $("codes").onclick=()=>openCodes(ST.grade);
   $("teOpen").onclick=()=>window.open("index.html?te&g="+ST.grade+"&l=today","_blank");
   if($("teHere"))$("teHere").onclick=()=>{const L=(s&&s.live)||{};window.open("index.html?te&g="+ST.grade+"&l="+L.lesson+"&p="+L.step,"_blank")};

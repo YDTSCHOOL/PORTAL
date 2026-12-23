@@ -579,13 +579,17 @@ function ceremony(st){
    ${nx?`<p class="note">${nx[0]-st.dives} more correct Deep Dive${nx[0]-st.dives>1?"s":""} to become <b>${nx[1]}</b>.</p>`:`<p class="note">You hold the highest title in the Elite.</p>`}
   </div></section>`;
 }
+// the year in five short parts, so a boy sees a goal he can reach instead of one long count
+const PARTS=[[1,7,"America Booms"],[8,15,"Fixing America"],[16,21,"World War I"],[22,29,"Boom and Bust"],[30,35,"World War II"]];
+function partBar(n){const p=PARTS.find(x=>n>=x[0]&&n<=x[1]);if(!p)return "";const k=n-p[0]+1,of=p[1]-p[0]+1;
+ return `<div class="dayp" style="padding:0;border:0;background:none"><span>${p[2]}</span><span class="dbar"><i style="width:${Math.round(k/of*100)}%"></i></span><b>${k===of?"\u2713 All "+of+" lessons finished":`${k} of ${of} lessons`}</b></div>`}
 function report(st){const ft=st.tot?Math.round(st.ft/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C").length;
  const r=(st.rush||0)>=2||st.fast>=5?["Rushed: did not read carefully","#b91c1c"]:ft>=80&&!cs&&!st.leaves&&!st.rush?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Needs more effort","#b45309"];
  const i=RANKPTS.filter(x=>st.pts>=x).length;
  return `<h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
- <div class="dayp" style="padding:0;border:0;background:none"><span>This year</span><span class="dbar"><i style="width:${L.n/70*100}%"></i></span><b>Lesson ${L.n} of 70</b></div>`}
+ ${partBar(L.n)}`}
 function nextBox(){
   if(window.HIST_LIVE&&LV.started&&!LV.trial&&!window.HIST_TE){const n=nextUp(L.n);
     if(n&&!startedToday())return `<p><b>Ready for more? Lesson ${n} is open for you now.</b></p><button class="go xl" id="nextLes">Start Lesson ${n}</button><p class="note">You can't go back into a finished lesson.</p>`;

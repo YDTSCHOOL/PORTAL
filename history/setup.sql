@@ -334,6 +334,7 @@ begin
     'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
+              case when r = 'principal' then public._hist_tot(hs.state) else null end as tot,
               case when r = 'principal' then coalesce(hx.emails,'[]'::jsonb) else null end as emails
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
          left join public.hist_extra hx on hx.student_id = hs.student_id
