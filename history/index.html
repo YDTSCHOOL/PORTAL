@@ -4423,24 +4423,39 @@ async function poll(){
   if(sig()!==before)render();
 }
 function queueSave(){clearTimeout(LV.saveT);LV.saveT=setTimeout(save,1200)}
-async function save(keep){
-  if(!LV.tok||!LV.state||LV.trial)return;
+// puts his page into his record, and marks the lesson finished once he reaches the end
+function keepWork(){
   const s=LV.state;
   if(LV.lesson){const st=P();s.lessons[LV.lesson]=st;
     s.profile.pts=Math.max(s.profile.pts||0,st.pts||0);s.profile.dives=Math.max(s.profile.dives||0,st.dives||0);
     if(SCR[st.step]&&SCR[st.step].done&&!s.done.includes(LV.lesson)){s.done.push(LV.lesson);s.finishedOn=(LV.cls||{}).today;LV.events.push({e:"finished lesson",d:"Lesson "+LV.lesson})}}
+}
+// one save at a time, so an older save can never land on top of a newer one; if the server doesn't answer, it tries again by itself
+async function save(keep){
+  if(keep)return saveNow(true);
+  while(LV.saving)await LV.saving;
+  LV.saving=saveNow(false);try{await LV.saving}finally{LV.saving=null}
+}
+async function saveNow(keep){
+  if(!LV.tok||!LV.state||LV.trial)return;
+  const s=LV.state;
+  keepWork();
   if(keep)backup();
   const ev=LV.events.splice(0),tk=LV.tok,small=JSON.stringify(s).length<50000; // browsers refuse "keepalive" saves over 64 KB
-  try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true);else if(j&&j.track&&tk===LV.tok&&(!LV.lesson||SCR[P().step].done))S.tr=j.track}catch(e){LV.events.unshift(...ev)}
+  try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true);else if(j&&j.track&&tk===LV.tok&&(!LV.lesson||SCR[P().step].done))S.tr=j.track}catch(e){LV.events.unshift(...ev);if(!keep&&tk===LV.tok){clearTimeout(LV.saveT);LV.saveT=setTimeout(save,5000)}}
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
   LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
 }
+// a teacher's message or a new answer redraws the page: keep his cursor in the box he is typing in, and his place in a long list
+function holdPlace(){const a=document.activeElement,tx=a&&a.tagName==="TEXTAREA"&&(a.dataset.w?`[data-w="${a.dataset.w}"]`:a.dataset.pt?`[data-pt="${a.dataset.pt}"]`:""),s=tx?[a.selectionStart,a.selectionEnd,a.scrollTop]:null,l=document.querySelector(".pf"),y=l?l.scrollTop:0;
+  return ()=>{const m=document.querySelector(".pf");if(m&&y)m.scrollTop=y;const b=tx&&document.querySelector(tx);if(b&&!b.readOnly){b.focus({preventScroll:true});b.setSelectionRange(s[0],s[1]);b.scrollTop=s[2]}}}
 function liveStart(){
   const baseRender=render;
-  render=function(){
+  render=function(){const back=holdPlace();try{render1()}finally{back()}};
+  const render1=function(){
     if(!LV.started){return}
     if(LV.proj){if(!S.open[LV.grade])renderClosed();else projScreen();const stop=S.open[LV.grade]&&(S.freeze||LV.locked);if(stop){$("ovT").textContent=S.freeze?"Eyes up front":"Your screen is locked";$("ovP").textContent=S.freeze?"Your teacher has paused the class.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}$("over").classList.toggle("show",!!stop);queueSave();return}
     if(LV.caught||!LV.lesson){if(!S.open[LV.grade]){renderClosed()}else{caughtScreen()}$("over").classList.toggle("show",false);return}
@@ -4493,7 +4508,7 @@ function projSay(k,m){const d=pbox().draft;d.e=k;d.m=m;render()}
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.pt;if(!k||!LV.proj)return;pbox().draft[k]=e.target.value;queueSave()});
 document.addEventListener("change",e=>{if(LV.proj&&e.target.dataset&&e.target.dataset.pj==="les"){const d=pbox().draft;d.n=+e.target.value;d.f=undefined;render()}});
 document.addEventListener("click",e=>{if(!e.target.closest)return;
-  if(e.target.closest("#projGo")){LV.proj=true;window.scrollTo(0,0);render();return}
+  if(e.target.closest("#projGo")){if(!LV.trial)keepWork();LV.proj=true;window.scrollTo(0,0);render();return}
   if(e.target.closest("#projBack")){LV.proj=false;window.scrollTo(0,0);render();return}
   const t=e.target.closest("button[data-pj]");if(!t||!LV.proj||LV.locked||S.freeze)return;const b=pbox(),d=b.draft,p=pcur(),a=t.dataset.pj,v=t.dataset.v;
   if(a!=="rm")d.rm=undefined;
