@@ -326,7 +326,7 @@ body.live.trial #vd{display:none}
 <aside class="libd" id="libD"><header>Library<button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
 <div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
-<script src="../writing-check.js?v=2"></script>
+<script src="../writing-check.js?v=3"></script>
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
@@ -4601,6 +4601,8 @@ function projScreen(){
     <section class="card"><h2>My facts</h2>${p.cards.length?p.cards.map((c,i)=>`<div class="pcard"><p><b>${Q[1][c.side]}:</b> ${c.t}</p><p>${esc(c.w)}</p><p class="note">Lesson ${c.n} <button class="ilib" data-pj="rm" data-v="${i}">${d.rm===i?"Tap again to take it out":"Take it out"}</button></p></div>`).join(""):`<p class="note">None yet.</p>`}</section></div></div>`}
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">Historian's Project<span>${LV.grade==="7"?"Turning Points":"The Verdict"} \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="projBack">Back</button><button class="lib" id="so">Sign out</button></div></header><main class="stage">${body}${done.map(pdoc).join("")}<p class="note pnote">Saved as you work. Your teacher can read your project.</p></main></div>`;
 }
+// one better try on copied or unfinished writing, then it goes through
+function pCoach(k,x,rd,d){if(!window.YDTW||!YDTW.step)return "";const h=d.co=d.co||{},m=h[k]=h[k]||{},r=YDTW.step(x,{prompt:"",reading:rd,topic:false,proof:false},m);return r.hold?"Almost. "+r.tips.map(t=>t.msg).join(" "):""}
 function projSay(k,m){const d=pbox().draft;d.e=k;d.m=m;render()}
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.pt;if(!k||!LV.proj)return;pbox().draft[k]=e.target.value;queueSave()});
 document.addEventListener("change",e=>{if(LV.proj&&e.target.dataset&&e.target.dataset.pj==="les"){const d=pbox().draft;d.n=+e.target.value;d.f=undefined;render()}});
@@ -4614,10 +4616,11 @@ document.addEventListener("click",e=>{if(!e.target.closest)return;
   if(a==="f"){d.f=v}if(a==="sd"){d.sd=+v}
   if(a==="add"){const f=pfacts(d.n).find(x=>x.i+":"+x.k===d.f),w=(d.w||"").trim();if(!f){projSay("w","Pick a fact first.");return}if(d.sd===undefined){projSay("w","Choose which side it helps.");return}
     const j=junk(w,12,f.t.replace(/<[^>]+>/g," "));if(j){projSay("w",j==="You copied the question. Now answer it."?"You copied the fact. Explain it in your own words.":j);return}
+    const cw=pCoach("w",w,f.t,d);if(cw){projSay("w",cw);return}
     if(p.cards.some(c=>c.w.toLowerCase()===w.toLowerCase())){projSay("w","You wrote this for another fact. Explain this one.");return}
     p.cards.push({n:f.n,i:f.i,k:f.k,t:f.t,side:d.sd,w});b.draft={n:d.n,claim:d.claim,ctr:d.ctr,con:d.con};LV.events.push({e:"project",d:"Added a fact ("+p.cards.length+")"})}
   if(a==="rm"){if(d.rm===+v){p.cards.splice(+v,1);d.rm=undefined}else d.rm=+v}
-  if(a==="w"){const k=t.dataset.k,x=(d[k]!==undefined?d[k]:p[k]||"").trim(),j=junk(x,PW[k][0],PW[k][2]);if(j){projSay(k,j);return}p[k]=x;d.e=undefined;d[k]=undefined}
+  if(a==="w"){const k=t.dataset.k,x=(d[k]!==undefined?d[k]:p[k]||"").trim(),j=junk(x,PW[k][0],PW[k][2]);if(j){projSay(k,j);return}const cx=pCoach(k,x,p.cards.map(c=>c.t),d);if(cx){projSay(k,cx);return}p[k]=x;d.e=undefined;d[k]=undefined}
   if(a==="fin"&&p.claim&&p.ctr&&p.con){p.done=(LV.cls||{}).today||true;b.draft={};LV.events.push({e:"project",d:"Finished his project"});window.scrollTo(0,0)}
   render()});
 

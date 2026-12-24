@@ -118,5 +118,7 @@ window.YDTW = (function () {
   function list(tips) { return tips.length ? "<ul style=\"margin:.4em 0 0;padding-left:1.2em\">" + tips.map(function (t) { return "<li>" + t.msg.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</li>"; }).join("") + "</ul>" : ""; }
   // the usual flow: the first try may be held once for a better one
   function step(text, o, mem) { var t = coach(text, o), h = t.filter(function (x) { return x.hold; }); if (h.length && (mem.held || 0) < (h[0].k === "topic" ? 2 : 1)) { mem.held = (mem.held || 0) + 1; return { hold: true, html: list(h.slice(0, 2)), tips: h }; } return { hold: false, html: list(t.filter(function (x) { return !x.hold; }).slice(0, 3)), tips: t }; }
-  return { coach: coach, step: step, check: check, ready: function () { return build(); }, mash: mash };
+  // how many of his meaningful words connect to a text
+  function overlap(a, b) { build(); var A = content(a), B = content(b), h = [], n = 0; A.forEach(function (w) { if (B.has(w)) { n++; h.push(w); } }); return { size: A.size, hits: n, words: h }; }
+  return { overlap: overlap, coach: coach, step: step, check: check, ready: function () { return build(); }, mash: mash };
 })();
