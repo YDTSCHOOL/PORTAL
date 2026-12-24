@@ -5584,7 +5584,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.13.1';
+const APEX_VER = '4.13.2';
+const UPD_FS = {ic:'play', h:'Why the race isn’t full screen', p:'You asked for a <b>full-screen race</b>. We built it and tried it out. But a bigger picture is a lot more work for a Chromebook, and it could make your race <b>slow and choppy</b>. So we kept the smaller screen to keep your kart <b>fast and smooth</b>. Your other ideas are in the game. Keep them coming!'};
 const UPD_413 = [
   {ic:'play', h:'Big drifts', p:'Hold <b>▼</b> and steer: the back of your kart swings out, the tires smoke and leave marks on the road. Hold it longer for a bigger turbo: <b>mini</b>, <b>super</b>, then <b>mega</b>. Let go of <b>▼</b> to fire it. The other karts slide through the sharp turns too.'},
   {ic:'play', h:'A real loop on the road', p:'The <b>loop-de-loop</b> now stands right on the street, straight ahead of you. Follow the <b>blue arrows</b> into it, hold <b>▲</b> to climb, and you come out on the same road. The other karts drive around it too.'},
@@ -5657,7 +5658,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [...UPD_413, UPD_412, UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_FS, ...UPD_413, UPD_412, UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5870,7 +5871,7 @@ function startGame(state){
     header(); renderHub(); save();
     if (S.bestLaps && !S.loopLap) for (const k in S.bestLaps) S.bestLaps[k] = r2(S.bestLaps[k] + 2.4);   // the loop is now real extra road, so old best laps get the time it takes
     S.loopLap = 1;
-    if (S.kart && !S.seen.v413) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [...UPD_413, ...(S.seen.v412 ? [] : [UPD_412]), ...(S.seen.v411 ? [] : [UPD_411]), ...UPD_TUT]; S.seen.v413 = true; S.seen.v412 = true; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v4132) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [UPD_FS, ...(S.seen.v413 ? [] : UPD_413), ...(S.seen.v412 ? [] : [UPD_412]), ...(S.seen.v411 ? [] : [UPD_411]), ...UPD_TUT]; S.seen.v4132 = true; S.seen.v413 = true; S.seen.v412 = true; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();

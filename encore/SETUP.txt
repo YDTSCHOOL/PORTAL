@@ -1,3 +1,10 @@
+APEX KARTS 4.13.2 - WHY THE RACE ISN'T FULL SCREEN
+
+   The sign-in note now opens with a page telling him why the race stays in the smaller frame.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.13.1 - BIG DRIFTS, A REAL LOOP, DARK NIGHTS
 
    Full screen (4.13) was taken out: the race is back in its regular frame.
