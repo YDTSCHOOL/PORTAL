@@ -79,6 +79,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 .pvp{overflow-x:auto}.pv td:nth-child(2){width:34%;min-width:170px}.pv td:nth-child(1),.pv td:nth-child(3),.pv td:nth-child(5){white-space:nowrap}
 .plink{background:none;border:0;padding:4px 0;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;text-align:left}
 .pseg{display:flex;gap:3px}.pseg i{flex:1 1 0;max-width:34px;height:16px;background:#e3e6eb;border-radius:4px;overflow:hidden}.pseg u{display:block;height:100%;background:var(--acc)}.pseg u.half{background:#8fb0ee}
+.pv.pv2 td:nth-child(2){width:auto;min-width:120px}.spt{width:100%;border-collapse:collapse;font-size:14px}.spt th{font-size:12px;color:var(--mute);text-align:right;padding:4px 0 6px 6px;border-bottom:2px solid var(--line)}.spt td{padding:6px 0 6px 6px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}.spt td:first-child{text-align:left;font-weight:400;padding-left:0}.spt tr:last-child td{border:0}
 .pvsort button.on{background:var(--ink);color:#fff}
 @media print{body.pvon #root{display:block!important}body.pvon #cmodal,body.pvon .tabs,body.pvon .pvsort{display:none}body.pvon{background:#fff;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.pvon .pvp{border:0;padding:0;overflow:visible}body.pvon .pv{font-size:11px}body.pvon .pv td{padding:4px 6px}body.pvon .pv tr{break-inside:avoid}body.pvon .wrap{padding:0}body.pvon .kpis{grid-template-columns:repeat(4,1fr);margin-bottom:6px}body.pvon .kpi{padding:4px 10px}body.pvon .kpi b{font-size:18px}body.pvon .kpi span{font-size:10px}body.pvon h1{font-size:22px}body.pvon .plink{padding:0;font-size:11px}body.pvon .chip{font-size:10px}body.pvon .pv td:nth-child(2){min-width:110px;width:24%}}
 </style>
@@ -230,7 +231,7 @@ function flagsOf(list,c){
     if(soon&&st!=="off"&&L.of&&L.lesson&&L.step/L.of<.75)out.push(`<b>${esc(s.name)}</b> is behind today's checkpoint with under 10 minutes left. If he misses it, Deep Dive and the Elite are off until he catches up.`)});
   return out;
 }
-/* ---------- class progress (principal only) ---------- */
+/* ---------- class progress: one class, the past 7 days, or the year (teacher and principal) ---------- */
 const PS={need:"Needs a look first",far:"Farthest along first",name:"By name"};
 function progRow(s,mid){
   const done=(s.done||[]).map(Number).filter(n=>n>0).sort((a,b)=>a-b),L=s.live||{},t=s.tot||null,cur=L.lesson&&!done.includes(+L.lesson)?+L.lesson:0;
@@ -241,27 +242,70 @@ function progRow(s,mid){
 }
 function progRows(list){const n=list.filter(s=>s.last_seen).map(s=>(s.done||[]).length).sort((a,b)=>a-b),mid=n.length?n[Math.floor(n.length/2)]:0;return {mid,rows:list.map(s=>progRow(s,mid))}}
 function seenOn(x){if(!x)return "\u2014";const d=new Date(x);return d.toDateString()===new Date().toDateString()?"Today":d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}
+const DK={day:"One class",week:"Past 7 days",all:"So far this year"};
+const dAdd=(d,n)=>{const x=new Date(d+"T12:00:00Z");x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+// the days this grade had class: 3 or more boys worked (or any day with work, if there are none yet)
+function classDays(list){const c={};list.forEach(s=>(s.days||[]).forEach(d=>c[d.day]=(c[d.day]||0)+1));const a=Object.keys(c).sort().reverse(),b=a.filter(d=>c[d]>=3);return b.length?b:a}
+const dName=(d,short)=>d===((ST.data||{}).class||{}).today?"Today":rDate(d,short?{weekday:"short",month:"short",day:"numeric"}:undefined);
+// his numbers for one class day or the past 7 days; null if he has no work then
+function span(s,kind,day){
+  if(kind==="all"){const t=s.tot;return t?{ft:+t.ft||0,tot:+t.tot||0,hints:+t.hints||0,leaves:+t.leaves||0,rush:+t.rush||0,pts:+((s.profile||{}).pts)||0,done:(s.done||[]).map(Number)}:null}
+  const to=ST.data.class.today,from=dAdd(to,-6),ds=(s.days||[]).filter(d=>kind==="day"?d.day===day:d.day>=from&&d.day<=to);if(!ds.length)return null;
+  const o={ft:0,tot:0,hints:0,leaves:0,rush:0,pts:0,done:[]};ds.forEach(d=>{["ft","tot","hints","leaves","rush","pts"].forEach(k=>o[k]+=+d[k]||0);o.done=o.done.concat((d.done||[]).map(Number))});return o}
+const pctOf=o=>o&&o.tot?Math.round(o.ft/o.tot*100)+"%":"\u2014";
+// the same numbers side by side on one boy's panel
+function spanPanel(s){
+  const day=classDays((ST.data||{}).students||[])[0],a=day?span(s,"day",day):null,b=span(s,"week"),c=span(s,"all"),z=k=>o=>o?o[k]:"\u2014";
+  const rows=[["Lessons finished",o=>o?o.done.length:"\u2014"],["Questions done",z("tot")],["Right on the first try",pctOf],["Points",z("pts")],["Hints",z("hints")],["Left the lesson",z("leaves")],["Slow-down warnings",z("rush")]];
+  return `<div class="panel" id="spanP"><h3>His progress</h3><table class="spt"><thead><tr><th></th><th>${day?dName(day,true):"Last class"}</th><th>Past 7 days</th><th>This year</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1](a)}</td><td>${r[1](b)}</td><td>${r[1](c)}</td></tr>`).join("")}</tbody></table>${day&&!a?`<p class="note">He has no work from ${dName(day)==="Today"?"today":dName(day)}.</p>`:""}</div>`}
+function progHead(sub){const k=ST.pkind||"day";return `<div class="dhead"><div><p class="kicker">${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade progress</h1>${sub?`<p class="note" style="margin:4px 0 0;font-size:15px">${sub}</p>`:""}</div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-pg="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-pg="8">8th grade</button><button class="tab" id="pvPrint">Print</button><button class="tab" id="pvBack">Back to live class</button></div></div>
+  <div class="ctl pvsort"><span class="note">Show</span>${Object.keys(DK).map(x=>`<button data-pk="${x}" aria-pressed="${k===x}" class="${k===x?"on":""}">${DK[x]}</button>`).join("")}`}
+function progBind(){
+  $("pvBack").onclick=()=>{ST.view="";draw()};$("pvPrint").onclick=()=>window.print();
+  document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.pg;ST.pday=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
+  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ST.psort=b.dataset.ps;drawProg()});
+  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ST.pkind=b.dataset.pk;drawProg()});
+  if($("pvDay"))$("pvDay").onchange=e=>{ST.pday=e.target.value;e.target.blur();drawProg()};
+  document.querySelectorAll("[data-pb]").forEach(b=>b.onclick=()=>{ST.view="";ST.sel=b.dataset.pb;ST.detail=null;ST.detailFor=null;draw();loadDetail();window.scrollTo(0,0)});
+}
+function drawSpan(kind){
+  if(document.activeElement&&document.activeElement.id==="pvDay"&&$("pvDay"))return; // he is picking a day
+  const list=ST.data.students||[],days=classDays(list),cl=ST.data.class||{},day=days.includes(ST.pday)?ST.pday:days[0],so=ST.psort||"need",nm=(a,b)=>a.s.name.localeCompare(b.s.name);
+  const live=cl.open&&(kind==="week"||day===cl.today); // class is still going: too early to say a boy did too little
+  const rows=list.map(s=>{const o=span(s,kind,day),why=[];
+    if(!o){if(!(live&&kind==="day")&&days.length)why.push("No work")}
+    else{if(o.tot<8&&!live)why.push(o.tot?"Very little done":"No questions done");if(o.tot>=8&&o.ft/o.tot<.5)why.push("Missing most first tries");if(o.rush)why.push(`Rushed ${o.rush}\u00d7`);if(o.leaves>=3)why.push(`Left ${o.leaves}\u00d7`)}
+    return {s,o,why}});
+  const q=r=>r.o?r.o.tot:-1;rows.sort(so==="name"?nm:so==="far"?(a,b)=>q(b)-q(a)||nm(a,b):(a,b)=>b.why.length-a.why.length||q(a)-q(b)||nm(a,b));
+  const on=rows.filter(r=>r.o),sum=k=>on.reduce((a,r)=>a+r.o[k],0),need=rows.filter(r=>r.why.length).length,qs=on.map(r=>r.o.tot).sort((a,b)=>a-b),v=(r,k)=>r.o?r.o[k]:"\u2014";
+  const sub=!days.length?"":kind==="day"?dName(day)+(day===cl.today?", "+rDate(day):""):`${rDate(dAdd(cl.today,-6),{month:"long",day:"numeric"})} to ${rDate(cl.today,{month:"long",day:"numeric"})}`;
+  const PSS={need:PS.need,far:"Most work first",name:PS.name};
+  const h=`<div class="wrap">${progHead(sub)}${kind==="day"&&days.length?`<label class="note">Class <select id="pvDay">${days.map(d=>`<option value="${d}" ${d===day?"selected":""}>${dName(d)}</option>`).join("")}</select></label>`:""}</div>
+  <div class="kpis"><div class="kpi"><b>${on.length}/${rows.length}</b><span>boys did some work</span></div><div class="kpi"><b>${qs.length?qs[Math.floor(qs.length/2)]:"\u2014"}</b><span>questions done by a typical boy</span></div><div class="kpi"><b>${pctOf({ft:sum("ft"),tot:sum("tot")})}</b><span>right on the first try, whole class</span></div><div class="kpi"><b style="${need?"color:var(--bad)":""}">${need}</b><span>need a look</span></div></div>
+  <div class="ctl pvsort"><span class="note">Sort</span>${Object.keys(PSS).map(k=>`<button data-ps="${k}" aria-pressed="${so===k}" class="${so===k?"on":""}">${PSS[k]}</button>`).join("")}</div>
+  <div class="panel pvp"><table class="pv pv2"><thead><tr><th>Boy</th><th>Lessons finished</th><th>Questions done</th><th>First try</th><th>Points</th><th>Hints</th><th>Needs a look</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button class="plink" data-pb="${esc(r.s.id)}">${esc(r.s.name)}</button></td><td>${r.o?(r.o.done.length?"Lesson "+r.o.done.slice().sort((a,b)=>a-b).join(", "):"None"):"\u2014"}</td><td>${v(r,"tot")}</td><td>${pctOf(r.o)}</td><td>${v(r,"pts")}</td><td>${v(r,"hints")}</td><td>${r.why.map(w=>`<span class="chip f">${w}</span>`).join(" ")}</td></tr>`).join("")||`<tr><td colspan="7" class="note">No boys on this class list yet.</td></tr>`}</tbody></table></div>
+  <p class="note">${days.length?"\u201cNo work\u201d means nothing was saved for him then. He may have been absent or had trouble signing in.":"No daily work is saved yet. It will show here after the next class."} Daily records began on December 23. Tap a name to open that boy.</p></div>`;
+  if(ST.ph===h&&$("pvBack"))return;ST.ph=h;$("root").innerHTML=h;progBind();
+}
 function drawProg(){
+  const kind=ST.pkind||"day";if(kind!=="all"){drawSpan(kind);return}
   const list=ST.data.students||[],{mid,rows}=progRows(list),so=ST.psort||"need",nm=(a,b)=>a.s.name.localeCompare(b.s.name);
   rows.sort(so==="name"?nm:so==="far"?(a,b)=>b.where-a.where||nm(a,b):(a,b)=>b.why.length-a.why.length||a.where-b.where||nm(a,b));
   const max=Math.max(1,...rows.map(r=>Math.max(r.cur,...r.done,0))),ft=rows.reduce((a,r)=>a+(r.t?+r.t.ft||0:0),0),tot=rows.reduce((a,r)=>a+(r.t?+r.t.tot||0:0),0),need=rows.filter(r=>r.why.length).length;
   const seg=r=>`<span class="pseg" role="img" aria-label="${r.done.length} lessons finished">${Array.from({length:max},(_,i)=>{const n=i+1,x=LESSONS[i],w=r.done.includes(n)?100:n===r.cur?Math.max(8,Math.round(r.pg*100)):0;return `<i title="Lesson ${n}${x?": "+esc(x.t):""}"><u class="${w===100?"":"half"}" style="width:${w}%"></u></i>`}).join("")}</span>`;
   const now=r=>r.cur?`Lesson ${r.cur}, ${Math.round(r.pg*100)}% done`:r.done.length?`Finished Lesson ${r.done[r.done.length-1]}`:"Not started";
-  const h=`<div class="wrap"><div class="dhead"><div><p class="kicker">Principal view</p><h1>${ST.grade}th grade progress</h1></div>
-  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-pg="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-pg="8">8th grade</button><button class="tab" id="pvPrint">Print</button><button class="tab" id="pvBack">Back to live class</button></div></div>
+  const h=`<div class="wrap">${progHead("")}</div>
   <div class="kpis"><div class="kpi"><b>${mid}</b><span>lessons finished by a typical boy</span></div><div class="kpi"><b>${tot?Math.round(ft/tot*100)+"%":"\u2014"}</b><span>right on the first try, whole class</span></div><div class="kpi"><b>${rows.filter(r=>r.s.last_seen).length}/${rows.length}</b><span>boys have signed in</span></div><div class="kpi"><b style="${need?"color:var(--bad)":""}">${need}</b><span>need a look</span></div></div>
   <div class="ctl pvsort"><span class="note">Sort</span>${Object.keys(PS).map(k=>`<button data-ps="${k}" aria-pressed="${so===k}" class="${so===k?"on":""}">${PS[k]}</button>`).join("")}</div>
   <div class="panel pvp"><table class="pv"><thead><tr><th>Boy</th><th>Lessons (one box each)</th><th>Where he is</th><th>First try</th><th>Last signed in</th><th>Needs a look</th></tr></thead><tbody>${rows.map(r=>`<tr><td><button class="plink" data-pb="${esc(r.s.id)}">${esc(r.s.name)}</button></td><td>${seg(r)}</td><td>${now(r)}</td><td>${r.p===null?"\u2014":r.p+"%"}</td><td>${seenOn(r.s.last_seen)}</td><td>${r.why.map(w=>`<span class="chip f">${w}</span>`).join(" ")}</td></tr>`).join("")||`<tr><td colspan="6" class="note">No boys on this class list yet.</td></tr>`}</tbody></table></div>
-  <p class="note">A blue box is a finished lesson. A partly filled box is the lesson he is in now. \u201cBehind the class\u201d means two or more lessons behind a typical boy. Only the principal sees this page.</p></div>`;
+  <p class="note">A blue box is a finished lesson. A partly filled box is the lesson he is in now. \u201cBehind the class\u201d means two or more lessons behind a typical boy. Tap a name to open that boy.</p></div>`;
   if(ST.ph===h&&$("pvBack"))return;ST.ph=h;$("root").innerHTML=h;
-  $("pvBack").onclick=()=>{ST.view="";draw()};$("pvPrint").onclick=()=>window.print();
-  document.querySelectorAll("[data-pg]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.pg;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
-  document.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{ST.psort=b.dataset.ps;drawProg()});
-  document.querySelectorAll("[data-pb]").forEach(b=>b.onclick=()=>{ST.view="";ST.sel=b.dataset.pb;ST.detail=null;ST.detailFor=null;draw();loadDetail();window.scrollTo(0,0)});
+  progBind();
 }
 function draw(soft){
   const d=ST.data;if(!d)return;
-  const pv=ST.view==="prog"&&ST.role==="principal";document.body.classList.toggle("pvon",pv);if(pv){drawProg();return}
+  const pv=ST.view==="prog";document.body.classList.toggle("pvon",pv);if(pv){drawProg();return}
   const a=document.activeElement;if(soft&&a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))return;
   const c=d.class||{},list=d.students||[],cnt=k=>list.filter(s=>status(s)===k).length,on=list.filter(s=>status(s)!=="off").length;
   if(!ST.sel&&list.length)ST.sel=list[0].id;
@@ -271,7 +315,7 @@ function draw(soft){
   const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
-  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button>${ST.role==="principal"?`<button class="tab" id="pvOpen" style="background:#1f3b73;color:#fff;border-color:#1f3b73;font-weight:700">Class progress</button>`:""}<button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="pvOpen" style="background:#1f3b73;color:#fff;border-color:#1f3b73;font-weight:700">Class progress</button><button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
@@ -307,7 +351,7 @@ function studentPanel(s,L){
    ${ST.role==="principal"?`<div class="pbtn"><button class="good" id="rpt">Email his parents</button><label class="note" style="font-size:14px">Group <select id="grp"><option value="auto" ${s.grp?"":"selected"}>Automatic (now ${TRN[s.track]||s.track})</option>${Object.keys(TRN).map(k=>`<option value="${k}" ${s.grp===k?"selected":""}>Always ${TRN[k]}</option>`).join("")}</select></label></div>`:`<div class="pbtn"><button id="sug">Ask the principal to email his parents</button></div>`}
    <p class="note">Group: ${TRN[s.track]||s.track}. The program moves each boy by itself after every lesson. Boys never see their group.</p>
    ${ST.role==="principal"?`<div class="pbtn"><button id="rmBoy" class="${ST.rmArm===s.id?"warn":""}">${ST.rmArm===s.id?"Click again to take "+esc(s.name)+" out":"Take him out of American History"}</button></div>`:""}</div>
-   ${projPanel(st,s)}<div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">The program's letter comes from matching key words. It cannot tell whether the reasoning makes sense, so read an answer before you rely on its letter. Every grade change is written to the log.</p></div>`;
+   ${spanPanel(s)}${projPanel(st,s)}<div class="panel"><h3>Written answers and grades</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">The program's letter comes from matching key words. It cannot tell whether the reasoning makes sense, so read an answer before you rely on its letter. Every grade change is written to the log.</p></div>`;
 }
 function rosterPanel(d){
   const rm=d.removed||[];

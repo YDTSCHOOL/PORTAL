@@ -355,7 +355,14 @@ begin
     'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
-              case when r = 'principal' then public._hist_tot(hs.state) else null end as tot,
+              public._hist_tot(hs.state) as tot,
+              -- what he did on each of the last three weeks' class days (daily and weekly progress)
+              (select coalesce(json_agg(json_build_object('day',w.day,
+                  'ft',greatest(0,_hist_n(w.cur->'ft')-_hist_n(w.base->'ft')),'tot',greatest(0,_hist_n(w.cur->'tot')-_hist_n(w.base->'tot')),
+                  'hints',greatest(0,_hist_n(w.cur->'hints')-_hist_n(w.base->'hints')),'leaves',greatest(0,_hist_n(w.cur->'leaves')-_hist_n(w.base->'leaves')),
+                  'rush',greatest(0,_hist_n(w.cur->'rush')-_hist_n(w.base->'rush')),'pts',greatest(0,_hist_n(w.cur->'pts')-_hist_n(w.base->'pts')),
+                  'done',(select coalesce(json_agg(n),'[]'::json) from jsonb_array_elements(w.cur->'done') n where not (w.base->'done') @> n)) order by w.day desc),'[]'::json)
+                 from public.hist_days w where w.student_id = hs.student_id and w.day > (now() at time zone 'America/Detroit')::date - 21) as days,
               case when r = 'principal' then coalesce(hx.emails,'[]'::jsonb) else null end as emails
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
          left join public.hist_extra hx on hx.student_id = hs.student_id
