@@ -212,7 +212,7 @@ body.easy i,body.easy em{font-style:normal}
 </div>
 <div class="ovl" id="ovl" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
-<script src="../writing-check.js?v=1"></script>
+<script src="../writing-check.js?v=2"></script>
 <script>
 "use strict";
 
@@ -1065,6 +1065,7 @@ function wSubmit(){
   const sentences=t.split(/[.!?]+/).filter(x=>wordsOf(x).length>=3).length;
   if(sentences<4)return say("Write full sentences",`End each sentence with a period, question mark, or exclamation point. You need at least 4 sentences of 3 or more words. You have ${sentences}.`);
   const bad=nonsense(t);if(bad){A.blocked=(A.blocked||0)+1;if(A.blocked===1||A.blocked%3===0)logEv("writing blocked",`${lvName(A.ci)}: ${bad.replace(/<[^>]+>/g,"")}`);return say("That isn't real writing yet",bad);}
+  if(window.YDTW&&YDTW.step&&!A.coached){const c=YDTW.coach(t,{prompt:"",reading:"",topic:false}).slice(0,3);if(c.length){A.coached=1;return say("Good start. Fix what you can, then hand it in",esc(c.map(x=>x.msg).join(" ")));}}
   const used=$$(".chp.on").length;if(used<2)return say("Use the power words",`Use at least 2 of the words on the right. You have used ${used}.`);
   if(!$$("[data-chk]").every(x=>x.checked))return say("Check your work","Tick each box once your writing does it.");
   M().writing[A.ci]={text:t,words:wc,submitted:true,at:Date.now(),spoke:!!A.spoke};

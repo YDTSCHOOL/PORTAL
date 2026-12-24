@@ -77,5 +77,46 @@ window.YDTW = (function () {
     if (count < min) return no("short", "Write at least " + min + " real words. You have " + count + ".", count);
     return { ok: true, why: "", msg: "", real: count };
   }
-  return { check: check, ready: function () { return build(); }, mash: mash };
+
+  /* ---------- the writing coach: free, runs on the Chromebook, sends nothing anywhere ----------
+     YDTW.coach(text,{prompt, reading, topic}) -> [{k, msg, hold}]
+     hold tips ask for one better try (two if it looks off topic). After that the answer goes through, because rules can be wrong and only a person can judge an idea.
+     The others are small fixes shown next to the accepted answer. */
+  var DULL = new Set("think thing things really good nice bad people person make made makes know knew want wanted feel feels felt going went come came said says tell told like liked likes lot much many some time times day days way ways would could should because also still even ever never always something someone anything everything everyone first last next back around again little maybe reason answer question write story text example shows show showed proves prove important different same better best great happy sad fun cool help helped your mine being doing does done took take gets getting got give gave look looked seen seem seems kind sort part into were with that this them they then than have what when where which while about after before other another only over very well just".split(" "));
+  function stem(w) { w = w.replace(/(ings|ing|edly|ed|ies|es|s|ly|ers|er|ment|ness)$/, ""); return w.replace(/(.)\1$/, "$1").replace(/[ey]$/, "").slice(0, 7); }
+  function content(s) { var o = new Set(); toks(s).forEach(function (t) { var w = bare(t); if (w.length > 3 && !STOP.has(w) && !DULL.has(w)) o.add(stem(w)); }); return o; }
+  function plain(x) { return typeof x === "string" ? x.replace(/<[^>]+>/g, " ") : x ? JSON.stringify(x).replace(/<[^>]+>/g, " ").replace(/\\[nrt"]/g, " ") : ""; }
+  function coach(text, o) {
+    o = o || {}; build(); text = String(text || "").trim(); var tips = [], add = function (k, msg, hold) { tips.push({ k: k, msg: msg, hold: !!hold }); };
+    if (!text) return tips;
+    var pr = plain(o.prompt), rd = plain(o.reading), mine = content(text), pSet = content(pr), rSet = content(rd), hits = 0, fresh = 0;
+    mine.forEach(function (w) { if (rSet.has(w) || pSet.has(w)) hits++; if (rSet.has(w) && !pSet.has(w)) fresh++; });
+    var own = /\b(if you|you were|would you|have you|you ever|your own|your (life|family|friend)|do you think|predict|imagine|pretend|wonder|a time|someone could|besides)\b/i.test(pr);   // his own idea: any honest answer can be right
+    var off = o.topic !== false && !own && rSet.size > 25 && mine.size >= 4 && hits <= (mine.size >= 9 ? 1 : 0);
+    if (o.must && o.must.length && !o.must.some(function (m) { return text.toLowerCase().indexOf(String(m).toLowerCase()) >= 0; })) off = true;
+    if (off) add("topic", "This doesn't seem to answer the question. Read the question again and write about what it asks.", true);
+    else {
+      // copied: a long run of the reading, word for word, that makes up most of the answer
+      var A = toks(text.replace(/["\u201c][^"\u201d]*["\u201d]/g, " ")).map(bare), Rr = " " + toks(rd).map(bare).join(" ") + " ", run = 0, i = 0, n;
+      while (i < A.length) { n = 0; while (i + n < A.length && Rr.indexOf(" " + A.slice(i, i + n + 1).join(" ") + " ") >= 0) n++; if (n >= 8) run += n; i += Math.max(1, n); }
+      if (run >= 8 && run / A.length > 0.55) add("copied", "Most of this is copied from the reading. Say it in your own words, then tell what it shows.", true);
+      if (o.proof !== false && !own && rSet.size > 25 && /\b(why|how|explain|describe|prove|evidence|what does|what did|tell)\b/i.test(pr) && !fresh) add("proof", "Add one detail from the reading: a name, a thing that happened, or something someone did.", true);
+      if (A.length < 15 && /\b(why|explain|reason)\b/i.test(pr) && !/\b(because|becuz|becaus|becose|cause|since|so|therefore|that'?s why|this shows|shows|proves|means|reason|to (help|show|keep|make|get|protect|save)|in order|wanted to|if)\b/i.test(text)) add("why", "The question asks why. Tell the reason. \u201cBecause\u201d can help you start.", true);
+    }
+    if (/\b(because|and|but|so|the|a|an|to|of|with|since|if|that|or|for|my|his|their)[\s.!?,]*$/i.test(text) && !/\b(so|that|to|for|with|his|of) *[.!?]$/i.test(text)) add("end", "Your last sentence stops in the middle. Finish the thought.", true);
+    // small fixes
+    if (/(^|\s)i(\s|'|$)/.test(text)) add("i", "Write \u201cI\u201d with a capital letter.");
+    if (/^[a-z]/.test(text) || /[.!?]\s+[a-z]/.test(text.replace(/\b([a-z]\.)+|\b(mr|mrs|dr|st|vs)\./gi, ""))) add("cap", "Start each sentence with a capital letter.");
+    if (!/[.!?]["'\u201d\u2019)]*$/.test(text)) add("stop", "End your last sentence with a period.");
+    if (text.split(/[.!?;\n]+/).some(function (x) { return toks(x).length > 45; })) add("long", "One sentence is very long. Break it into two or three.");
+    if (D) { var ctx = new Set(toks(pr + " " + rd).map(bare)), sp = [];
+      toks(text).forEach(function (t) { var w = bare(t); if (w.length > 3 && /^[a-z]/.test(t) && !/\d|'/.test(t) && !ctx.has(w) && !known(w) && near(w) && sp.indexOf(w) < 0) sp.push(w); });
+      if (sp.length) add("spell", "Check the spelling of " + sp.slice(0, 4).map(function (x) { return "\u201c" + x + "\u201d"; }).join(", ") + "."); }
+    return tips;
+  }
+  // html for a list of tips; only fixed messages and his own plain-letter words go in, and those are escaped
+  function list(tips) { return tips.length ? "<ul style=\"margin:.4em 0 0;padding-left:1.2em\">" + tips.map(function (t) { return "<li>" + t.msg.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</li>"; }).join("") + "</ul>" : ""; }
+  // the usual flow: the first try may be held once for a better one
+  function step(text, o, mem) { var t = coach(text, o), h = t.filter(function (x) { return x.hold; }); if (h.length && (mem.held || 0) < (h[0].k === "topic" ? 2 : 1)) { mem.held = (mem.held || 0) + 1; return { hold: true, html: list(h.slice(0, 2)), tips: h }; } return { hold: false, html: list(t.filter(function (x) { return !x.hold; }).slice(0, 3)), tips: t }; }
+  return { coach: coach, step: step, check: check, ready: function () { return build(); }, mash: mash };
 })();

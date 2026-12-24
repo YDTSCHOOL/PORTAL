@@ -326,7 +326,7 @@ body.live.trial #vd{display:none}
 <aside class="libd" id="libD"><header>Library<button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
 <div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
-<script src="../writing-check.js?v=1"></script>
+<script src="../writing-check.js?v=2"></script>
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
@@ -349,7 +349,7 @@ const libById=id=>LIB.find(x=>x.id===id);
 
 /* ---------- the free answer checker ---------- */
 const COUNTER=["but","however","although","though","someone","might","could","would say","argue","other side","others","critic","opponent","even if","yet"];
-const REASON=["because","since","so ","therefore","this shows","which means","that is why","as a result"];
+const REASON=["becuz","becaus","becouse","becose","becuase","cuz","because","since","so ","therefore","this shows","which means","that is why","as a result"];
 function words(t){return t.toLowerCase().match(/[a-z0-9',]+/g)||[]}
 function junk(t,minW,qText){
   if(window.YDTW&&String(t).trim()){const c=YDTW.check(t,{min:minW,context:L?JSON.stringify([L.words,D,LIB,L.deep,EXTRA]).replace(/<[^>]+>/g," "):""});if(!c.ok)return c.msg}
@@ -748,7 +748,9 @@ document.addEventListener("click",e=>{
     const sp=adj(st,b.spec(st.g)),txt=st.ans[id]||"";
     const opts=/^r\d$/.test(id)?D[+id[1]].ch:id==="v"?L.verdict.sides:null,pick=opts?st.ans[b.needs]:undefined;
     if(opts&&!st.ans[id+"mm"]&&!junk(txt,sp.min,b.q(st.g))){const o=mismatch(txt,opts,pick);if(o!==null){st.ans[id+"mm"]=1;st.ans[id+"fb"]={g:"R",msg:`Quick check: you chose ${opts[pick]}, but your reason sounds like it's about ${opts[o]}. If your reason really supports your choice, make that clear and check again.`};render();return}}
-    st.ans[id+"fb"]=setGrade(st,b.name,grade(txt,sp,b.q(st.g)),id);render()}
+    let co=null;if(window.YDTW&&YDTW.step&&!junk(txt,sp.min,b.q(st.g))){const mem={held:st.ans[id+"co"]};co=YDTW.step(txt,{prompt:"",reading:[L.words,D,LIB,L.deep,EXTRA.text],topic:false,proof:false},mem);if(co.hold){st.ans[id+"co"]=1;st.ans[id+"fb"]={g:"R",msg:"Almost. "+co.tips.map(x=>x.msg).join(" ")};render();return}}
+    const gr=setGrade(st,b.name,grade(txt,sp,b.q(st.g)),id);if(co&&okd(gr)&&!gr.locked){const f=co.tips.filter(x=>!x.hold).slice(0,2).map(x=>x.msg).join(" ");if(f)gr.msg+=" Next time: "+f}
+    st.ans[id+"fb"]=gr;render()}
 });
 function teacherUnlock(g){const st=ST[g];st.needTeacher=false;for(const k of Object.keys(st.ans))if(k.endsWith("fb")&&st.ans[k]&&st.ans[k].teacher){st.ans[k]={g:"R",msg:"Your teacher unlocked you. Rewrite this answer using a fact from the evidence."};st.tries[k.slice(0,-2)]=1}render()}
 

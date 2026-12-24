@@ -335,7 +335,7 @@ textarea{width:100%;max-width:62ch;min-height:7rem;border:1.5px solid var(--line
 </div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 <div class="overlay" id="studioOv"><div class="studio" id="studio" role="dialog" aria-label="Decorate your schoolhouse"></div></div>
-<script src="writing-check.js?v=1"></script>
+<script src="writing-check.js?v=2"></script>
 <script>
 /* ---------- Icons ---------- */
 const ICON={
@@ -1022,9 +1022,11 @@ function render(){
     const upd=()=>{const c=wc(); ct.textContent=c>=s.w.min?`${c} words: great.`:`${c} of at least ${s.w.min} words`; $("chk").disabled=c<s.w.min;};
     ta.oninput=()=>{upd(); $("nx").disabled=true; $("fb").innerHTML="";}; upd();
     $("chk").onclick=()=>{const wchk=window.YDTW&&YDTW.check(ta.value,{min:s.w.min,context:s.w.p+" "+s.w.model}); if(wchk&&!wchk.ok){$("nx").disabled=true; $("fb").innerHTML=`<div class="why miss"><b>Not yet.</b> ${esc(wchk.msg)}</div>`; return;}
+      const wco=window.YDTW&&YDTW.step?YDTW.step(ta.value,{prompt:s.w.p,reading:[lv,s.w.model]},(R.coach=R.coach||{})[s.k]=R.coach[s.k]||{}):{html:""};
+      if(wco.hold){$("nx").disabled=true; $("fb").innerHTML=`<div class="why miss"><b>Take one more look, then check again.</b>${wco.html}</div>`; return;}
       R.written[s.k]=ta.value.trim();
       if(!R.checked[s.k]){ R.checked[s.k]=1; R.pennies+=10; $("headRight").innerHTML=chips(); floatAt($("chk"),"+10"); }
-      $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now, then tap Next.</span></div>`; $("nx").disabled=false;};
+      $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now, then tap Next.</span></div>${wco.html?`<div class="why"><b>Small fixes</b>${wco.html}</div>`:""}`; $("nx").disabled=false;};
     ta.focus();
   }
   const nx=$("nx");
