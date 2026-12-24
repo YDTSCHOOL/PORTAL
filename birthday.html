@@ -365,15 +365,14 @@ const RW={
 };
 
 /* ---------- Content ---------- */
-/* title: shown after the chapter number. Only Chapter One's title is filled in; to add the others,
-   type them between the quotes exactly as they are printed in the book.
+/* title: shown after the chapter number. the title printed in the book. topic: our own short name, shown when title is empty.
    stop: where to stop reading, so the questions never run ahead of the book. */
 const CH=[
  {n:1,title:"Tornado!",charm:"Storm cloud",icon:"cloud",stop:"Keep going until everyone comes back out of the cellar."},
- {n:2,title:"",charm:"Quilt square",icon:"patch",stop:"Keep going until Kirsten has so many chores that she has no time left to sew."},
- {n:3,title:"",charm:"Kitten",icon:"cat",stop:"Keep going until Aunt Inger comes out of the cabin with news."},
- {n:4,title:"",charm:"Hammer",icon:"hammer",stop:"Keep going until Kirsten tells her cousins about Mama’s plan for the barn-raising day."},
- {n:5,title:"",charm:"Daisy",icon:"daisy",stop:"Read all the way to the end of the story."}
+ {n:2,title:"",topic:"A quilt at recess",charm:"Quilt square",icon:"patch",stop:"Keep going until Kirsten has so many chores that she has no time left to sew."},
+ {n:3,title:"",topic:"Kittens and a ride for help",charm:"Kitten",icon:"cat",stop:"Keep going until Aunt Inger comes out of the cabin with news."},
+ {n:4,title:"",topic:"Plans for the new barn",charm:"Hammer",icon:"hammer",stop:"Keep going until Kirsten tells her cousins about Mama’s plan for the barn-raising day."},
+ {n:5,title:"",topic:"The birthday",charm:"Daisy",icon:"daisy",stop:"Read all the way to the end of the story."}
 ];
 const NUMW=["","One","Two","Three","Four","Five"];
 
@@ -829,7 +828,7 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 function speak(t){ try{ if(!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.rate=.92; speechSynthesis.speak(u);}catch(e){} }
 function speakBtn(t){ return `<button class="read-aloud" data-say="${esc(t)}">${SPEAK} Read to me</button>`; }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]"); if(b) speak(b.dataset.say);});
-const chName=(n)=>n<=5?`Chapter ${NUMW[n]}`+(CH[n-1].title?": "+CH[n-1].title:""):"Looking Back";
+const chName=(n)=>n<=5?`Chapter ${NUMW[n]}`+(CH[n-1].title?": "+CH[n-1].title:" · "+CH[n-1].topic):"Looking Back";
 function bump(id){ const el=$(id); if(!el) return; el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
 function floatAt(el,text){
   if(!el) return; const b=el.getBoundingClientRect(), f=document.createElement("div");
