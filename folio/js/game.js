@@ -153,11 +153,11 @@
     { id: 'streak8', text: 'Get 8 right in a row', test: st => (st.best || 0) >= 8 },
     { id: 'score90', text: 'Score 90 or more on this mission', test: (st, total) => total >= 90 },
     { id: 'gram', text: 'Get every Grammar Fix-It item right on the first try', test: st => perfectRound(st, /Grammar/) },
-    { id: 'spell', text: 'Perfect spelling round (no second tries)', test: st => perfectRound(st, /Letter Lab|Spot the Speller/) },
+    { id: 'spell', text: 'Perfect spelling round (no second tries)', test: st => perfectRound(st, /Letter Lab|Spot the Speller|Crack the Safe/) },
     { id: 'trail', text: 'Perfect Question Trail', test: st => perfectRound(st, /Question Trail/) },
     { id: 'nopu', text: 'Finish the mission without using any power-ups', test: st => !(st.pu && st.pu.used && st.pu.used.length) },
-    { id: 'bolt', text: 'Earn 12 or more coins in the last round', test: st => { const l = secLog(st, /Lightning|Final Review|Boss/); return l.length > 0 && l[l.length - 1].e >= 12; } },
-    { id: 'stars', text: 'Get 3 stars on every question round', test: st => { const l = (st.log || []).filter(x => !/Reading|Lightning|Final Review|Boss/.test(x.name)); return l.length > 0 && l.every(x => x.p && x.e / x.p >= 0.9); } }
+    { id: 'bolt', text: 'Earn 12 or more coins in the last round', test: st => { const l = secLog(st, /Lightning|Final Review|Boss|Treasure Dig/); return l.length > 0 && l[l.length - 1].e >= 12; } },
+    { id: 'stars', text: 'Get 3 stars on every question round', test: st => { const l = (st.log || []).filter(x => !/Reading|Lightning|Final Review|Boss|Treasure Dig/.test(x.name)); return l.length > 0 && l.every(x => x.p && x.e / x.p >= 0.9); } }
   ];
   G.challengeFor = n => {
     let h = 2166136261; const s = 'chal' + n;

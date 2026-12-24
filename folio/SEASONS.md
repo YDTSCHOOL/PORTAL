@@ -7,3 +7,5 @@
 - **Code:** `js/seasons.js`, `css/seasons.css`. **Missions:** `content/season1.js` to `season4.js`.
 
 Mission format: `# n | title`, `<<` recap, `>>` teaser, `~ word = meaning`, `@ type | heading` (paper), `?` question (`?w` words, `?g` grammar), `*` tap the sentence, `%` sort, `>` order, `&` spelling, `/` tap the mistake with `[wrong|right]`, `^` decision, `$` notebook vote, `+` right, `-` wrong, `h:` hint, `y:` explanation.
+
+**2.0 has been off since Dec 24, 2026.** When it is turned off, `shop.s2n` keeps how many season missions the student finished, and his regular lessons go on right after them. To turn it on again for a student who has `s2n`, clear `s2`, `s2o` and `s2n` from his shop data as well.

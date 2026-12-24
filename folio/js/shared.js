@@ -19,6 +19,7 @@
       vocab: c.v.map(([w, d]) => ({ w, d })), questions: qs,
       spelling: { note: c.sn, words: c.s.map(([w, d, s]) => ({ w, d, s })) },
       grammar: { topic: c.gt, teach: c.gx, examples: c.ge.map(([bad, good]) => ({ bad, good })), items },
+      kind: c.k || '', proof: c.pf || null, sort: c.so || null, edit: c.ed || '',
       tf: (c.tf || []).map(([s, t, why]) => ({ s, t, why })), timeline: c.tl || [],
       writing: { prompt: '', min: 0, use: 0 }
     };

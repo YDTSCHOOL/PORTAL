@@ -1,4 +1,4 @@
-// Folio content: Week 16 (lessons 61 and 62). Correct answers are listed first; the program shuffles them.
+// Folio content: Week 16. Correct answers are listed first; the program shuffles them.
 FL(61, {
   t: "The City That Shook", g: "History and earth science",
   p: [
@@ -101,4 +101,129 @@ FL(62, {
     ["Henson was celebrated as a hero as soon as he returned.", false, "He received almost no credit at first."]
   ],
   tl: ["Henson works as a cabin boy and learns to navigate.", "He meets Robert Peary in Washington, D.C.", "He learns Inuit skills on Arctic expeditions.", "The team reaches what they believe is the North Pole.", "Henson is buried with honors at Arlington."]
+});
+
+FL(63, {
+  t: "The Box That Changed the World",
+  g: "History of invention",
+  k: "article",
+  p: [
+    "In 1937, a young truck driver named Malcom McLean sat in his truck at a busy dock, waiting for his load of cotton to be moved onto a ship. It was slow work, because workers lifted every crate, barrel, and sack by hand. McLean waited most of the day. Why, he wondered, couldn't they just lift the whole truck onto the ship?",
+    "At the time, loading a large ship could take a week, and goods got broken, lost, or stolen along the way. Shipping things was so expensive that many products were never sent across the ocean at all.",
+    "McLean did not forget his idea. Almost twenty years later, he owned one of the biggest trucking companies in the country. He sold it and bought a shipping company instead, and his engineers designed a strong steel box that could ride on a truck, be lifted by a crane, and be stacked on a ship, and nobody would have to open it until it reached the end of its trip.",
+    "On April 26, 1956, a ship called the Ideal X left Newark, New Jersey, for Houston, Texas, with fifty-eight of the metal boxes on its deck. When McLean's company added up the bill, the results were amazing. Loading loose cargo cost nearly six dollars a ton, but loading the containers cost about sixteen cents a ton.",
+    "Soon ports around the world were building tall cranes, and people agreed on standard sizes, so that any container would fit any ship, train, or truck. Today, the largest ships carry more than twenty thousand containers. Your shoes, your desk, and your bicycle may all have crossed the ocean in one of McLean's plain steel boxes."
+  ],
+  v: [
+    ["dock","a place where ships load and unload"],
+    ["cargo","goods carried by a ship, truck, or plane"],
+    ["standard","the same everywhere"],
+    ["ports","places where ships come in to land"]
+  ],
+  q: [
+    ["Main idea","What is this passage mostly about?",["How a simple steel box made shipping faster and cheaper","How a truck driver learned to sail large ships across the ocean","Why cotton was hard to load onto trucks","How cranes were invented in New Jersey"],"Think about what McLean's idea changed.","The container changed how goods move around the world."],
+    ["Cause and effect","What gave McLean his idea?",["Waiting most of a day while workers unloaded by hand","Reading a book about steel boxes","Seeing a crane lift a whole truck onto a ship in Texas","Losing his cotton in the ocean"],"Reread paragraph 1.","The long wait made him look for a better way."],
+    ["Key detail","How much did it cost to load a ton of cargo in containers?",["About sixteen cents","Nearly six dollars","Fifty-eight dollars","About twenty cents"],"Look at paragraph 4.","It dropped from almost six dollars to about sixteen cents."],
+    ["Inference","Why did it matter that everyone used standard sizes?",["Any container could fit any ship, train, or truck","The metal boxes could all be painted the very same color","Ships could travel at the same speed","Workers could carry the boxes by hand"],"Look at the last paragraph.","One size system meant the boxes worked everywhere."],
+    ["Character","Which word best describes McLean?",["Patient","Careless","Shy","Gloomy"],"He kept one idea in mind for almost twenty years.","He waited years for the chance to try his idea."]
+  ],
+  sn: "Cargo does not end in e. Barrel has a double r but only one l. Expensive ends in -sive.",
+  s: [
+    ["barrel","a round wooden container","Workers rolled each barrel up a ramp."],
+    ["expensive","costing a lot of money","Shipping was slow and expensive."],
+    ["company","a business","He bought a shipping company."],
+    ["engineers","people who design and build things","The engineers drew plans for a steel box."],
+    ["container","something that holds things","Each container was made of steel."],
+    ["stolen","taken without permission","Many goods were stolen at the dock."],
+    ["amazing","very surprising","The low price was amazing."],
+    ["bicycle","a two-wheeled vehicle you pedal","Your bicycle may have come by ship."]
+  ],
+  gt: "Prefixes: un-, re-, and mis-",
+  gx: [
+    "A prefix is added to the front of a word and changes its meaning. Un- means “not” or “the opposite of.” Re- means “again.” Mis- means “wrongly.”",
+    "The base word keeps its spelling: un + load = unload, re + pack = repack, mis + spell = misspell."
+  ],
+  ge: [
+    ["They had to mispack the crates a second time.","They had to repack the crates a second time."],
+    ["The worker reread the label and sent the box to the wrong city.","The worker misread the label and sent the box to the wrong city."]
+  ],
+  gi: [
+    ["mc","Which word means “to use again”?",["reuse","misuse","unuse"],"Which prefix means “again”?","Re- means “again,” so reuse means “use again.”"],
+    ["mc","What does “misplace” mean?",["to put in the wrong place","to put back again","to take out of a place"],"Mis- means “wrongly.”","Something misplaced was put in the wrong spot."],
+    ["fix","Fix the sentence.","The box fell, so we had to misload the truck.","The box fell, so we had to reload the truck.","They loaded it again.","Reload means “load again.”"],
+    ["fix","Fix the sentence.","He was rehappy about the long wait.","He was unhappy about the long wait.","Which prefix means “not”?","Unhappy means “not happy.”"]
+  ],
+  tf: [
+    ["Workers once loaded ships by hand.",true,"They lifted every crate, barrel, and sack."],
+    ["McLean built his first container the day after his idea.",false,"Almost twenty years went by."],
+    ["The Ideal X carried fifty-eight containers.",true,"It sailed from Newark to Houston in 1956."],
+    ["Containers made shipping cost more.",false,"The cost of loading dropped from almost six dollars a ton to about sixteen cents."]
+  ],
+  so: {"b":["Before containers","After containers"],"i":[["Workers carry each sack by hand.",0],["Loading one ship takes about a week.",0],["Goods are often broken or stolen.",0],["Loading costs almost six dollars a ton.",0],["Tall cranes lift steel boxes.",1],["Loading costs about sixteen cents a ton.",1],["A box stays closed for the whole trip.",1],["One ship carries thousands of boxes.",1]]}
+});
+
+FL(64, {
+  t: "The Case of the Missing Trophy",
+  g: "Mini-mystery",
+  k: "mystery",
+  p: [
+    "The chess trophy had stood in the glass case outside the library for eleven years. On Tuesday at lunchtime, it was gone.",
+    "Ari Stern, who had never met a puzzle he didn't like, asked the principal for ten minutes. “Nobody touch anything,” he said, and he bent down to look. The lock was not broken. The glass was clean, much cleaner than usual. On the shelf, a neat circle showed where the trophy had been, and beside the circle was one small drop of something blue.",
+    "Three people had been near the case that morning. Mr. Webb, the custodian, had the only key. “I opened it at nine to change the light bulb,” he said. “I locked it again. Then I mopped the gym all morning.” His shirt was spotless, and his hands were as dry as paper.",
+    "Dov from sixth grade had been painting scenery for the class play. There was blue paint on his sleeve. “I walked past at ten,” he said. “The trophy was already gone! I thought somebody was cleaning it.”",
+    "Mrs. Lane, the librarian, looked surprised. “I was at my desk until lunch,” she said. “I noticed a strong lemon smell, but I never looked up.”",
+    "Ari sniffed the glass and smelled lemon. Then he touched the blue drop. It was not paint, because it was still wet and it smelled like soap. Suddenly he remembered that Mr. Webb always polished the brass door handles on Tuesdays, in the little workroom behind the gym.",
+    "“Mr. Webb,” Ari said with a grin, “did you mop the gym all morning, or did you stop to do something kind?”",
+    "The custodian's ears turned red. He led them to the workroom. There stood the trophy, shining like new. “The chess team won again last night,” he said. “They come for their picture at two o'clock. I wanted it to be a surprise.”"
+  ],
+  v: [
+    ["custodian","a person who cleans and takes care of a building"],
+    ["spotless","perfectly clean"],
+    ["scenery","painted backgrounds used in a play"],
+    ["polished","rubbed until shiny"]
+  ],
+  q: [
+    ["Solve it","Who took the trophy, and why?",["Mr. Webb took it to polish it as a surprise","Dov took it to use in the class play","Mrs. Lane took it away to put it in the library window","Ari took it to make a puzzle"],"Who had the key, and what was found in the workroom?","He wanted it to shine for the team's picture."],
+    ["Clues","Why was the blue drop NOT from Dov's paint?",["It was wet and smelled like soap","It was much too dark","It was on the floor","It had already dried hard on the glass"],"Ari touched it and noticed two things.","Wet and soapy means cleaner, not paint."],
+    ["Inference","Why did the unbroken lock matter?",["It showed that someone had used the key","It showed that the glass was old","It showed that Dov was the thief","It showed that the case was empty"],"How do you open a lock without breaking it?","Only Mr. Webb had a key."],
+    ["Key detail","What did Mrs. Lane notice?",["A strong lemon smell","A loud crash","A trail of paint","A missing key"],"Reread what she says.","She smelled lemon but never looked up."],
+    ["Character","Why did Mr. Webb's ears turn red?",["He was embarrassed that his surprise was found out","He was angry that Ari had been playing games all morning","He was tired from mopping the gym","He was afraid of losing his job"],"What had he been trying to keep secret?","His kind secret had been discovered."]
+  ],
+  sn: "Trophy uses ph for the f sound. Library has two r's: li-brar-y. Principal, the school leader, ends in “pal.”",
+  s: [
+    ["trophy","a prize for winning","The trophy was made of brass."],
+    ["library","a place with books to borrow","The case stood outside the library."],
+    ["principal","the leader of a school","The principal gave Ari ten minutes."],
+    ["usual","normal","The glass was cleaner than usual."],
+    ["noticed","saw or became aware of","She noticed a lemon smell."],
+    ["surprise","something you do not expect","He wanted it to be a surprise."],
+    ["handles","parts you hold or turn","He polished the door handles."],
+    ["remembered","thought of again","Then Ari remembered something important."]
+  ],
+  gt: "Accept and except",
+  gx: [
+    "Accept is a verb. It means “to take” or “to agree to.” Except means “not including” or “but.”",
+    "Trick: except and exclude both begin with ex. If you mean “leaving out,” use except."
+  ],
+  ge: [
+    ["Everyone was at lunch accept Dov.","Everyone was at lunch except Dov."],
+    ["The team will except the trophy at two.","The team will accept the trophy at two."]
+  ],
+  gi: [
+    ["mc","“Nobody had a key ___ Mr. Webb.”",["except","accept","expect"],"Does it mean “but not”?","Mr. Webb is the one left out, so use except."],
+    ["mc","“Please ___ my thanks for your help.”",["accept","except","expect"],"Does it mean “take”?","To accept is to take or receive."],
+    ["fix","Fix the sentence.","Ari checked every clue accept the last one.","Ari checked every clue except the last one.","It means “but not.”","Except leaves something out."],
+    ["fix","Fix the sentence.","He was proud to except the prize.","He was proud to accept the prize.","It means “to take.”","Accept is the verb you need."]
+  ],
+  tf: [
+    ["The lock on the case was not broken.",true,"Ari checked it first."],
+    ["Dov had the only key.",false,"Mr. Webb had it."],
+    ["The trophy was found in a workroom.",true,"It was behind the gym, shining like new."],
+    ["The chess team had lost its match.",false,"The team had won again the night before."]
+  ],
+  pf: [
+    ["Whoever took the trophy did not have to break in.","The lock was not broken.","An unbroken lock means someone used a key."],
+    ["Dov has a reason to have paint on him.","Dov from sixth grade had been painting","He was painting scenery for the play."],
+    ["Mr. Webb knows how to make metal shine.","always polished the brass door handles","He polishes the handles every Tuesday."]
+  ]
 });
