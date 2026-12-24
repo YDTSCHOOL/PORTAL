@@ -20,7 +20,7 @@ window.CONFIG = {
   START_CASH: 10000
 };
 </script>
-<script src="content.js"></script>
+<script src="content.js?v=20261224"></script>
 <script src="companies.js"></script>
 <script src="companies2.js"></script>
 <script src="terminal.js"></script>
@@ -339,12 +339,20 @@ function checkActivity(s,st){const a=s.activity,A=st.act;let ok=false;
 function stDecide(s,st){const d=s.decide;return`<h2>🤔 Decide</h2><p>${esc(d.question)}</p>${d.options.map((o,i)=>`<button class="choice ${st.decide===i?"sel":""}" data-dc="${i}">${esc(o)}</button>`).join("")}${d.note?`<p class="muted">${esc(d.note)}</p>`:""}<button id="nx" ${st.decide==null?"disabled":""}>Go to quiz ▶</button>`;}
 function stQuiz(s,st){const Q=st.quiz;const done=Q.done;
  let h=`<h2>📝 Quiz</h2>${done?`<p class="fb ${Q.score>=4?"ok":"no"}">You scored <b>${Q.score} / ${s.quiz.length}</b>.</p>`:""}`;
- h+=s.quiz.map((q,i)=>{const a=Q.ans[q.id];const right=done?gradeQ(q,a):null;
+ h+=s.quiz.map((q,i)=>{const a=Q.ans[q.id];const right=done?gradeQ(q,a,!Q.v):null;
   return`<div style="margin:10px 0"><b>${i+1}. ${esc(q.prompt)}</b>${q.kind==="choice"?q.choices.map(c=>`<button class="choice ${done?(c.id===q.key.correct?"right":c.id===a?"wrong":""):a===c.id?"sel":""}" data-qz="${q.id}:${c.id}" ${done?"disabled":""}>${esc(c.text)}</button>`).join(""):`<input data-qt="${q.id}" value="${esc(a||"")}" ${done?"disabled":""}>`}
   ${done?`<div class="fb ${right?"ok":"no"}">${right?"✅":"❌"} ${esc(q.key.explanation)}${!right&&q.kind==="text"?` (Answer: ${esc(q.key.accept[0])})`:""}</div>`:""}</div>`;}).join("");
  const all=s.quiz.every(q=>Q.ans[q.id]);
  return h+(done?`<button id="nx">Go to journal ▶</button>`:`<button id="sub" ${all?"":"disabled"}>Submit quiz</button>`);}
-function gradeQ(q,a){if(!a)return false;if(q.kind==="choice")return a===q.key.correct;const x=String(a).trim().toLowerCase();return q.key.accept.some(t=>x.includes(String(t).toLowerCase()));}
+// Short answers match on whole words, so "pirate" no longer passes for "rate". Extra words are fine if they are small words or come from the question ("take rate", "a bull market").
+const blankWords=v=>String(v??"").normalize("NFKC").toLowerCase().replace(/&/g," and ").replace(/[\u2018\u2019']s\b/g,"").replace(/[^a-z0-9]+/g," ").trim().split(" ").filter(Boolean);
+const BLANK_OK=new Set("a an the it its is are was be to of in on for by and my money i think called they we you your that this".split(" "));
+const sameWord=(x,t)=>x===t||(t.length>2&&(x===t+"s"||x===t+"es"));
+function blankOK(q,a){const w=blankWords(a);if(!w.length||w.some(x=>["or","not","isn","never"].includes(x)))return false;
+ if((q.key.reject||[]).some(r=>w.includes(r)))return false;const ask=new Set(blankWords(q.prompt));
+ return q.key.accept.some(t=>{const k=blankWords(t);for(let i=0;i+k.length<=w.length;i++)if(k.every((x,j)=>sameWord(w[i+j],x))&&w.every((x,j)=>(j>=i&&j<i+k.length)||BLANK_OK.has(x)||ask.has(x)))return true;return false;});}
+// quizzes finished before this change keep the marks they were given (Q.v is set when a quiz is handed in)
+function gradeQ(q,a,old){if(!a)return false;if(q.kind==="choice")return a===q.key.correct;if(!old)return blankOK(q,a);const x=String(a).trim().toLowerCase();return q.key.accept.some(t=>x.includes(String(t).toLowerCase()));}
 function stChallenge(s,st){const n=s.session_no;if(!st.chKind)st.chKind=sessionChallenge(n);const [t,d]=sessionChallengeInfo(st.chKind);
  return`<h2>🎮 Daily Challenge</h2><p>No journal today. Instead, take on today's challenge:</p><div class="card" style="background:#fff"><h2 style="margin:0">${t}</h2><p>${esc(d)}</p>${st.chDone?`<p class="fb ok">✅ Challenge complete!</p>`:`<button id="chgo">Start the challenge ▶</button>`}</div><p class="muted">When you finish, you'll come right back here.</p><button id="nx" ${st.chDone?"":"disabled"}>Next ▶</button>`;}
 function stJournal(s,st){const prompt=typeof s.journal==="string"?s.journal:s.journal.prompt;return`<h2>📓 Journal</h2><p>${esc(prompt)}</p><textarea id="jr" style="min-height:9em">${esc(st.journal||"")}</textarea><p class="muted"><span id="wc">${words(st.journal)}</span> real words · at least 30 · saves automatically</p><button id="nx" ${words(st.journal)>=30?"":"disabled"}>Next ▶</button>`;}
@@ -364,7 +372,7 @@ function wire(s,st){const nx=$("#nx"),n=s.session_no;
  if(st.step===3){document.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{st.decide=+b.dataset.dc;save();render();});nx.onclick=()=>next(st,`s${n}-dc`,5);}
  if(st.step===4){const Q=st.quiz;document.querySelectorAll("[data-qz]").forEach(b=>b.onclick=()=>{const[q,c]=b.dataset.qz.split(":");Q.ans[q]=c;save();render();});
   document.querySelectorAll("[data-qt]").forEach(i=>i.oninput=()=>{Q.ans[i.dataset.qt]=i.value;save();const sb=$("#sub");if(sb)sb.disabled=!s.quiz.every(q=>Q.ans[q.id]);});
-  const sb=$("#sub");if(sb)sb.onclick=()=>{Q.score=s.quiz.filter(q=>gradeQ(q,Q.ans[q.id])).length;Q.done=true;award(`s${n}-qz`,Q.score*5);save();render();};
+  const sb=$("#sub");if(sb)sb.onclick=()=>{Q.score=s.quiz.filter(q=>gradeQ(q,Q.ans[q.id])).length;Q.done=true;Q.v=2;award(`s${n}-qz`,Q.score*5);save();render();};
   if(nx)nx.onclick=()=>next(st);}
  if(st.step===5&&isChal(n)){const g=$("#chgo");if(g)g.onclick=()=>{save();goSessionChallenge(n);};nx.onclick=()=>{if(!st.chDone)return;next(st,`s${n}-ch`,20);};}
  if(st.step===5&&!isChal(n)){const jp=typeof s.journal==="string"?s.journal:s.journal.prompt;$("#jr").oninput=e=>{st.journal=e.target.value;const w=words(st.journal);$("#wc").textContent=w;nx.disabled=w<30;save();};nx.onclick=()=>{if(words(st.journal)<30)return toast("Write at least 30 real words.");if(!IAQ.relevant(st.journal,jp))return toast("Your journal needs to answer the question. Use ideas from the prompt.");st.journalDone=true;next(st,`s${n}-jr`,20);};}

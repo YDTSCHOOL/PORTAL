@@ -43,7 +43,7 @@
       <main class="main teacher"><aside class="t-list panel"><h2>Students</h2>
         <ul class="students">${students.map(s => `<li><button class="stu ${s.id === sel ? 'on' : ''}" data-id="${s.id}">
           <span class="stu-n">${esc(s.display_name)}</span>
-          <span class="stu-m">${s.current_lesson > 120 ? 'Finished the year' : 'On lesson ' + s.current_lesson}${s.avg_score != null ? ', average ' + s.avg_score + '%' : ''}</span>
+          <span class="stu-m">${s.current_lesson > 120 ? 'Finished the year' : 'On lesson ' + s.current_lesson}${s.avg_score != null ? ', average game score ' + s.avg_score : ''}</span>
           <span class="stu-m">${s.last_seen ? 'Last active ' + fmtD(s.last_seen) + ', ' + fmtT(s.last_seen) : 'Has not signed in yet'}</span></button></li>`).join('') || '<li class="muted">No students yet. Add one below.</li>'}</ul>
         <details class="add" ${students.length ? '' : 'open'}><summary>Add a student</summary>
           <form id="addForm" autocomplete="off"><label>Name<input id="an" required></label>
@@ -87,16 +87,18 @@
 
   function detailHTML() {
     if (!detail) return '<div class="empty"><p>Choose a student to see his progress.</p></div>';
-    const s = detail.student, rs = detail.results, av = F.skillAverages(rs), coins = F.coins(rs), ts = F.townState(coins, s.shop && s.shop.townV === 2 ? s.shop : null);
+    const s = detail.student, rs = detail.results, av = F.skillAverages(rs), oldRs = rs.filter(r => !F.isSeason(r)), coins = F.coins(rs), ts = F.townState(coins, s.shop && s.shop.townV === 2 ? s.shop : null);
     const loaded = Object.keys(F.allMissions(detail && detail.student.shop)).length;
     const cur = s.current_lesson > 120 ? 'Finished' : s.current_lesson + (s.state ? ', in progress' : '');
-    const warn = s.current_lesson <= 120 && !F.allMissions(detail && detail.student.shop)[s.current_lesson]
-      ? `<p class="fb-bad" style="padding:10px 12px;border-radius:6px">Lesson ${s.current_lesson} has not been added to the program yet, so he cannot continue. Add the next week of lessons to the content folder.</p>` : '';
+    const spot = F.s2Spot(s.current_lesson, s.shop), picking = !!(spot && spot.pick);
+    const warn = s.current_lesson <= 120 && !picking && !F.allMissions(detail && detail.student.shop)[s.current_lesson]
+      ? `<p class="fb-bad" style="padding:10px 12px;border-radius:6px">Lesson ${s.current_lesson} has not been added to the program yet, so he cannot continue. Add the next week of lessons to the content folder.</p>`
+      : picking ? '<p class="muted">He is choosing his next story season.</p>' : '';
     return `<div class="t-head"><div><h1 class="t-name">${esc(s.display_name)}</h1><p class="muted">Signs in as ${esc(s.username)}. ${loaded} of 120 lessons are loaded in the program.</p></div>
       <div class="t-actions"><button class="btn small" id="setLesson">Move to lesson</button><button class="btn small" id="setPin">Change PIN</button><button class="btn small ghost" id="del">Remove</button></div></div>
       ${warn}
-      <div class="stats">${F.statHTML('Current lesson', cur)}${F.statHTML('Coins', coins.toLocaleString(), `${ts.built} of ${F.TOWN.length} built` + (F.PRIZE_EVERY ? ` · \u{1F39F}️ ${ts.prizes} prize ticket${ts.prizes === 1 ? '' : 's'}` : ''))}${F.statHTML('Lessons finished', rs.length + ' of 120')}${F.statHTML('Average score', av ? av.avg + '%' : 'None yet')}</div>
-      <div class="t-grid"><div>${F.townHTML(coins, s.shop)}</div>${F.skillBarsHTML(av)}</div>
+      <div class="stats">${F.statHTML('Current lesson', cur)}${F.statHTML('Coins', coins.toLocaleString(), `${ts.built} of ${F.TOWN.length} built` + (F.PRIZE_EVERY ? ` · \u{1F39F}️ ${ts.prizes} prize ticket${ts.prizes === 1 ? '' : 's'}` : ''))}${F.statHTML('Lessons finished', rs.length + ' of 120')}${F.statHTML('Average game score', av ? av.avg : 'None yet')}</div>
+      <div class="t-grid"><div>${F.townHTML(coins, s.shop)}</div><div>${F.seasonSkillsHTML(rs)}${oldRs.length || !rs.length ? F.skillBarsHTML(F.skillAverages(oldRs)) : ''}</div></div>
       ${gameHTML(s, rs, coins)}
       ${!ts.next ? '' : ts.choose ? `<p class="muted">He chooses what to build. He has ${ts.wallet.toLocaleString()} coins to spend${ts.canBuild ? ` and can afford ${ts.canBuild} of the ${ts.left} things left` : `; the cheapest thing left is the ${ts.next.icon} ${esc(ts.next.name)} at ${ts.next.cost}`}.${ts.prizeNext ? ' The next thing he builds comes with a prize ticket.' : ''}</p>`
         : `<p class="muted">Next for him to build: ${ts.next.icon} ${esc(ts.next.name)}, ${ts.need} coins away.${ts.prizeNext ? ' That one comes with a prize ticket.' : ''}</p>`}
@@ -122,10 +124,11 @@
 
   function lessonsTable(rs) {
     if (!rs.length) return '<p class="muted">No finished lessons yet.</p>';
-    return `<table><thead><tr><th>Lesson</th><th>Title</th><th>Finished</th><th>Score</th><th>Reading</th><th>Words</th><th>Grammar</th><th>Coins</th><th>Minutes</th></tr></thead><tbody>
+    return `<table><thead><tr><th>Lesson</th><th>Title</th><th>Finished</th><th>Mission points</th><th>Reading</th><th>Words</th><th>Grammar</th><th>Coins</th><th>Minutes</th></tr></thead><tbody>
       ${rs.slice().reverse().map(r => { const L = F.allMissions(detail && detail.student.shop)[r.lesson_num], v2 = F.isV2(r);
-        return `<tr class="click" data-n="${r.lesson_num}" title="Open this lesson"><td>${r.lesson_num}</td><td>${esc(L ? L.title : '')}</td><td>${fmtD(r.completed_at)}</td><td><b>${r.score}</b></td><td>${r.comp}/${v2 ? 35 : 30}</td><td>${r.spell}/${v2 ? 35 : 30}</td><td>${r.gram}/${v2 ? 30 : 20}</td><td>${v2 ? (r.writ || 0) : 'writing ' + r.writ + '/20'}</td><td>${r.minutes != null ? r.minutes : ''}</td></tr>`; }).join('')}
-      </tbody></table><p class="muted" style="margin-top:8px;font-size:13px">Select a lesson to see every item he missed.</p>`;
+        const sp = k => { const x = F.seasonPoints(r, k); return x ? `${x.e} of ${x.p}` : 'Unavailable'; }, s2 = F.isSeason(r);
+        return `<tr class="click" data-n="${r.lesson_num}" title="Open this lesson"><td>${r.lesson_num}</td><td>${esc(L ? L.title : '')}</td><td>${fmtD(r.completed_at)}</td><td><b>${r.score}</b></td>${s2 ? `<td>${sp('read')}</td><td>${sp('word')}</td><td>${sp('gram')}</td>` : `<td>${r.comp}/${v2 ? 35 : 30}</td><td>${r.spell}/${v2 ? 35 : 30}</td><td>${r.gram}/${v2 ? 30 : 20}</td>`}<td>${v2 ? (r.writ || 0) : 'writing ' + r.writ + '/20'}</td><td>${r.minutes != null ? r.minutes : ''}</td></tr>`; }).join('')}
+      </tbody></table><p class="muted" style="margin-top:8px;font-size:13px">Select a lesson to see every item he missed. In story seasons, Reading, Words and Grammar show the points he really earned, including second tries. Mission points are his game score, which is kinder.</p>`;
   }
 
   function sessionsTable(ss) {
@@ -154,8 +157,8 @@
     if (d.v === 2) {
       const ms = d.misses || [];
       box.innerHTML = `<div class="overlay"><div class="modal-box">
-        <div class="t-head"><div><h2>Lesson ${n}${L ? ': ' + esc(L.title) : ''}</h2><p class="muted">Finished ${fmtD(r.completed_at)} at ${fmtT(r.completed_at)}. Score ${r.score} of 100 (reading ${r.comp}/35, words ${r.spell}/35, grammar ${r.gram}/30). Coins earned ${r.writ || 0}. Best streak ${d.bestStreak || 0}. About ${r.minutes || 0} minutes of active work.${d.challenge ? ` Daily challenge (${esc(d.challenge.text)}): ${d.challenge.ok ? 'won' : 'not won'}.` : ''}${d.powerups ? ` Power-ups used: ${d.powerups.length ? d.powerups.map(k => G.POWER[k] ? G.POWER[k].name : k).join(', ') : 'none'}.` : ''}${d.bossWon ? ' Beat the Boss Bot.' : ''}</p></div><button class="btn small" id="closeM">Close</button></div>
-        <div><h3>Rounds</h3><table><thead><tr><th>Round</th><th>Points</th></tr></thead><tbody>${(d.rounds || []).filter(x => x.name !== 'The Reading').map(x => `<tr><td>${esc(x.name)}</td><td>${/Lightning|Boss|Final Review/.test(x.name) ? `${x.e} coins (${x.p} right)` : `${x.e} of ${x.p}`}</td></tr>`).join('')}</tbody></table></div>
+        <div class="t-head"><div><h2>Lesson ${n}${L ? ': ' + esc(L.title) : ''}</h2><p class="muted">Finished ${fmtD(r.completed_at)} at ${fmtT(r.completed_at)}. ${d.s2 ? `${F.SEASONS[d.s2.season] ? esc(F.SEASONS[d.s2.season].name) + ', ' + F.SEASONS[d.s2.season].unit.toLowerCase() + ' ' + esc(d.s2.ch) + '. ' : ''}Mission points ${r.score} of 100 (game score)` : `Score ${r.score} of 100 (reading ${r.comp}/35, words ${r.spell}/35, grammar ${r.gram}/30)`}. Coins earned ${r.writ || 0}. Best streak ${d.bestStreak || 0}. About ${r.minutes || 0} minutes of active work.${d.challenge ? ` Daily challenge (${esc(d.challenge.text)}): ${d.challenge.ok ? 'won' : 'not won'}.` : ''}${d.powerups ? ` Power-ups used: ${d.powerups.length ? d.powerups.map(k => G.POWER[k] ? G.POWER[k].name : k).join(', ') : 'none'}.` : ''}${d.bossWon ? ' Beat the Boss Bot.' : ''}</p></div><button class="btn small" id="closeM">Close</button></div>
+        <div><h3>${d.s2 ? 'Practice points, including second tries' : 'Rounds'}</h3><table><thead><tr><th>Round</th><th>Points</th></tr></thead><tbody>${(d.rounds || []).filter(x => x.name !== 'The Reading').map(x => `<tr><td>${esc(x.name)}</td><td>${/Lightning|Boss|Final Review/.test(x.name) ? `${x.e} coins (${x.p} right)` : `${x.e} of ${x.p}`}</td></tr>`).join('')}</tbody></table></div>
         <div><h3>Items he missed or needed a second try on (${ms.length})</h3>${ms.length ? `<ul class="miss">${ms.map(m => `<li><span class="muted">${esc(m.round)}</span><br>${esc(m.q)}<br>He answered: ${(m.his || []).map(x => `“${esc(x)}”`).join(', ')}<br>Correct: ${esc(m.correct)}</li>`).join('')}</ul>` : '<p class="muted">Everything was right on the first try.</p>'}</div>
         </div></div>`;
       bind('#closeM', () => { box.innerHTML = ''; });

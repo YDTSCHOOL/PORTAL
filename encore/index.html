@@ -713,16 +713,16 @@ async function rpc(fn, args, keep){
   return r.json();
 }
 let TOKEN = null, NAME = '', DEMO = /[?&]demo\b/.test(location.search), dirty = false, pendingEv = [], saveT = null, saveChain = Promise.resolve(), lastAct = Date.now();
-const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'solo2' ? 'on his own, second try' : how === 'miss' ? 'missed it (shown the answer, no credit, got a new one)' : 'with Ezra’s help';
+const TIER_WORD = how => how === 'solo1' ? 'on his own, first try' : how === 'part' ? 'finished it after Ezra started it with him' : how === 'solo2' ? 'on his own, second try' : how === 'miss' ? 'missed it (shown the answer, no credit, got a new one)' : 'with Ezra’s help';
 function report(kind, d){
   const ev = {
     pickmath: () => ['pickmath', `Picked the math for his race: ${d.skill === 'mixed' ? 'crew chief’s choice (mixed)' : SK(d.skill).name}`],
-    solve: () => ['solve', `${d.bonus === 'pro' ? 'PRO BONUS (he chose a harder one): ' : d.bonus ? 'BONUS JOB (he chose extra math): ' : ''}${d.fresh ? 'level-up problem, ' : ''}${SK(d.skill).name}, ${typeof d.step === 'number' ? `step ${d.step + 1} of 6${d.up ? ' (a step up)' : ''}` : `level ${d.tier}`}: ${TIER_WORD(d.how)}${d.gated ? ' · next star waits until he gets ' + d.gated + ' of his last 10 right' : ''}`],
+    solve: () => ['solve', `${d.bonus === 'pro' ? 'PRO BONUS (he chose a harder one): ' : d.bonus ? 'BONUS JOB (he chose extra math): ' : ''}${d.fresh ? 'level-up problem, ' : ''}${SK(d.skill).name}, ${typeof d.step === 'number' ? `step ${d.step + 1} of 6${d.up ? ' (a step up)' : ''}` : `level ${d.tier}`}: ${TIER_WORD(d.part ? 'part' : d.how)}${d.gated ? ' · next star waits until he gets ' + d.gated + ' of his last 10 right' : ''}`],
     guess: () => ['guess', `Answered too fast to have read it (${d.secs} sec, wrong): slowed down for 3 seconds`],
-    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own, ${d.team} with Ezra, best combo ${d.best}${d.miss ? `, ${d.miss} missed (no credit)` : ''}${d.bonus ? `, ${d.bonus} bonus job${d.bonus === 1 ? '' : 's'} by choice${d.pro ? ` (${d.pro} pro)` : ''}` : ''}${d.guess ? `, ${d.guess} too-fast guess${d.guess === 1 ? '' : 'es'}` : ''}, earned $${Math.round(d.earned)}`],
+    shift: () => ['shift', `${d.type === 'trial' ? 'Finished a time trial' : d.out ? 'Knocked out of a race' : 'Finished a race'} (${d.event})${d.type === 'trial' ? ` with ${['','gold','silver','bronze','no medal'][d.place]}` : ` in P${d.place || '?'}`}: ${d.solo} on his own${d.part ? ` (${d.part} of them after Ezra started it with him)` : ''}, ${d.team} with Ezra, best combo ${d.best}${d.miss ? `, ${d.miss} missed (no credit)` : ''}${d.bonus ? `, ${d.bonus} bonus job${d.bonus === 1 ? '' : 's'} by choice${d.pro ? ` (${d.pro} pro)` : ''}` : ''}${d.guess ? `, ${d.guess} too-fast guess${d.guess === 1 ? '' : 'es'}` : ''}, earned $${Math.round(d.earned)}`],
     coinrun: () => ['coinrun', `Coin run: ${d.coins} coins (+$${d.cash})`],
     lap: () => ['lap', `Drove lap ${d.lap} of ${d.laps}${d.time ? ` in ${fmtTime(d.time)}` : ''}${d.place ? `, running P${d.place}` : ''}`],
-    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try', team:'with Ezra'}[h])).join(', ')}${d.miss ? `; ${d.miss} missed and redone` : ''})`],
+    pit: () => ['pit', `Pit stop ${d.no}: ${d.time} seconds (${d.how.split(',').map(h => ({solo1:'first try', solo2:'second try or part help', team:'with Ezra'}[h])).join(', ')}${d.miss ? `; ${d.miss} missed and redone` : ''})`],
     buy: () => ['gear', `Bought kart part: ${d.item} for $${d.price}`],
     khan: () => ['khan', `Watched Khan Academy video "${d.video}" (${lessonName(d.skill)}): ${d.secs >= 60 ? Math.round(d.secs/60) + ' min' : d.secs + ' sec'}${d.done ? ', to the end' : ', stopped partway'}`],
     ezra: () => ['ezra', d.what === 'offer' ? `Ezra saw he was having trouble and pointed him to the video: ${lessonName(d.skill)}` : d.what === 'stop' ? `Told Ezra “I’ve got it” at pop-up ${d.at} of ${d.of}: ${lessonName(d.skill)}` : d.what === 'took' ? `Told Ezra “I’ve got it” and finished the problem himself: ${lessonName(d.skill)}` : d.what === 'quiet' ? 'Asked Ezra to wait until he clicks for help' : d.what === 'loud' ? 'Turned Ezra’s pop-ups back on' : d.what === 'ask' ? `Asked Ezra to explain during the video: ${lessonName(d.skill)}` : `Said “not yet” about the video, so Ezra worked through one with him: ${lessonName(d.skill)}`],
@@ -5099,7 +5099,9 @@ function solve(how){
   if ([3,5,10,15,20].includes(sh.combo)){ comboBonus = {3:25, 5:50, 10:150, 15:200, 20:300}[sh.combo]; addCash(comboBonus); banner(`Combo ${sh.combo}!`, `Streak bonus +$${comboBonus}${mult > 1 ? ` · now earning ×${mult}` : ''}`); setTimeout(() => { FX.confetti(sh.combo >= 10 ? 160 : 90); if (sh.combo >= 5) FX.lights(1600); }, 150); }
   if (sh.stop) sh.stop.res.push(how);
   save(); header();
-  report('solve', {skill:c.skill, tier:c.tier, how, coins, bonus:c.bonus, fresh:c.fresh, gated, step:c.step, up:c.up});
+  // for the teacher's log only: he took over partway through Ezra's guide, so it was not all on his own
+  const part = how === 'solo2' && !!cur.helped; if (part) sh.part = (sh.part || 0) + 1;
+  report('solve', {skill:c.skill, tier:c.tier, how, part, coins, bonus:c.bonus, fresh:c.fresh, gated, step:c.step, up:c.up});
   renderChal();
   const qc = $('#qcard');
   floatAt(qc, `+$${coins}`); qc.classList.add('win'); bumpEl($('#comboPill'));
@@ -5238,7 +5240,7 @@ function endShift(res){
   const bestKey = sh.track + ':' + sh.len; S.bestLaps = S.bestLaps || {}; const newBest = best && (!S.bestLaps[bestKey] || best < S.bestLaps[bestKey]);
   if (newBest) S.bestLaps[bestKey] = r2(best);
   S.history.push({at:Date.now(), earned:sh.earned, solved:sh.list.length, solo:sh.solo, team:sh.team, place, track:sh.track, type:sh.type});
-  report('shift', {event:`${sh.ev.t}, ${FMT[fmt] ? FMT[fmt].n : sh.type}, league speed ${Math.round(rrOld)}`, earned:sh.earned, solo:sh.solo, team:sh.team, best:sh.best, miss:sh.miss || 0, bonus:sh.bonusN || 0, pro:sh.bonusPro || 0, guess:sh.guess || 0, place, type:sh.type, out:res.out, time:res.time});
+  report('shift', {event:`${sh.ev.t}, ${FMT[fmt] ? FMT[fmt].n : sh.type}, league speed ${Math.round(rrOld)}`, earned:sh.earned, solo:sh.solo, part:sh.part || 0, team:sh.team, best:sh.best, miss:sh.miss || 0, bonus:sh.bonusN || 0, pro:sh.bonusPro || 0, guess:sh.guess || 0, place, type:sh.type, out:res.out, time:res.time});
   const secs = 30 + ({1:12, 2:8, 3:5}[place] || 0);
   S.bonus = CFG.coin ? {track:sh.track, secs} : null;
   const done = sh; S.shift = null; save(); header();

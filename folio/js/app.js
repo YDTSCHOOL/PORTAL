@@ -1212,7 +1212,7 @@
         saveShop();
       }
       const newTiers = checkRewards(true);
-      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems });
+      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems, pts: L.s2 ? st.pts : null });
     } catch (e) {
       if (/SESSION_ENDED/.test(e.message)) return;
       stage().innerHTML = `<div class="intro"><div class="intro-card"><p class="fb-bad">${esc(e.message)}</p><button class="btn primary" id="retry">Try saving again</button></div></div>`;
@@ -1244,7 +1244,8 @@
       ${L.tease ? `<p class="s2-tease">${esc(L.tease)}</p>` : ''}
       <div class="sum-row"><div class="sum-score"><span class="big">${total}</span><span class="of">/ 100</span></div>
         <div class="sum-xp"><span class="gain">+${gained} \u{1FA99}</span><span class="muted">coins earned${perfect ? ' (with +10 for a perfect lesson!)' : ''}</span></div></div>
-      <div class="sum-bars">${F.barHTML('Reading', sc.read, 35)}${F.barHTML('Words and spelling', sc.word, 35)}${F.barHTML(L.s2 ? 'Editing' : 'Grammar', sc.gram, 30)}</div>
+      <div class="sum-bars">${x.pts ? [['Reading', 'read'], ['Words and spelling', 'word'], ['Editing', 'gram']].map(([l, k]) => x.pts[k] && x.pts[k][1] ? F.barHTML(l, x.pts[k][0], x.pts[k][1]) : '').join('') + '<p class="muted">Points you earned in each part, second tries included.</p>'
+        : F.barHTML('Reading', sc.read, 35) + F.barHTML('Words and spelling', sc.word, 35) + F.barHTML('Grammar', sc.gram, 30)}</div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
       ${newBuilt.length ? `<div class="built-new">${newBuilt.map(t => `<span class="bn-i">${t.icon}</span>`).join('')}<div><b>New in your town: ${newBuilt.map(t => esc(t.name)).join(' and ')}!</b><br><span class="muted">Tap your town on the home screen to see it.</span></div></div>` : ''}
       ${tsNow.choose && tsNow.canBuild ? `<div class="built-new"><span class="bn-i">\u{1F528}</span><div><b>You have enough coins to build ${tsNow.canBuild === 1 ? 'something' : tsNow.canBuild + ' things'} in your town!</b><br><span class="muted">Go to your town and choose what to build.</span></div><button class="btn small primary" id="toTown">\u{1F3D8}\uFE0F My Town</button></div>` : ''}

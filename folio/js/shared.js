@@ -84,6 +84,31 @@
     return { comp: p(a), spell: p(b), gram: p(c), avg: Math.round(s / n) };
   };
 
+  // ---------- story seasons: what he really got right, kept apart from the game score ----------
+  // The game score blends each section with the whole mission, so it cannot be read as a skill percent.
+  F.SEASON_ROUND = { read: 'Clues', word: 'Words', gram: 'Editing' };
+  F.isSeason = r => !!(r && r.details && r.details.s2);
+  F.seasonPoints = (r, k) => {
+    if (!F.isSeason(r) || !Array.isArray(r.details.rounds) || !F.SEASON_ROUND[k]) return null;
+    const rows = r.details.rounds.filter(x => x && x.name === F.SEASON_ROUND[k]);
+    if (rows.length !== 1) return null;
+    const { e, p } = rows[0];
+    return Number.isFinite(e) && Number.isFinite(p) && p > 0 && e >= 0 && e <= p ? { e, p } : null;
+  };
+  // last four season missions he finished: add up the points, then divide once
+  F.seasonSkills = rs => {
+    const last = (rs || []).filter(F.isSeason).sort((a, b) => new Date(a.completed_at) - new Date(b.completed_at)).slice(-4), o = { of: last.length };
+    Object.keys(F.SEASON_ROUND).forEach(k => { const v = last.map(r => F.seasonPoints(r, k)).filter(Boolean);
+      o[k] = v.length ? { e: v.reduce((t, x) => t + x.e, 0), p: v.reduce((t, x) => t + x.p, 0), n: v.length } : null; });
+    return o;
+  };
+  F.seasonSkillsHTML = rs => {
+    const s = F.seasonSkills(rs); if (!s.of) return '';
+    return `<div class="skills"><h2>Story seasons: practice points</h2>${[['Reading', 'read'], ['Words and spelling', 'word'], ['Editing', 'gram']].map(([l, k]) => s[k]
+      ? F.barHTML(l, s[k].e, s[k].p) + `<p class="muted" style="font-size:13px;margin:0 0 6px">${Math.round(100 * s[k].e / s[k].p)}% over ${s[k].n} mission${s[k].n === 1 ? '' : 's'}${s[k].n < 4 ? '. Early result' : ''}</p>`
+      : `<p class="muted">${l}: breakdown unavailable</p>`).join('')}<p class="muted" style="font-size:13px">From his last ${s.of === 1 ? 'mission' : s.of + ' missions'}. Includes points earned on a second try.</p></div>`;
+  };
+
   const weeksDone = rs => {
     const set = new Set(rs.map(r => r.lesson_num));
     let n = 0;

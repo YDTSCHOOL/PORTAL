@@ -182,9 +182,9 @@ var TOPICS = { "Split it up": "Division and long division", "Fair shares": "Frac
   "Odds and averages": "Probability and mean" };
 var DAY = 86400000;
 function tally(list) {
-  var t = { n: list.length, s1: 0, s2: 0, team: 0, miss: 0, bonus: 0, pro: 0 };
-  list.forEach(function (x) { if (x.how === "solo1") t.s1++; else if (x.how === "solo2") t.s2++; else if (x.how === "team") t.team++; else if (x.how === "miss") t.miss++; if (x.bonus === "bonus") t.bonus++; if (x.bonus === "pro") t.pro++; });
-  t.first = pct(t.s1, t.n); t.own = pct(t.s1 + t.s2, t.n); t.help = pct(t.team, t.n); t.missP = pct(t.miss, t.n); return t;
+  var t = { n: list.length, s1: 0, s2: 0, part: 0, team: 0, miss: 0, bonus: 0, pro: 0 };
+  list.forEach(function (x) { if (x.how === "solo1") t.s1++; else if (x.how === "solo2") t.s2++; else if (x.how === "team") t.team++; else if (x.how === "miss") t.miss++; else t.part++; if (x.bonus === "bonus") t.bonus++; if (x.bonus === "pro") t.pro++; });
+  t.first = pct(t.s1, t.n); t.own = pct(t.s1 + t.s2, t.n); t.helped = t.team + t.part; t.help = pct(t.helped, t.n); t.missP = pct(t.miss, t.n); return t;
 }
 function weekKey(d) { var x = new Date(d); x.setHours(12, 0, 0, 0); var wd = (x.getDay() + 6) % 7; x.setDate(x.getDate() - wd); return x.toISOString().slice(0, 10); }
 function apexStats(a) {
@@ -230,7 +230,7 @@ function apexStats(a) {
   s.coverage = s.topics.length;
   // recurring sticking points (last 60 days): a topic and level where misses + help keep coming up
   var R = {}; solves.filter(function (x) { return x.at >= now - 60 * DAY; }).forEach(function (x) { var k = x.topic + "|" + x.lvl; (R[k] = R[k] || []).push(x); });
-  s.sticking = Object.keys(R).map(function (k) { var t = tally(R[k]); return { topic: k.split("|")[0], lvl: +k.split("|")[1], t: t, hard: t.team + t.miss }; })
+  s.sticking = Object.keys(R).map(function (k) { var t = tally(R[k]); return { topic: k.split("|")[0], lvl: +k.split("|")[1], t: t, hard: t.helped + t.miss }; })
     .filter(function (x) { return x.hard >= 3 && x.hard / x.t.n >= 0.5; }).sort(function (a, b) { return b.hard - a.hard; });
   return s;
 }
@@ -548,9 +548,9 @@ function apexTab(stu) {
   if (!s.any) return h + '<p class="muted">No Apex Karts activity in this period.</p></section>';
   var t = s.all;
   h += '<div class="iv-stat"><div><b>' + t.n + '</b><span>problems worked</span></div><div><b>' + showPct(t.first) + '</b><span>on his own, first try</span></div><div><b>' + showPct(pct(t.s2, t.n)) + '</b><span>on his own after a second try</span></div>' +
-    '<div><b>' + showPct(t.help) + '</b><span>with Ezra\'s help</span></div><div><b>' + showPct(t.missP) + '</b><span>missed (shown the answer)</span></div><div><b>' + mins(s.min28) + '</b><span>math time, last 28 days</span></div></div>';
+    '<div><b>' + showPct(t.help) + '</b><span>with Ezra\'s help' + (t.part ? ' (' + t.part + ' he finished himself)' : '') + '</span></div><div><b>' + showPct(t.missP) + '</b><span>missed (shown the answer)</span></div><div><b>' + mins(s.min28) + '</b><span>math time, last 28 days</span></div></div>';
   h += '<h3>Effort, consistency and persistence</h3><div class="iv-stat"><div><b>' + s.avgDays4 + '</b><span>days a week (last 4 weeks)</span></div><div><b>' + s.activeWeeks + ' of ' + s.weeks.length + '</b><span>weeks with math</span></div>' +
-    '<div><b>' + (t.bonus + t.pro) + '</b><span>extra problems he chose' + (t.pro ? ' (' + t.pro + ' harder "pro")' : '') + '</span></div><div><b>' + t.s2 + '</b><span>solved on his own after a wrong first answer</span></div>' +
+    '<div><b>' + (t.bonus + t.pro) + '</b><span>extra problems he chose' + (t.pro ? ' (' + t.pro + ' harder "pro")' : '') + '</span></div><div><b>' + (t.s2 + t.part) + '</b><span>stuck with it and finished after the first try</span></div>' +
     '<div><b>' + s.races + '</b><span>races finished</span></div><div><b>' + s.lessons + '</b><span>lessons and videos opened</span></div><div><b>' + s.guesses28 + '</b><span>too-fast answers (last 28 days)</span></div></div>';
   var maxM = Math.max.apply(null, s.weeks.map(function (w) { return w.min; }).concat([1]));
   h += '<h3>Math minutes by week</h3><div class="iv-weeks">' + s.weeks.slice(-26).map(function (w) { return '<i class="' + (w.min ? "" : "z") + '" style="height:' + Math.max(2, Math.round(60 * w.min / maxM)) + 'px" title="Week of ' + esc(fmtDate(w.week)) + ': ' + Math.round(w.min) + ' min, ' + w.days + ' days, ' + w.t.n + ' problems"></i>'; }).join("") + '</div><p class="muted" style="margin:0">Each bar is one week (hover or tap for details). Time counts gaps of 10 minutes or less between his actions.</p>';
@@ -561,8 +561,8 @@ function apexTab(stu) {
       return '<tr><td><b>' + esc(tp.topic) + '</b></td><td class="num">' + tp.all.n + '</td><td>' + showPct(tp.all.first) + '</td><td>' + showPct(tp.all.own) + '</td><td>' + tp.all.help + '%</td><td>' + tp.all.missP + '%</td><td class="num">' + tp.maxLvl + '</td>' +
         '<td>' + (tp.all.n >= 10 ? tp.early.first + '% → ' + tp.late.first + '%' : '<span class="muted">too few</span>') + '</td>' +
         '<td>' + (r ? r.before + '% → ' + r.after + '%' : '<span class="muted">—</span>') + '</td><td>' + esc(fmtDate(new Date(tp.last).toISOString())) + '</td></tr>'; }).join("") + '</tbody></table></div>' +
-    '<p class="muted">"Earlier → later" compares the first and second half of his problems in that topic (first try, on his own). "After a break" compares first-try work just before and just after a gap of 7+ days from the topic, as a sign of retention. Levels rise as he works; they are not grade levels.</p>';
-  h += '<h3>Recurring sticking points (last 60 days)</h3>' + (s.sticking.length ? '<ul class="iv-list">' + s.sticking.map(function (x) { return '<li><b>' + esc(x.topic) + ', level ' + x.lvl + '</b>: ' + x.t.team + ' with help, ' + x.t.miss + ' missed, out of ' + x.t.n + '</li>'; }).join("") + '</ul>' : '<p class="muted">None: no topic and level where most recent problems needed help or were missed.</p>');
+    '<p class="muted">"Earlier → later" compares the first and second half of his problems in that topic (first try, on his own). "After a break" compares first-try work just before and just after a gap of 7+ days from the topic. The problems may not have been equally hard, so treat it as a hint, not proof. Levels rise as he works; they are not grade levels. Work saved before this update may count a problem as "on his own, second try" when Ezra had started it with him; it cannot be separated now.</p>';
+  h += '<h3>Recurring sticking points (last 60 days)</h3>' + (s.sticking.length ? '<ul class="iv-list">' + s.sticking.map(function (x) { return '<li><b>' + esc(x.topic) + ', level ' + x.lvl + '</b>: ' + x.t.helped + ' with help, ' + x.t.miss + ' missed, out of ' + x.t.n + '</li>'; }).join("") + '</ul>' : '<p class="muted">None: no topic and level where most recent problems needed help or were missed.</p>');
   var p = st.rec && st.rec.profile || {}, gl = (p.goals || []).filter(function (g) { return /^apex_/.test(g.metric || ""); });
   h += '<h3>His individualized goals</h3>' + (gl.length ? gl.map(function (g) { var now = goalNow(g, stu), pr = goalProgress(g, now); return '<div class="iv-goal"><div class="t">' + esc(g.goal) + '</div><div>' + esc(METRICS[g.metric].label) + ': now <b>' + esc(now == null ? "no data" : now) + '</b> (start ' + esc(g.baseline || "?") + ', target ' + esc(g.target || "?") + ')</div>' + (pr != null ? '<div class="iv-bar"><i style="width:' + pr + '%"></i></div>' : '') + '</div>'; }).join("") :
     '<p class="muted">No goals are linked to Apex Karts data yet. In the Profile tab, add a goal and choose an Apex Karts measure (for example, days with math per week) to track it here against his own starting point.</p>');
@@ -593,7 +593,7 @@ function reportSuggest(stu) {
   out.goals = (p.goals || []).map(function (g) { var now = goalNow(g, stu); return "• " + (g.goal || "") + " (" + (STATUS[g.status] || "") + (now != null ? "; now " + now + ", started at " + (g.baseline || "?") + ", target " + (g.target || "?") : "") + ")"; }).join("\n");
   out.observations = (st.rec.notes || []).filter(function (n) { return n.kind === "observation"; }).slice(0, 5).map(function (n) { return fmtDate(n.date) + ": " + n.note; }).join("\n") || (p.observations || "");
   var eff = [];
-  if (s && s.any) eff.push(first + " worked on math in Apex Karts on an average of " + s.avgDays4 + " days a week over the last 4 weeks (" + mins(s.min28) + " in total)" + ((s.all.bonus + s.all.pro) ? ", and chose " + (s.all.bonus + s.all.pro) + " extra problems on his own" : "") + (s.all.s2 ? ". " + (s.all.s2 === 1 ? "Once" : s.all.s2 + " times") + " he kept going after a wrong first answer and solved it himself" : "") + ".");
+  if (s && s.any) eff.push(first + " worked on math in Apex Karts on an average of " + s.avgDays4 + " days a week over the last 4 weeks (" + mins(s.min28) + " in total)" + ((s.all.bonus + s.all.pro) ? ", and chose " + (s.all.bonus + s.all.pro) + " extra problems on his own" : "") + (s.all.s2 + s.all.part ? ". " + (s.all.s2 + s.all.part === 1 ? "Once" : s.all.s2 + s.all.part + " times") + " he stuck with a problem he did not get right away and finished it" : "") + ".");
   if (p.independence) eff.push(p.independence);
   out.effort = eff.join("\n");
   out.strengths = p.strengths || "";
