@@ -23,7 +23,7 @@ window.FOLIO_CONFIG = {
   // Try it first at preview.html, which never touches real students.
   // onePerDay: true opens one new chapter a day, so 40 chapters last 10 weeks at 4 days a week.
   // After the day's chapter he can play the Word Vault. Change it to false to let him go as fast as he likes.
-  SEASONS: { on: false, onePerDay: true },
+  SEASONS: { on: true, onePerDay: true },
 
   // Daily hard stop. At this time Folio saves everything, shows a
   // "Great work today!" message, and signs him out. He can sign in any
