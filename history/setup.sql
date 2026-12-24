@@ -166,6 +166,27 @@ begin
 end $$;
 revoke all on function public._hist_autogroup(text) from public, anon, authenticated;
 
+-- for the welcome screen: his totals for the last day he worked, and how many classes since then have no work from him.
+-- A day counts as a class if 3 or more boys in his grade worked. If anything here fails, he just doesn't see last class's numbers.
+create or replace function public._hist_recap(sid text) returns jsonb
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare g text; w record; today date := (now() at time zone 'America/Detroit')::date; miss int; res jsonb;
+begin
+  select grade into g from public.hist_students where student_id = sid;
+  select * into w from public.hist_days where student_id = sid and day < today order by day desc limit 1;
+  select count(*) into miss from (select d.day from public.hist_days d join public.hist_students s on s.student_id = d.student_id
+    where s.grade = g and not s.demo and d.day < today and d.day > coalesce(w.day, date '2000-01-01') group by d.day having count(*) >= 3) q;
+  res := jsonb_build_object('missed', miss);
+  if w.day is null then return res; end if;
+  return res || jsonb_build_object('day', w.day,
+    'ft', greatest(0,_hist_n(w.cur->'ft')-_hist_n(w.base->'ft')), 'tot', greatest(0,_hist_n(w.cur->'tot')-_hist_n(w.base->'tot')),
+    'leaves', greatest(0,_hist_n(w.cur->'leaves')-_hist_n(w.base->'leaves')), 'fast', greatest(0,_hist_n(w.cur->'fast')-_hist_n(w.base->'fast')),
+    'rush', greatest(0,_hist_n(w.cur->'rush')-_hist_n(w.base->'rush')), 'pts', greatest(0,_hist_n(w.cur->'pts')-_hist_n(w.base->'pts')),
+    'lessons', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(w.cur->'done') x where not (w.base->'done') @> x));
+exception when others then return null;
+end $$;
+revoke all on function public._hist_recap(text) from public, anon, authenticated;
+
 -- sign in with the portal name and code. Accepts small differences in how the name is typed,
 -- and first + last name when that matches only one history student.
 create or replace function public.hist_login(p_name text, p_pin text) returns json
@@ -195,7 +216,7 @@ begin
       select * into h from public.hist_students where student_id = s.id::text;
       insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
       return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
-        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id));
+        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id));
     end if;
     update public.portal_students set
       fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
@@ -214,7 +235,7 @@ begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
   select * into h from public.hist_students where student_id = sid;
   select name into nm from public.portal_students where id::text = sid;
-  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id));
+  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id));
 end $$;
 
 -- saves his work. Finished lessons and points never go backwards from his computer.
