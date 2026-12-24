@@ -1,0 +1,33 @@
+{
+  "id": "./birthday.html",
+  "name": "Barn Raising Days",
+  "short_name": "Barn Days",
+  "start_url": "./birthday.html",
+  "scope": "./birthday.html",
+  "display": "standalone",
+  "background_color": "#1F4263",
+  "theme_color": "#1F4263",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icons/birthday-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/birthday-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/birthday-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

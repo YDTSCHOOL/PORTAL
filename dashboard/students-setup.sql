@@ -42,6 +42,7 @@ language sql immutable as $$
     ('passage-west',     'Passage West',     'portal',   'kirsten_',      '%passage-west%',      'passage west%'),
     ('winter',           'Winter',           'portal',   'winter_',       '%winter%',            'winter%'),
     ('schoolhouse',      'Schoolhouse Days', 'portal',   'schoolhouse_',  '%schoolhouse%',       'schoolhouse%'),
+    ('birthday',         'Barn Raising Days', 'portal',  'birthday_',     '%birthday%',          'barn raising%'),
     ('folio',            'Folio',            'ela',      'ela_',          '%/folio/%',           'folio'),
     ('investor-academy', 'Investor Academy', 'ia2',      'ia2_',          '%investor-academy%',  'investor%'),
     ('math-studio',      'Math Studio',      'ms',       'ms_',           '%math-studio%',       'math studio%'),

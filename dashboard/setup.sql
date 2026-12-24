@@ -69,6 +69,10 @@ language sql stable security definer set search_path = public, extensions as $$
     case k.event when 'in' then 'signed in' when 'out' then 'signed out' when 'level' then 'finished a level' || coalesce(' (' || k.detail || ')','')
       when 'retry' then null else k.event end from schoolhouse_log k where k.at >= p_since
   union all
+  select 'Barn Raising Days', k.student_name, k.at,
+    case k.event when 'in' then 'signed in' when 'out' then 'signed out' when 'level' then 'finished a level' || coalesce(' (' || k.detail || ')','')
+      when 'retry' then null when 'teacher' then null else k.event end from birthday_log k where k.at >= p_since
+  union all
   select 'Compound', ps.name, f.at, case when f.event in ('jump') then null else f.event || coalesce(': ' || left(f.detail, 80), '') end
   from finance_log f left join portal_students ps on ps.id::text = f.student_id where f.at >= p_since
   union all
@@ -124,6 +128,8 @@ language sql stable security definer set search_path = public, extensions as $$
   select 'Winter', ps.name, 'Level ' || k.level, k.updated_at from winter_progress k left join portal_students ps on ps.id = k.student_id
   union all
   select 'Schoolhouse', ps.name, 'Level ' || k.level, k.updated_at from schoolhouse_progress k left join portal_students ps on ps.id = k.student_id
+  union all
+  select 'Barn Raising Days', ps.name, 'Level ' || least(k.level + 1, 22), k.updated_at from birthday_progress k left join portal_students ps on ps.id = k.student_id
   union all
   select 'Compound', ps.name, concat_ws(' · ', _dash_count(f.state->'done') || ' lessons done', _dash_num(f.state->'xp')::int || ' XP'), f.updated_at
   from finance_progress f left join portal_students ps on ps.id::text = f.student_id
