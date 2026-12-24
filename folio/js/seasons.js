@@ -59,8 +59,11 @@
   // shop.s2 = the lesson number where 2.0 began. shop.s2o = the order of seasons he picked.
   // His unfinished older lessons come back after the 40 season missions, so nothing is lost.
   F.seasonsOn = () => !!CFG.on;
+  // shop.s2n = how many season missions he finished before 2.0 was turned off (left out while 2.0 is running).
+  // The regular lessons pick up right after them, so he does not skip any.
+  F.s2len = shop => (shop && shop.s2n != null ? shop.s2n : F.S2TOTAL);
   F.s2Spot = (n, shop) => {
-    if (!shop || !shop.s2 || n < shop.s2 || n >= shop.s2 + F.S2TOTAL) return null;
+    if (!shop || !shop.s2 || n < shop.s2 || n >= shop.s2 + F.s2len(shop)) return null;
     let k = n - shop.s2 + 1; const order = shop.s2o || [1];
     for (const s of order) { const len = F.SEASONS[s].n; if (k <= len) return { season: s, ch: k }; k -= len; }
     return { pick: [1, 2, 3, 4].filter(s => !order.includes(s)) };
@@ -69,7 +72,7 @@
     const old = window.FOLIO_LESSONS || {};
     if (!shop || !shop.s2 || n < shop.s2) return old[n];
     const sp = F.s2Spot(n, shop);
-    if (!sp) { const L = old[n - F.S2TOTAL]; return L; }
+    if (!sp) { return old[n - F.s2len(shop)]; }
     if (sp.pick) return null;
     const L = window.FOLIO_S2[sp.season + '-' + sp.ch];
     return L ? Object.assign({}, L, { num: n }) : null;

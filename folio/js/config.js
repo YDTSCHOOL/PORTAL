@@ -18,12 +18,13 @@ window.FOLIO_CONFIG = {
     challengeCoins: 15       // coins for winning the daily challenge
   },
 
-  // Folio 2.0: story seasons (40 missions, 10 weeks). on: true starts them at the student's
+  // Folio 2.0: story seasons (40 missions, 10 weeks). Turned OFF Dec 24, 2026: too hard for Elazar.
+  // on: true starts them at the student's
   // next mission. His older lessons that he has not done yet come back afterward.
   // Try it first at preview.html, which never touches real students.
   // onePerDay: true opens one new chapter a day, so 40 chapters last 10 weeks at 4 days a week.
   // After the day's chapter he can play the Word Vault. Change it to false to let him go as fast as he likes.
-  SEASONS: { on: true, onePerDay: true },
+  SEASONS: { on: false, onePerDay: true },
 
   // Daily hard stop. At this time Folio saves everything, shows a
   // "Great work today!" message, and signs him out. He can sign in any

@@ -140,6 +140,8 @@
     if (S.shopOn && !F.townChosen(S.shop)) { S.shop.town = F.townAuto(coinsSaved()); S.shop.townV = 2; saveShop(); }
     // Folio 2.0 begins at his next mission. A lesson he is in the middle of is finished first.
     if (F.seasonsOn() && S.shopOn && !S.shop.s2 && S.current + (S.st ? 1 : 0) + F.S2TOTAL - 1 <= F.TOTAL) { S.shop.s2 = S.current + (S.st ? 1 : 0); S.shop.s2o = [1]; saveShop(); }
+    // 2.0 is off: count the chapters he finished, and go on with his regular lessons.
+    if (!F.seasonsOn() && S.shopOn && S.shop.s2 && S.shop.s2n == null) { S.shop.s2n = Math.max(0, Math.min(F.S2TOTAL, S.current - S.shop.s2)); saveShop(); }
     if (S.st && !!S.st.sx !== !!F.s2Spot(S.current, S.shop)) S.st = null;
     if (!S.st) delete document.body.dataset.season;
     applyTheme();
@@ -208,7 +210,15 @@
   }
 
   // ---------- rounds for a lesson ----------
+  // A lesson he began before Dec 24, 2026 keeps its old rounds, so his place in it stays right.
   function roundsFor(L) {
+    if (S.st && !S.st.lv) return roundsOld(L);
+    const all = {}, mk = (day, num, tf) => roundsOld(Object.assign({}, L, { day, num, tf })).forEach(r => { if (!all[r.boss ? 'boss' : r.type]) all[r.boss ? 'boss' : r.type] = r; });
+    mk(1, 1, [1]); mk(2, 2, L.tf); mk(4, 4, L.tf);
+    const b = G.bossFor(L.week); all.boss = Object.assign({}, all.boss, { how: all.boss.how.replace(/the Boss Bot/, 'the ' + b.name + ' ' + b.icon) });
+    return F.roundsNew(L, all);
+  }
+  function roundsOld(L) {
     const d = L.day || 1;
     const spell = d % 2 === 1 ? 'letters' : 'spot';
     const vocab = (d === 1 || d === 4) ? 'match' : 'context';
@@ -345,7 +355,6 @@
   function renderHome() {
     S.view = 'home';
     const n = S.current, L = lessonOf(n), c = coinsSaved(), ts = townNow(), av = F.skillAverages(S.results);
-    const wk = Math.ceil(n / 4), day = ((n - 1) % 4) + 1;
     const spot = F.s2Spot(n, S.shop); let mission;
     delete document.body.dataset.season;
     if (n > F.TOTAL) mission = `<p class="kicker">School year complete</p><h1 class="m-title">You finished all ${F.TOTAL} lessons!</h1><p class="m-sub">You earned ${c.toLocaleString()} coins. Show your teacher your town!</p>`;
@@ -355,11 +364,11 @@
     else if (!L) mission = `<p class="kicker">Mission ${n}</p><h1 class="m-title">Lesson ${n} is on its way.</h1><p class="m-sub">Tell your teacher you are ready for lesson ${n}.</p>`;
     else {
       const R = roundsFor(L), at = S.st ? S.st.r : 0, ch = G.challengeFor(n);
-      mission = `<p class="kicker">Mission ${n} of ${F.TOTAL}${day === 4 ? ' · ⚔️ Boss Battle today!' : ''}</p>
-        <h1 class="m-title">${esc(L.title)}</h1><p class="m-sub">${esc(L.genre)}</p>
+      mission = `<p class="kicker">Mission ${n} of ${F.TOTAL}${L.day === 4 ? ` · ${G.bossFor(L.week).icon} Boss Battle today!` : ''}</p>
+        <h1 class="m-title">${esc(L.title)}</h1><p class="m-sub">${L.kind && F.KINDS[L.kind] ? `<span class="kind">${F.KINDS[L.kind]}</span>` : ''}${L.kind && F.KINDS[L.kind] && F.KINDS[L.kind].endsWith(L.genre) ? '' : esc(L.genre)}</p>
         <ol class="lineup">${R.map((x, i) => `<li class="${S.st && i < at ? 'done' : i === at ? 'next' : ''}"><span class="lu-i">${x.icon}</span><span class="lu-n">${esc(x.name)}</span>${S.st && i < at ? '<span class="lu-c">✔</span>' : ''}</li>`).join('')}</ol>
         <p class="chal"><span class="chal-i">\u{1F3AF}</span><span><b>Today's challenge:</b> ${esc(ch.text)}. <span class="chal-r">+${G.CHALLENGE_COINS} \u{1FA99}</span></span></p>
-        <button class="btn primary big" id="start">${S.st ? 'Continue mission' : 'Start mission'}</button>`;
+        <button class="btn primary big" id="start">${S.st ? 'Continue mission' : 'Start mission'}</button>${PLAY.roadHTML()}`;
     }
     const rw = claimRewards(), gemNew = gemIntroCheck();
     const tracks = G.allTracks(S.results, S.shop), tiers = tracks.reduce((t, x) => t + x.tier, 0);
@@ -378,15 +387,18 @@
         <button class="town-btn" id="townBtn" title="See all of your town">${F.townHTML(c, S.shop)}<span class="town-tap">${ts.choose && ts.canBuild ? '\u{1F528} Tap to build' : 'Tap to see your town'}</span></button>
         <div class="hub">
           <button class="hub-b shop-b" id="shopBtn"><span class="hub-i">\u{1F6D2}</span><span><b>Shop</b><span>${S.shopOn ? `${bag} power-up${bag === 1 ? '' : 's'} in your bag · \u{1F48E} ${G.gemWallet(S.shop)} gem${G.gemWallet(S.shop) === 1 ? '' : 's'}` : 'Opening soon'}</span></span></button>
-          <button class="hub-b" id="badgeBtn"><span class="hub-i">${near ? G.medalHTML(near, true) : '\u{1F3C5}'}</span><span><b>Badges</b><span>${tiers} earned${near ? ` · ${esc(near.t.name)} ${near.pct}%` : ''}</span></span></button>
+          <button class="hub-b" id="badgeBtn"><span class="hub-i">${near ? G.medalHTML(near, true) : '\u{1F3C5}'}</span><span><b>Badges</b><span>${tiers} earned${near ? ` · ${esc(near.t.name)} ${near.pct}%` : ''}</span></span></button>${PLAY.hubHTML()}
         </div>
         <div><div class="shelf-head"><h2>Lessons this year</h2><p>${S.results.length} of ${F.TOTAL} done${av ? ` · average ${av.avg}%` : ''}</p></div>${F.shelfHTML(S.results, n)}</div>
       </section></main>`;
-    wireTop(); bind('#start', startLesson); bind('#vault', () => { S.view = 'vault'; app.innerHTML = topbar(false) + '<main class="main lesson" id="stage"></main>'; wireTop(); SEA.vault(); }); document.querySelectorAll('.s2-card').forEach(b => b.addEventListener('click', () => { S.shop.s2o = (S.shop.s2o || [1]).concat(+b.dataset.season); const left = [1, 2, 3, 4].filter(x => !S.shop.s2o.includes(x)); if (left.length === 1) S.shop.s2o.push(left[0]); saveShop(); beep('star'); renderHome(); })); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges);
+    wireTop(); bind('#start', startLesson); bind('#vault', openVault); PLAY.wireHub(); document.querySelectorAll('.s2-card').forEach(b => b.addEventListener('click', () => { S.shop.s2o = (S.shop.s2o || [1]).concat(+b.dataset.season); const left = [1, 2, 3, 4].filter(x => !S.shop.s2o.includes(x)); if (left.length === 1) S.shop.s2o.push(left[0]); saveShop(); beep('star'); renderHome(); })); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges);
     if (rw.first) showWelcome(gemNew ? showGemIntro : null);
     else if (gemNew) showGemIntro(rw.got.length ? () => showRewards(rw.got) : null);
+    else if (PLAY.intro()) { /* the new things, once */ }
     else if (rw.got.length) showRewards(rw.got);
+    PLAY.road();
   }
+  function openVault() { S.view = 'vault'; app.innerHTML = topbar(false) + '<main class="main lesson" id="stage"></main>'; wireTop(); SEA.vault(); }
 
   // ---------- shop saving ----------
   let shopQ = Promise.resolve();
@@ -451,7 +463,7 @@
     const o = document.createElement('div'); o.className = 'overlay'; o.innerHTML = `<div class="intro-card modal-card">${html}<button class="btn primary big" id="mOk">Awesome!</button></div>`;
     document.body.appendChild(o);
     const close = () => { o.remove(); if (onClose) onClose(); };
-    o.querySelector('#mOk').addEventListener('click', close); o.querySelector('#mOk').focus();
+    o.querySelector('#mOk').addEventListener('click', close); o.querySelector('#mOk').focus({ preventScroll: true });
   }
   function showWelcome(onClose) {
     beep('star'); setTimeout(confetti, 50);
@@ -483,7 +495,8 @@
       const cant = x.gem ? gw < x.price : w < x.price;
       const buyBtn = `<button class="btn small primary buy ${x.gem ? 'gem' : ''}" data-id="${x.id}" ${cant ? 'disabled' : ''}>Buy ${x.gem ? '\u{1F48E}' : '\u{1FA99}'} ${x.price}</button>`;
       let btn;
-      if (off) btn = '<span class="sh-lock">Opening soon</span>';
+      if (x.prize && !owned) btn = `<span class="sh-lock">\u{1F0CF} Finish the ${esc(x.prize)} card set</span>`;
+      else if (off) btn = '<span class="sh-lock">Opening soon</span>';
       else if (locked) btn = `<span class="sh-lock">\u{1F512} Unlocks at level ${x.lvl}</span>`;
       else if (x.cat === 'power' || x.cat === 'chest') btn = buyBtn;
       else if (owned && x.cat === 'town') btn = '<span class="sh-own">✔ In your town</span>';
@@ -520,7 +533,7 @@
   }
   async function buy(id) {
     const x = G.byId(id);
-    if (!x || G.level(coinsSaved()).lv < x.lvl) return;
+    if (!x || x.prize || G.level(coinsSaved()).lv < x.lvl) return;
     if (x.gem ? G.gemWallet(S.shop) < x.price : walletNow() < x.price) return;
     const before = JSON.parse(JSON.stringify(S.shop));
     if (x.gem) S.shop.gemSpent += x.price; else S.shop.spent += x.price;
@@ -652,7 +665,7 @@
     const n = S.current;
     if (!lessonOf(n) || (!S.st && lessonOf(n).s2 && F.s2DoneToday(S.results, S.shop))) { renderHome(); return; }
     if (!S.st) S.st = { v: 2, lesson: n, r: 0, phase: 'intro', idx: 0, item: newItem(), rp: [0, 0], pts: { read: [0, 0], word: [0, 0], gram: [0, 0] },
-      coins: 0, streak: 0, best: 0, misses: [], log: [], page: 0, activeMs: 0, ruleSeen: false, pu: { used: [] }, shield: false, dbl: -1, mult: null };
+      coins: 0, streak: 0, best: 0, misses: [], log: [], page: 0, activeMs: 0, ruleSeen: false, pu: { used: [] }, shield: false, dbl: -1, mult: null, lv: 3 };
     if (lessonOf(n).s2 && !S.st.sx) { S.st.sx = SEA.newState(); saveShop(); }
     save(true); renderLesson();
   }
@@ -704,14 +717,14 @@
     wireTop();
     if (st.phase === 'intro') return renderIntro(rd, L);
     if (st.phase === 'done') return renderRoundEnd(rd, L);
-    ({ read: renderRead, trail: renderMC, tf: renderMC, spot: renderMC, context: renderMC, grammar: renderGrammar, letters: renderLetters, timeline: renderTimeline, match: renderMatch, lightning: renderLightning })[rd.type](L, rd);
+    (({ read: renderRead, trail: renderMC, tf: renderMC, spot: renderMC, context: renderMC, grammar: renderGrammar, letters: renderLetters, timeline: renderTimeline, match: renderMatch, lightning: renderLightning })[rd.type] || PLAY.rounds[rd.type])(L, rd);
   }
   const stage = () => document.getElementById('stage');
 
   function renderIntro(rd, L) {
     const n = S.st.r + 1, total = roundsFor(L).length;
     const st = S.st, ids = [], ch = G.challengeFor(st.lesson), m = multNow();
-    const q = rd.type !== 'read', streaky = q && rd.type !== 'lightning' && rd.type !== 'timeline';
+    const q = rd.type !== 'read', streaky = q && rd.sec !== 'bonus' && rd.type !== 'timeline';
     if (q && m === 1) ids.push('double', 'triple');
     if (streaky && !st.shield && st.mega !== st.r) ids.push('shield');
     if (streaky && st.mega !== st.r) ids.push('mega');
@@ -776,9 +789,10 @@
     const st = S.st, last = st.log[st.log.length - 1] || { e: 0, p: 0 }, R = roundsFor(L), isLast = st.r >= R.length - 1;
     let body;
     if (rd.type === 'read') body = `<p class="re-big">\u{1F4D6} Reading complete!</p><p class="muted">Now let's see what you remember.</p>`;
-    else if (rd.type === 'lightning') {
-      body = `<p class="re-big">\u{1FA99} +${last.e} coins</p><p class="muted">${last.p} right answers. Best streak: ${st.lbest || 0}.</p>`;
-      if (rd.boss) body += st.bossWon ? `<p class="boss-won">\u2694\uFE0F You beat the Boss Bot! A treasure chest is waiting at the end of this mission.</p>` : `<p class="muted">The Boss Bot got away this time. ${G.BOSS_HP} right answers beats it.</p>`;
+    else if (rd.sec === 'bonus') {
+      const bs = G.bossFor(L.week).name;
+      body = `<p class="re-big">\u{1FA99} +${last.e} coins</p><p class="muted">${last.p} right answers.${rd.type === 'dig' ? '' : ` Best streak: ${st.lbest || 0}.`}</p>`;
+      if (rd.boss) body += st.bossWon ? `<p class="boss-won">\u2694\uFE0F You beat the ${bs}! A treasure chest is waiting at the end of this mission.</p>` : `<p class="muted">The ${bs} got away this time. ${G.BOSS_HP} right answers beats it.</p>`;
       if (rd.boss && st.bossWon) { setTimeout(confetti, 50); beep('star'); }
     }
     else {
@@ -1017,7 +1031,7 @@
   // ---------- round: Match Up ----------
   function renderMatch(L, rd) {
     const st = S.st, it = st.item;
-    const pairs = L.vocab.map(v => ({ w: v.w, d: v.d })).concat(L.spelling.words.slice(0, 2).map(x => ({ w: x.w, d: x.d })));
+    const pairs = L.vocab.map(v => ({ w: v.w, d: v.d })).concat(L.spelling.words.filter(x => !L.vocab.some(v => v.w.toLowerCase() === x.w.toLowerCase())).slice(0, 2).map(x => ({ w: x.w, d: x.d })));
     const left = shuffled(pairs.map((_, i) => i), 'ml' + L.num), right = shuffled(pairs.map((_, i) => i), 'mr' + L.num);
     if (!it.t0) it.t0 = Date.now();
     const done = it.matched.length === pairs.length;
@@ -1142,21 +1156,21 @@
       }, 1000);
     }
     const lt = lightning, q = lt.pool[lt.i % lt.pool.length];
-    const hp = Math.max(0, G.BOSS_HP - lt.right), dbl = multNow(), cap = capFor(rd);
-    const boss = rd.boss ? `<div class="boss ${hp === 0 ? 'beaten' : ''}"><span class="boss-i">${hp === 0 ? '\u{1F4A5}' : '\u{1F916}'}</span><span class="boss-t"><b>${hp === 0 ? 'Boss Bot beaten!' : 'Boss Bot'}</b><span class="boss-hp"><span style="width:${100 * hp / G.BOSS_HP}%"></span></span></span><span class="boss-n">${hp} / ${G.BOSS_HP}</span></div>` : '';
+    const bs = G.bossFor(L.week), hp = Math.max(0, G.BOSS_HP - lt.right), dbl = multNow(), cap = capFor(rd);
+    const boss = rd.boss ? `<div class="boss ${hp === 0 ? 'beaten' : ''}"><span class="boss-i">${hp === 0 ? '\u{1F4A5}' : bs.icon}</span><span class="boss-t"><b>${bs.name}${hp === 0 ? ' beaten!' : ''}</b><span class="boss-hp"><span style="width:${100 * hp / G.BOSS_HP}%"></span></span></span><span class="boss-n">${hp} / ${G.BOSS_HP}</span></div>` : '';
     stage().innerHTML = `<div class="solo"><section class="qcard bolt">
       <div class="lhead"><span class="ltimer"><span id="ltime">${lt.left}</span>s</span><span class="lscore">\u{1FA99} +${Math.min(lt.xp, cap) * dbl}</span>${lt.streak >= 2 ? `<span class="streak">\u{1F525} ${lt.streak}</span>` : ''}${!lt.frozen ? puBar(['freeze']) : ''}</div>
       <div class="lbar-t"><span id="lbar" style="width:${Math.min(100, 100 * lt.left / (rd.boss ? 90 : 60))}%"></span></div>${boss}
       <h2 class="q lq">${esc(q.q)}</h2>
       <div class="opts ${q.tf ? 'tf' : ''} lopts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span>${esc(o)}</span></button>`).join('')}</div>
-      <p class="muted center-t">${rd.boss ? `Boss Battle: 2 coins per right answer (up to ${cap}). 12 right beats the Boss Bot!` : `1 coin per right answer (up to ${cap}).`}${dbl > 1 ? ` ${dbl === 3 ? 'Triple' : 'Double'} Coins is on!` : ''}</p></section></div>`;
+      <p class="muted center-t">${rd.boss ? `Boss Battle: 2 coins per right answer (up to ${cap}). 12 right beats the ${bs.name}!` : `1 coin per right answer (up to ${cap}).`}${dbl > 1 ? ` ${dbl === 3 ? 'Triple' : 'Double'} Coins is on!` : ''}</p></section></div>`;
     wirePU({ freeze: () => { lt.left += 15; lt.frozen = true; } });
     document.querySelectorAll('.lopts .opt').forEach(b => b.addEventListener('click', () => {
       if (lt.lock || !lightning) return; lt.lock = true;
       const ok = +b.dataset.i === q.a;
       b.classList.add(ok ? 'right' : 'wrong');
       if (!ok) { const r = document.querySelector(`.lopts .opt[data-i="${q.a}"]`); if (r) r.classList.add('right'); }
-      if (ok) { lt.right++; lt.streak++; lt.best = Math.max(lt.best, lt.streak); lt.xp += rd.boss ? 2 : 1; beep('good'); if (rd.boss && lt.right === G.BOSS_HP) { toast('\u{1F4A5} You beat the Boss Bot!', 'hot'); beep('star'); } }
+      if (ok) { lt.right++; lt.streak++; lt.best = Math.max(lt.best, lt.streak); lt.xp += rd.boss ? 2 : 1; beep('good'); if (rd.boss && lt.right === G.BOSS_HP) { toast(`\u{1F4A5} You beat the ${bs.name}!`, 'hot'); beep('star'); } }
       else { lt.streak = 0; beep('bad'); }
       setTimeout(() => { if (!lightning) return; lt.i++; lt.lock = false; renderLightning(L, rd); }, ok ? 350 : 900);
     }));
@@ -1174,6 +1188,8 @@
   const s2Challenge = L => S2CH[(L.s2 * 5 + L.ch) % S2CH.length];
   const SEA = window.FolioSeasons({ S: () => S, G, SAY, save, score, beep, puBar, wirePU, breakStreak, shuffled, wireVocab, streakHTML, saveShop, newItem, spellOptions, addGems, renderHome: () => renderHome(),
     renderLesson: () => renderLesson(), completeLesson: L => completeLesson(L), challenge: s2Challenge });
+  const PLAY = window.FolioPlay({ S: () => S, app, SAY, save, score, miss, nextItem, endRound, beep, toast, confetti, modal, puBar, wirePU, breakStreak, shuffled, streakHTML, pips, saveShop, addGems, grantPower, addCoins, multNow,
+    lightningPool, refreshGems, topbar, wireTop, openVault, town: townNow, wallet: walletNow, vaultReady: () => SEA.vaultReady(), renderHome: () => renderHome(), renderLesson: () => renderLesson() });
 
   // ---------- finish ----------
   function sectionScores(st) {
@@ -1195,24 +1211,25 @@
       const misses = st.misses;
       applyPayload(p);
       // treasure chests and shop stats
-      const chests = [], gems = [];
+      const chests = [], gems = []; let play = null;
       if (S.shopOn) {
         if (perfect) chests.push({ why: 'Perfect 100', pu: G.randomPower() });
-        if (bossWon) chests.push({ why: L.s2 ? 'Big case solved' : 'Boss Bot beaten', pu: G.randomPower() });
+        if (bossWon) chests.push({ why: L.s2 ? 'Big case solved' : G.bossFor(L.week).name + ' beaten', pu: G.randomPower() });
         if (st.map && total >= 90) chests.push({ why: 'Treasure Map', pu: G.randomPower() }, { why: 'Treasure Map', pu: G.randomPower() });
         chests.forEach(c => grantPower(c.pu));
         if (chalOK) gems.push({ n: G.GEMS.challenge, why: 'Challenge won' });
         if (perfect) gems.push({ n: G.GEMS.perfect, why: 'Perfect 100' });
-        if (bossWon) gems.push({ n: G.GEMS.boss, why: L.s2 ? 'Big case solved' : 'Boss Bot beaten' });
+        if (bossWon) gems.push({ n: G.GEMS.boss, why: L.s2 ? 'Big case solved' : G.bossFor(L.week).name + ' beaten' });
         if ((st.best || 0) >= 10) gems.push({ n: G.GEMS.streak10, why: `${st.best} in a row` });
         gems.forEach(g => addGems(g.n, g.why));
         S.shop.stats.chests += chests.length;
         if (chalOK) S.shop.stats.challenges++;
         if (bossWon) S.shop.stats.bosses++;
+        play = PLAY.afterMission({ total, bossWon, week: L.week });
         saveShop();
       }
       const newTiers = checkRewards(true);
-      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems, pts: L.s2 ? st.pts : null });
+      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems, play, pts: L.s2 ? st.pts : null });
     } catch (e) {
       if (/SESSION_ENDED/.test(e.message)) return;
       stage().innerHTML = `<div class="intro"><div class="intro-card"><p class="fb-bad">${esc(e.message)}</p><button class="btn primary" id="retry">Try saving again</button></div></div>`;
@@ -1226,7 +1243,7 @@
     const lvB = G.level(coinsBefore).lv, lvA = G.level(c).lv;
     const newBuilt = F.TOWN.slice(tb.built, ta.built), newPrizes = ta.prizes - tb.prizes;
     const had = new Set(F.badgesEarned(before).map(b => b.id)), newB = F.badgesEarned(S.results).filter(b => !had.has(b.id));
-    const practice = [...new Set(misses.filter(m => /Letter Lab|Spot the Speller/.test(m.round) || (L.s2 && m.round === 'Words' && /^[a-z]+$/i.test(m.q))).map(m => m.correct))];
+    const practice = [...new Set(misses.filter(m => /Letter Lab|Spot the Speller|Crack the Safe/.test(m.round) || (L.s2 && m.round === 'Words' && /^[a-z]+$/i.test(m.q))).map(m => m.correct))];
     const next = lessonOf(S.current);
     const left = limitOn() && minsToStop() > 0 ? minsToStop() : 999;
     const unlocked = lvA > lvB ? G.CATALOG.filter(i => i.lvl > lvB && i.lvl <= lvA) : [];
@@ -1238,15 +1255,17 @@
     if (lvA > lvB) chips.push(`<span class="chip lv">⬆️ Level ${lvA}!${unlocked.length ? ` New in the shop: ${unlocked.slice(0, 3).map(i => i.icon).join(' ')}` : ''}</span>`);
     x.newTiers.slice(0, 3).forEach(g => chips.push(`<span class="chip">${G.medalHTML({ t: g.x.t, tier: g.k }, true)} ${esc(g.x.t.name)} ${G.tierName(g.k)} · ${G.POWER[g.pu].icon}</span>`));
     if (x.newTiers.length > 3) chips.push(`<span class="chip">+${x.newTiers.length - 3} more badge levels</span>`);
+    if (x.play) x.play.chips.forEach(t => chips.push(`<span class="chip win">${t}</span>`));
     newB.forEach(b => chips.push(`<span class="chip">${b.icon} ${esc(b.name)} badge</span>`));
     app.innerHTML = topbar(false) + `<main class="main summary"><section class="sum-card">
-      <p class="kicker">${L.s2 ? `${F.SEASONS[L.s2].icon} ${F.SEASONS[L.s2].unit} ${L.ch} complete!` : `Mission ${L.num} complete!`}</p><h1 class="m-title">${esc(L.title)}</h1>
+      <p class="kicker">${L.s2 ? `${F.SEASONS[L.s2].icon} ${F.SEASONS[L.s2].unit} ${L.ch} complete!` : `Mission ${S.current - 1} complete!`}</p><h1 class="m-title">${esc(L.title)}</h1>
       ${L.tease ? `<p class="s2-tease">${esc(L.tease)}</p>` : ''}
       <div class="sum-row"><div class="sum-score"><span class="big">${total}</span><span class="of">/ 100</span></div>
         <div class="sum-xp"><span class="gain">+${gained} \u{1FA99}</span><span class="muted">coins earned${perfect ? ' (with +10 for a perfect lesson!)' : ''}</span></div></div>
       <div class="sum-bars">${x.pts ? [['Reading', 'read'], ['Words and spelling', 'word'], ['Editing', 'gram']].map(([l, k]) => x.pts[k] && x.pts[k][1] ? F.barHTML(l, x.pts[k][0], x.pts[k][1]) : '').join('') + '<p class="muted">Points you earned in each part, second tries included.</p>'
         : F.barHTML('Reading', sc.read, 35) + F.barHTML('Words and spelling', sc.word, 35) + F.barHTML('Grammar', sc.gram, 30)}</div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
+      ${PLAY.cardsHTML(x.play)}
       ${newBuilt.length ? `<div class="built-new">${newBuilt.map(t => `<span class="bn-i">${t.icon}</span>`).join('')}<div><b>New in your town: ${newBuilt.map(t => esc(t.name)).join(' and ')}!</b><br><span class="muted">Tap your town on the home screen to see it.</span></div></div>` : ''}
       ${tsNow.choose && tsNow.canBuild ? `<div class="built-new"><span class="bn-i">\u{1F528}</span><div><b>You have enough coins to build ${tsNow.canBuild === 1 ? 'something' : tsNow.canBuild + ' things'} in your town!</b><br><span class="muted">Go to your town and choose what to build.</span></div><button class="btn small primary" id="toTown">\u{1F3D8}\uFE0F My Town</button></div>` : ''}
       ${newPrizes > 0 ? `<div class="ticket"><span class="tk-i">\u{1F39F}️</span><div><b>You earned a prize ticket!</b><br>Show this screen to your teacher.</div></div>` : ''}
