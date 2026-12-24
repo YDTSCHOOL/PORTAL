@@ -328,7 +328,7 @@ body.live.trial #vd{display:none}
 <div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
 <script src="../writing-check.js?v=3"></script>
-<script src="reading-56.js?v=1"></script>
+<script src="reading-56.js?v=2"></script>
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
@@ -4352,8 +4352,8 @@ function easyLesson(M){
   const prim=[0,1,2].map(i=>(E.lp&&E.lp[i])||(M.LIB.find(a=>a.afterD===i)||{}).id);
   const LIB=prim.map((id,i)=>{const a=M.LIB.find(x=>x.id===id),t=E.l[i].split("|"),o={id,t:(E.lt&&E.lt[i])||a.t,b:t[0]};if(t[1]){o.after=t[1];o.afterD=i}return o}).concat(cp(M.LIB.filter(a=>a.id==="dates")));
   const q4=a=>({q:a[0],o:a.slice(1,4)}),q3=q=>Object.assign(cp(q),{o:q.o.slice(0,3)}); // three choices, not four
-  L.why="";L.story=E.s.map(x=>"#"+x[0]+"\n"+x.slice(1).join("\n\n"));["story7","story8","source"].forEach(k=>delete L[k]);
-  if(E.src)L.source={t:"A proud view of America",intro:E.src.i,items:[{src:M.L.source.items8[0].src,text:E.src.t}],gloss:E.src.g,qs:E.src.q.map(q4)};
+  L.why=E.y;L.story=E.s.map(x=>(M.L.story8?"#"+x[0]+"\n":"")+x.slice(1).join("\n\n")); // headings only where the class has them, so his page looks the same["story7","story8","source"].forEach(k=>delete L[k]);
+  if(E.src)L.source={t:M.L.source.t,intro:E.src.i,items:[{src:M.L.source.items8[0].src,text:E.src.t},{src:M.L.source.items8[1].src,text:E.src.t2}],gloss:E.src.g,qs:E.src.q.map(q4)};
   L.words=L.words.map(w=>[w[0],E.v[w[0]]||w[1]]);
   L.D.forEach((d,i)=>{const e=E.d[i];["7","8"].forEach(g=>{delete d["setup"+g];delete d["real"+g]});delete d.ev8;
     d.setup=e.s;d.ev=e.e;d.real=e.r;if(e.q&&d.quote)d.quote[1]=inPlain(d.quote[1],e.q);if(e.dc&&d.doc)d.doc[2]=e.dc;d.rq=e.rq?q4(e.rq):q3(d.rq);if(e.h)d.hint=e.h;for(const k in e.so||{})d.sort[k][0]=e.so[k];for(const k in e.st||{})d.stats[k]=e.st[k];for(const k in e.ch||{})d.ch[k]=e.ch[k];
@@ -4380,7 +4380,7 @@ function easyLesson(M){
     else if(b.id==="tn"&&E.tq)b.q="Then and now: "+E.tq;
     else if(b.id==="v"){b.spec=()=>({min:15,g:L.verdict.g,need:2,why:true});b.q=()=>"My verdict. Which side are you on? Tell why. Use two facts from today:"}
     return b};
-  const R={n:M.n,L,LIB,ART:M.ART,X,QUICK:q3(M.QUICK),EXTRA,screens:()=>{const seen={};return M.screens().map(s=>{s=Object.assign({},s);
+  const R={n:M.n,L,LIB,ART:M.ART,X,QUICK:q3(M.QUICK),EXTRA,screens:()=>{const seen={};return M.screens().map(s=>{s=Object.assign({},s);if(s.deep)s.h=dd.title; // the title that goes with his source
     if(s.L&&s.L[0]&&s.L[0].t==="psrc"){s.h=L.source.t;s.R=L.source.qs.map((q,i)=>({t:"tap",id:"ps"+i,cfg:{station:"Source check",q:q.q,o:q.o,yes:"Right. +2",no:"Read it again."}}))}
     else{if(s.L)s.L=s.L.map(fix);if(s.R)s.R=s.R.map(fix);[s.L,s.R].forEach(a=>(a||[]).forEach(b=>{if(b.t==="evidence"){if(seen[b.i])b.brief=true;seen[b.i]=1}}))}
     return s})}};
