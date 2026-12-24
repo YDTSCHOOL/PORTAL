@@ -50,6 +50,12 @@
         document.head.appendChild(s);
       }));
     }
+    // Folio 2.0 seasons
+    if (F.SEASONS) Object.keys(F.SEASONS).forEach(k => jobs.push(new Promise(res => {
+      const s = document.createElement('script'); s.src = 'content/season' + k + '.js?v=' + v;
+      s.onload = () => { s.remove(); res(); }; s.onerror = () => { s.remove(); res(); };
+      document.head.appendChild(s);
+    })));
     return Promise.all(jobs);
   };
 

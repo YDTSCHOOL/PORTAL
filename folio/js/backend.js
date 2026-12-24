@@ -27,7 +27,7 @@
   }
 
   // ---------- demo database (localStorage) ----------
-  const KEY = 'folio_demo_v1';
+  const KEY = cfg.DEMO_KEY || 'folio_demo_v1';
   const now = () => new Date().toISOString();
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(Number(v) || 0)));

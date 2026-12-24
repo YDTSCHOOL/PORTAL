@@ -18,7 +18,7 @@
     document.addEventListener(e, () => { lastInput = Date.now(); }, { passive: true, capture: true }));
   document.addEventListener('visibilitychange', () => { if (document.hidden && S.st) save(true); });
 
-  const lessonOf = n => F.lessons()[n];
+  const lessonOf = n => F.missionFor(n, S.shop);
   const bind = (sel, fn) => { const el = document.querySelector(sel); if (el) el.addEventListener('click', fn); };
   const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const coinsSaved = () => F.coins(S.results);
@@ -138,6 +138,10 @@
     // He now chooses what to build. Everything his coins already built stays, free.
     if (S.shop.voice && SAY.setVoice) SAY.setVoice(S.shop.voice);
     if (S.shopOn && !F.townChosen(S.shop)) { S.shop.town = F.townAuto(coinsSaved()); S.shop.townV = 2; saveShop(); }
+    // Folio 2.0 begins at his next mission. A lesson he is in the middle of is finished first.
+    if (F.seasonsOn() && S.shopOn && !S.shop.s2 && S.current + (S.st ? 1 : 0) + F.S2TOTAL - 1 <= F.TOTAL) { S.shop.s2 = S.current + (S.st ? 1 : 0); S.shop.s2o = [1]; saveShop(); }
+    if (S.st && !!S.st.sx !== !!F.s2Spot(S.current, S.shop)) S.st = null;
+    if (!S.st) delete document.body.dataset.season;
     applyTheme();
     sessionStorage.setItem('folio_token', p.token);
   }
@@ -342,8 +346,12 @@
     S.view = 'home';
     const n = S.current, L = lessonOf(n), c = coinsSaved(), ts = townNow(), av = F.skillAverages(S.results);
     const wk = Math.ceil(n / 4), day = ((n - 1) % 4) + 1;
-    let mission;
+    const spot = F.s2Spot(n, S.shop); let mission;
+    delete document.body.dataset.season;
     if (n > F.TOTAL) mission = `<p class="kicker">School year complete</p><h1 class="m-title">You finished all ${F.TOTAL} lessons!</h1><p class="m-sub">You earned ${c.toLocaleString()} coins. Show your teacher your town!</p>`;
+    else if (spot && spot.pick) mission = SEA.pickHTML(spot.pick);
+    else if (L && L.s2 && !S.st && F.s2DoneToday(S.results, S.shop)) mission = SEA.lockedHTML(L);
+    else if (L && L.s2) mission = SEA.homeHTML(L, n);
     else if (!L) mission = `<p class="kicker">Mission ${n}</p><h1 class="m-title">Lesson ${n} is on its way.</h1><p class="m-sub">Tell your teacher you are ready for lesson ${n}.</p>`;
     else {
       const R = roundsFor(L), at = S.st ? S.st.r : 0, ch = G.challengeFor(n);
@@ -374,7 +382,7 @@
         </div>
         <div><div class="shelf-head"><h2>Lessons this year</h2><p>${S.results.length} of ${F.TOTAL} done${av ? ` · average ${av.avg}%` : ''}</p></div>${F.shelfHTML(S.results, n)}</div>
       </section></main>`;
-    wireTop(); bind('#start', startLesson); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges);
+    wireTop(); bind('#start', startLesson); bind('#vault', () => { S.view = 'vault'; app.innerHTML = topbar(false) + '<main class="main lesson" id="stage"></main>'; wireTop(); SEA.vault(); }); document.querySelectorAll('.s2-card').forEach(b => b.addEventListener('click', () => { S.shop.s2o = (S.shop.s2o || [1]).concat(+b.dataset.season); const left = [1, 2, 3, 4].filter(x => !S.shop.s2o.includes(x)); if (left.length === 1) S.shop.s2o.push(left[0]); saveShop(); beep('star'); renderHome(); })); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges);
     if (rw.first) showWelcome(gemNew ? showGemIntro : null);
     else if (gemNew) showGemIntro(rw.got.length ? () => showRewards(rw.got) : null);
     else if (rw.got.length) showRewards(rw.got);
@@ -642,9 +650,10 @@
   const newItem = () => ({ tries: 0, picks: [], done: false, ok: false, placed: [], copy: false, wrongPos: [], matched: [], sel: null, missed: [], t0: 0 });
   function startLesson() {
     const n = S.current;
-    if (!lessonOf(n)) { renderHome(); return; }
+    if (!lessonOf(n) || (!S.st && lessonOf(n).s2 && F.s2DoneToday(S.results, S.shop))) { renderHome(); return; }
     if (!S.st) S.st = { v: 2, lesson: n, r: 0, phase: 'intro', idx: 0, item: newItem(), rp: [0, 0], pts: { read: [0, 0], word: [0, 0], gram: [0, 0] },
       coins: 0, streak: 0, best: 0, misses: [], log: [], page: 0, activeMs: 0, ruleSeen: false, pu: { used: [] }, shield: false, dbl: -1, mult: null };
+    if (lessonOf(n).s2 && !S.st.sx) { S.st.sx = SEA.newState(); saveShop(); }
     save(true); renderLesson();
   }
   function curRound() { return roundsFor(lessonOf(S.st.lesson))[S.st.r]; }
@@ -683,7 +692,13 @@
   }
   function renderLesson() {
     S.view = 'lesson';
-    const st = S.st, L = lessonOf(st.lesson), R = roundsFor(L), rd = R[st.r];
+    const st = S.st, L = lessonOf(st.lesson);
+    if (L.s2) {
+      app.innerHTML = topbar(true) + `<main class="main lesson" id="stage"></main>`;
+      document.getElementById('roundbar').innerHTML = SEA.barHTML(L);
+      wireTop(); return SEA.render(L);
+    }
+    const R = roundsFor(L), rd = R[st.r];
     app.innerHTML = topbar(true) + `<main class="main lesson" id="stage"></main>`;
     document.getElementById('roundbar').innerHTML = R.map((x, i) => `<span class="rb ${i < st.r ? 'done' : i === st.r ? 'now' : ''}" title="${esc(x.name)}">${x.icon}${i === st.r ? `<em>${esc(x.name)}</em>` : ''}</span>`).join('');
     wireTop();
@@ -731,7 +746,7 @@
       st.streak++; st.best = Math.max(st.best, st.streak); beep('good');
       if (st.item && st.item.pu) toast('Correct! (power-up used, so no coin)', 'info');
       else {
-        let got = addCoins(1);
+        let got = addCoins(st.sx ? 3 : 1);   // 2.0 missions have fewer, harder questions, so each pays more
         if (st.streak % 5 === 0) { got += addCoins(2); toast(`\u{1F525} ${st.streak} in a row! +${got} \u{1FA99}`, 'hot'); }
         else toast(`+${got} \u{1FA99}`, 'good');
       }
@@ -1098,7 +1113,7 @@
 
   // ---------- round: Lightning / Final Review ----------
   function lightningPool(L, boss) {
-    const lessons = boss ? [1, 2, 3, 4].map(d => lessonOf((L.week - 1) * 4 + d)).filter(Boolean) : [L];
+    const lessons = boss ? [1, 2, 3, 4].map(d => F.lessons()[(L.week - 1) * 4 + d]).filter(Boolean) : [L];
     const pool = [];
     lessons.forEach(x => {
       x.spelling.words.forEach(w => { const o = spellOptions(w.w, Math.random(), 2); pool.push({ q: 'Which is spelled correctly?', opts: o, a: o.indexOf(w.w) }); });
@@ -1147,6 +1162,19 @@
     }));
   }
 
+  // ---------- Folio 2.0 seasons ----------
+  const S2CH = [
+    { id: 'streak8', text: 'Get 8 right in a row', test: st => (st.best || 0) >= 8 },
+    { id: 'score90', text: 'Score 90 or more on this mission', test: (st, total) => total >= 90 },
+    { id: 'clues', text: 'Miss no more than one clue question', test: st => st.misses.filter(m => m.round === 'Clues').length <= 1 },
+    { id: 'words', text: 'Get every word question right the first time', test: st => !st.misses.some(m => m.round === 'Words') },
+    { id: 'edit', text: 'Catch every writing mistake the first time', test: st => !st.misses.some(m => m.round === 'Editing') },
+    { id: 'nopu', text: 'Finish without using any power-ups', test: st => !(st.pu && st.pu.used && st.pu.used.length) }
+  ];
+  const s2Challenge = L => S2CH[(L.s2 * 5 + L.ch) % S2CH.length];
+  const SEA = window.FolioSeasons({ S: () => S, G, SAY, save, score, beep, puBar, wirePU, breakStreak, shuffled, wireVocab, streakHTML, saveShop, newItem, spellOptions, addGems, renderHome: () => renderHome(),
+    renderLesson: () => renderLesson(), completeLesson: L => completeLesson(L), challenge: s2Challenge });
+
   // ---------- finish ----------
   function sectionScores(st) {
     const sc = {};
@@ -1154,15 +1182,15 @@
     return sc;
   }
   async function completeLesson(L) {
-    const st = S.st, sc = sectionScores(st), total = Math.min(100, sc.read + sc.word + sc.gram);
-    const ch = G.challengeFor(st.lesson), chalOK = !!ch.test(st, total), chalCoins = chalOK ? G.CHALLENGE_COINS * (st.booster ? 3 : 1) : 0;
+    const st = S.st, sc = L.s2 ? SEA.sectionScores(st, SECTION_MAX) : sectionScores(st), total = Math.min(100, sc.read + sc.word + sc.gram);
+    const ch = L.s2 ? s2Challenge(L) : G.challengeFor(st.lesson), chalOK = !!ch.test(st, total), chalCoins = chalOK ? G.CHALLENGE_COINS * (st.booster ? 3 : 1) : 0;
     const before = S.results.slice(), coinsBefore = coinsSaved(), perfect = total === 100 ? 10 : 0, earned = (st.coins || 0) + perfect + chalCoins;
     const used = (st.pu && st.pu.used) || [], bossWon = !!st.bossWon;
     stage().innerHTML = '<div class="intro"><div class="intro-card"><p class="muted">Saving your mission…</p></div></div>';
     clearTimeout(saveTimer);
     try {
       const p = await call('ela_complete_lesson', { p_token: S.token, p_lesson: st.lesson, p_score: total, p_comp: sc.read, p_spell: sc.word, p_gram: sc.gram,
-        p_writ: earned, p_details: { v: 2, misses: st.misses, rounds: st.log, coins: earned, perfectBonus: perfect, bestStreak: st.best,
+        p_writ: earned, p_details: { v: 2, misses: st.misses, rounds: st.log, s2: L.s2 ? { season: L.s2, ch: L.ch, title: L.title } : undefined, coins: earned, perfectBonus: perfect, bestStreak: st.best,
           challenge: { id: ch.id, text: ch.text, ok: chalOK, coins: chalCoins }, powerups: used, bossWon }, p_writing: '', p_minutes: Math.round((st.activeMs || 0) / 60000) });
       const misses = st.misses;
       applyPayload(p);
@@ -1170,12 +1198,12 @@
       const chests = [], gems = [];
       if (S.shopOn) {
         if (perfect) chests.push({ why: 'Perfect 100', pu: G.randomPower() });
-        if (bossWon) chests.push({ why: 'Boss Bot beaten', pu: G.randomPower() });
+        if (bossWon) chests.push({ why: L.s2 ? 'Big case solved' : 'Boss Bot beaten', pu: G.randomPower() });
         if (st.map && total >= 90) chests.push({ why: 'Treasure Map', pu: G.randomPower() }, { why: 'Treasure Map', pu: G.randomPower() });
         chests.forEach(c => grantPower(c.pu));
         if (chalOK) gems.push({ n: G.GEMS.challenge, why: 'Challenge won' });
         if (perfect) gems.push({ n: G.GEMS.perfect, why: 'Perfect 100' });
-        if (bossWon) gems.push({ n: G.GEMS.boss, why: 'Boss Bot beaten' });
+        if (bossWon) gems.push({ n: G.GEMS.boss, why: L.s2 ? 'Big case solved' : 'Boss Bot beaten' });
         if ((st.best || 0) >= 10) gems.push({ n: G.GEMS.streak10, why: `${st.best} in a row` });
         gems.forEach(g => addGems(g.n, g.why));
         S.shop.stats.chests += chests.length;
@@ -1198,7 +1226,7 @@
     const lvB = G.level(coinsBefore).lv, lvA = G.level(c).lv;
     const newBuilt = F.TOWN.slice(tb.built, ta.built), newPrizes = ta.prizes - tb.prizes;
     const had = new Set(F.badgesEarned(before).map(b => b.id)), newB = F.badgesEarned(S.results).filter(b => !had.has(b.id));
-    const practice = [...new Set(misses.filter(m => /Letter Lab|Spot the Speller/.test(m.round)).map(m => m.correct))];
+    const practice = [...new Set(misses.filter(m => /Letter Lab|Spot the Speller/.test(m.round) || (L.s2 && m.round === 'Words' && /^[a-z]+$/i.test(m.q))).map(m => m.correct))];
     const next = lessonOf(S.current);
     const left = limitOn() && minsToStop() > 0 ? minsToStop() : 999;
     const unlocked = lvA > lvB ? G.CATALOG.filter(i => i.lvl > lvB && i.lvl <= lvA) : [];
@@ -1212,16 +1240,17 @@
     if (x.newTiers.length > 3) chips.push(`<span class="chip">+${x.newTiers.length - 3} more badge levels</span>`);
     newB.forEach(b => chips.push(`<span class="chip">${b.icon} ${esc(b.name)} badge</span>`));
     app.innerHTML = topbar(false) + `<main class="main summary"><section class="sum-card">
-      <p class="kicker">Mission ${L.num} complete!</p><h1 class="m-title">${esc(L.title)}</h1>
+      <p class="kicker">${L.s2 ? `${F.SEASONS[L.s2].icon} ${F.SEASONS[L.s2].unit} ${L.ch} complete!` : `Mission ${L.num} complete!`}</p><h1 class="m-title">${esc(L.title)}</h1>
+      ${L.tease ? `<p class="s2-tease">${esc(L.tease)}</p>` : ''}
       <div class="sum-row"><div class="sum-score"><span class="big">${total}</span><span class="of">/ 100</span></div>
         <div class="sum-xp"><span class="gain">+${gained} \u{1FA99}</span><span class="muted">coins earned${perfect ? ' (with +10 for a perfect lesson!)' : ''}</span></div></div>
-      <div class="sum-bars">${F.barHTML('Reading', sc.read, 35)}${F.barHTML('Words and spelling', sc.word, 35)}${F.barHTML('Grammar', sc.gram, 30)}</div>
+      <div class="sum-bars">${F.barHTML('Reading', sc.read, 35)}${F.barHTML('Words and spelling', sc.word, 35)}${F.barHTML(L.s2 ? 'Editing' : 'Grammar', sc.gram, 30)}</div>
       ${chips.length ? `<div class="chips">${chips.join('')}</div>` : ''}
       ${newBuilt.length ? `<div class="built-new">${newBuilt.map(t => `<span class="bn-i">${t.icon}</span>`).join('')}<div><b>New in your town: ${newBuilt.map(t => esc(t.name)).join(' and ')}!</b><br><span class="muted">Tap your town on the home screen to see it.</span></div></div>` : ''}
       ${tsNow.choose && tsNow.canBuild ? `<div class="built-new"><span class="bn-i">\u{1F528}</span><div><b>You have enough coins to build ${tsNow.canBuild === 1 ? 'something' : tsNow.canBuild + ' things'} in your town!</b><br><span class="muted">Go to your town and choose what to build.</span></div><button class="btn small primary" id="toTown">\u{1F3D8}\uFE0F My Town</button></div>` : ''}
       ${newPrizes > 0 ? `<div class="ticket"><span class="tk-i">\u{1F39F}️</span><div><b>You earned a prize ticket!</b><br>Show this screen to your teacher.</div></div>` : ''}
       ${practice.length ? `<p class="practice"><b>Words to practice:</b> ${practice.map(esc).join(', ')}</p>` : ''}
-      <div class="actions">${next && S.current <= F.TOTAL && left > 10 ? `<button class="btn primary big" id="nextL">Start mission ${S.current} →</button>` : ''}<button class="btn big" id="home">Back to home</button>${S.shopOn ? '<button class="btn big" id="toShop">\u{1F6D2} Shop</button>' : ''}</div>
+      <div class="actions">${next && S.current <= F.TOTAL && left > 10 && !(next.s2 && F.s2DoneToday(S.results, S.shop)) ? `<button class="btn primary big" id="nextL">${next.s2 ? 'Keep going: ' + F.SEASONS[next.s2].unit.toLowerCase() + ' ' + next.ch : 'Start mission ' + S.current} →</button>` : ''}<button class="btn big" id="home">Back to home</button>${S.shopOn ? '<button class="btn big" id="toShop">\u{1F6D2} Shop</button>' : ''}</div>
       ${left <= 10 && left > 0 ? `<p class="muted">Only ${Math.max(1, Math.floor(left))} minutes left today. Mission ${S.current} will be waiting next time!</p>` : ''}
       </section></main>`;
     wireTop(); bind('#home', renderHome); bind('#nextL', startLesson); bind('#toShop', () => renderShop()); bind('#toTown', renderTown);

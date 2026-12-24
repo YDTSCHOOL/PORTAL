@@ -88,9 +88,9 @@
   function detailHTML() {
     if (!detail) return '<div class="empty"><p>Choose a student to see his progress.</p></div>';
     const s = detail.student, rs = detail.results, av = F.skillAverages(rs), coins = F.coins(rs), ts = F.townState(coins, s.shop && s.shop.townV === 2 ? s.shop : null);
-    const loaded = Object.keys(F.lessons()).length;
+    const loaded = Object.keys(F.allMissions(detail && detail.student.shop)).length;
     const cur = s.current_lesson > 120 ? 'Finished' : s.current_lesson + (s.state ? ', in progress' : '');
-    const warn = s.current_lesson <= 120 && !F.lessons()[s.current_lesson]
+    const warn = s.current_lesson <= 120 && !F.allMissions(detail && detail.student.shop)[s.current_lesson]
       ? `<p class="fb-bad" style="padding:10px 12px;border-radius:6px">Lesson ${s.current_lesson} has not been added to the program yet, so he cannot continue. Add the next week of lessons to the content folder.</p>` : '';
     return `<div class="t-head"><div><h1 class="t-name">${esc(s.display_name)}</h1><p class="muted">Signs in as ${esc(s.username)}. ${loaded} of 120 lessons are loaded in the program.</p></div>
       <div class="t-actions"><button class="btn small" id="setLesson">Move to lesson</button><button class="btn small" id="setPin">Change PIN</button><button class="btn small ghost" id="del">Remove</button></div></div>
@@ -123,7 +123,7 @@
   function lessonsTable(rs) {
     if (!rs.length) return '<p class="muted">No finished lessons yet.</p>';
     return `<table><thead><tr><th>Lesson</th><th>Title</th><th>Finished</th><th>Score</th><th>Reading</th><th>Words</th><th>Grammar</th><th>Coins</th><th>Minutes</th></tr></thead><tbody>
-      ${rs.slice().reverse().map(r => { const L = F.lessons()[r.lesson_num], v2 = F.isV2(r);
+      ${rs.slice().reverse().map(r => { const L = F.allMissions(detail && detail.student.shop)[r.lesson_num], v2 = F.isV2(r);
         return `<tr class="click" data-n="${r.lesson_num}" title="Open this lesson"><td>${r.lesson_num}</td><td>${esc(L ? L.title : '')}</td><td>${fmtD(r.completed_at)}</td><td><b>${r.score}</b></td><td>${r.comp}/${v2 ? 35 : 30}</td><td>${r.spell}/${v2 ? 35 : 30}</td><td>${r.gram}/${v2 ? 30 : 20}</td><td>${v2 ? (r.writ || 0) : 'writing ' + r.writ + '/20'}</td><td>${r.minutes != null ? r.minutes : ''}</td></tr>`; }).join('')}
       </tbody></table><p class="muted" style="margin-top:8px;font-size:13px">Select a lesson to see every item he missed.</p>`;
   }
@@ -149,7 +149,7 @@
   function openLesson(n) {
     const r = detail.results.find(x => x.lesson_num === n);
     if (!r) return;
-    const L = F.lessons()[n], d = r.details || {}, w = d.writ || {};
+    const L = F.allMissions(detail && detail.student.shop)[n], d = r.details || {}, w = d.writ || {};
     const box = document.getElementById('modal');
     if (d.v === 2) {
       const ms = d.misses || [];
