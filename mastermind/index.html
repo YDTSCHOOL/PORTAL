@@ -77,7 +77,7 @@ input:focus,textarea:focus{outline:2px solid rgba(250,104,49,.5);border-color:va
 .st.cur i{background:var(--orange)}.st.cur{color:var(--ink)}
 .rule{border-left:3px solid var(--orange);padding:.3rem .8rem;color:var(--muted);font-size:.95rem}
 .bay{display:flex;flex-direction:column;gap:.8rem}
-.bay .printer svg{width:100%;max-height:13rem}
+.bay .printer canvas{display:block;width:100%;height:12rem;border-radius:.8rem}
 .fil{display:flex;align-items:baseline;gap:.4rem}
 .fil b{font:700 2.2rem 'Space Grotesk',sans-serif}
 .thumbs{display:flex;gap:.45rem;flex-wrap:wrap}
@@ -657,7 +657,7 @@ const COLORS=[
  {n:"Forest green",c:"#2E9A5E",need:1},{n:"Racing red",c:"#D9303E",need:2},{n:"Arctic white",c:"#EEF1F4",need:3},{n:"Ultraviolet",c:"#8152FF",need:4},{n:"Silk gold",c:"#D9A521",need:5},{n:"Carbon fiber",c:"#1C1F24",need:6}
 ];
 const QUALITY=[{n:"Draft",lh:0.3,sec:24},{n:"Standard",lh:0.2,sec:36},{n:"Fine",lh:0.1,sec:52}];
-const bpSVG=(bp,color,cls)=>`<svg viewBox="0 0 200 200" class="${cls||""}" aria-hidden="true"><path d="${bp.d}" fill="${color||"#5C6775"}" fill-rule="evenodd"/></svg>`;
+const bpSVG=(bp,color,cls)=>`<svg viewBox="0 0 200 200" class="${cls||""}" aria-hidden="true"><g fill-rule="evenodd"><path d="${bp.d}" transform="translate(3 6)" fill="${color||"#5C6775"}"/><path d="${bp.d}" transform="translate(3 6)" fill="#0007"/><path d="${bp.d}" fill="${color||"#5C6775"}" stroke="#ffffff60" stroke-width="1.6"/></g></svg>`;
 function earn(g){B().fil+=g;B().earned+=g;const e=$("#cFil");if(e)e.textContent=B().fil+" g";}
 
 /* ================================================================
@@ -671,7 +671,7 @@ function fit(){
   if(view.scrollHeight>view.clientHeight+1)view.classList.add("scroll");
 }
 function shell(html){view.innerHTML=html;fit();}
-window.addEventListener("resize",()=>{fit();if(V.name==="bay")bayDraw();});
+window.addEventListener("resize",()=>{fit();if(V.name==="bay"||$("#miniPress"))bayDraw();});
 const IC={
  logo:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="6" fill="#FA6831"/><path d="M9 10h14v3H9zM11 13h10l-3 6h-4z" fill="#1A0E07"/><path d="M14.5 19h3l-1.5 3z" fill="#1A0E07"/><path d="M8 25h16" stroke="#1A0E07" stroke-width="2.4" stroke-linecap="round"/></svg>',
  spool:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FA6831"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#1A0E07" stroke-width="1.4" stroke-dasharray="2 1.6"/><circle cx="12" cy="12" r="2.6" fill="#1A0E07"/></svg>',
@@ -682,7 +682,7 @@ const IC={
  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
  ok:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#2BD17E"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#06210F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  no:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FF5A5F"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#2A0607" stroke-width="2.6" stroke-linecap="round"/></svg>',
- printer:'<svg viewBox="0 0 220 170" aria-hidden="true"><rect x="20" y="10" width="180" height="12" rx="4" fill="#2A333F"/><rect x="24" y="10" width="10" height="150" rx="3" fill="#2A333F"/><rect x="186" y="10" width="10" height="150" rx="3" fill="#2A333F"/><rect x="34" y="60" width="152" height="8" rx="3" fill="#3A4452"/><rect x="96" y="52" width="30" height="26" rx="4" fill="#FA6831"/><path d="M106 78h10l-5 8z" fill="#C9D2DD"/><rect x="40" y="132" width="140" height="8" rx="2" fill="#3A4452"/><rect x="14" y="156" width="192" height="8" rx="3" fill="#2A333F"/><circle cx="200" cy="40" r="16" fill="none" stroke="#FA6831" stroke-width="6"/><path d="M126 60 Q170 40 186 40" fill="none" stroke="#FA6831" stroke-width="2"/></svg>'
+
 };
 function hud(){
   document.body.classList.toggle("easy",S.settings.easy!==false);
@@ -784,10 +784,10 @@ function viewHome(){
   }
   shell(`<div class="home">${left}
    <div class="card bay"><div class="row" style="justify-content:space-between"><h2>Print Bay</h2><span class="muted small">${b.prints.length} print${b.prints.length===1?"":"s"}</span></div>
-    <div class="printer">${IC.printer}</div>
+    <div class="printer"><canvas id="miniPress" aria-label="3D printer"></canvas></div>
     <div class="fil"><b>${b.fil} g</b><span class="muted">filament</span></div>
     ${last.length?`<div class="thumbs">${last.map(p=>{const bp=BLUEPRINTS.find(x=>x.id===p.id);return bp?`<span title="${esc(p.name)}">${bpSVG(bp,COLORS[p.color].c)}</span>`:"";}).join("")}</div>`:`<p class="muted small" style="margin:0">Your shelf is empty. Clear a job to earn your first filament.</p>`}
-    <div class="row"><button class="btn" data-act="bay">Open the Print Bay</button></div></div></div>`);
+    <div class="row"><button class="btn" data-act="bay">Open the Print Bay</button></div></div></div>`);bayDraw();
 }
 
 /* ================================================================
@@ -1078,27 +1078,85 @@ function shapeRows(bp){
   bp._rows={rows,top,bot};return bp._rows;
 }
 function bayDraw(){
-  const c=$("#pcv");if(!c||!P.bp)return;const dpr=Math.min(2,devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
-  if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);}
-  const g=c.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const {rows,top,bot}=shapeRows(P.bp),s=Math.min((W-40)/200,(H-50)/(bot-top+20)),ox=W/2-100*s,bedY=H-26,oy=bedY-(bot+1)*s;
-  /* frame and bed */
-  g.fillStyle="#1A2028";g.fillRect(14,10,8,bedY-10);g.fillRect(W-22,10,8,bedY-10);
-  const bg=g.createLinearGradient(0,bedY,0,bedY+12);bg.addColorStop(0,"#2E3742");bg.addColorStop(1,"#1A2028");g.fillStyle=bg;g.fillRect(10,bedY,W-20,12);
-  g.strokeStyle="rgba(255,255,255,.05)";g.lineWidth=1;for(let x=20;x<W-20;x+=18){g.beginPath();g.moveTo(x,bedY);g.lineTo(x,bedY+12);g.stroke();}
-  const path=new Path2D(P.bp.d),prog=P.prog,cutY=bot+1-(bot+1-top)*prog;
-  /* ghost of the full model */
-  g.save();g.translate(ox,oy);g.scale(s,s);g.strokeStyle="rgba(250,104,49,.22)";g.lineWidth=1.2/s;g.setLineDash([4/s,4/s]);g.stroke(path);g.restore();
-  /* printed part, clipped below the current layer */
-  if(prog>0){g.save();g.beginPath();g.rect(0,oy+cutY*s,W,H);g.clip();g.translate(ox,oy);g.scale(s,s);g.fillStyle=P.color;g.fill(path,"evenodd");
-    const lh=Math.max(1.2,(QUALITY[B().quality].lh)*10);g.strokeStyle="rgba(0,0,0,.18)";g.lineWidth=.6/s;for(let y=bot;y>cutY;y-=lh){g.beginPath();g.moveTo(0,y);g.lineTo(200,y);g.stroke();}
-    g.restore();}
-  /* gantry and nozzle */
-  const gy=prog>0&&prog<1?oy+cutY*s:30;
-  g.fillStyle="#2A333F";g.fillRect(14,gy-34,W-28,7);
-  let nx=W/2;if(P.on&&prog<1){const r=rows[Math.max(0,Math.min(199,Math.floor(cutY)))];if(r&&r[0]>=0){const t=(Math.sin(performance.now()/90)+1)/2;nx=ox+(r[0]+(r[1]-r[0])*t)*s;}}
-  g.fillStyle="#FA6831";g.fillRect(nx-14,gy-40,28,24);g.fillStyle="#C9D2DD";g.beginPath();g.moveTo(nx-5,gy-16);g.lineTo(nx+5,gy-16);g.lineTo(nx,gy-6);g.closePath();g.fill();
-  if(P.on&&prog<1){g.fillStyle=P.color;g.beginPath();g.arc(nx,gy-3,2.2,0,7);g.fill();}
+  const home=$("#miniPress");
+  if(home)drawPress(home,{bp:BLUEPRINTS[1],prog:.72,color:"#FA6831"});
+  else if(P.bp&&$("#pcv"))drawPress($("#pcv"),P);
+}
+function drawPress(c,p){
+  const W=c.clientWidth,H=c.clientHeight,d=Math.min(devicePixelRatio||1,2);
+  if(!W||!H)return;
+  if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){
+    c.width=Math.round(W*d);c.height=Math.round(H*d);
+  }
+  const g=c.getContext("2d"),m=W/2,u=Math.min(W/320,H/295,1.6),bed=H-36*u;
+  g.setTransform(d,0,0,d,0,0);
+  const grad=(x,y,w,h,...colors)=>{
+    const a=g.createLinearGradient(x,y,x+w,y+h);
+    colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));return a;
+  };
+  const box=(x,y,w,h,f,r=0)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+  const line=(x,y,a,b,f,w=1)=>{g.strokeStyle=f;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(a,b);g.stroke()};
+  const disc=(x,y,r,f)=>{g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+  const metal=["#101821","#586979","#263442","#111921","#445160"],steel=["#4a6375","#e1f3fc","#658093","#243140"];
+  const beam=(x,y,w,h,pal=metal)=>box(x,y,w,h,grad(x,y,0,h,...pal),2*u);
+  const {rows,top,bot}=shapeRows(p.bp),s=Math.min((W-96*u)/200,(bed-85*u)/(bot+1-top));
+  const ox=m-100*s,oy=bed-(bot+1)*s,cut=bot+1-(bot+1-top)*p.prog;
+  const active=p.prog>0&&p.prog<1,gy=active?oy+cut*s:76*u;
+  let nx=m;
+  if(active){
+    const [a,b]=rows[Math.min(bot,Math.floor(cut))];
+    if(a>=0)nx=ox+s*(a+(b-a)*(p.on?(1+Math.sin(performance.now()/90))/2:.68));
+  }
+  box(0,0,W,H,grad(0,0,0,H,"#070d15","#25394b","#0b121c"));
+  for(let x=m% (24*u);x<W;x+=24*u)line(x,0,x,bed,"#92cbff10");
+  for(let y=0;y<bed;y+=24*u)line(0,y,W,y,"#92cbff10");
+  for(const x of [22*u,W-22*u]){
+    box(x-13*u,10*u,26*u,H-27*u,grad(x-13*u,0,26*u,0,...metal),3*u);
+    box(x-3*u,15*u,6*u,bed,grad(x-3*u,0,6*u,0,...steel));
+    for(let y=29*u;y<bed;y+=6*u)line(x-3*u,y,x+3*u,y-2*u,"#08162599",1.6*u);
+  }
+  beam(6*u,6*u,W-12*u,21*u);
+  g.save();g.shadowColor="#70dfff";g.shadowBlur=10*u;
+  box(44*u,25*u,W-88*u,2*u,"#c0f6ff");g.restore();
+  g.fillStyle="#dae5ef";g.font="bold "+10*u+"px monospace";g.fillText("M / 01",44*u,20*u);
+  for(const x of [22*u,W-22*u]){disc(x,16*u,4*u,"#8295a6");disc(x,16*u,2.5*u,"#121923")}
+  // Perspective build plate
+  g.beginPath();g.moveTo(49*u,bed-12*u);g.lineTo(W-49*u,bed-12*u);g.lineTo(W-9*u,bed+12*u);g.lineTo(9*u,bed+12*u);g.closePath();
+  g.fillStyle=grad(0,bed-12*u,0,24*u,"#324959","#152330");g.fill();
+  for(let i=-8;i<=8;i++)line(m+i*(m-49*u)/8,bed-12*u,m+i*(m-9*u)/8,bed+12*u,"#87b3c355");
+  for(let i=0;i<5;i++)line((49-i*8)*u,bed+(i*4.8-12)*u,W-(49-i*8)*u,bed+(i*4.8-12)*u,"#87b3c355");
+  beam(9*u,bed+12*u,W-18*u,17*u);
+  box(21*u,bed+18*u,W-42*u,4*u,"#080e16");
+  box(21*u,bed+18*u,(W-42*u)*p.prog,4*u,"#58e4cb");
+  // Cable, belt and linear rails
+  g.beginPath();g.moveTo(W-36*u,25*u);g.bezierCurveTo(W-54*u,gy-62*u,nx,15*u,nx,gy-42*u);
+  g.strokeStyle="#090f16";g.lineWidth=6*u;g.stroke();g.strokeStyle=p.color;g.lineWidth=2*u;g.stroke();
+  beam(14*u,gy-42*u,W-28*u,21*u);
+  for(const y of [39,26])beam(26*u,gy-y*u,W-52*u,4*u,steel);
+  for(let x=32*u;x<W-32*u;x+=5*u)box(x,gy-33*u,2*u,3*u,"#080d15");
+  const path=new Path2D(p.bp.d);
+  g.save();g.translate(ox,oy);g.scale(s,s);
+  g.strokeStyle="#a8deff99";g.lineWidth=1/s;g.setLineDash([4/s,4/s]);g.stroke(path);g.restore();
+  if(p.prog){
+    g.save();g.beginPath();g.rect(0,oy+cut*s,W,H);g.clip();g.translate(ox,oy);g.scale(s,s);
+    g.save();g.translate(4,4);g.fillStyle=p.color;g.fill(path,"evenodd");g.fillStyle="#0008";g.fill(path,"evenodd");g.restore();
+    g.fillStyle=p.color;g.fill(path,"evenodd");g.clip(path,"evenodd");
+    box(0,0,200,200,grad(0,0,180,90,"#0006","#fff5","#fff0","#0004"));
+    g.strokeStyle="#ffffff70";g.lineWidth=2/s;g.stroke(path);
+    for(let y=bot;y>cut;y-=Math.max(1.2,QUALITY[B().quality].lh*10))line(0,y,200,y,"#0003",.65/s);
+    g.restore();
+  }
+  g.save();g.translate(nx,gy);g.scale(u,u);
+  beam(-9,-16,18,7,steel);
+  g.beginPath();g.moveTo(-6,-9);g.lineTo(6,-9);g.lineTo(1,0);g.lineTo(-1,0);g.fillStyle=grad(-6,0,12,0,"#89441c","#ffdf87","#995123");g.fill();
+  box(-21,-51,42,36,"#090f17",6);
+  box(-20,-50,40,33,grad(0,-50,0,33,"#ffb16e","#ff682d","#c03511"),5);
+  disc(-3,-34,13,"#161d27");
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;line(-3+5*Math.cos(a),-34+5*Math.sin(a),-3+11*Math.cos(a+.42),-34+11*Math.sin(a+.42),"#51606e",3)}
+  disc(-3,-34,4,"#889bad");
+  for(let i=0;i<4;i++)box(12,-42+i*5,4,2,"#732509");
+  if(p.on){g.shadowColor="#ff833a";g.shadowBlur=9;disc(0,0,2,"#fff5c1")}
+  g.restore();
 }
 function startPrint(){
   const b=B(),bp=P.bp,lc=levelsCleared();if(!bp||P.on||b.fil<bp.cost||lc<bp.need)return;
