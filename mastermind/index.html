@@ -212,6 +212,7 @@ body.easy i,body.easy em{font-style:normal}
 </div>
 <div class="ovl" id="ovl" hidden></div>
 <canvas id="fx" aria-hidden="true"></canvas>
+<script src="../writing-check.js?v=1"></script>
 <script>
 "use strict";
 
@@ -1032,6 +1033,7 @@ function usedWord(target,ws){
 const minWords=w=>Math.max(25,Math.round(w.min*0.5));   /* shorter pieces; the quality checks below still apply */
 /* real-writing checks. Misspelled words are fine (sound-it-out spelling passes); repeated filler and key-mashing do not. */
 function nonsense(t){
+  if(window.YDTW){const c=YDTW.check(t,{min:1});if(!c.ok)return esc(c.msg);}
   const ws=wordsOf(t),n=ws.length;if(!n)return "Write your answer first.";
   for(let i=2;i<n;i++)if(ws[i]===ws[i-1]&&ws[i]===ws[i-2])return `“${ws[i]} ${ws[i]} ${ws[i]}” repeats the same word. Write real sentences instead.`;
   const counts={};ws.forEach(x=>counts[x]=(counts[x]||0)+1);

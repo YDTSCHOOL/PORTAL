@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><script src="../config.js"></script><script src="../cloud.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Nigun Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{
+<!doctype html><html lang="en"><head><script src="../config.js"></script><script src="../cloud.js"></script><script src="../../writing-check.js?v=1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Nigun Lab</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"><style>:root{
   box-sizing:border-box;color-scheme:dark;
   --bg:#080C18;--bg2:#0E1426;--glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.09);--line:rgba(255,255,255,.13);
   --text:#EEF1FA;--mut:#9BA5C2;--dim:#6C7794;
@@ -1761,6 +1761,7 @@ A("li_drone",function(){if(LI.drone){LI.drone.stop();LI.drone=null}else{engResum
 A("li_scale",function(){runDemo({k:"scale",r:LI.root,s:SH.sc,i:"violin"})});
 A("li_save",function(){
   var d=LI.d;if(!d.title.trim()&&!d.why.trim()){toast("Add a title or a thought first.");return}
+  var nt=[d.why,d.borrow].join(" ").trim(),rc=nt&&window.YDTW?YDTW.check(nt,{min:1,context:d.title}):null;if(rc&&!rc.ok){toast(rc.msg);return}
   var p=P();p.listen.push({d:Date.now(),title:d.title.trim().slice(0,80),source:d.source,key:d.key,mode:d.mode,ts:d.ts,bpm:d.bpm,form:d.form.slice(0,120),inst:d.inst.slice(),mood:d.mood.slice(),why:d.why.slice(0,800),borrow:d.borrow.slice(0,600)});
   if(p.listen.length>150)p.listen=p.listen.slice(-150);persist();planDone("listen");if(typeof markAct==="function")markAct();if(p.listen.length>=3)badge("listen3");
   LI.d={title:"",source:"",key:"",mode:"",ts:"",bpm:"",form:"",inst:[],mood:[],why:"",borrow:""};toast("Entry saved to your Notebook.");ui.tab="entries";render();

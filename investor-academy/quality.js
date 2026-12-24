@@ -8,6 +8,7 @@ window.IAQ=(function(){
  const STOP=new Set("a an the and or but so because if then than that this these those it its is are was were be been being am i you he she we they me him us them my your his our their to of in on at for with from by about as into over after before not no yes do does did have has had will would can could should may might must there here what which who why how when where also very just more most some any all".split(" "));
  function build(){if(D)return;D=new Set(RAW.split(" "));try{(window.IA_GLOSSARY||[]).forEach(g=>String(g[0]).toLowerCase().split(/[^a-z]+/).forEach(w=>w&&D.add(w)));
   (window.IA_COMPANIES||[]).concat(window.IA_COMPANIES2||[]).forEach(r=>{D.add(String(r[0]).toLowerCase());String(r[1]).toLowerCase().split(/[^a-z]+/).forEach(w=>w&&D.add(w));});}catch(e){}}
+ let NM=null;function names(){return NM||(NM=(window.IA_COMPANIES||[]).concat(window.IA_COMPANIES2||[]).map(r=>r[0]+" "+r[1]).concat((window.IA_GLOSSARY||[]).map(g=>g[0]),"EPS ETF GDP CEO CFO IPO PE ROE ROA DCF FCF SPY QQQ NYSE").join(" "));}
  const AB="abcdefghijklmnopqrstuvwxyz";
  function known(w){return D.has(w)||(w.endsWith("s")&&D.has(w.slice(0,-1)))||(w.endsWith("es")&&D.has(w.slice(0,-2)))||(w.endsWith("ed")&&(D.has(w.slice(0,-2))||D.has(w.slice(0,-1))))||(w.endsWith("ing")&&(D.has(w.slice(0,-3))||D.has(w.slice(0,-3)+"e")))||(w.endsWith("ly")&&D.has(w.slice(0,-2)))||(w.endsWith("er")&&D.has(w.slice(0,-2)));}
  // one small typo allowed on longer words (missing, extra, swapped or wrong letter)
@@ -30,6 +31,7 @@ window.IAQ=(function(){
   else if(words>=8&&distinct/words<0.4){junk=true;why="repeat";}
   else if(real>=10&&stops===0){junk=true;why="list";}
   else if(nums>real&&nums>2){junk=true;why="numbers";}
+  if(!junk&&window.YDTW&&String(s).trim().length>12){const y=YDTW.check(s,{noPage:true,context:names()});if(!y.ok&&y.why!=="short"&&y.why!=="empty"){junk=true;why=y.why;}}
   const count=junk?0:real+Math.min(nums,Math.floor(real/3));
   return{count,junk,why,real,bad,total:tot};}
  const api={lastJunk:null,check,
@@ -43,5 +45,5 @@ window.IAQ=(function(){
    if(A.some(w=>G.has(stem(w))))return true;
    const TK=new Set((window.IA_COMPANIES||[]).concat(window.IA_COMPANIES2||[]).map(r=>String(r[0])));
    return (String(ans).match(/\b[A-Z]{2,5}\b/g)||[]).some(t=>TK.has(t));},
-  msg(why){return why==="repeat"?"Repeating the same words doesn't count. Explain in your own words.":why==="list"?"Write full sentences, not a list of words.":why==="numbers"?"Numbers alone don't count. Explain what they mean in words.":"That doesn't look like real words. Write a real answer in your own words.";}};
+  msg(why){return why==="repeat"?"Repeating the same words doesn't count. Explain in your own words.":why==="list"?"Write full sentences, not a list of words.":why==="filler"?"That's filler, not an answer. Tell what you really think about the question.":why==="numbers"?"Numbers alone don't count. Explain what they mean in words.":"That doesn't look like real words. Write a real answer in your own words.";}};
  return api;})();

@@ -219,6 +219,7 @@ textarea{width:100%;max-width:62ch;min-height:7.5rem;border:1.5px solid var(--li
 </div>
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
 
+<script src="writing-check.js?v=1"></script>
 <script>
 /* ---------- Icons ---------- */
 const ICON={
@@ -735,7 +736,8 @@ function render(){
     const wc=()=>ta.value.trim().split(/\s+/).filter(Boolean).length;
     const upd=()=>{const c=wc(); ct.textContent=c>=s.w.min?`${c} words — great.`:`${c} of at least ${s.w.min} words`; $("chk").disabled=c<s.w.min;};
     ta.oninput=()=>{upd(); $("nx").disabled=true; $("fb").innerHTML="";}; upd();
-    $("chk").onclick=()=>{R.written[s.k]=ta.value.trim(); $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now — then tap Next.</span></div>`; $("nx").disabled=false;};
+    $("chk").onclick=()=>{const wchk=window.YDTW&&YDTW.check(ta.value,{min:s.w.min,context:s.w.p+" "+s.w.model}); if(wchk&&!wchk.ok){$("nx").disabled=true; $("fb").innerHTML=`<div class="why miss"><b>Not yet.</b> ${esc(wchk.msg)}</div>`; return;}
+      R.written[s.k]=ta.value.trim(); $("fb").innerHTML=`<div class="why"><b>Compare your answer.</b> ${s.w.model}<br><span class="crumb">If you’d like to add more, edit your answer now — then tap Next.</span></div>`; $("nx").disabled=false;};
     ta.focus();
   }
   const nx=$("nx");
