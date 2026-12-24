@@ -172,21 +172,6 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#1d2440 0,transparent
 .dsteer{width:min(100%,calc((100vh - 230px)*16/9));margin:0 auto}
 .dsteer button.nitro{background:linear-gradient(180deg,#1b6fd6,#1f4f9a);color:#eaf6ff;border-color:#2f6fd6}
 .dhelp{text-align:center;font-size:14.5px;margin:8px 0 0}
-/* the race fills the whole screen */
-body.racing{overflow:hidden}
-body.racing .top,body.racing .cbar,body.racing .dhelp{display:none}
-body.racing .drive{position:fixed;inset:0;z-index:15;max-width:none;background:#0b0e18;--h:min(100vh/450,100vw/800)}
-body.racing .track.big{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;margin:0;border:0;border-radius:0}
-.rbtns{display:none}
-body.racing .rbtns{position:absolute;display:flex;gap:6px;right:calc(14*var(--h));top:calc(88*var(--h));z-index:2}
-.rbtns button{background:rgba(8,10,18,.72);border:1px solid rgba(255,255,255,.16);color:#e8ebf4;border-radius:9px;min-width:38px;height:36px;padding:0 9px;font-size:16px;line-height:1;cursor:pointer}
-.rbtns button:hover{background:rgba(40,48,70,.9)}
-body.racing .dsteer{display:none}
-@media (pointer:coarse){body.racing .dsteer{display:flex;position:absolute;left:10px;right:10px;bottom:10px;width:auto;margin:0;opacity:.82;z-index:2}}
-.sheet:has(.crun){position:fixed;inset:0;max-width:none;width:auto;max-height:none;padding:0;border:0;border-radius:0;overflow:hidden}
-.sheet .crun{position:absolute;inset:0}.sheet .crun .cv{position:absolute;inset:0;width:100%;aspect-ratio:auto;border-radius:0}
-.sheet .crun>p,.sheet .crun>.steer{display:none}.sheet .crun>.acts{position:absolute;right:14px;bottom:14px;margin:0!important;z-index:2}
-@media (pointer:coarse){.sheet .crun>.steer{display:flex;position:absolute;left:10px;right:110px;bottom:10px;width:auto;margin:0;opacity:.82;z-index:2}}
 .pitbox{border-radius:14px;overflow:hidden;line-height:0;margin-bottom:12px;border:1px solid var(--line)}
 .pitbox svg,.tutimg svg{width:100%;height:auto;display:block}
 .tutimg{border-radius:12px;overflow:hidden;line-height:0;margin:-4px 0 12px;background:#141a2a}
@@ -2785,7 +2770,7 @@ const KART = (() => {
   // what to press, and a little map of where he is on the loop
   function hudLoop(){
     const L = P.lp; if (!L) return;
-    const s = HS(), x = W - 62*s, y = 200*s, r = 32*s;
+    const s = HS(), x = W - 62*s, y = 142*s, r = 32*s;
     c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
     if (!reduceMotion()){
       c.fillStyle = 'rgba(8,10,18,.72)'; rr(c, x - 48*s, y - 48*s, 96*s, 96*s, 10*s); c.fill();
@@ -3466,7 +3451,6 @@ const KART = (() => {
       for (let q=0;q<4;q++){ const on = q < 5 - k; c.fillStyle = on ? '#ff3b2f' : '#3a2020'; c.beginPath(); c.arc(W/2 - 117*s + q*78*s, H*.2 + 42*s, 27*s, 0, Math.PI*2); c.fill(); if (on){ c.fillStyle = 'rgba(255,80,60,.35)'; c.beginPath(); c.arc(W/2 - 117*s + q*78*s, H*.2 + 42*s, 36*s, 0, Math.PI*2); c.fill(); } }
       small(R.start ? R.start : 'Get ready', W/2, H*.2 + 104*s, '#fff', 'center', 16);
       if (R.tip){ const tw3 = Math.min(W*.9, c.measureText(R.tip).width + 30*s); box(W/2 - tw3/2, H*.2 + 120*s, tw3, 30*s); small(R.tip, W/2, H*.2 + 135*s, '#ffd23f', 'center', 14); }
-      { const k1 = `◀ ▶ steer   ·   ${assist ? '▲ wheelie' : '▲ gas   ·   E wheelie'}   ·   Space nitro   ·   Drift: hold ▼ and steer, let go for a turbo`; small(k1, W/2, 0, 'rgba(0,0,0,0)', 'center', 14); const tw4 = c.measureText(k1).width + 30*s; box(W/2 - tw4/2, H*.2 + 156*s, tw4, 30*s); small(k1, W/2, H*.2 + 171*s, '#fff', 'center', 14); }
     } else if (R.go > 0){ c.globalAlpha = Math.min(1, R.go*1.5); center('GO!', '#3ee07a', 90); c.globalAlpha = 1; }
     if (P.pit > 0 && !R.done){ box(W/2 - 150*s, H*.2, 300*s, 92*s); small('PIT STOP', W/2, H*.2 + 24*s, '#ffb627', 'center', 15); big(`${P.pit.toFixed(1)}s`, W/2, H*.2 + 62*s, 46, '#fff', 'center'); }
     if (P.boost > 0 && P.nitroOn){ c.globalAlpha = Math.min(1, P.boost); center('NITRO!', '#6cf0ff', 46, H*.2); c.globalAlpha = 1; }
@@ -4376,7 +4360,7 @@ function chartSVG(){
   return `<svg viewBox="0 0 ${w} ${H+22}" aria-label="Earnings for your last ${h.length} shifts">${h.map((x,i) => { const bh = Math.max(4, x.earned/mx*H); return `<rect style="animation-delay:${(.15+i*.06).toFixed(2)}s" x="${i*bw+6}" y="${H-bh}" width="${bw-12}" height="${bh}" rx="4" fill="var(--amber)" opacity="${.45 + .55*(i+1)/h.length}"/><text x="${i*bw+bw/2}" y="${H+16}" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Barlow,sans-serif">$${Math.round(x.earned)}</text>`; }).join('')}</svg>`;
 }
 function drawHub(){
-  header(); ensureMissions(); hideTrack(); fullOff();
+  header(); ensureMissions(); hideTrack();
   const L = S.level, cur = frontier(), nx = nextAfter(cur.id), solo = soloOf(cur.id), stars3 = S.skills[cur.id].m >= 300;
   ensureSeason();
   const mis = S.missions.list.map(m => { const d = MISSION_POOL.find(x => x.id === m.id);
@@ -4509,18 +4493,10 @@ const TRK = document.createElement('canvas'); TRK.id = 'trk'; TRK.setAttribute('
 function syncSnd(){
   const on = !S || S.snd !== false; if (S && SND.on() !== on) SND.set(on);
   const t = $('#bSndTop'); if (t){ t.textContent = on ? '🔊' : '🔇'; t.setAttribute('aria-pressed', on); }
-  const rb = $('#bRS'); if (rb) rb.textContent = on ? '🔊' : '🔇';
   const b = $('#bSnd'); if (b){ b.textContent = on ? '🔊 Sound on' : '🔈 Sound off'; b.setAttribute('aria-pressed', on); }
 }
 function toggleSnd(){ if (!S) return; S.snd = S.snd === false; syncSnd(); save(); if (S.snd) SND.click(); }
-function hideTrack(){ if (TRK.parentNode) TRK.remove(); document.body.classList.remove('racing'); SND.engine(0, false, false); }
-/* full screen: the race always fills the window, and it also asks the browser to hide its tabs. If he leaves full screen
-   himself during a race, it stays off until he presses the ⛶ button again. */
-let fsMine = false;
-const inRace = () => document.body.classList.contains('racing');
-function fullOn(){ if (document.fullscreenElement || !S || S.full === false) return; const d = document.documentElement; if (!d.requestFullscreen) return; try{ const r = d.requestFullscreen({navigationUI:'hide'}); if (r && r.then) r.then(() => { fsMine = true; }, () => {}); }catch(e){} }
-function fullOff(){ if (fsMine && document.fullscreenElement && document.exitFullscreen){ fsMine = false; try{ const r = document.exitFullscreen(); if (r && r.catch) r.catch(() => {}); }catch(e){} } }
-document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) return; if (fsMine && inRace() && S){ S.full = false; save(); } fsMine = false; });
+function hideTrack(){ if (TRK.parentNode) TRK.remove(); SND.engine(0, false, false); }
 function raceOpts(sh, extra){
   return {track:sh.track, len:sh.len, laps:sh.laps, type:sh.type, diff:sh.diff, rivals:(sh.rivals || []).map(r => ({...r, veh:fieldVeh(r.veh)})), nitro:sh.nitro || 0, pitLo:sh.pitLo, pitHi:sh.pitHi, ghost:sh.ghost, pads:sh.fmt === 'boost', fest:sh.fmt === 'nitro',
     start:sh.type === 'trial' ? 'Beat the target time' : sh.fmt === 'duel' ? 'One on one with Kessler' : sh.fmt === 'comeback' ? 'Start last. Pass them all!' : `You start P${sh.grid || 6}`,
@@ -4537,7 +4513,6 @@ function renderDrive(){
       <span class="combo" title="Prize money this race">+${money(sh.earned)}</span></div>
     <div class="drive">
       <div class="track big" id="trkSlot"></div>
-      <div class="rbtns"><button id="bRQ" title="Back to the garage" aria-label="Back to the garage">🏠</button><button id="bRM" title="Message your teacher" aria-label="Message your teacher">✉</button><button id="bRS" title="Sound" aria-label="Sound on or off">🔊</button><button id="bRF" title="Full screen" aria-label="Full screen on or off">⛶</button></div>
       <div class="steer dsteer">
         <button data-k="left" aria-label="Steer left">◀</button>
         <button data-k="brake" class="n">Brake</button>
@@ -4552,10 +4527,6 @@ function renderDrive(){
   $$('.dsteer [data-k]').forEach(el => { const k = el.dataset.k;
     const on = e => { e.preventDefault(); el.classList.add('on'); KART.key(k, true); }, off = () => { el.classList.remove('on'); KART.key(k, false); };
     el.addEventListener('pointerdown', on); ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, off)); });
-  document.body.classList.add('racing'); fullOn();
-  $('#bRQ').onclick = () => $('#bHQ').click(); $('#bRS').onclick = e => { toggleSnd(); e.currentTarget.blur(); };
-  $('#bRM').onclick = e => { e.currentTarget.blur(); openInbox(); };
-  $('#bRF').onclick = e => { e.currentTarget.blur(); if (document.fullscreenElement){ S.full = false; fsMine = true; fullOff(); } else { S.full = true; fullOn(); } save(); };
   $('#bHQ').onclick = () => { save(); renderHub(); };
   $('#bSnd').onclick = e => { toggleSnd(); e.currentTarget.blur(); };
   syncSnd();
@@ -5613,9 +5584,8 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.13';
+const APEX_VER = '4.13.1';
 const UPD_413 = [
-  {ic:'play', h:'Full-screen racing', p:'You asked for it: the race now fills the <b>whole screen</b>. The little buttons at the top right take you to the garage, your messages, the sound and full screen. Press <b>Esc</b> any time to leave full screen.'},
   {ic:'play', h:'Big drifts', p:'Hold <b>▼</b> and steer: the back of your kart swings out, the tires smoke and leave marks on the road. Hold it longer for a bigger turbo: <b>mini</b>, <b>super</b>, then <b>mega</b>. Let go of <b>▼</b> to fire it. The other karts slide through the sharp turns too.'},
   {ic:'play', h:'A real loop on the road', p:'The <b>loop-de-loop</b> now stands right on the street, straight ahead of you. Follow the <b>blue arrows</b> into it, hold <b>▲</b> to climb, and you come out on the same road. The other karts drive around it too.'},
   {ic:'play', h:'Dark nights, better sound', p:'Night races are <b>really dark</b> now: you see what your headlights light up, plus the red tail lights of the karts ahead. (You can change that in the garage.) And your engine has a <b>new, smooth sound</b>.'}

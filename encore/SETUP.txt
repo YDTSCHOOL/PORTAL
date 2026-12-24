@@ -1,6 +1,7 @@
-APEX KARTS 4.13 - FULL SCREEN, BIG DRIFTS, A REAL LOOP
+APEX KARTS 4.13.1 - BIG DRIFTS, A REAL LOOP, DARK NIGHTS
 
-   Race: fills the whole screen (and asks the browser for full screen; Esc leaves it). Coin run too.
+   Full screen (4.13) was taken out: the race is back in its regular frame.
+
    Loop: one loop standing on the street, straight ahead. Approach, ride and exit use the same track and scenery.
    Rivals drive around it too. A lap is about 2.4 seconds longer, so saved best laps and trial targets were adjusted.
    Drift: hold the down arrow and steer. Bigger slide, smoke, tire marks, three turbo sizes. Rivals slide in sharp turns.
