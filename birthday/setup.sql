@@ -179,4 +179,26 @@ begin
   end loop;
 end $dash$;
 
-select 'Barn Raising Days is set up.' as result;
+-- Put the button on the portal, and tick it for every student who has Schoolhouse Days ticked.
+-- Running this file again won't add a second button or change ticks you have set since.
+do $portal$
+declare pid uuid; sch uuid[];
+begin
+  select id into pid from public.portal_programs where url ilike '%birthday.html%' limit 1;
+  if pid is null then
+    pid := gen_random_uuid();
+    insert into public.portal_programs(id, name, url, icon, sort)
+      values (pid, 'Barn Raising Days', 'https://ydtschool.github.io/PORTAL/birthday.html', '🎂',
+              coalesce((select max(sort) from public.portal_programs), 0) + 1);
+  end if;
+  if not exists (select 1 from public.portal_students where pid = any(coalesce(programs, '{}'::uuid[]))) then
+    select coalesce(array_agg(id), '{}'::uuid[]) into sch from public.portal_programs where url ilike '%schoolhouse%';
+    update public.portal_students set programs = array_append(coalesce(programs, '{}'::uuid[]), pid)
+      where coalesce(programs, '{}'::uuid[]) && sch;
+  end if;
+end $portal$;
+
+select 'Barn Raising Days is set up. On the portal for: ' || coalesce((
+  select string_agg(s.name, ', ' order by s.name) from public.portal_students s
+   where s.programs && (select array_agg(id) from public.portal_programs where url ilike '%birthday.html%')),
+  'no one yet. Tick it for the student on the portal''s Students tab.') as result;
