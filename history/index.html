@@ -319,6 +319,7 @@ body.live.trial #vd{display:none}
 <button id="tcore" class="on">Average</button>
 <button id="tboost">Needs support</button>
 <button id="tch">Advanced</button>
+<button id="t56">Grade 5-6 reading</button>
 <small>Sample lesson only. Nothing is saved in this preview.</small>
 </div>
 <div id="root"></div>
@@ -327,6 +328,7 @@ body.live.trial #vd{display:none}
 <div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
 <script src="../writing-check.js?v=3"></script>
+<script src="reading-56.js?v=1"></script>
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
@@ -334,7 +336,7 @@ body.live.trial #vd{display:none}
 const LESSONS=[];
 let L,D,LIB,ART,X,QUICK,EXTRA,SCR,CPI;
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
-const adj=(st,sp)=>st.tr==="ch"?Object.assign({},sp,{min:sp.min+8}):sp;
+const adj=(st,sp)=>st.tr==="ch"&&!st.lv?Object.assign({},sp,{min:sp.min+8}):sp;
 const cut=(st,b,c)=>st.tr==="boost"&&b.id!=="fact"?Object.assign({},c,{cards:c.cards.filter(x=>x[1]===0).slice(0,2).concat(c.cards.filter(x=>x[1]===1).slice(0,2))}):c;
 function helpers(st,b,sp){const bank=[...new Set(sp.g.filter(gr=>gr!==COUNTER).map(gr=>gr.find(w=>w.length>3&&!/^\d/.test(w))||gr[0]))].slice(0,6);const fr=st.ans[b.id+"frame"];
  return `<div class="frame"><b>${fr?"Build it step by step":"Sentence starter"}</b>${fr?"1. My answer is ___.<br>2. One fact from the evidence is ___.<br>3. This fact matters because ___.":esc(b.ph||"I think ___ because ___.")}</div>`}
@@ -419,6 +421,7 @@ function kwPanel(st,b,sp){const rows=kwRows(b,st.g);if(!rows.length)return "";co
   const h=rows.map((r,i)=>`<div class="kwr ${kwHit(t,sp,r)?"on":""}" data-kwr="${i}"><i>${i+1}</i>${r.map((x,j)=>{const o=op===i+"-"+j;if(o)pick=x;return `<button class="kw ${o?"open":""}" data-act="kw" data-id="${b.id}" data-v="${i}-${j}" aria-expanded="${o}">${esc(x.w)}</button>`}).join("")}</div>`).join("");
   const link=sp.why||sp.counter?`<p class="kwl">${sp.why?`Then connect it to your answer with <b>because</b>, <b>since</b> or <b>this shows</b>.`:""}${sp.counter?` Answer the other side with <b>but</b> or <b>however</b>.`:""}</p>`:"";
   const m=pick&&kwMean(pick.w);
+  if(st.lv)return `<div class="kwp"><p><b>Key words.</b> Use a word from ${n===1?"one row":n+" different rows"}. Tell the fact it points to.</p><div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>\u201c${esc(pick.s)}\u201d</span>`:""}</div>`:`<p class="kwt">Tap a word to see where it is in your reading.</p>`}</div>`;
   return `<div class="kwp"><p><b>Key words for your proof.</b> Use a key word from <b>${n===1?"at least one row":n===rows.length&&n<3?"both rows":n===rows.length?"every row":`at least ${n} different rows`}</b>. Why? Your reason needs proof, and each key word points to a fact you just read. The word alone is not enough: tell what the fact is and how it proves your reason.</p>
    <div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>${pick.lib?"In the Library":"In your reading"}: \u201c${esc(pick.s)}\u201d</span>`:m?"":" Use this word to tell what you think, then prove it with a fact."}</div>`:`<p class="kwt">Tap a word to see what it means and where it is in your reading. A row turns green when you use one of its words.</p>`}${link}</div>`}
 function kwLive(id,v){const st=P(),b=findBlock(st,id);if(!b||b.t!=="write")return;const sp=adj(st,b.spec(st.g)),rows=kwRows(b,st.g);
@@ -467,7 +470,7 @@ const S={view:"7",freeze:false,msg:"",tr:"core",open:{"7":true,"8":true}};
 const SCHED={"7":{days:"Monday and Wednesday",start:"3:10",end:"3:55"},"8":{days:"Monday and Wednesday",start:"4:25",end:"5:10"}};
 function fresh(g,tr){
   const st={g,tr:tr||"core",dives:g==="7"||window.HIST_TE?0:4,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
-  const n=st.tr==="ch"?6:g==="8"?5:4;
+  const n=LVL?2:st.tr==="ch"?6:g==="8"?5:4;if(LVL)st.lv=1;
   D.forEach((d,i)=>{const pool=shuffle(d.mc.map((_,j)=>j));st.mc[i]={slots:pool.slice(0,n),unused:pool.slice(n),done:Array(n).fill(false),wrong:Array(n).fill(0),order:{}}});
   return st;
 }
@@ -493,9 +496,9 @@ const B={
  tap:{r:(st,b)=>{const c=b.cfg,a=A(st,b.id,()=>({o:shuffle(c.o.map((_,j)=>j))}));return `<section class="card">${station(c.station,"f-cond")}<div class="q"><p>${c.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="${b.id}" data-o="${j}" ${a.ok?"disabled":""}>${c.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>${c.yes}</div>`:a.w?`<div class="fb C">Not that one. ${c.no}</div>`:""}</div></section>`},done:(st,b)=>A(st,b.id,()=>({})).ok},
  words:{r:()=>`<aside class="card"><h2>Words to know</h2><dl class="words">${L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl></aside>`,done:()=>true},
  evidence:{r:(st,b)=>{const d=D[b.i],evs=d.ev.concat(d.ev8||[]);
-   return `<article class="card ev">${station("The evidence","f-cond")}${byG(st,d,"setup").split("\n\n").map(t=>`<p class="setup">${t}</p>`).join("")}
+   return `<article class="card ev">${station("The evidence","f-cond")}${b.brief?"":byG(st,d,"setup").split("\n\n").map(t=>`<p class="setup">${t}</p>`).join("")}
    ${d.stats?`<div class="stats">${d.stats.map(s=>`<div><b>${s[0]}</b><span>${s[1]}</span></div>`).join("")}</div>`:""}
-   ${d.quote?`<div class="quote f-quote"><cite>${d.quote[0]}</cite>${d.quote[1]}</div>`:""}
+   ${d.quote&&!b.brief?`<div class="quote f-quote"><cite>${d.quote[0]}</cite>${d.quote[1]}</div>`:""}
    ${d.doc?`<div class="tgram f-tel"><div class="th1">${d.doc[0]}</div><div class="th2">${d.doc[1]}</div><p>${d.doc[2]}</p></div>`:""}
    <ul>${evs.map(e=>`<li>${e}</li>`).join("")}</ul></article>`},done:()=>true},
  opinion:{r:(st,b)=>{const v=st.ans[b.id],pre=st.ans.op1;
@@ -4340,7 +4343,49 @@ The political price was immediate. In the November 1890 elections, Republicans l
 ].forEach((r,i)=>Object.assign(L.D[i],r));
 })();
 
-function loadLesson(n){const M=LESSONS.find(x=>x.n===n)||LESSONS[0];L=M.L;L.n0=M.n;D=L.D;LIB=M.LIB;ART=M.ART;X=M.X||{};QUICK=M.QUICK;EXTRA=M.EXTRA;SCR=M.screens();CPI=SCR.findIndex(s=>s.step===5);ST["7"]=fresh("7",S.tr);ST["8"]=fresh("8",S.tr);S.lesson=M.n}
+/* ---------- grade 5-6 reading: the same lesson in easier words (reading-56.js), only for a boy whose reading level the principal set ---------- */
+let LVL=false;const easyMade={};
+const lessonOf=n=>{const M=LESSONS.find(x=>x.n===n);return LVL&&M?easyLesson(M):M};
+function easyLesson(M){
+  if(easyMade[M.n])return easyMade[M.n];const E=(window.HIST_56||{})[M.n];if(!E)throw new Error("no grade 5-6 lesson "+M.n);
+  const cp=o=>JSON.parse(JSON.stringify(o)),L=cp(M.L),X=cp(M.X),EXTRA=cp(M.EXTRA),inPlain=(t,q)=>q?t+"<br><br>In plain words: "+q:t;
+  const prim=[0,1,2].map(i=>(E.lp&&E.lp[i])||(M.LIB.find(a=>a.afterD===i)||{}).id);
+  const LIB=prim.map((id,i)=>{const a=M.LIB.find(x=>x.id===id),t=E.l[i].split("|"),o={id,t:(E.lt&&E.lt[i])||a.t,b:t[0]};if(t[1]){o.after=t[1];o.afterD=i}return o}).concat(cp(M.LIB.filter(a=>a.id==="dates")));
+  const q4=a=>({q:a[0],o:a.slice(1,4)}),q3=q=>Object.assign(cp(q),{o:q.o.slice(0,3)}); // three choices, not four
+  L.why="";L.story=E.s.map(x=>"#"+x[0]+"\n"+x.slice(1).join("\n\n"));["story7","story8","source"].forEach(k=>delete L[k]);
+  if(E.src)L.source={t:"A proud view of America",intro:E.src.i,items:[{src:M.L.source.items8[0].src,text:E.src.t}],gloss:E.src.g,qs:E.src.q.map(q4)};
+  L.words=L.words.map(w=>[w[0],E.v[w[0]]||w[1]]);
+  L.D.forEach((d,i)=>{const e=E.d[i];["7","8"].forEach(g=>{delete d["setup"+g];delete d["real"+g]});delete d.ev8;
+    d.setup=e.s;d.ev=e.e;d.real=e.r;if(e.q&&d.quote)d.quote[1]=inPlain(d.quote[1],e.q);if(e.dc&&d.doc)d.doc[2]=e.dc;d.rq=e.rq?q4(e.rq):q3(d.rq);if(e.h)d.hint=e.h;for(const k in e.so||{})d.sort[k][0]=e.so[k];for(const k in e.st||{})d.stats[k]=e.st[k];for(const k in e.ch||{})d.ch[k]=e.ch[k];
+    d.mc=e.m.map(x=>Object.assign(Array.isArray(x)?q4(x):q3(M.L.D[i].mc[x]),{lib:prim[i]}))});
+  const all=JSON.stringify([E.s,E.d,E.l]).toLowerCase(),known=g=>g.map(r=>r.filter(k=>all.includes(k))).filter(r=>r.length);
+  L.D.forEach(d=>d.rg=known(d.rg));L.verdict.g=known(L.verdict.g);
+  L.verdict.hint="Pick a side. Then tell two facts from today that show why. You can start with: I think ___ because ___.";
+  const dd={title:L.deep["7"].title,src:L.deep["7"].src,text:E.dt,mc:E.dm?E.dm.map(q4):L.deep["7"].mc.map(q3),w:{q:E.dw,min:10,g:E.k,need:1,why:true}};L.deep={"7":dd,"8":dd};
+  Object.assign(EXTRA,{src:"Facts from this lesson",text:E.x,w:{q:E.xw,min:10,g:E.kx,need:1,why:true}});EXTRA.mc=E.xm?q4(E.xm):q3(EXTRA.mc);
+  if(E.o)X.opinion.q=E.o;for(const k in E.or||{})X.order.items[k]=E.or[k];X.order.items=[0,2,3,5].map(k=>X.order.items[k]);
+  const P5=E.p||{},pairs=(it,ch)=>it.map((x,i)=>ch&&ch[i]?ch[i]:x);
+  const fix=b=>{b=Object.assign({},b);const p=P5[b.id],c=b.cfg;
+    if(b.id==="vocab")b.cfg=()=>({items:L.words,prompt:"Match each word to its meaning."});
+    else if(b.id==="tl")b.cfg=()=>({items:X.order.items});
+    else if(b.id==="who"||b.id==="cause"){const ch=b.id==="who"?E.w:p;b.cfg=g=>{const o=c(g);return Object.assign({},o,{items:pairs(o.items,ch).slice(0,b.id==="who"?4:3)})}}
+    else if(b.id==="fact"){b.note="Is each sentence true? Look at the evidence.";b.hint="Read the evidence again.";b.cfg=g=>{const o=c(g);return Object.assign({},o,{cards:o.cards.map((x,i)=>p&&p[i]?[p[i],x[1]]:x).filter((x,i)=>i!==2&&i!==5)})}}
+    else if((b.t==="tap"||b.t==="paper")&&p){b.cfg=Object.assign({},c,{q:p[0],o:p.slice(1,4),yes:/^w/.test(b.id)?c.yes:"Right. +2",no:/^w/.test(b.id)?c.no:"Read it again."});if(b.hint)b.hint="Who reads this newspaper? What would they want to hear?"}
+    else if(b.t==="tap"||b.t==="paper")b.cfg=Object.assign({},c,{o:c.o.slice(0,3)});
+    else if(b.t==="doc"||b.t==="plain"){const d=L.D.find(x=>x.doc)||L.D.find(x=>x.quote&&b.doc[2].includes(x.quote[1].split("<br>")[0]));if(d)b.doc=d.doc||[b.doc[0],d.quote[0],d.quote[1]]}
+    else if(b.t==="codeintro"&&E.ci)b.text=E.ci;
+    else if(/^r\d$/.test(b.id||"")){const i=+b.id[1];b.spec=()=>({min:8,g:L.D[i].rg,need:1,why:true});b.q=()=>"My reason. Use one fact from the evidence:"}
+    else if(b.id==="dd"){b.spec=()=>dd.w;b.q=()=>dd.w.q}
+    else if(b.id==="xm"){b.spec=()=>EXTRA.w;b.q=()=>EXTRA.w.q}
+    else if(b.id==="tn"&&E.tq)b.q="Then and now: "+E.tq;
+    else if(b.id==="v"){b.spec=()=>({min:15,g:L.verdict.g,need:2,why:true});b.q=()=>"My verdict. Which side are you on? Tell why. Use two facts from today:"}
+    return b};
+  const R={n:M.n,L,LIB,ART:M.ART,X,QUICK:q3(M.QUICK),EXTRA,screens:()=>{const seen={};return M.screens().map(s=>{s=Object.assign({},s);
+    if(s.L&&s.L[0]&&s.L[0].t==="psrc"){s.h=L.source.t;s.R=L.source.qs.map((q,i)=>({t:"tap",id:"ps"+i,cfg:{station:"Source check",q:q.q,o:q.o,yes:"Right. +2",no:"Read it again."}}))}
+    else{if(s.L)s.L=s.L.map(fix);if(s.R)s.R=s.R.map(fix);[s.L,s.R].forEach(a=>(a||[]).forEach(b=>{if(b.t==="evidence"){if(seen[b.i])b.brief=true;seen[b.i]=1}}))}
+    return s})}};
+  return easyMade[M.n]=R}
+function loadLesson(n){const M=lessonOf(n)||lessonOf(LESSONS[0].n);kwCache={};L=M.L;L.n0=M.n;D=L.D;LIB=M.LIB;ART=M.ART;X=M.X||{};QUICK=M.QUICK;EXTRA=M.EXTRA;SCR=M.screens();CPI=SCR.findIndex(s=>s.step===5);ST["7"]=fresh("7",S.tr);ST["8"]=fresh("8",S.tr);S.lesson=M.n}
 LESSONS.sort((a,b)=>a.n-b.n);
 loadLesson(LESSONS[0].n);
 /* ---------- LIVE: sign-in, saving, and the teacher link (only on the real site) ---------- */
@@ -4379,6 +4424,7 @@ function signInScreen(msg){
     try{start(j)}catch(x){console.error(x);LV.started=false;m.textContent="Your lesson didn't open. Press Sign in to try again.";$("sb").disabled=false}}
 }
 function start(j){
+  LVL=!!j.lvl;if(LVL&&!window.HIST_56)throw new Error("grade 5-6 lessons did not load"); // never open the wrong version of his work
   LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
   LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
   applyClass(j.class);LV.started=true;pickLesson();
@@ -4439,7 +4485,7 @@ function trialBar(){
   $("v7").textContent="7th grade";$("v8").textContent="8th grade";
   $("lessonPick").innerHTML=LESSONS.map(x=>`<option value="${x.n}">${x.n}. ${esc(x.L.title)}</option>`).join("");
   $("lessonPick").onchange=e=>{LV.lesson=+e.target.value;loadLesson(LV.lesson);zero();window.scrollTo(0,0);render()};
-  const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);zero();window.scrollTo(0,0);render()};
+  const setTr=(v,e)=>{S.tr=v;LVL=!!e;loadLesson(LV.lesson||1);zero();window.scrollTo(0,0);render()};$("t56").onclick=()=>setTr("boost",1);
   $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
   const setG=g=>{LV.grade=g;S.view=g;window.scrollTo(0,0);render()};
   $("v7").onclick=()=>setG("7");$("v8").onclick=()=>setG("8");
@@ -4461,7 +4507,7 @@ function pickLesson(){
   LV.caught=false;
   if(LV.lesson===n)return;
   if(!inProg)s.startedOn=(LV.cls||{}).today;
-  LV.lesson=n;loadLesson(n);if(!inProg)LV.proj=false;const g=LV.grade,saved=s.lessons[n];
+  LV.lesson=n;loadLesson(n);if(!inProg)LV.proj=false;const g=LV.grade;let saved=s.lessons[n];if(saved&&!!saved.lv!==LVL)saved=null; // his reading level was changed in the middle of this lesson: it starts over in the right version, and he keeps his points
   if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr});const st=ST[g],sc=SCR[st.step];
     if(sc&&sc.tr&&st.tr!=="ch"&&st.xday!==(LV.cls||{}).today)st.step=SCR.length-1} // class ended during his Extra mission: it doesn't hold up his next lesson
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
@@ -4540,7 +4586,7 @@ async function saveNow(keep){
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;LVL=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
 }
 // a teacher's message or a new answer redraws the page: keep his cursor in the box he is typing in, and his place in a long list
@@ -4580,7 +4626,7 @@ const PW={claim:[25,"My answer","Write your answer to the big question. Use at l
 function pbox(){const s=LV.state;s.project=s.project&&typeof s.project==="object"?s.project:{};s.project.list=s.project.list||[];s.project.draft=s.project.draft||{};return s.project}
 const pcur=()=>pbox().list.find(p=>!p.done);
 const pdone=()=>LV.trial?LESSONS.map(m=>m.n).filter(n=>n<=(LV.lesson||1)):LV.state.done.slice().sort((a,b)=>b-a);
-function pfacts(n){const M=LESSONS.find(m=>m.n===n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
+function pfacts(n){const M=lessonOf(n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
 const pprojBtn=()=>window.HIST_LIVE&&LV.started&&!window.HIST_TE?`<div class="card pinv"><h2>Historian's Project</h2><p>${pcur()?`Your question: <b>${PQ[pcur().q][0]}</b> You have ${pcur().cards.length} of ${PNEED} facts.`:"You finished early. Take on one big question and build your own case, using facts from the lessons you've finished. It takes a few weeks."}</p><button class="go xl" id="projGo">${pcur()?"Keep working on my project":"Start my project"}</button></div>`:"";
 function pdoc(p){const by=i=>p.cards.filter(c=>c.side===i);return `<article class="card read pdoc"><p class="kicker">A Historian's Project by ${esc(LV.name)}</p><h2>${PQ[p.q][0]}</h2><p>${esc(p.claim)}</p>${[0,1].map(i=>by(i).length?`<h3 class="sh">Evidence: ${PQ[p.q][1][i]}</h3>${by(i).map(c=>`<p><b>${c.t}</b> ${esc(c.w)} <span class="note">(Lesson ${c.n})</span></p>`).join("")}`:"").join("")}<h3 class="sh">The other side</h3><p>${esc(p.ctr)}</p><h3 class="sh">Why it matters</h3><p>${esc(p.con)}</p></article>`}
 function projScreen(){
@@ -4627,7 +4673,7 @@ document.addEventListener("click",e=>{if(!e.target.closest)return;
 /* ---------- shell ---------- */
 function awayText(p){$("ovT").textContent="You left the lesson";$("ovP").textContent=`Leaving the lesson is recorded and shown to your teacher. Times today: ${p.leaves}.`;$("ovB").style.display=""}
 function render(){
-  if($("tcore")){["tcore","tboost","tch"].forEach(id=>$(id).classList.toggle("on",{tcore:"core",tboost:"boost",tch:"ch"}[id]===S.tr));
+  if($("tcore")){["tcore","tboost","tch"].forEach(id=>$(id).classList.toggle("on",!LVL&&{tcore:"core",tboost:"boost",tch:"ch"}[id]===S.tr));$("t56").classList.toggle("on",LVL);
   ["v7","v8","vd"].forEach(id=>$(id).classList.toggle("on",(id==="v7"&&S.view==="7")||(id==="v8"&&S.view==="8")||(id==="vd"&&S.view==="d")));}
   if(S.view==="d")renderDash();else if(!S.open[S.view]){renderClosed();$("over").classList.remove("show")}else{renderStudent();
     const tl=P().tlock;const aw=P().away&&!window.HIST_TE;if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent=P().rl?"You kept answering without reading. Raise your hand. Your teacher will come to you.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}else if(aw&&!locking)awayText(P());$("over").classList.toggle("show",!!(S.freeze||tl||aw||locking))}
@@ -4637,14 +4683,14 @@ $("ovB").onclick=()=>{$("over").classList.remove("show");const p=P();p.away=fals
 if(window.HIST_LIVE){document.body.classList.add("live");liveStart()}else{
 $("lessonPick").innerHTML=LESSONS.map(x=>`<option value="${x.n}">${x.n}. ${esc(x.L.title)}</option>`).join("");
 $("lessonPick").onchange=e=>{loadLesson(+e.target.value);window.scrollTo(0,0);render()};
-const setTr=v=>{S.tr=v;ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);if(S.view==="d")S.view="7";render()};
+const setTr=(v,e)=>{const was=LVL;S.tr=v;LVL=!!e;if(was!==LVL)loadLesson(S.lesson||1);ST["7"]=fresh("7",v);ST["8"]=fresh("8",v);if(S.view==="d")S.view="7";render()};$("t56").onclick=()=>setTr("boost",1);
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){if(window.HIST_LIVE&&(!LV.started||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]))return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}});
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
-window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
+window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }
 
 </script>

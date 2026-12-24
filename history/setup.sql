@@ -216,7 +216,7 @@ begin
       select * into h from public.hist_students where student_id = s.id::text;
       insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
       return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
-        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id));
+        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
     end if;
     update public.portal_students set
       fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
@@ -235,7 +235,7 @@ begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
   select * into h from public.hist_students where student_id = sid;
   select name into nm from public.portal_students where id::text = sid;
-  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id));
+  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
 end $$;
 
 -- saves his work. Finished lessons and points never go backwards from his computer.
@@ -433,12 +433,12 @@ begin
   elsif p_action = 'track' then
     -- groups are automatic. Only the principal can fix a boy's group, or set him back to automatic.
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
-    if coalesce(p_val->>'track','') not in ('auto','core','boost','ch') then return json_build_object('ok',false,'error','track'); end if;
+    if coalesce(p_val->>'track','') not in ('auto','core','boost','ch','r56') then return json_build_object('ok',false,'error','track'); end if;
     insert into public.hist_extra(student_id, grp) values (p_student, nullif(p_val->>'track','auto'))
       on conflict (student_id) do update set grp = excluded.grp, auto_key = null;
     if p_val->>'track' = 'auto' then d := 'Set '||nm||'''s group back to automatic';
-    else update public.hist_students set track = p_val->>'track' where student_id = p_student;
-      d := 'Fixed '||nm||'''s group: '||case p_val->>'track' when 'ch' then 'Advanced' when 'boost' then 'Support' else 'Average' end; end if;
+    else update public.hist_students set track = case p_val->>'track' when 'r56' then 'boost' else p_val->>'track' end where student_id = p_student;
+      d := 'Fixed '||nm||'''s group: '||case p_val->>'track' when 'ch' then 'Advanced' when 'boost' then 'Support' when 'r56' then 'grade 5-6 reading, with extra support' else 'Average' end; end if;
   elsif p_action = 'emails' then
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
     if nm is null or jsonb_typeof(p_val->'emails') is distinct from 'array' or jsonb_array_length(p_val->'emails') > 2

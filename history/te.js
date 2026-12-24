@@ -12,6 +12,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const strip=s=>String(s==null?"":s).replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"");
 const qs=new URLSearchParams(location.search);
+if(qs.get("r")==="56"&&window.HIST_56)API.lvl(true);
 const TE={pass:"",role:"",view:qs.get("v")==="practice"?"practice":"guide",g:qs.get("g")==="8"?"8":"7",
   n:(n=>n>=1&&n<=API.LESSONS.length?n:null)(+qs.get("l")),jump:qs.has("p")?+qs.get("p"):null,
   ans:true,follow:false,cls:null,logged:{},since:Date.now(),timer:0,lastFollow:""};
@@ -154,7 +155,7 @@ function block(b,g,C,seen){
      ${d.stats?`<div class="tstats">${d.stats.map(s=>`<div><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>`:""}
      ${d.quote?`<div class="src"><b>${esc(d.quote[0])}</b>\n${esc(strip(d.quote[1]))}</div>`:""}
      <ul>${d.ev.map(e=>`<li>${esc(strip(e))}</li>`).join("")}${(d.ev8||[]).map(e=>`<li>${esc(strip(e))}</li>`).join("")}</ul>`)}
-  case "mc":{const d=D[b.d];return box("Investigate \u00b7 all 6 questions and answers",`<p class="note">Each boy gets ${g==="8"?"5":"4"} of these 6 in mixed order (Advanced boys get all 6). A wrong answer swaps in another question from this list.</p>${d.mc.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.q)}</p>${opts(q.o)}</div>`).join("")}`)}
+  case "mc":{const d=D[b.d];return box(`Investigate \u00b7 all ${d.mc.length} questions and answers`,`<p class="note">${API.lvl()?"He gets 2 of these in mixed order.":`Each boy gets ${g==="8"?"5":"4"} of these 6 in mixed order (Advanced boys get all 6).`} A wrong answer swaps in another question from this list.</p>${d.mc.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q.q)}</p>${opts(q.o)}</div>`).join("")}`)}
   case "sort":{const c=b.cfg(g),A=c.cards.filter(x=>x[1]===0),Bc=c.cards.filter(x=>x[1]===1);
     return box((b.id==="fact"?"Fact check":"Card sort")+" \u00b7 answer key",`<div class="cols"><div><b>${esc(c.sides[0])}</b><ul>${A.map(x=>`<li>${esc(strip(x[0]))}</li>`).join("")}</ul></div><div><b>${esc(c.sides[1])}</b><ul>${Bc.map(x=>`<li>${esc(strip(x[0]))}</li>`).join("")}</ul></div></div>${b.id==="fact"?"":`<p class="note">Boys who need support sort only 4 of these cards.</p>`}`)}
   case "tap":{const c=b.cfg;return box(esc(c.station||"Question"),`<div class="q"><p>${esc(strip(c.q))}</p>${opts(c.o.map(strip))}${c.yes&&c.yes!=="Right. +2"?`<p class="note">Why: ${esc(strip(c.yes).replace(/\s*\+\d+\.?$/,""))}</p>`:""}</div>`)}
@@ -271,13 +272,14 @@ function bar(){
   b.innerHTML=`<span class="tt">Teacher's Edition</span>
    <button data-tv="guide" class="${TE.view==="guide"?"on":""}">Lesson guide</button><button data-tv="practice" class="${TE.view==="practice"?"on":""}">Do the lesson</button>
    <select id="teLn" aria-label="Lesson">${opts}</select>
-   <button data-tg="7" class="${TE.g==="7"?"on":""}">7th</button><button data-tg="8" class="${TE.g==="8"?"on":""}">8th</button>
+   <button data-tg="7" class="${TE.g==="7"?"on":""}">7th</button><button data-tg="8" class="${TE.g==="8"?"on":""}">8th</button><button id="te56" class="${API.lvl()?"on":""}" title="The easier version, for a boy whose reading level the principal set to grade 5-6">Grade 5-6 reading</button>
    ${TE.view==="practice"?`${pg}<button id="teAns" class="${TE.ans?"on":""}">${TE.ans?"Answers shown":"Answers hidden"}</button><button id="teNotes" class="${document.body.classList.contains("notes-open")?"on":""}">Notes for this page</button>`:`${TE.n?`<button id="tePr1">Print the sheet (2 pages)</button><button id="tePr2">Print everything</button>`:""}`}
    <span class="sp"></span>
    <button id="teFol" class="live ${TE.follow?"":"off"}">${TE.follow?"Following my class":"Follow my class"}</button>${live}
    <button id="teBack">Teacher page</button>`;
   b.querySelectorAll("[data-tv]").forEach(x=>x.onclick=()=>{logTime();TE.view=x.dataset.tv;show()});
   b.querySelectorAll("[data-tg]").forEach(x=>x.onclick=()=>{logTime();TE.g=x.dataset.tg;TE.cls=null;show();if(TE.follow)poll()});
+  $("te56").onclick=()=>{logTime();API.lvl(!API.lvl());show()};
   $("teLn").onchange=e=>{logTime();TE.n=+e.target.value||null;TE.jump=null;show();window.scrollTo(0,0)};
   if($("tePg"))$("tePg").onchange=e=>{const st=API.P();st.step=+e.target.value;st.shownAt=Date.now();API.render();bar();window.scrollTo(0,0)};
   if($("teAns"))$("teAns").onclick=()=>{TE.ans=!TE.ans;document.body.classList.toggle("te-ans",TE.ans);bar()};
@@ -373,7 +375,7 @@ function start(p,d){
   const pick=$("lessonPick");if(pick)pick.addEventListener("change",e=>{TE.n=+e.target.value;bar();notes()});
   new MutationObserver(()=>{if(TE.view==="practice"){const s=API.P();if(s&&s.step!==TE._step){TE._step=s.step;bar();notes();
     const sc=API.get().SCR[s.step];if(sc&&!sc.done&&sc.step>0)log("pstep:"+TE.n+":"+TE.g+":"+sc.step,`Doing Lesson ${TE.n} (${TE.g}th grade): reached ${API.STEPN[sc.step]}`)}}}).observe($("root"),{childList:true});
-  ["tcore","tboost","tch"].forEach(id=>{const b=$(id);if(b)b.addEventListener("click",()=>setTimeout(()=>{bar();notes()},0))});
+  ["tcore","tboost","tch","t56"].forEach(id=>{const b=$(id);if(b)b.addEventListener("click",()=>setTimeout(()=>{bar();notes()},0))});
   window.addEventListener("pagehide",logTime);
   log("open","Opened the Teacher's Edition");
   TE.cls=null; // the class data is only kept while following the class
