@@ -1,3 +1,15 @@
+APEX KARTS 4.13 - FULL SCREEN, BIG DRIFTS, A REAL LOOP
+
+   Race: fills the whole screen (and asks the browser for full screen; Esc leaves it). Coin run too.
+   Loop: one loop standing on the street, straight ahead. Approach, ride and exit use the same track and scenery.
+   Rivals drive around it too. A lap is about 2.4 seconds longer, so saved best laps and trial targets were adjusted.
+   Drift: hold the down arrow and steer. Bigger slide, smoke, tire marks, three turbo sizes. Rivals slide in sharp turns.
+   Night: really dark past the headlights, with red tail lights. Garage > Night races can switch it to "Lit up".
+   Sound: new smooth engine, tire, nitro and bump sounds. Chimes and clicks still match Lock & Launch.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.12 - HE DRIVES THE LOOP
 
    The loop-de-loop no longer drives itself. Hold the up arrow to climb, steer with left and right, grab coins.
