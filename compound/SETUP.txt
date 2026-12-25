@@ -1,3 +1,8 @@
+COMPOUND 4.7 - WHAT CHANGED
+  - Writing is now only in the midterm (Week 35: an essay) and the final (Week 45: the project). Lesson days and other
+    weekly quizzes have none. To bring it back: WRITE_DAILY and WRITE_WEEKS in core.js.
+
+
 COMPOUND 4.6 - WHAT CHANGED (nothing left blank, harder quizzes, writing)
   - WRITTEN ANSWERS: every lesson day from Week 26 ends with a short answer in his own words (2 sentences, 25 words), and
     every weekly quiz with a memo (4 sentences, 60 words). Blank, too short, random typing, copied or repeated answers are

@@ -1,14 +1,15 @@
-/* Written answers (4.6). Every lesson day from Week 26 ends with one short answer in his own words, every weekly quiz
-   with a memo, and the course with a project. Nothing can be left blank: a page only finishes when it has real sentences. */
+/* Written answers. By default only the midterm (Week 35 essay) and the final (Week 45 project) have writing.
+   WRITE_DAILY and WRITE_WEEKS in core.js can add it to lesson days and other weekly quizzes. Nothing can be left blank: a page only finishes when it has real sentences. */
 const WRITE_MIN = {day:{words:25, sents:2, max:1500}, memo:{words:60, sents:4, max:4000}, part:{words:20, sents:2, max:2000}};
 const WRITE_POINTS = {day:10, memo:30, project:100};
 const isExam = w => w===35 || w===45;
 /* What has to be written now? null means nothing. */
 function writeTask(w,d,day){
   if(!WRITING_ON) return null;
-  if(!day.quiz) return WQ[w]&&WQ[w][d-1] ? {kind:"day", key:w+"-"+d, title:"Your turn", parts:[["",WQ[w][d-1]]], min:WRITE_MIN.day} : null;
+  if(!day.quiz) return WRITE_DAILY&&WQ[w]&&WQ[w][d-1] ? {kind:"day", key:w+"-"+d, title:"Your turn", parts:[["",WQ[w][d-1]]], min:WRITE_MIN.day} : null;
+  if(!WRITE_WEEKS.includes(w)) return null;
   if(w===45) return {kind:"project", key:"45-q", title:PROJECT.title, intro:PROJECT.intro, parts:PROJECT.parts, min:WRITE_MIN.part};
-  return MEMO[w] ? {kind:"memo", key:w+"-q", title:"Weekly memo: "+MEMO[w][0], parts:[["",MEMO[w][1]]], min:WRITE_MIN.memo} : null;
+  return MEMO[w] ? {kind:"memo", key:w+"-q", title:(w===35?"Midterm essay: ":"Weekly memo: ")+MEMO[w][0], parts:[["",MEMO[w][1]]], min:WRITE_MIN.memo} : null;
 }
 function goWriteOrFinish(){
   if(!L.boss && writeTask(L.w,L.d,L.day)){L.phase="write"; L.dr=L.dr||[]; persistCur(); renderLesson(); return}
@@ -66,7 +67,7 @@ function renderWrite(){
   const T=writeTask(L.w,L.d,L.day); if(!T){finishDay(false);return}
   L.dr=L.dr||[]; L.wh=L.wh||{}; clearInterval(stepTimer);
   const many=T.parts.length>1;
-  $("lPhase").textContent=T.kind==="day"?partOf("write")+"Your turn: write your answer":T.kind==="memo"?"You passed. Last step: the weekly memo":"You passed. Last step: the final project";
+  $("lPhase").textContent=T.kind==="day"?partOf("write")+"Your turn: write your answer":T.kind==="memo"?L.w===35?"You passed. Last step: the midterm essay":"You passed. Last step: the weekly memo":"You passed. Last step: the final project";
   $("lBody").className="lbody"; $("lLeft").className="col lesson-text writing";
   $("lLeft").innerHTML=`<h2>${esc(T.title)}</h2>${T.intro?`<p>${esc(T.intro)}</p>`:""}${T.parts.map((p,i)=>`<div class="wpart">${p[0]?`<h3>${i+1}. ${esc(p[0])}</h3>`:""}<label for="wt${i}">${esc(p[1])}</label>
     <textarea id="wt${i}" data-p="${i}" rows="${many?5:9}" maxlength="${T.min.max}" spellcheck="true" autocomplete="off" placeholder="I think…">${esc(L.dr[i]||"")}</textarea>
@@ -75,7 +76,7 @@ function renderWrite(){
     <p class="muted" style="margin:10px 0">There's no single right answer, and spelling mistakes won't cost you anything. Your teacher will read it.</p>
     ${L.day.quiz?"":`<h4>Look back at the lesson</h4>${L.day.steps.map((s,i)=>`<button class="rm" data-s="${i}"><span>${i+1}</span>${s.h}</button>`).join("")}`}
     <p class="muted" style="margin:12px 0 0;font-size:13px">Your work saves as you type. If class ends, you can finish it next time.</p></div>`;
-  $("lNav").innerHTML=`<span class="muted" style="font-size:13px">${many?"Every part needs an answer.":`At least ${T.min.sents} sentences and ${T.min.words} words.`}</span><span class="spacer"></span><button class="btn" id="wDone">${T.kind==="day"?"Finish day":T.kind==="memo"?"Hand in the memo":"Hand in the project"}</button>`;
+  $("lNav").innerHTML=`<span class="muted" style="font-size:13px">${many?"Every part needs an answer.":`At least ${T.min.sents} sentences and ${T.min.words} words.`}</span><span class="spacer"></span><button class="btn" id="wDone">${T.kind==="day"?"Finish day":T.kind==="memo"?L.w===35?"Hand in the essay":"Hand in the memo":"Hand in the project"}</button>`;
   $("lRight").querySelectorAll(".rm").forEach(b=>b.onclick=()=>reviewLesson(+b.dataset.s));
   const boxes=[...$("lLeft").querySelectorAll("textarea")];
   const count=i=>{const n=wordsOf(boxes[i].value).length; $("wc"+i).textContent=`${n} of ${T.min.words} words`; $("wc"+i).className=n>=T.min.words?"ok":""};
@@ -102,7 +103,7 @@ function renderWrite(){
 
 /* ---------- Teacher view: His writing ---------- */
 const readStore={get(){try{return JSON.parse(localStorage.getItem("compound-read")||"{}")}catch(e){return {}}}, set(v){try{localStorage.setItem("compound-read",JSON.stringify(v))}catch(e){}}};
-function writingInfo(k){ const [w,d]=k.split("-"); if(d==="q") return +w===45?{t:"Final project",qs:PROJECT.parts.map(p=>p.join(": "))}:{t:`Week ${w} memo: ${MEMO[w]?MEMO[w][0]:""}`,qs:[MEMO[w]?MEMO[w][1]:""]};
+function writingInfo(k){ const [w,d]=k.split("-"); if(d==="q") return +w===45?{t:"Final project",qs:PROJECT.parts.map(p=>p.join(": "))}:{t:`${+w===35?"Midterm essay":`Week ${w} memo`}: ${MEMO[w]?MEMO[w][0]:""}`,qs:[MEMO[w]?MEMO[w][1]:""]};
   const D=WEEKS[w-1]&&WEEKS[w-1].days&&WEEKS[w-1].days[d-1]; return {t:`Week ${w}, day ${d}: ${D?D.title:""}`,qs:[(WQ[w]||[])[d-1]||""]} }
 function writingList(){ const out=[]; ((LAST_ADMIN&&LAST_ADMIN.students)||[]).forEach(s=>Object.entries((s.state&&s.state.wr)||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.a)) out.push({id:s.id+"|"+k+"|"+v.at,name:s.name,k,at:v.at,a:v.a,f:v.f||[]})})); return out.sort((a,b)=>a.at<b.at?1:-1) }
 const writingHTML=(x,isNew)=>{const I=writingInfo(x.k); return `<article class="wread">${isNew?'<span class="tag gold">New</span> ':""}<b>${esc(x.name)}</b> <span class="muted">${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>${(x.f||[]).map(k=>COACH_NOTES[k]?` <span class="tag bad">${COACH_NOTES[k]}</span>`:"").join("")}<h4>${esc(I.t)}</h4>${x.a.map((a,i)=>`<p class="muted">${esc(I.qs[i]||"")}</p><p class="wans">${esc(a)}</p>`).join("")}${x.k==="45-q"?`<h4>To ask him, one on one</h4><ol>${PROJECT.talk.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`:""}</article>`};
@@ -111,7 +112,7 @@ const writingHTML=(x,isNew)=>{const I=writingInfo(x.k); return `<article class="
   const list=writingList(), read=readStore.get(), fresh=list.filter(x=>!read[x.id]).length;
   const b=document.createElement("button"); b.id="tTabWrite"; b.textContent="Writing"+(fresh?` (${fresh} new)`:""); tabs.insertBefore(b,tabs.firstChild);
   const box=document.createElement("div"); box.id="tWrite"; box.hidden=true; $("tLogBox").after(box);
-  box.innerHTML=list.length?`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn small ghost" id="wPrint">Print all</button>${fresh?`<button class="btn small" id="wRead">Mark all as read</button>`:""}</div>${list.map(x=>writingHTML(x,!read[x.id])).join("")}`:`<p class="muted">Written answers will show up here. He writes a short one at the end of each lesson day and a longer one after each weekly quiz.</p>`;
+  box.innerHTML=list.length?`<div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn small ghost" id="wPrint">Print all</button>${fresh?`<button class="btn small" id="wRead">Mark all as read</button>`:""}</div>${list.map(x=>writingHTML(x,!read[x.id])).join("")}`:`<p class="muted">Written answers will show up here. He writes an essay with the midterm (Week 35) and a project with the final exam (Week 45).</p>`;
   const others=[...tabs.querySelectorAll("button")].filter(x=>x!==b);
   others.forEach(o=>o.addEventListener("click",()=>{box.hidden=true; b.classList.remove("on")}));
   b.onclick=()=>{others.forEach(o=>o.classList.remove("on")); b.classList.add("on"); ["tMsgs","tLogBox","tGame"].forEach(i=>{if($(i))$(i).hidden=true}); box.hidden=false};

@@ -5,12 +5,14 @@ const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL pro
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
 const PASS_MARK = 90;      // quiz percent needed to open the next week
-const VERSION = "4.6 (Dec 2026)";
+const VERSION = "4.7 (Dec 2026)";
 const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
 const MASTERY = 90;       // practice percent needed for a day to count
 const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads
 const STEP_SECONDS = 8;   // a new lesson step must stay on screen this long
-const WRITING_ON = true;  // a written answer ends every lesson day and quiz from Week 26 (false = off)
+const WRITING_ON = true;  // written answers (false = none at all)
+const WRITE_DAILY = false; // a short written answer at the end of every lesson day
+const WRITE_WEEKS = [35,45]; // quizzes that end with writing: 35 = midterm, 45 = final project
 const DIVE_PASS = 2;      // Deep Dive answers needed (of 3) before the day can finish
 const DIVE_SECONDS = 40;  // reading time before Deep Dive answers can be checked
 const WEEKLY_GOAL = 4;    // lesson days per week
