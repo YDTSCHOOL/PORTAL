@@ -2,6 +2,8 @@ COMPOUND 4.6 - WHAT CHANGED (nothing left blank, harder quizzes, writing)
   - WRITTEN ANSWERS: every lesson day from Week 26 ends with a short answer in his own words (2 sentences, 25 words), and
     every weekly quiz with a memo (4 sentences, 60 words). Blank, too short, random typing, copied or repeated answers are
     not accepted. Pasting is off. Drafts save as he types. Minimums are at the top of write.js; WRITING_ON in core.js turns it off.
+  - WRITING COACH: the same one the history class uses (../writing-check.js). It asks for a better try if an answer looks off
+    topic, copied or unfinished, then lets it through with a note for the teacher. It runs on his Chromebook; nothing is sent.
   - TEACHER VIEW: new "Writing" tab with every answer, newest first. Print all, Mark all as read.
   - WEEKLY QUIZZES 26-45: 240 new questions (bank-1.js, bank-2.js) that don't appear in the lessons.
   - EXAMS: Week 35 and Week 45 end with 20 questions. Week 45 also has a six-part final project.

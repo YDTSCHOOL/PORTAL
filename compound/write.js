@@ -32,8 +32,9 @@ function writingIssue(text, min, source, earlier){
   if(!n) return "This is still blank. Write what you think. There's no single right answer.";
   if(n<min.words) return `Good start: ${n} word${n===1?"":"s"} so far. Write at least ${min.words}. Try adding "because" and your reason.`;
   if(new Set(ws).size/n < (n>150?.3:.45) || /(.)\1{4,}/.test(text)) return "Some of this repeats. Say something new in each sentence.";
+  if(window.YDTW){ const y=YDTW.check(text,{min:1,noPage:true,context:source+" "+TERMS()}); if(!y.ok) return y.msg }
   const V=vocab(), known=ws.filter(x=>V.has(x)||V.has(x.replace(/'?s$/,""))||V.has(x.replace(/(ed|ing|ly|er)$/,""))).length;
-  if(known/n < .6) return "I can't make out some of these words. Check the spelling and write in full sentences.";
+  if(!(window.YDTW&&YDTW.ready()) && known/n < .6) return "I can't make out some of these words. Check the spelling and write in full sentences.";
   if(sentsOf(text)<min.sents) return `Write at least ${min.sents} full sentences, each ending with a period.`;
   const g=grams(ws,8), src=grams(wordsOf(source),8); let c=0; g.forEach(x=>{if(src.has(x))c++});
   if(c>=3) return "Part of this is copied from the page. Put it in your own words.";
@@ -44,11 +45,26 @@ function writeSource(T){ const k=key(L.w,L.d), days=L.day.quiz?WEEKS[L.w-1].days
   return T.parts.map(p=>p[1]).join(" ")+" "+days.map(x=>{const [w,d]=x.split("-").map(Number), D=WEEKS[w-1].days[d-1];
     return D.steps.map(s=>plainText(s.t)).join(" ")+" "+((CASES[x]||{}).sections||[]).map(s=>s[1]).join(" ")+" "+((DIVES[x]||{}).sections||[]).map(s=>s[1]).join(" ")}).join(" ") }
 
+/* ---------- The writing coach: the same one the history class uses (../writing-check.js) ----------
+   It runs on the Chromebook and sends nothing anywhere. It asks for one better try (two if the answer looks off topic).
+   After that the answer goes through, because only a person can judge an idea, and the teacher sees a note in the Writing tab. */
+let TERMS_=null; const MONEY=" money save saving spend buy buyer sell seller price cost company business owner worker customer job pay salary wage risk safe lose loss profit earn invest stock bond bank loan debt borrow interest tax market trade store rent insurance government law rule fair honest cheat promise trust plan choice reason future growth value worth expensive cheap";
+const TERMS=()=>TERMS_||(TERMS_=GLOSSARY.map(g=>g[0]+" "+g[1]).join(" ")+MONEY);
+const COACH_NOTES={topic:"May be off topic", copied:"May be partly copied", end:"Ends in the middle of a sentence"};
+function coachStep(text,q,source,mem){
+  if(!window.YDTW||!YDTW.step) return {hold:false,msg:"",next:[],flags:[]};
+  const O=YDTW.overlap(text,q+" "+source+MONEY), off=O.size>=4&&O.hits<=(O.size>=7?1:0);   // tuned on real-sounding answers: 17 on topic, 6 off
+  if(off&&(mem.held||0)<2){mem.held=(mem.held||0)+1; return {hold:true,msg:"Almost. This doesn't seem to answer the question. Read it again and write about what it asks."}}
+  const r=YDTW.step(text,{prompt:"",reading:source,topic:false,proof:false},mem);
+  if(r.hold) return {hold:true,msg:"Almost. "+r.tips.map(t=>t.msg).slice(0,2).join(" ")};
+  return {hold:false,msg:"",next:r.tips.filter(t=>!t.hold).map(t=>t.msg),flags:r.tips.filter(t=>t.hold).map(t=>t.k).concat(off?["topic"]:[])};
+}
+
 /* ---------- The writing page ---------- */
 let draftT=null;
 function renderWrite(){
   const T=writeTask(L.w,L.d,L.day); if(!T){finishDay(false);return}
-  L.dr=L.dr||[]; clearInterval(stepTimer);
+  L.dr=L.dr||[]; L.wh=L.wh||{}; clearInterval(stepTimer);
   const many=T.parts.length>1;
   $("lPhase").textContent=T.kind==="day"?partOf("write")+"Your turn: write your answer":T.kind==="memo"?"You passed. Last step: the weekly memo":"You passed. Last step: the final project";
   $("lBody").className="lbody"; $("lLeft").className="col lesson-text writing";
@@ -70,11 +86,16 @@ function renderWrite(){
     const src=writeSource(T), earlier=Object.entries(S.wr).filter(([k])=>k!==T.key).flatMap(([,v])=>v.a); let first=null;
     boxes.forEach((b,i)=>{const e=writingIssue(b.value,T.min,src,earlier.concat(boxes.slice(0,i).map(x=>x.value))); $("we"+i).textContent=e; b.classList.toggle("bad",!!e); if(e&&!first) first=b});
     if(first){first.focus(); first.scrollIntoView({block:"center"}); return}
+    const next=[], flags=[];   // the page is complete, so now the coach reads it
+    boxes.forEach((b,i)=>{const r=coachStep(b.value,T.parts.map(p=>p[1]).join(" "),src,L.wh[i]=L.wh[i]||{}); if(r.hold){$("we"+i).textContent=r.msg; b.classList.add("bad"); if(!first) first=b} else {next.push(...r.next); flags.push(...r.flags)}});
+    if(first){persistCur(); first.focus(); first.scrollIntoView({block:"center"}); return}
     clearTimeout(draftT); $("wDone").disabled=true;
-    S.wr[T.key]={at:new Date().toISOString(), a:boxes.map(b=>b.value.trim())};
+    S.wr[T.key]={at:new Date().toISOString(), a:boxes.map(b=>b.value.trim())}; if(flags.length) S.wr[T.key].f=[...new Set(flags)];
     L.wrote=WRITE_POINTS[T.kind];
     save("writing",`Week ${L.w} ${T.kind==="day"?"day "+L.d+" written answer":T.kind==="memo"?"memo":"final project"}: ${boxes.reduce((a,b)=>a+wordsOf(b.value).length,0)} words`);
     finishDay(false);
+    const tips=[...new Set(next)].slice(0,2), row=$("resBox").querySelector(".row");
+    if(tips.length&&row) row.insertAdjacentHTML("beforebegin",`<div class="fb hint" style="text-align:left"><b>For next time:</b> ${tips.map(esc).join(" ")}</div>`);
   };
   if(!many) setTimeout(()=>boxes[0]&&boxes[0].focus(),40);
 }
@@ -83,8 +104,8 @@ function renderWrite(){
 const readStore={get(){try{return JSON.parse(localStorage.getItem("compound-read")||"{}")}catch(e){return {}}}, set(v){try{localStorage.setItem("compound-read",JSON.stringify(v))}catch(e){}}};
 function writingInfo(k){ const [w,d]=k.split("-"); if(d==="q") return +w===45?{t:"Final project",qs:PROJECT.parts.map(p=>p.join(": "))}:{t:`Week ${w} memo: ${MEMO[w]?MEMO[w][0]:""}`,qs:[MEMO[w]?MEMO[w][1]:""]};
   const D=WEEKS[w-1]&&WEEKS[w-1].days&&WEEKS[w-1].days[d-1]; return {t:`Week ${w}, day ${d}: ${D?D.title:""}`,qs:[(WQ[w]||[])[d-1]||""]} }
-function writingList(){ const out=[]; ((LAST_ADMIN&&LAST_ADMIN.students)||[]).forEach(s=>Object.entries((s.state&&s.state.wr)||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.a)) out.push({id:s.id+"|"+k+"|"+v.at,name:s.name,k,at:v.at,a:v.a})})); return out.sort((a,b)=>a.at<b.at?1:-1) }
-const writingHTML=(x,isNew)=>{const I=writingInfo(x.k); return `<article class="wread">${isNew?'<span class="tag gold">New</span> ':""}<b>${esc(x.name)}</b> <span class="muted">${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span><h4>${esc(I.t)}</h4>${x.a.map((a,i)=>`<p class="muted">${esc(I.qs[i]||"")}</p><p class="wans">${esc(a)}</p>`).join("")}${x.k==="45-q"?`<h4>To ask him, one on one</h4><ol>${PROJECT.talk.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`:""}</article>`};
+function writingList(){ const out=[]; ((LAST_ADMIN&&LAST_ADMIN.students)||[]).forEach(s=>Object.entries((s.state&&s.state.wr)||{}).forEach(([k,v])=>{if(v&&Array.isArray(v.a)) out.push({id:s.id+"|"+k+"|"+v.at,name:s.name,k,at:v.at,a:v.a,f:v.f||[]})})); return out.sort((a,b)=>a.at<b.at?1:-1) }
+const writingHTML=(x,isNew)=>{const I=writingInfo(x.k); return `<article class="wread">${isNew?'<span class="tag gold">New</span> ':""}<b>${esc(x.name)}</b> <span class="muted">${new Date(x.at).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</span>${(x.f||[]).map(k=>COACH_NOTES[k]?` <span class="tag bad">${COACH_NOTES[k]}</span>`:"").join("")}<h4>${esc(I.t)}</h4>${x.a.map((a,i)=>`<p class="muted">${esc(I.qs[i]||"")}</p><p class="wans">${esc(a)}</p>`).join("")}${x.k==="45-q"?`<h4>To ask him, one on one</h4><ol>${PROJECT.talk.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>`:""}</article>`};
 (function(){ const lt=loadTeacher; loadTeacher=async function(){ await lt.apply(this,arguments);
   const tabs=CUR_SCREEN==="teacher"&&$("teacher").querySelector(".tgrid .tabs"); if(!tabs||$("tTabWrite")) return;
   const list=writingList(), read=readStore.get(), fresh=list.filter(x=>!read[x.id]).length;
@@ -97,4 +118,4 @@ const writingHTML=(x,isNew)=>{const I=writingInfo(x.k); return `<article class="
   if($("wRead")) $("wRead").onclick=()=>{const r=readStore.get(); list.forEach(x=>r[x.id]=1); readStore.set(r); b.textContent="Writing"; $("wRead").remove(); box.querySelectorAll(".tag.gold").forEach(t=>t.remove())};
   if($("wPrint")) $("wPrint").onclick=()=>{const w=window.open("","_blank"); if(!w){toast("Allow pop-ups to print.");return} w.document.write(`<title>Compound: written answers</title><style>body{font:15px/1.5 Georgia,serif;max-width:680px;margin:30px auto}article{border-top:1px solid #999;padding:14px 0;break-inside:avoid}.muted{color:#555}.wans{white-space:pre-wrap}</style><h1>Written answers</h1>${list.map(x=>writingHTML(x,false)).join("")}`); w.document.close(); w.print()};
 }})();
-HELP_PHASES.write=["Writing your answer","<p>Say what you think and give a reason. There's no single right answer, and spelling mistakes don't cost you anything.</p><p>The page finishes when you've written enough full sentences in your own words. If you're stuck, start with <b>I think… because…</b>, or click a part of the lesson on the right to look at it again.</p><p>Your work saves as you type, so you can finish it next time if class ends.</p>"];
+HELP_PHASES.write=["Writing your answer","<p>Say what you think and give a reason. There's no single right answer, and spelling mistakes don't cost you anything.</p><p>The writing coach reads your answer first. It may ask for one better try.</p><p>The page finishes when you've written enough full sentences in your own words. If you're stuck, start with <b>I think… because…</b>, or click a part of the lesson on the right to look at it again.</p><p>Your work saves as you type, so you can finish it next time if class ends.</p>"];

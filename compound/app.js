@@ -316,7 +316,7 @@ function openDay(w,d){
   if(L.phase==="dive") L.diveT0=Date.now();
   persistCur(); renderLesson(); show("lesson");
 }
-function persistCur(){if(L.boss)return; S.cur={qv:QV,w:L.w,d:L.d,seed:L.seed,phase:L.phase,step:L.step,seen:L.seen,qi:L.qi,pts:L.pts,res:L.res,combo:L.combo,bonus:L.bonus,maxCombo:L.maxCombo,rt:L.rt||null,diveScore:L.diveScore,dr:L.dr||[]}; save()}
+function persistCur(){if(L.boss)return; S.cur={qv:QV,w:L.w,d:L.d,seed:L.seed,phase:L.phase,step:L.step,seen:L.seen,qi:L.qi,pts:L.pts,res:L.res,combo:L.combo,bonus:L.bonus,maxCombo:L.maxCombo,rt:L.rt||null,diveScore:L.diveScore,dr:L.dr||[],wh:L.wh||{}}; save()}
 function renderTrack(){
   let html="";
   if(!L.boss&&(hasVid(L.w,L.d)||hasWalk(L.w,L.d)||L.phase==="walk")){html+=`<i class="${L.phase==="video"||L.phase==="walk"?"h":"f"}" style="flex:3"></i><span style="width:8px"></span>`}
