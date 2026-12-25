@@ -15,7 +15,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
  ],
  dec:[
   ["The dollar strengthens from ¥140 to ¥160. Which American is happiest?", "A family planning a vacation in Tokyo", "A Kansas wheat farmer exporting to Japan", "A U.S. company converting yen profits into dollars", "An American selling his products in Japan", "Each dollar now buys more yen, so the trip gets cheaper."],
-  ["Country A raises interest rates well above other countries'. What usually happens to its currency?", "It strengthens, as foreign money comes in for the higher return", "It weakens immediately as investors worry about inflation", "Nothing; rates and currencies are unrelated", "It becomes pegged to the dollar", "Higher returns attract foreign investors, who must buy the currency first."]
+  ["Country A raises interest rates well above other countries'. What usually happens to its currency?", "It strengthens, as foreign money comes in for the higher return", "It weakens immediately as investors worry about inflation", "Nothing; rates and currencies are unrelated", "It weakens at once, because high rates always frighten away all foreign investors", "Higher returns attract foreign investors, who must buy the currency first."]
  ],
  kase:["The game that cost more",[
   ["Two prices","Ari collects Japanese video game imports. In early 2021 a special edition cost ¥11,000, about $105, because $1 bought about ¥105. He waited to save up."],
@@ -24,8 +24,8 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
  ],[
   ["Why did the game's dollar price fall even though the yen price didn't change?", "The dollar strengthened, buying more yen", "The store put the game on sale for the holidays", "Japan cut the game's price", "Ari got a student discount", "Each dollar bought more yen.", "Reread 'The swing.'"],
   ["What caused the dollar to strengthen?", "U.S. rates rose while Japan kept rates near zero", "Japan raised its interest rates far above U.S. rates", "The U.S. pegged its currency", "Gold prices fell", "Investors chased higher U.S. returns.", "Reread 'The swing.'"],
-  ["Why was the strong dollar bad for the exporter?", "His products became more expensive for Japanese buyers", "His costs in America fell, so he cut his own prices", "Japan banned his parts", "He had to pay Japanese taxes in yen on every sale", "Exports suffer when your currency is strong.", "Reread 'The other side.'"],
-  ["A currency pegged to the dollar is:","Held at a fixed rate by its central bank","Free to float with the market","Always worth exactly $1","Not used for trade","A peg must be defended with reserves.","Fixed vs. floating."],
+  ["Why was the strong dollar bad for the exporter?", "His products became more expensive for Japanese buyers", "His costs in America fell, so he cut his own prices", "His costs in America had risen, so he had to raise his prices", "He had to pay Japanese taxes in yen on every sale", "Exports suffer when your currency is strong.", "Reread 'The other side.'"],
+  ["A currency pegged to the dollar is:","Held at a fixed rate by its central bank","Free to float with the market","Always worth exactly $1","Allowed to float freely with the market each day","A peg must be defended with reserves.","Fixed vs. floating."],
   ["A strong dollar generally helps:","American consumers buying imports","American exporters","Foreign tourists visiting the U.S.","U.S. companies with mostly foreign profits","Imports get cheaper.","Who buys foreign goods?"]
  ]],
  dive:["Bretton Woods",[
@@ -35,7 +35,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
  ],[
   ["Where did the 1944 conference take place?", "Bretton Woods, New Hampshire", "The Treasury building in Washington, D.C.", "London", "Geneva", "A hotel in the mountains of New Hampshire."],
   ["What was the dollar pegged to under Bretton Woods?","Gold at $35 an ounce","The British pound","Nothing","Silver","Other currencies were pegged to the dollar."],
-  ["Why did the system end?", "Far more dollars existed abroad than U.S. gold to back them", "Gold was banned from trade between countries", "The IMF closed", "Britain refused to participate", "Nixon closed the gold window in 1971."]
+  ["Why did the system end?", "Far more dollars existed abroad than U.S. gold to back them", "Gold was banned from trade between countries", "Britain and France refused to use the dollar for any of their trade", "Britain refused to participate", "Nixon closed the gold window in 1971."]
  ]]
 },
 {title:"Purchasing power parity", desc:"The Big Mac test, and what a currency 'should' be worth",
@@ -53,7 +53,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
  ],
  dec:[
   ["The same Big Mac costs much less in Japan than in America, once you convert the price into dollars. By the Big Mac index, the Japanese yen is probably:", "Undervalued, because a dollar buys more there than it should", "Overvalued, because a cheaper burger means the yen is too strong", "Exactly at fair value, because a burger is a burger", "Impossible to judge without a calculator", "If the same item is cheap in a country after converting, that country's currency is likely cheap."],
-  ["Why is a haircut much cheaper in a low-wage country, even after converting currencies?", "Services can't be traded across borders, so local wages set the price", "Rich countries tax haircuts much more heavily", "PPP always holds exactly for services", "Exchange rates for services are set by each government", "Non-traded services break the law of one price."]
+  ["Why is a haircut much cheaper in a low-wage country, even after converting currencies?", "Services can't be traded across borders, so local wages set the price", "Rich countries tax haircuts much more heavily", "Governments set the exchange rates for haircuts and all other services", "Exchange rates for services are set by each government", "Non-traded services break the law of one price."]
  ],
  kase:["The sneaker reseller",[
   ["The gap","Eli noticed that a popular sneaker cost $200 in the U.S. but sold for the equivalent of $280 in South Korea after converting currencies. He thought he'd found free money: buy in America, sell in Korea."],
@@ -61,9 +61,9 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
   ["What he learned","Eli realized the price gap was mostly explained by trade costs. When those costs are low, traders like him close gaps quickly. When they're high, prices can stay apart for years. He learned exactly why the law of one price is a tendency, not an exact rule."]
  ],[
   ["What price gap did Eli first notice?","About $80 per pair","About $200 per pair","About $5 per pair","There was no gap","$280 in Korea vs. $200 in the U.S.","Reread 'The gap.'"],
-  ["What wiped out his profit?","Shipping, import duties and resale fees","A sudden change in the exchange rate","Lower prices in America","The sneakers were fake","Trade costs ate the gap.","Reread 'The costs.'"],
+  ["What wiped out his profit?","Shipping, import duties and resale fees","A sudden change in the exchange rate","Lower prices in America","A sudden change in the exchange rate that week","Trade costs ate the gap.","Reread 'The costs.'"],
   ["What did Eli learn about the law of one price?","Trade costs can keep prices apart","It is a law enforced by governments","It never applies to shoes","Prices are always identical everywhere","It's a tendency limited by costs.","Reread 'What he learned.'"],
-  ["Purchasing power parity says that over the long run:", "Exchange rates move so a basket of goods costs the same everywhere", "Every country ends up with roughly the same GDP per person", "Wages are equal worldwide", "Exchange rates never change", "PPP is about buying power.", "What does 'parity' mean?"],
+  ["Purchasing power parity says that over the long run:", "Exchange rates move so a basket of goods costs the same everywhere", "Every country ends up with roughly the same GDP per person", "Every country ends up with roughly the same income for each of its people", "Exchange rates never change", "PPP is about buying power.", "What does 'parity' mean?"],
   ["Measured at PPP, China's economy is:","Larger than the U.S. economy","Smaller than the U.S. economy","Exactly the same size","Impossible to measure","A yuan buys more inside China than its market rate suggests.","Which measure?"]
  ]],
  dive:["The origin of the Big Mac index",[
@@ -99,7 +99,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
   ["The trade-off","The researchers estimated that consumers paid about $1.5 billion a year in higher prices, roughly $800,000 per job created. Supporters answered that the jobs mattered to their communities and that the policy pushed foreign companies to build factories in America. The numbers were clear; the judgment was a political one."]
  ],[
   ["What was the goal of the washing machine tariff?","Protecting American manufacturing","Lowering washer prices","Raising money for schools","Punishing American companies","It was a protective tariff.","Reread 'The tariff.'"],
-  ["Why did dryer prices rise too?", "They're sold as pairs, and makers raised prices together", "Dryers were hit by the very same tariff as washers", "Dryer factories closed", "There was a dryer shortage", "Prices of related goods moved together.", "Reread 'The price.'"],
+  ["Why did dryer prices rise too?", "They're sold as pairs, and makers raised prices together", "Dryers were hit by the very same tariff as washers", "Dryers had been hit by exactly the same tariff as washers", "There was a dryer shortage", "Prices of related goods moved together.", "Reread 'The price.'"],
   ["About how much did consumers pay per job created, according to the researchers?","About $800,000","About $800","About $8,000","Nothing","$1.5 billion ÷ about 1,800 jobs.","Reread 'The trade-off.'"],
   ["Comparative advantage means producing what:", "You give up the least to make", "You can make faster than any other country", "Nobody else makes", "Is most expensive", "It's about opportunity cost.", "Think of the surgeon."],
   ["Studies of recent U.S. tariffs found that most of the cost was paid by:", "American importers and consumers", "The foreign governments whose companies export", "Foreign workers only", "No one", "Higher prices were passed through.", "Who pays?"]
@@ -128,7 +128,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
    "Pick two of three", ["Fixed exchange rate", "Free capital movement", "Independent monetary policy", "U.S.: floats; China: limits capital flows; euro members: share one policy"]]
  ],
  dec:[
-  ["A country pegs its currency but is running low on foreign reserves and has high inflation. Speculators will likely:", "Bet against the currency, expecting the peg to break", "Buy the currency, expecting it to rise", "Ignore it, since pegs never break", "Lend the country more reserves", "Weak fundamentals plus shrinking reserves invite a one-way bet."],
+  ["A country pegs its currency but is running low on foreign reserves and has high inflation. Speculators will likely:", "Bet against the currency, expecting the peg to break", "Buy the currency, expecting it to rise", "Ignore it, since pegs never break", "Buy up the currency quickly, since pegs nearly always get stronger", "Weak fundamentals plus shrinking reserves invite a one-way bet."],
   ["Under the 'impossible trinity,' a country that wants a fixed exchange rate and its own interest-rate policy must give up:", "Free movement of capital across its borders", "Its central bank and its ability to set rates", "Its currency entirely", "International trade", "You can only have two of the three."]
  ],
  kase:["The bet against the pound",[
@@ -136,10 +136,10 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
   ["The trade","George Soros and his team concluded Britain couldn't keep this up. His fund built a position of about $10 billion betting the pound would fall. If the peg held, the loss would be modest. If it broke, the gain would be huge."],
   ["The result","On September 16, the Bank of England raised rates and spent reserves, but the selling overwhelmed it. Britain left the system that evening and the pound dropped about 15% against the mark over the following weeks. Some British economists later argued that leaving the peg actually helped the country recover, because it could finally cut rates."]
  ],[
-  ["Why was the peg hard for Britain to keep?","Defending it required high rates during a recession","Germany refused to trade with Britain","The pound was worth too little","Britain had no central bank","High rates were deepening the recession.","Reread 'The setup.'"],
-  ["Why was Soros's position a 'one-way bet'?", "A modest loss if the peg held, a big gain if it broke", "He couldn't lose any money, whatever Britain did", "The government guaranteed his profits", "He bet on both sides", "The payoff was lopsided.", "Reread 'The trade.'"],
+  ["Why was the peg hard for Britain to keep?","Defending it required high rates during a recession","Germany refused to trade with Britain","The pound was worth too little","Germany had refused to go on trading with Britain","High rates were deepening the recession.","Reread 'The setup.'"],
+  ["Why was Soros's position a 'one-way bet'?", "A modest loss if the peg held, a big gain if it broke", "He couldn't lose any money, whatever Britain did", "The government guaranteed his profits", "The British government had guaranteed his profits", "The payoff was lopsided.", "Reread 'The trade.'"],
   ["Why do some economists say leaving the peg helped Britain?", "It let Britain cut interest rates and recover", "It made the pound much stronger against the mark", "It ended trade with Europe", "It raised taxes", "Freedom to set its own rates.", "Reread 'The result.'"],
-  ["Central banks defend a peg by:", "Buying their own currency with reserves and raising rates", "Printing more of their currency and selling it abroad", "Lowering interest rates", "Ignoring the market", "Those are the two main tools.", "How do you hold a price up?"],
+  ["Central banks defend a peg by:", "Buying their own currency with reserves and raising rates", "Printing more of their currency and selling it abroad", "Lowering interest rates", "Printing more of their own currency and selling it all abroad", "Those are the two main tools.", "How do you hold a price up?"],
   ["The 'impossible trinity' says a country can have only:", "Two of: fixed rate, free capital flows, independent monetary policy", "One currency at a time", "Three central banks sharing one interest rate", "A fixed rate, its own interest rates and a balanced budget", "Pick two of three.", "Trilemma."]
  ]],
  dive:["Black Wednesday in numbers",[
@@ -166,7 +166,7 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
    "After 1997", ["Huge foreign reserves as insurance", "More flexible exchange rates", "Tighter bank regulation", "Avoid borrowing in currencies you don't earn"]]
  ],
  dec:[
-  ["A company earns pesos but has a large loan in dollars. The peso falls 40% against the dollar. What happens to its debt burden?", "It rises sharply in pesos, even though the dollar amount didn't change", "It falls by 40%, matching the peso's drop", "It stays exactly the same", "It disappears, since the loan was made in dollars", "Each dollar owed now costs more pesos: that's currency mismatch."],
+  ["A company earns pesos but has a large loan in dollars. The peso falls 40% against the dollar. What happens to its debt burden?", "It rises sharply in pesos, even though the dollar amount didn't change", "It falls by 40%, matching the peso's drop", "It falls by 40%, because the loan shrinks along with the value of the peso", "It disappears, since the loan was made in dollars", "Each dollar owed now costs more pesos: that's currency mismatch."],
   ["Thailand's crisis quickly spread to South Korea and Indonesia. This is an example of:", "Contagion", "Comparative advantage", "Purchasing power parity", "A fiscal multiplier", "Panic in one market spread to others."]
  ],
  kase:["The tower that never opened",[
@@ -174,10 +174,10 @@ advWeek(29, "Global money and trade", "Exchange rates, trade balances, tariffs a
   ["The break","In July 1997, Thailand let the baht float. Within months it took over 50 baht to buy a dollar. His dollar loan, once worth 2.5 billion baht, now cost more than 5 billion baht to repay. Office rents in Bangkok fell as the economy shrank."],
   ["Unfinished","Construction stopped. The half-built tower stood empty for years, one of hundreds of abandoned buildings in Bangkok. Thai people called them 'ghost towers.' The developer's cheaper loan turned out to be the most expensive decision he ever made."]
  ],[
-  ["Why did the developer borrow in dollars?", "Dollar loans had lower interest rates than baht loans", "Thai banks refused to lend", "Thai law required builders to borrow abroad", "He earned his income in dollars", "7% vs. 13% looked like a saving.", "Reread 'Boom years.'"],
+  ["Why did the developer borrow in dollars?", "Dollar loans had lower interest rates than baht loans", "Thai law required builders to borrow only from abroad", "Thai law required builders to borrow abroad", "He earned his income in dollars", "7% vs. 13% looked like a saving.", "Reread 'Boom years.'"],
   ["What happened to his debt in baht after the float?","It roughly doubled","It was cut in half","It stayed the same","It was forgiven","More baht needed per dollar owed.","Reread 'The break.'"],
   ["Why was the 'cheaper' loan so dangerous?","He borrowed in a currency he didn't earn","Interest rates on it rose to 50%","It had to be repaid in gold","It was illegal","Currency mismatch destroyed him.","Reread 'Unfinished.'"],
-  ["After 1997, many Asian countries protected themselves by:","Building large foreign currency reserves","Banning all foreign trade","Adopting the euro","Eliminating their central banks","Reserves act as insurance.","What did they stockpile?"],
+  ["After 1997, many Asian countries protected themselves by:","Building large foreign currency reserves","Banning all foreign trade","Banning nearly all trade with foreign countries","Eliminating their central banks","Reserves act as insurance.","What did they stockpile?"],
   ["When panic spreads from one country's markets to others, it's called:","Contagion","Arbitrage","Parity","Duration","Like a disease spreading.","One crisis becomes many."]
  ]],
  dive:["Korea's gold drive",[

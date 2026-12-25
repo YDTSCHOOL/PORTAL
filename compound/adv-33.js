@@ -15,18 +15,18 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
  ],
  dec:[
   ["After a big loss, why does an investment need an even bigger percentage gain just to get back to where it started?", "Because the gain is now growing a smaller amount of money", "Because the market punishes losers", "Because of taxes on the loss", "It doesn't; the same percentage gain always undoes the same loss", "This is why professional investors care so much about avoiding big losses."],
-  ["A family needs its money for a down payment in 18 months. Which is the most sensible place for it?", "A high-yield savings account or short-term Treasuries", "A stock index fund, which is diversified", "A single growth stock", "Long-term bonds", "A short time horizon can't wait out a drawdown."]
+  ["A family needs its money for a down payment in 18 months. Which is the most sensible place for it?", "A high-yield savings account or short-term Treasuries", "A stock index fund, which is diversified", "A single growth stock", "A stock index fund, because it is spread over many companies", "A short time horizon can't wait out a drawdown."]
  ],
  kase:["The smooth fund",[
   ["Too good","Moshe's uncle found a fund that claimed 1% gains almost every month for 15 years, with almost no losing months. Its standard deviation was tiny, yet returns were high. Wealthy investors waited in line to get in."],
   ["The doubt","A financial analyst named Harry Markopolos had studied the fund's strategy and concluded the returns were mathematically impossible. He warned regulators several times starting in 2000. Few listened."],
   ["The truth","In December 2008, the fund's founder, Bernard Madoff, confessed that it was a Ponzi scheme: new investors' money had been used to pay earlier ones. Losses were estimated at about $65 billion on paper. Moshe's uncle had been about to invest. The returns had been too smooth to be real."]
  ],[
-  ["What made the fund look so attractive?","High returns with almost no ups and downs","It was guaranteed by the government","It paid huge dividends","It was an index fund","Low volatility plus high return.","Reread 'Too good.'"],
+  ["What made the fund look so attractive?","High returns with almost no ups and downs","It was guaranteed by the government","It paid huge dividends","A promise that the government would repay any losses","Low volatility plus high return.","Reread 'Too good.'"],
   ["Who warned regulators that the returns were impossible?","Harry Markopolos","Warren Buffett","Ben Bernanke","John Bogle","He studied the strategy.","Reread 'The doubt.'"],
   ["How was the fund really paying investors?", "With new investors' money, a Ponzi scheme", "From profits on a secret stock-trading strategy", "From government bonds", "From real estate", "A classic fraud.", "Reread 'The truth.'"],
   ["Standard deviation measures:", "How widely returns swing around their average", "The average yearly return over the last ten years", "The fee a fund charges", "The number of stocks owned", "It's the usual measure of volatility.", "What's volatility?"],
-  ["'Fat tails' means:", "Extreme events happen more often than a bell curve predicts", "Returns are almost always positive over a year", "Markets never crash", "Fees are high", "Crashes are more common than models assume.", "Black Monday."]
+  ["'Fat tails' means:", "Extreme events happen more often than a bell curve predicts", "Returns are almost always positive over a year", "Markets never crash", "Returns are nearly always positive when measured over a full year", "Crashes are more common than models assume.", "Black Monday."]
  ]],
  dive:["Black Monday, 1987",[
   ["The worst day","On October 19, 1987, the Dow Jones Industrial Average fell 508 points, or 22.6%, the largest one-day percentage drop in its history."],
@@ -34,7 +34,7 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
   ["Recovery and reform","The Fed, under its new chairman Alan Greenspan, promised to supply cash to the financial system. Markets stabilized, and the Dow regained its pre-crash level within about two years. Exchanges later added 'circuit breakers' that pause trading during huge drops."]
  ],[
   ["How much did the Dow fall on October 19, 1987?","22.6%","2.6%","50%","10%","The largest one-day percentage drop."],
-  ["How did 'portfolio insurance' make the crash worse?", "It automatically sold as prices fell, causing more selling", "It bought stocks at the bottom to calm markets", "It froze all trading", "It paid out to investors", "A feedback loop."],
+  ["How did 'portfolio insurance' make the crash worse?", "It automatically sold as prices fell, causing more selling", "It bought stocks at the bottom to calm markets", "It bought more stocks at every drop, until the money ran out", "It paid out to investors", "A feedback loop."],
   ["What did exchanges add afterward?", "Circuit breakers that pause trading in big drops", "Higher commissions on every trade", "Weekend trading", "A ban on futures trading in New York and Chicago", "Pauses let panic cool."]
  ]]
 },
@@ -52,8 +52,8 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
    "Ways to diversify", ["Across industries", "Across company sizes", "Across countries", "Across asset types", "Avoid piling into your own employer's stock"]]
  ],
  dec:[
-  ["Two investments each have 20% risk. Which combination gives the biggest reduction in risk when mixed 50/50?", "Two with a correlation near zero", "Two with a correlation of +1", "Two in the same industry", "It makes no difference", "The lower the correlation, the more their swings cancel."],
-  ["A portfolio sits below the efficient frontier. What does that mean?", "Another mix offers more return for the same risk", "It is the safest possible portfolio", "It has the highest possible return", "It is illegal", "Inefficient portfolios waste risk."]
+  ["Two investments each have 20% risk. Which combination gives the biggest reduction in risk when mixed 50/50?", "Two with a correlation near zero", "Two with a correlation of +1", "Two in the same industry", "Two that are in the same industry", "The lower the correlation, the more their swings cancel."],
+  ["A portfolio sits below the efficient frontier. What does that mean?", "Another mix offers more return for the same risk", "It is the safest possible portfolio", "It has the highest possible return", "It is the safest mix that anyone could possibly own", "Inefficient portfolios waste risk."]
  ],
  kase:["All eggs, one basket",[
   ["Loyal","Ari's uncle worked at a regional bank for 20 years. Proud of his company, he put almost all of his 401(k) into its stock. It had risen steadily for years."],
@@ -61,8 +61,8 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
   ["Rebuilding","At a new job, he spread his savings across a total-market stock fund, an international fund and a bond fund. He told Ari: 'I didn't own one risky thing. I owned the same risk twice: my paycheck and my savings both depended on one company.'"]
  ],[
   ["Where had the uncle invested most of his 401(k)?","His own employer's stock","A total-market index fund","Government bonds","Real estate","Loyalty concentrated his risk.","Reread 'Loyal.'"],
-  ["What happened to him in 2008?", "He lost his job and most of his savings at once", "He was promoted when the bank was taken over", "His stock doubled", "Nothing changed", "Both depended on one company.", "Reread '2008.'"],
-  ["How did he invest at his new job?", "Across U.S. stocks, international stocks and bonds", "All in his new employer's stock to show loyalty", "All in cash", "All in one tech stock", "Real diversification.", "Reread 'Rebuilding.'"],
+  ["What happened to him in 2008?", "He lost his job and most of his savings at once", "He was promoted when the bank was taken over", "His stock doubled", "He was promoted when his bank was taken over by a rival", "Both depended on one company.", "Reread '2008.'"],
+  ["How did he invest at his new job?", "Across U.S. stocks, international stocks and bonds", "All in his new employer's stock to show loyalty", "All in his new employer's stock, to show his loyalty", "All in one tech stock", "Real diversification.", "Reread 'Rebuilding.'"],
   ["Correlation of −1 means two investments:", "Always move in opposite directions", "Always move together in the same direction", "Are unrelated", "Have the same price", "The full scale runs from −1 to +1.", "What does −1 mean?"],
   ["Harry Markowitz showed that diversification can:", "Lower risk without lowering expected return", "Guarantee profits", "Eliminate all risk from a stock portfolio", "Raise fees", "The 'free lunch.'", "Modern portfolio theory."]
  ]],
@@ -90,8 +90,8 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
    "What CAPM gets right and wrong", ["Right: diversifiable risk isn't rewarded", "Right: beta captures market sensitivity", "Wrong: small and value stocks beat its predictions", "Better models add more factors"]]
  ],
  dec:[
-  ["An investor owns one biotech stock whose drug trial might fail. According to CAPM, does the market pay him extra return for that risk?", "No, because it could be diversified away", "Yes, all risk earns extra return", "Only if the trial succeeds", "Only if he holds for 10 years", "Specific risk isn't rewarded because diversification removes it for free."],
-  ["A fund beat the market by 4% last year, but its beta was 1.6 in a strong year. The most likely explanation is:", "Much of the gain came from taking more market risk, not skill", "The manager definitely has rare skill picking stocks", "The fund took no risk", "Beta doesn't matter", "High beta amplifies market gains; skill is measured by alpha."]
+  ["An investor owns one biotech stock whose drug trial might fail. According to CAPM, does the market pay him extra return for that risk?", "No, because it could be diversified away", "Yes, all risk earns extra return", "Yes, because all kinds of risk earn an extra return", "Only if he holds for 10 years", "Specific risk isn't rewarded because diversification removes it for free."],
+  ["A fund beat the market by 4% last year, but its beta was 1.6 in a strong year. The most likely explanation is:", "Much of the gain came from taking more market risk, not skill", "The manager definitely has rare skill picking stocks", "The fund took no risk", "The manager has a rare skill for picking stocks that others missed", "High beta amplifies market gains; skill is measured by alpha."]
  ],
  kase:["The 'genius' fund",[
   ["The hot hand","In 1999, Natan's grandfather read about a fund that had gained over 100% in a year. Its manager was called a genius on business TV. His grandfather invested $20,000."],
@@ -100,9 +100,9 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
  ],[
   ["Why did the fund look like genius in 1999?","High-beta stocks soared in the boom","The manager had perfect information","It owned only bonds","It was guaranteed","Beta amplified the bull market.","Reread 'What was inside.'"],
   ["What was the fund's approximate beta?","About 2","About 0.5","About 1","About 0","Very market-sensitive.","Reread 'What was inside.'"],
-  ["What did the grandfather learn to ask about funds?", "How much return came from beta and how much from alpha", "Which TV shows and magazines had praised them", "What their logo looked like", "How old the manager was", "Separate risk from skill.", "Reread '2000–2002.'"],
+  ["What did the grandfather learn to ask about funds?", "How much return came from beta and how much from alpha", "Which TV shows and magazines had praised them", "What their logo looked like", "Which television shows and magazines had praised the fund", "Separate risk from skill.", "Reread '2000–2002.'"],
   ["Beta measures:", "How sensitive a stock is to market moves", "A company's profit margin compared to its rivals", "The dividend yield", "Specific company risk", "Market sensitivity.", "What is beta?"],
-  ["Alpha is:", "Return above what's expected for the risk taken", "The market's average return over many years", "A type of bond", "The risk-free rate", "The measure of real skill.", "Skill vs. risk."]
+  ["Alpha is:", "Return above what's expected for the risk taken", "The market's average return over many years", "The market's average return over a great many years", "The risk-free rate", "The measure of real skill.", "Skill vs. risk."]
  ]],
  dive:["William Sharpe and the Sharpe ratio",[
   ["Stanford's economist","William Sharpe, a Stanford professor, helped develop the CAPM in the 1960s. He shared the 1990 Nobel Prize with Harry Markowitz and Merton Miller."],
@@ -110,8 +110,8 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
   ["Used everywhere","Today the Sharpe ratio appears in fund reports, hedge fund pitches and finance exams worldwide. A higher number means more reward for the bumps along the way."]
  ],[
   ["Which model did Sharpe help develop?", "The Capital Asset Pricing Model", "The Black-Scholes model", "The DuPont formula", "The Rule of 72", "CAPM, in the 1960s."],
-  ["What does the Sharpe ratio measure?","Extra return per unit of risk","Total fees","The number of stocks owned","Trading volume","Return above risk-free ÷ volatility."],
-  ["A higher Sharpe ratio means:","More reward for the risk taken","More risk with no reward","Lower returns","Higher fees","Better risk-adjusted performance."]
+  ["What does the Sharpe ratio measure?","Extra return per unit of risk","The total of all the fees paid each year","The number of stocks owned","Trading volume","Return above risk-free ÷ volatility."],
+  ["A higher Sharpe ratio means:","More reward for the risk taken","More risk with no reward","Lower returns","More risk without any extra reward","Better risk-adjusted performance."]
  ]]
 },
 {title:"Efficient markets and active vs. passive", desc:"Can anyone consistently beat the market?",
@@ -128,18 +128,18 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
    "The paradox", ["Perfect efficiency: no reward for research", "No research: prices become inefficient", "So markets stay 'mostly' efficient", "Some skilled investors can earn a living, most can't"]]
  ],
  dec:[
-  ["A company announces surprise great earnings at 4:05 p.m. You read it at 7 p.m. and plan to buy the next morning. Under the efficient market hypothesis:", "The price likely adjusted almost immediately, so the news is already priced in", "You'll get the stock at yesterday's closing price", "The news has no effect on price", "You're guaranteed a profit because few people read the news at night", "Prices react to public news within minutes."],
-  ["A fund was in the top 25% over the last five years. Based on SPIVA research, what's most likely in the next five?", "It's about as likely as any fund to land anywhere, including the bottom", "It will almost certainly stay in the top group again", "It will certainly fall to the bottom", "It will match the index exactly", "Top performance rarely persists."]
+  ["A company announces surprise great earnings at 4:05 p.m. You read it at 7 p.m. and plan to buy the next morning. Under the efficient market hypothesis:", "The price likely adjusted almost immediately, so the news is already priced in", "You'll get the stock at yesterday's closing price", "You are nearly certain to profit, because few people bother to read the news at night", "You're guaranteed a profit because few people read the news at night", "Prices react to public news within minutes."],
+  ["A fund was in the top 25% over the last five years. Based on SPIVA research, what's most likely in the next five?", "It's about as likely as any fund to land anywhere, including the bottom", "It will almost certainly stay in the top group again", "It will certainly fall to the bottom", "It will almost certainly stay among the best, because skill doesn't fade in five years", "Top performance rarely persists."]
  ],
  kase:["The newsletter",[
   ["The ad","Dovid's father received an email from a stock newsletter. It claimed it had correctly predicted the market's direction six weeks in a row. Subscription: $499 a year."],
   ["The trick","Dovid recognized a scam he'd read about. Send 64,000 people predictions: half say 'up,' half say 'down.' Each week, keep emailing only those who got the right call. After six weeks, 1,000 people have seen six perfect predictions in a row, by pure chance."],
   ["The real record","Dovid searched for the newsletter's full history and found nothing. He told his father that a few correct predictions prove little, and that even professional managers with real research mostly fail to beat the index over long periods. His father bought an index fund instead."]
  ],[
-  ["What did the newsletter claim?", "Six correct predictions of the market's direction in a row", "A guaranteed 50% return for new subscribers", "Government backing", "No fees", "A seemingly perfect streak.", "Reread 'The ad.'"],
+  ["What did the newsletter claim?", "Six correct predictions of the market's direction in a row", "A guaranteed 50% return for new subscribers", "Government backing", "A guaranteed return of 50% a year for each new subscriber", "A seemingly perfect streak.", "Reread 'The ad.'"],
   ["How could a scammer create a 'perfect' record by chance?", "Send opposite predictions to different groups and keep only the winners", "Use inside information from company executives", "Predict nothing", "Ask the SEC to approve each prediction before sending", "Survivors of a coin-flip game.", "Reread 'The trick.'"],
   ["What did Dovid's father do?","Bought an index fund","Paid for the newsletter","Sold all his stocks","Started his own newsletter","Low-cost, no predictions needed.","Reread 'The real record.'"],
-  ["The efficient market hypothesis says:", "Prices quickly reflect available information", "Stocks always rise when news is good", "Experts always win", "Prices never change", "Hard to beat with public information.", "What is EMH?"],
+  ["The efficient market hypothesis says:", "Prices quickly reflect available information", "Stocks always rise when news is good", "Prices always rise when the news is good", "Prices never change", "Hard to beat with public information.", "What is EMH?"],
   ["Over 15–20 years, most active U.S. stock funds:","Trail their index after fees","Beat their index easily","Match their index exactly","Have no fees","SPIVA's consistent finding.","Active vs. passive."]
  ]],
  dive:["The monkey and the dartboard",[
@@ -148,8 +148,8 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
   ["The point","Malkiel's message wasn't that experts are worthless. It was that beating the market consistently is so hard that most investors are better off owning the whole market cheaply."]
  ],[
   ["Who wrote 'A Random Walk Down Wall Street'?","Burton Malkiel","Benjamin Graham","Peter Lynch","Eugene Fama","Published in 1973."],
-  ["How did the professionals gain an edge in the dartboard contest?", "Partly from the publicity of having their picks published", "They threw darts too, but at better stocks", "They used inside information", "They had more darts", "Being in the newspaper moved prices."],
-  ["What was Malkiel's main message?", "Most investors are better off owning the whole market cheaply", "Experts are always right if you pay them enough", "Never invest", "Monkeys should manage money", "Consistently beating the market is hard."]
+  ["How did the professionals gain an edge in the dartboard contest?", "Partly from the publicity of having their picks published", "They threw darts too, but at better stocks", "They used inside information", "They were allowed to use secret information from inside the companies", "Being in the newspaper moved prices."],
+  ["What was Malkiel's main message?", "Most investors are better off owning the whole market cheaply", "Experts are always right if you pay them enough", "Experts are always right, as long as you pay them enough for it", "Monkeys should manage money", "Consistently beating the market is hard."]
  ]]
 },
 {title:"Behavioral finance", desc:"The mental shortcuts that make smart people lose money",
@@ -167,16 +167,16 @@ advWeek(33, "Portfolio theory and the investor's mind", "Measuring risk, buildin
  ],
  dec:[
   ["An investor bought a stock at $80. It's now $50, and he says, 'I'll sell once it gets back to $80.' Which bias is this?", "Anchoring on the price he paid", "Diversification across many holdings", "Positive alpha", "Rebalancing", "The market doesn't know or care what he paid."],
-  ["Based on Barber and Odean's research, which investor probably earns more over time?", "The one who trades rarely and holds a diversified fund", "The one who trades many times a week to catch moves", "The one who follows hot tips", "The one who checks prices hourly", "Heavy trading was hazardous to returns."]
+  ["Based on Barber and Odean's research, which investor probably earns more over time?", "The one who trades rarely and holds a diversified fund", "The one who trades many times a week to catch moves", "The one who trades many times a week to catch each move", "The one who checks prices hourly", "Heavy trading was hazardous to returns."]
  ],
  kase:["The two brothers",[
   ["2020","In March 2020, the stock market fell about 34% in a month. Two brothers, Sam and Ben, each had $10,000 in the same index fund."],
   ["Two reactions","Sam watched the news all day. Each new low felt worse. He sold everything near the bottom, telling himself he'd buy back 'when things calm down.' Ben had set up automatic monthly investing, deleted the app from his phone and didn't look."],
   ["One year later","The market recovered to new highs within about five months. Sam waited for 'calm' and bought back much higher. A year later, Ben's account was worth about $17,000. Sam's was about $11,000. Same fund, same information; the difference was behavior."]
  ],[
-  ["Why did Sam sell near the bottom?", "The pain of watching losses became unbearable", "He needed the cash for a house down payment", "His fund closed", "He was told to by the bank", "Loss aversion drove panic.", "Reread 'Two reactions.'"],
-  ["What did Ben do differently?", "Kept automatic investing and stopped checking", "Sold first, then bought back after the drop", "Bought one hot stock", "Moved to bonds", "A system beat his emotions.", "Reread 'Two reactions.'"],
-  ["What explained the gap between them?", "Behavior, not information or fund choice", "They owned two very different funds", "Different taxes", "Luck in choosing dates only", "Same fund, different actions.", "Reread 'One year later.'"],
+  ["Why did Sam sell near the bottom?", "The pain of watching losses became unbearable", "He needed the cash for a house down payment", "He needed the cash for a down payment on a house", "He was told to by the bank", "Loss aversion drove panic.", "Reread 'Two reactions.'"],
+  ["What did Ben do differently?", "Kept automatic investing and stopped checking", "Sold first, then bought back after the drop", "Bought one hot stock", "Sold everything first, and then bought it back after the drop", "A system beat his emotions.", "Reread 'Two reactions.'"],
+  ["What explained the gap between them?", "Behavior, not information or fund choice", "They owned two very different funds", "They had owned two completely different funds", "Luck in choosing dates only", "Same fund, different actions.", "Reread 'One year later.'"],
   ["Loss aversion means:", "Losses feel about twice as painful as equal gains feel good", "People get used to losing after a while", "Gains and losses feel the same", "Investors never sell stocks once they have bought them", "Kahneman and Tversky's finding.", "Why do losses sting?"],
   ["Herding means:","Following what everyone else is doing","Diversifying widely","Reading financial statements","Holding cash","Crowds fuel bubbles and panics.","What do herds do?"]
  ]],

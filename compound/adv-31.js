@@ -14,7 +14,7 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
    "Enron's warning signs", ["Earnings rising, but cash flow weak", "Disclosures almost no one could understand", "Debt hidden in off-balance-sheet partnerships", "Executives selling stock while praising it"]]
  ],
  dec:[
-  ["A company reports rising profits every year, but its operating cash flow keeps shrinking. An analyst should:", "Dig deeper, because profit without cash is a warning sign", "Buy immediately, since profits are rising", "Ignore cash flow, since only profit matters", "Assume the cash will appear next year", "Earnings that don't turn into cash deserve suspicion."],
+  ["A company reports rising profits every year, but its operating cash flow keeps shrinking. An analyst should:", "Dig deeper, because profit without cash is a warning sign", "Buy immediately, since profits are rising", "Ignore cash flow, since only profit matters", "Buy more shares at once, because rising profits are all that matters", "Earnings that don't turn into cash deserve suspicion."],
   ["A company spends $100 million on a new factory. In the year it buys the factory, which statement shows the full $100 million going out?", "The cash flow statement, under investing", "The income statement, as one big expense", "Neither statement", "Only the footnotes", "Cash leaves immediately; the income statement spreads the cost through depreciation."]
  ],
  kase:["The company that grew too fast",[
@@ -23,10 +23,10 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
   ["What happened","Six months later, several big customers cancelled before paying. The company had to restate its earnings, cutting two years of profit by more than half. The stock fell 70% in a week. Meir had sold early, because the cash didn't match the story."]
  ],[
   ["What first made the company look great?", "Revenue doubling and reported profits", "Rising cash flow from its customers", "Falling debt", "A big dividend", "The income statement looked strong.", "Reread 'The numbers.'"],
-  ["What warning sign did Meir find?", "Customers owed much more, and cash flow was negative", "The CEO resigned", "The company had no revenue from its main product", "The stock price fell", "Profits weren't turning into cash.", "Reread 'The question.'"],
-  ["What accounting change appeared in the footnotes?", "Counting multi-year contracts as revenue all at once", "Switching to a new auditor halfway through the year", "Paying taxes early", "Ending depreciation", "It pulled future revenue into the present.", "Reread 'The question.'"],
+  ["What warning sign did Meir find?", "Customers owed much more, and cash flow was negative", "The chief executive had resigned without giving a reason", "The company had no revenue from its main product", "The stock price fell", "Profits weren't turning into cash.", "Reread 'The question.'"],
+  ["What accounting change appeared in the footnotes?", "Counting multi-year contracts as revenue all at once", "Switching to a new auditor halfway through the year", "Switching to a new auditor halfway through the year", "Ending depreciation", "It pulled future revenue into the present.", "Reread 'The question.'"],
   ["Free cash flow equals:", "Operating cash flow minus capital expenditures", "Revenue minus all taxes paid that year", "Net income plus dividends", "Total assets minus debt", "Cash the business generates for owners.", "The formula."],
-  ["The Sarbanes-Oxley Act requires:", "CEOs and CFOs to personally certify financial statements", "All public companies to pay yearly dividends", "Stocks to trade only on weekdays", "Banks to hold gold", "A response to Enron.", "Who signs off?"]
+  ["The Sarbanes-Oxley Act requires:", "CEOs and CFOs to personally certify financial statements", "All public companies to pay yearly dividends", "Stocks to trade only on weekdays", "All public companies to pay their shareholders a dividend each year", "A response to Enron.", "Who signs off?"]
  ]],
  dive:["The analyst who asked 'why?'",[
   ["A conference call","In April 2001, on a call with investors, short seller Richard Grubman pressed Enron's CEO, Jeffrey Skilling, about why Enron hadn't released a balance sheet with its earnings."],
@@ -34,7 +34,7 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
   ["The end","By December 2001, Enron had filed for bankruptcy. Skilling was later convicted of fraud and conspiracy and spent over a decade in prison. The simple question about a missing balance sheet had pointed straight at the problem."]
  ],[
   ["What did Grubman ask about?", "Why Enron hadn't released a balance sheet with earnings", "Why Enron's stock price had fallen", "Who would replace the CEO if he stepped down", "Enron's office location", "A basic question about disclosure."],
-  ["Why did the CEO's response worry observers?", "Honest companies answer basic questions instead of insulting people", "His answer was too polite and long-winded", "He gave too many numbers for investors to follow", "He resigned on the spot", "Evasion is a red flag."],
+  ["Why did the CEO's response worry observers?", "Honest companies answer basic questions instead of insulting people", "His answer was too polite and long-winded", "He gave too many numbers for investors to follow", "He gave so many numbers that investors weren't able to follow his answer", "Evasion is a red flag."],
   ["What happened to Enron by December 2001?","It filed for bankruptcy","It doubled in value","It was bought by Apple","It became a bank","The collapse was fast."]
  ]]
 },
@@ -52,8 +52,8 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
    "Liquidity check", ["Current ratio = current assets ÷ current liabilities", "Quick ratio leaves out inventory", "Below 1: may struggle to pay bills", "Always compare to the industry and the trend"]]
  ],
  dec:[
-  ["Two companies each have a 20% return on equity. One has little debt; the other has debt four times its equity. Which is riskier in a recession?", "The one with heavy debt, because leverage magnifies losses", "The one with little debt, because it grows more slowly", "They're equally risky, since ROE is equal", "Neither, since ROE guarantees profit", "The DuPont breakdown shows its ROE depends on borrowing."],
-  ["A grocery chain has a 2% net margin and a software firm has a 30% net margin. What's the best conclusion?", "Compare each to its own industry; grocery margins are naturally thin", "The grocery chain is badly run compared with software", "The software firm must be cheating", "Margins can't be compared at all", "Industries have very different normal margins."]
+  ["Two companies each have a 20% return on equity. One has little debt; the other has debt four times its equity. Which is riskier in a recession?", "The one with heavy debt, because leverage magnifies losses", "The one with little debt, because it grows more slowly", "They're equally risky, since ROE is equal", "The one with little debt, because it will grow much more slowly", "The DuPont breakdown shows its ROE depends on borrowing."],
+  ["A grocery chain has a 2% net margin and a software firm has a 30% net margin. What's the best conclusion?", "Compare each to its own industry; grocery margins are naturally thin", "The grocery chain is badly run compared with software", "The software firm must be cheating", "The grocery chain must be badly run, since its margin is so much smaller", "Industries have very different normal margins."]
  ],
  kase:["Two airlines",[
   ["The comparison","Sam's class compared two airlines in 2019. Airline A had an ROE of 30%; Airline B had 15%. Most students picked A as the better company."],
@@ -62,9 +62,9 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
  ],[
   ["Why did most students first pick Airline A?","Its ROE was twice as high","It had lower debt","It paid a bigger dividend","It had more planes","They looked at one ratio.","Reread 'The comparison.'"],
   ["What really explained A's higher ROE?","Much more debt","Much better margins","Lower fuel prices","Better pilots","Leverage boosted returns.","Reread 'Underneath.'"],
-  ["Why did B survive 2020 better?", "It had cash and room to borrow, with low debt", "It had more passengers on every flight", "It never stopped flying", "The government owned it", "Low leverage gave it a cushion.", "Reread '2020.'"],
+  ["Why did B survive 2020 better?", "It had cash and room to borrow, with low debt", "It had more passengers on every flight", "It had been given a loan that it never had to repay", "The government owned it", "Low leverage gave it a cushion.", "Reread '2020.'"],
   ["Interest coverage is:", "Operating income divided by interest expense", "Total debt divided by shareholders' equity", "Revenue divided by assets", "Cash divided by inventory", "How many times interest is covered.", "Can it pay its interest?"],
-  ["The current ratio measures:", "Whether short-term assets can cover short-term bills", "Profitability over the next ten years", "How fast the stock price rises over a full year", "The company's market share", "A liquidity ratio.", "Current assets ÷ current liabilities."]
+  ["The current ratio measures:", "Whether short-term assets can cover short-term bills", "Profitability over the next ten years", "How fast the stock price rises over a full year", "Whether the company will be profitable over ten years", "A liquidity ratio.", "Current assets ÷ current liabilities."]
  ]],
  dive:["The DuPont formula",[
   ["An explosives company","In 1914, Donaldson Brown, an engineer and salesman at the DuPont chemical company, developed a way to break return on investment into its parts, so managers could see what drove profitability."],
@@ -100,8 +100,8 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
  ],[
   ["What did Ari's first model say?","The stock was worth twice its price","The stock was worthless","The stock was fairly priced","The company would go bankrupt","His assumptions were optimistic.","Reread 'The model.'"],
   ["Why did the advisor raise the discount rate to 10%?", "The company was young and unprofitable, so riskier", "Interest rates were zero", "The model had a typo in the revenue column", "The company paid a dividend", "More risk means a higher required return.", "Reread 'The challenge.'"],
-  ["What did Ari learn about his first model?", "It reflected his own optimism, not a real bargain", "It was perfectly accurate", "DCF models never work for any company", "The advisor was wrong", "Inputs drive outputs.", "Reread 'The lesson.'"],
-  ["A DCF values a business as:", "The present value of all its future cash flows", "Its total revenue this year", "Its stock price times the number of employees", "The value of its buildings", "Future cash, discounted to today.", "What is a business worth?"],
+  ["What did Ari learn about his first model?", "It reflected his own optimism, not a real bargain", "It was perfectly accurate", "DCF models never work for any company", "It was so accurate that he no longer needed any advice", "Inputs drive outputs.", "Reread 'The lesson.'"],
+  ["A DCF values a business as:", "The present value of all its future cash flows", "Its total revenue this year", "Its stock price times the number of employees", "The total of all the sales that it has made since it began", "Future cash, discounted to today.", "What is a business worth?"],
   ["A 'margin of safety' means:","Buying well below your estimate of value","Buying only stocks that are rising","Never selling","Keeping all money in cash","Room for errors.","Graham's bridge."]
  ]],
  dive:["John Burr Williams",[
@@ -109,8 +109,8 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
   ["Hard to publish","Publishers thought a book full of formulas wouldn't sell. 'The Theory of Investment Value' came out in 1938 only after Williams agreed to pay part of the printing costs himself."],
   ["The foundation","His idea became the foundation of discounted cash flow valuation. Decades later, Warren Buffett cited Williams's framework when explaining how he thinks about the value of any business."]
  ],[
-  ["What did Williams argue a stock is worth?", "The present value of its future dividends", "Its book value on the balance sheet", "Whatever the market says", "Its highest price ever", "Value comes from future payouts."],
-  ["Why was his book hard to publish?", "Publishers doubted a formula-heavy book would sell", "It was banned by the government for a time", "He refused to edit it", "It was written in Latin", "He helped pay for printing."],
+  ["What did Williams argue a stock is worth?", "The present value of its future dividends", "Its book value on the balance sheet", "Whatever the market says", "The value listed on the company's own balance sheet", "Value comes from future payouts."],
+  ["Why was his book hard to publish?", "Publishers doubted a formula-heavy book would sell", "It was banned by the government for a time", "The government had banned books about stocks for a time", "It was written in Latin", "He helped pay for printing."],
   ["Which famous investor later cited his framework?", "Warren Buffett", "Isaac Newton", "Banker J.P. Morgan", "Charles Ponzi", "Buffett used the same logic."]
  ]]
 },
@@ -129,16 +129,16 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
  ],
  dec:[
   ["Two companies each have a $5 billion market cap. One has $3 billion of debt; the other has $3 billion of cash and no debt. Which has the higher enterprise value?", "The one with $3 billion of debt", "The one with $3 billion of cash", "They're the same", "It can't be determined", "EV adds debt and subtracts cash: $8 billion vs. $2 billion."],
-  ["A newspaper company trades at 4× earnings, far below the market. Before calling it a bargain, an analyst should ask:", "Whether its business is shrinking, making it a value trap", "Whether its logo and brand are popular with readers", "Whether the P/E formula is correct", "Nothing; low P/E always means a bargain", "Cheap stocks are often cheap for a reason."]
+  ["A newspaper company trades at 4× earnings, far below the market. Before calling it a bargain, an analyst should ask:", "Whether its business is shrinking, making it a value trap", "Whether its logo and brand are popular with readers", "Whether readers would like it better with a new logo and larger print", "Nothing; low P/E always means a bargain", "Cheap stocks are often cheap for a reason."]
  ],
  kase:["The cash-rich company",[
   ["The discovery","Yehuda found a small electronics maker trading at a market cap of $300 million. It had $200 million in cash and no debt. Its operating business earned about $40 million of EBITDA a year."],
   ["Doing the math","He calculated enterprise value: $300 million minus $200 million of cash equals $100 million. The business itself was priced at about 2.5× EBITDA, while competitors traded around 9×."],
   ["The question","Yehuda asked why the market was so pessimistic. He found that the founder controlled most of the voting shares and refused to use the cash for buybacks or dividends. The cash might sit unused forever. Still, a year later an activist investor pushed for a dividend, and the stock rose 60%."]
  ],[
-  ["What was unusual about the company's balance sheet?", "Cash was two-thirds of its market cap, with no debt", "It had huge debts coming due soon", "It had no assets", "It owned a bank that held most of its savings", "Lots of cash, no debt.", "Reread 'The discovery.'"],
+  ["What was unusual about the company's balance sheet?", "Cash was two-thirds of its market cap, with no debt", "It had huge debts coming due soon", "It had huge debts that were all coming due within one year", "It owned a bank that held most of its savings", "Lots of cash, no debt.", "Reread 'The discovery.'"],
   ["What was the company's enterprise value?","About $100 million","About $300 million","About $500 million","About $40 million","Market cap minus cash.","Reread 'Doing the math.'"],
-  ["Why might the market have priced it so low?", "The founder refused to return the cash to shareholders", "The products were illegal", "It had no customers", "Its EBITDA was negative for several years", "Trapped cash is worth less to outside owners.", "Reread 'The question.'"],
+  ["Why might the market have priced it so low?", "The founder refused to return the cash to shareholders", "The products were illegal", "Its products had been banned in several countries that year", "Its EBITDA was negative for several years", "Trapped cash is worth less to outside owners.", "Reread 'The question.'"],
   ["Enterprise value equals:","Market cap + debt − cash","Market cap − debt + cash","Revenue × 10","Assets − liabilities","The price of the whole business.","The EV formula."],
   ["A 'value trap' is:", "A stock that's cheap because its business is declining", "A stock that rises no matter what the market does", "A type of bond", "A tax shelter", "Cheap for a reason.", "Not every low multiple is a bargain."]
  ]],
@@ -147,8 +147,8 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
   ["A diversified basket","Graham didn't try to pick the single best one. He bought dozens at a time, knowing some would fail but that, on average, the group would be worth far more than he paid."],
   ["A young student","One of his students at Columbia, Warren Buffett, used the same method early in his career. Buffett later called these 'cigar butts': discarded stocks with one free puff left in them."]
  ],[
-  ["What were Graham's 'net-net' stocks?", "Companies trading below current assets minus all debts", "The fastest-growing technology stocks of the day", "Government bonds", "Stocks with the highest P/E", "Like a wallet worth more than its price."],
-  ["Why did Graham buy dozens at once?", "Some would fail, but the group would do well on average", "He liked owning shares of many famous companies", "Thai law required builders to borrow abroad", "He couldn't choose", "Diversification protected him."],
+  ["What were Graham's 'net-net' stocks?", "Companies trading below current assets minus all debts", "The fastest-growing technology stocks of the day", "Companies whose sales were growing the fastest that year", "Stocks with the highest P/E", "Like a wallet worth more than its price."],
+  ["Why did Graham buy dozens at once?", "Some would fail, but the group would do well on average", "He liked owning shares of many famous companies", "He wanted to own shares in as many famous companies as he could", "He couldn't choose", "Diversification protected him."],
   ["What did Buffett call these stocks?","Cigar butts","Diamonds","Moonshots","Blue chips","One free puff left."]
  ]]
 },
@@ -166,18 +166,18 @@ advWeek(31, "Valuing a company", "How professional analysts read a company's rep
    "What they agree on", ["Think like a business owner", "Be patient: years, not days", "Keep costs low", "Don't let fear or greed decide"]]
  ],
  dec:[
-  ["The market crashes 30% in a panic. A Graham-style value investor sees this as:", "A chance to buy good businesses from an emotional 'Mr. Market'", "Proof that stocks are worthless over the long run", "A reason to sell everything immediately", "A signal to stop investing forever", "Mr. Market's panics create bargains."],
-  ["According to Bogle's arithmetic, why does the average actively managed dollar trail an index fund?", "All investors together earn the market return, and active investors pay more in costs", "Index funds are guaranteed by the government against losses", "Active managers are not allowed to buy winners", "Index funds pay no taxes, so they always grow faster than others", "Before costs it's average; after costs, it's below."]
+  ["The market crashes 30% in a panic. A Graham-style value investor sees this as:", "A chance to buy good businesses from an emotional 'Mr. Market'", "Proof that stocks are worthless over the long run", "A reason to sell everything immediately", "A clear sign that it is time to sell every one of his shares immediately", "Mr. Market's panics create bargains."],
+  ["According to Bogle's arithmetic, why does the average actively managed dollar trail an index fund?", "All investors together earn the market return, and active investors pay more in costs", "Index funds are guaranteed by the government against losses", "Index funds are guaranteed by the government, so in the long run they can't ever lose to anyone", "Index funds pay no taxes, so they always grow faster than others", "Before costs it's average; after costs, it's below."]
  ],
  kase:["Mr. Market's offer",[
   ["The partner","Chaim's grandfather owned half of a hardware store with a moody partner. Every day the partner offered to buy his half or sell his own, naming a price. Some days he offered $50,000; on bad days, $20,000."],
   ["The temptation","After a slow month, the partner offered to buy him out for $18,000. Chaim's grandfather was tempted to sell in frustration. But the store still earned about $8,000 a year for each partner, and its building and inventory were worth much more than $18,000."],
   ["The decision","He refused. Instead, he offered to buy the partner's half at $20,000, and the partner, in a gloomy mood, accepted. Chaim's grandfather later explained that this was Benjamin Graham's lesson: the stock market is a moody partner, and you profit by using his offers, not by catching his moods."]
  ],[
-  ["What did the partner do every day?", "Offer to buy or sell at a price that changed with his mood", "Count the inventory and set the store's prices", "Raise wages", "Lower rent", "He's Mr. Market.", "Reread 'The partner.'"],
-  ["Why didn't the grandfather sell at $18,000?", "The store's earnings and assets were worth far more", "He couldn't legally sell his half of the store", "The partner had no money", "He was moving away", "Price was below value.", "Reread 'The temptation.'"],
+  ["What did the partner do every day?", "Offer to buy or sell at a price that changed with his mood", "Count the inventory and set the store's prices", "Raise wages", "Count the inventory and then set the prices for the next day", "He's Mr. Market.", "Reread 'The partner.'"],
+  ["Why didn't the grandfather sell at $18,000?", "The store's earnings and assets were worth far more", "He couldn't legally sell his half of the store", "The partner had no money", "The law didn't allow him to sell his half of the store", "Price was below value.", "Reread 'The temptation.'"],
   ["What did he do instead?", "Bought the partner's half cheaply", "Closed the store and sold off the stock", "Sold for $50,000", "Hired a new manager", "He used the gloomy offer.", "Reread 'The decision.'"],
-  ["Peter Lynch encouraged investors to:", "Invest in what they understand, then do the research", "Buy whatever stock is rising fastest that month", "Never look at financial statements", "Only buy foreign stocks", "Know the business and check the numbers.", "Crayon rule."],
+  ["Peter Lynch encouraged investors to:", "Invest in what they understand, then do the research", "Buy whatever stock is rising fastest that month", "Never look at financial statements", "Buy whichever stock is rising the fastest that month", "Know the business and check the numbers.", "Crayon rule."],
   ["John Bogle is famous for:", "Launching the first index fund for ordinary investors", "Founding Berkshire Hathaway and buying insurers", "Creating the Fed", "Inventing credit default swaps", "Vanguard, 1976.", "Who made indexing popular?"]
  ]],
  dive:["The $1 million bet",[

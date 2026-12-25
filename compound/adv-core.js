@@ -14,8 +14,9 @@ function advDay(w, d, o){
   return {title:o.title, desc:o.desc, steps, practice, noWalk:true};
 }
 function advQuiz(w, title){
-  return {quiz:true, title:"Week quiz", desc:`10 reading and decision questions from this week, ${PASS_MARK}% opens the next week`, steps:[
-    {h:"Before the quiz", t:`<p>Ten questions from this week's Case Files and Deep Dives. No hints, one try each. You need ${PASS_MARK}% to open the next week.</p><p>These are harder than the earlier units. Read every choice before you pick: the wrong answers are built from the most common misunderstandings.</p>`,
+  const ex=w===35||w===45, name=w===45?"Final exam and project":w===35?"Unit exam: weeks 26 to 35":"Week quiz", n=ex?"Twenty":"Ten";
+  return {quiz:true, title:name, desc:`${ex?"20 new questions":"10 new questions about this week"}, then ${w===45?"your final project":"a short memo"}. ${PASS_MARK}% ${w===45?"finishes the course":"opens the next week"}`, steps:[
+    {h:ex?"Before the exam":"Before the quiz", t:`<p>${n} questions you haven't seen before${ex?`: ten about this week and ten from the nine weeks before it`:", about this week's ideas"}. No hints, one try each. You need ${PASS_MARK}%.</p><p>${w===45?"After you pass, you'll write your final project: a case for or against a real company.":"After you pass, you'll write a short memo to finish the week."}</p><p>These are harder than the earlier units. Read every choice before you pick: the wrong answers are built from the most common misunderstandings.</p>`,
      b:()=>work(`This week: ${title}`, WEEKS[w-1].days.filter(D=>!D.quiz).map(D=>D.title))}
   ], quizFrom: WEEKS[w-1] && WEEKS[w-1].days ? [] : []};
 }

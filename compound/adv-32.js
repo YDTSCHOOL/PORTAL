@@ -23,9 +23,9 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
   ["The lesson","Dov thought the stop guaranteed he'd lose at most $8 a share. He lost $22. He learned that a stop order triggers a sale, but it doesn't guarantee the price. A stop-limit order would guarantee the price but might not sell at all."]
  ],[
   ["What was Dov's stop order supposed to do?","Sell if the price fell to $72","Buy more at $72","Sell at $90","Hold the stock forever","Limit his losses.","Reread 'The protection.'"],
-  ["Why did his shares sell at $58 instead of $72?", "The stock opened far below $72, and the stop became a market order", "His broker entered the order at the wrong price by mistake", "The stock rose first", "Stops always sell at $58", "The price gapped down overnight.", "Reread 'Overnight.'"],
-  ["What would a stop-limit order have done differently?", "Guaranteed the price but possibly not sold at all", "Sold right away at $80, before the news came out", "Bought more shares", "Nothing different", "Price certainty vs. execution certainty.", "Reread 'The lesson.'"],
-  ["The bid-ask spread is:", "The gap between the highest buy offer and lowest sell offer", "A small dividend paid to traders who hold overnight", "The yearly fee on a fund", "The stock's daily high minus its low", "A hidden trading cost.", "Bid vs. ask."],
+  ["Why did his shares sell at $58 instead of $72?", "The stock opened far below $72, and the stop became a market order", "His broker entered the order at the wrong price by mistake", "His broker had typed in the wrong price by mistake when he entered the order", "Stops always sell at $58", "The price gapped down overnight.", "Reread 'Overnight.'"],
+  ["What would a stop-limit order have done differently?", "Guaranteed the price but possibly not sold at all", "Sold right away at $80, before the news came out", "Bought more shares", "Sold all of his shares at $80, just before the news came out", "Price certainty vs. execution certainty.", "Reread 'The lesson.'"],
+  ["The bid-ask spread is:", "The gap between the highest buy offer and lowest sell offer", "A small dividend paid to traders who hold overnight", "A small fee that is paid to traders who hold a stock overnight", "The stock's daily high minus its low", "A hidden trading cost.", "Bid vs. ask."],
   ["'Payment for order flow' means:","Wholesalers pay apps to fill customers' orders","Customers pay the exchange directly","The SEC pays brokers","Companies pay shareholders","How 'free' trading is funded.","Who pays the app?"]
  ]],
  dive:["The buttonwood tree",[
@@ -33,7 +33,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
   ["The first big trades","Much of the early trading was in government bonds issued under Alexander Hamilton's plan and in shares of a few banks. Trading moved indoors to a coffee house and, in 1817, the brokers formally organized the New York Stock & Exchange Board."],
   ["The floor","For two centuries, traders shouted and used hand signals on the exchange floor. Today almost all trading is electronic, and the famous floor is used mainly for a small amount of trading and for television."]
  ],[
-  ["Where did the brokers sign their 1792 agreement?", "Under a buttonwood tree on Wall Street", "In the White House with the President", "In a bank vault", "In London", "The Buttonwood Agreement."],
+  ["Where did the brokers sign their 1792 agreement?", "Under a buttonwood tree on Wall Street", "In the White House with the President", "In a bank vault", "In the vault of a new bank on Wall Street", "The Buttonwood Agreement."],
   ["What did early traders mostly trade?", "Government bonds and a few bank shares", "Tech stocks", "Cryptocurrency trading platforms", "Oil futures", "Hamilton's bonds were key."],
   ["How is most trading done today?","Electronically","By shouting on the floor","By mail","By telegraph","The floor is mostly symbolic now."]
  ]]
@@ -53,27 +53,27 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
  ],
  dec:[
   ["An investor shorts a stock at $50. What's the most he can possibly gain per share?", "$50, if the stock goes to zero", "Unlimited, if the stock keeps falling", "$100", "$25", "A stock can't fall below zero, so the short's gain is capped at the sale price."],
-  ["A fund owns many airline stocks and shorts an airline index. Its main purpose is probably to:", "Hedge, reducing its overall airline risk", "Bet that its own stocks will rise", "Avoid paying dividends", "Increase its risk on purpose", "The short offsets part of the risk of its holdings."]
+  ["A fund owns many airline stocks and shorts an airline index. Its main purpose is probably to:", "Hedge, reducing its overall airline risk", "Bet that its own stocks will rise", "Bet that the prices of the airline stocks it owns will rise", "Increase its risk on purpose", "The short offsets part of the risk of its holdings."]
  ],
  kase:["The skeptic",[
   ["The story","A fast-growing company claimed huge sales in overseas markets. Its stock tripled in a year. A small research firm noticed that its reported number of stores didn't match photos of the actual locations, and its shipping records were far too small for its claimed sales."],
   ["The short","The research firm shorted the stock and published a long report with its evidence. The company called the report lies and the stock briefly rose. The short sellers faced margin calls and public attacks."],
   ["The result","Months later, the company admitted that a large share of its sales had been invented. The stock fell over 80%. Investors who had read the short report early were spared. Regulators later charged executives with fraud."]
  ],[
-  ["What did the research firm notice?", "Store counts and shipping records didn't match the claimed sales", "The CEO had resigned", "The stock paid no dividend", "The company was holding much more cash than it reported", "Evidence didn't fit the story.", "Reread 'The story.'"],
+  ["What did the research firm notice?", "Store counts and shipping records didn't match the claimed sales", "The company was holding far more cash than it had ever reported to investors", "The stock paid no dividend", "The company was holding much more cash than it reported", "Evidence didn't fit the story.", "Reread 'The story.'"],
   ["Why was the short painful at first?", "The stock rose briefly, bringing margin calls", "Shorting that stock was temporarily banned by regulators", "The firm lost its report", "The company paid them to stop", "Being early is costly when you're short.", "Reread 'The short.'"],
   ["What role did the short sellers play here?", "They exposed a fraud before most investors knew", "They spread false rumors to cause the stock to fall", "They hid the evidence", "They helped inflate the stock", "Shorts as detectives.", "Reread 'The result.'"],
   ["The maximum possible loss on a short sale is:","Unlimited","The amount received from the sale","Zero","50% of the price","Prices have no ceiling.","Long vs. short risk."],
-  ["Short interest measures:","The share of available stock sold short","The interest rate on a loan","A company's dividend","How long a stock has been listed","How crowded the bet against it is.","What does high short interest mean?"]
+  ["Short interest measures:","The share of available stock sold short","The interest rate on a loan","The interest rate that a short seller pays","How long a stock has been listed","How crowded the bet against it is.","What does high short interest mean?"]
  ]],
  dive:["The Volkswagen squeeze",[
   ["A crowded short","In 2008, many hedge funds were short Volkswagen, expecting carmakers to suffer in the recession. Few shares were available to trade, because a state government and the carmaker Porsche held large stakes."],
   ["The surprise","On October 26, 2008, Porsche revealed it controlled about 74% of Volkswagen's shares through stock and options. With the state's 20%, almost no shares were left for short sellers to buy back."],
   ["For a moment, the biggest","Short sellers rushed to buy. Over two days, Volkswagen's stock rose about fivefold, and for a short time it was the most valuable company in the world. Hedge funds reportedly lost billions."]
  ],[
-  ["Why were hedge funds short Volkswagen?", "They expected carmakers to suffer in the recession", "Volkswagen was hiding losses from investors", "They were required to be", "Volkswagen paid no dividends", "A recession bet."],
+  ["Why were hedge funds short Volkswagen?", "They expected carmakers to suffer in the recession", "Volkswagen was hiding losses from investors", "They thought that Volkswagen had been hiding its losses", "Volkswagen paid no dividends", "A recession bet."],
   ["What did Porsche reveal?", "It controlled about 74% of Volkswagen's shares", "It was going bankrupt and selling its shares", "It would stop making cars", "It sold all its shares", "Almost no shares were left to buy."],
-  ["What briefly happened to Volkswagen's value?", "It became the most valuable company in the world", "It fell to zero after the shorts gave up", "It was delisted", "It stayed flat", "A historic squeeze."]
+  ["What briefly happened to Volkswagen's value?", "It became the most valuable company in the world", "It fell to zero after the shorts gave up", "It was delisted", "Its price fell to nothing after all the shorts gave up", "A historic squeeze."]
  ]]
 },
 {title:"Short squeezes and GameStop", desc:"How an online crowd took on Wall Street, and what really happened",
@@ -90,8 +90,8 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
    "Lessons of January 2021", ["Crowded shorts can be squeezed", "Online crowds can move prices", "Market plumbing matters: settlement and collateral", "Squeeze prices don't reflect business value"]]
  ],
  dec:[
-  ["A stock with very high short interest reports surprisingly good news. What's the risk for the short sellers?", "A squeeze, as shorts rush to buy back and push the price higher", "Nothing, because good news doesn't affect short sellers", "They automatically profit", "The shares disappear", "Forced buying by shorts can drive prices sharply up."],
-  ["Why did trading apps restrict GameStop buying in January 2021, according to their explanation?", "Clearinghouses demanded much more collateral because of extreme volatility", "The SEC banned trading in GameStop shares for a day", "GameStop's managers asked the apps to stop new buying", "They ran out of GameStop shares to sell", "Settlement rules require collateral, and the requirements soared."]
+  ["A stock with very high short interest reports surprisingly good news. What's the risk for the short sellers?", "A squeeze, as shorts rush to buy back and push the price higher", "Nothing, because good news doesn't affect short sellers", "They automatically profit", "Nothing at all, because good news has no effect on people who are short", "Forced buying by shorts can drive prices sharply up."],
+  ["Why did trading apps restrict GameStop buying in January 2021, according to their explanation?", "Clearinghouses demanded much more collateral because of extreme volatility", "The SEC banned trading in GameStop shares for a day", "GameStop's managers asked the apps to stop new buying", "GameStop's own managers asked the apps to stop people from buying any more shares", "Settlement rules require collateral, and the requirements soared."]
  ],
  kase:["Late to the squeeze",[
   ["The news","On January 27, 2021, Natan's older cousin saw GameStop all over the news. It had jumped from about $40 to over $300 in a week. Friends were posting screenshots of huge gains."],
@@ -149,7 +149,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
  ],[
   ["Who told the story of Thales and the olive presses?","Aristotle","Plato","Homer","Socrates","It's in Aristotle's Politics."],
   ["What did Thales pay for in winter?", "The right to use olive presses at harvest", "The olives themselves, before they were grown", "Land for farming", "A ship", "A small deposit for a future right."],
-  ["Why is this called an early option?", "He paid a small fee for a right, not an obligation, to use the presses", "He bought stock in the companies that owned presses", "He borrowed money", "He sold olives short", "A premium for a future right."]
+  ["Why is this called an early option?", "He paid a small fee for a right, not an obligation, to use the presses", "He bought stock in the companies that owned presses", "He bought shares in all of the companies that owned the olive presses", "He sold olives short", "A premium for a future right."]
  ]]
 },
 {title:"Futures and hedging", desc:"Locking in prices, and how farmers and airlines manage risk",
@@ -167,7 +167,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
  ],
  dec:[
   ["A cereal company worries wheat prices will rise before it buys next year's supply. Which hedge fits?", "Buy wheat futures to lock in today's price", "Sell wheat futures to lock in today's price", "Short its own stock", "Buy put options on wheat", "Buying futures protects a buyer against rising prices."],
-  ["An airline hedged fuel at high prices, and then oil prices crashed. What happened?", "It paid more for fuel than unhedged competitors", "It saved billions", "Its hedge became worthless with no effect", "It could cancel the contracts for free", "Hedging trades away the benefit of favorable moves."]
+  ["An airline hedged fuel at high prices, and then oil prices crashed. What happened?", "It paid more for fuel than unhedged competitors", "Its hedge became worthless, but the airline lost nothing", "Its hedge became worthless with no effect", "It could cancel the contracts for free", "Hedging trades away the benefit of favorable moves."]
  ],
  kase:["The farmer's choice",[
   ["Spring","Yosef's grandfather grew soybeans. In April, futures for November delivery were $12 a bushel, a price that would give him a good profit. He sold futures on about two-thirds of his expected crop."],
@@ -177,7 +177,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
   ["What did the grandfather do in April?", "Sold futures on about two-thirds of his crop", "Bought more land", "Sold his whole farm", "Bought soybean futures for November delivery", "He locked in $12 on most of his crop.", "Reread 'Spring.'"],
   ["Why did soybean prices fall?","A record worldwide harvest","A drought","New tariffs","The Fed raised rates","More supply, lower price.","Reread 'The neighbor.'"],
   ["What was the grandfather's goal in hedging?", "Making sure one bad year couldn't ruin him", "Beating the market and his neighbors every year", "Avoiding taxes", "Helping his neighbor", "Predictability over profit.", "Reread 'Harvest.'"],
-  ["A futures contract is:", "A standardized agreement to buy or sell at a set price on a future date, traded on an exchange", "A share of a company that grows or ships commodities", "An insurance policy that pays when crop prices fall", "A bank deposit", "Standardized forwards.", "Forward vs. futures."],
+  ["A futures contract is:", "A standardized agreement to buy or sell at a set price on a future date, traded on an exchange", "A share of a company that grows or ships commodities", "An insurance policy that pays when crop prices fall", "An insurance policy that pays farmers money whenever the price of their crop falls during the year", "Standardized forwards.", "Forward vs. futures."],
   ["In April 2020, an oil futures contract briefly traded at:", "About negative $37 a barrel", "About $370 a barrel because storage ran short", "Exactly $0", "About $100 a barrel", "Storage was full.", "What happened to oil?"]
  ]],
  dive:["The Dojima rice market",[
@@ -185,7 +185,7 @@ advWeek(32, "Markets and trading", "How trades actually happen, short selling, s
   ["Trading future rice","Merchants at the Dojima Rice Exchange in Osaka began trading receipts for rice not yet delivered. In 1730, the government officially recognized the exchange, which is often called the world's first organized futures market."],
   ["Candlesticks","A rice trader named Munehisa Homma is said to have studied price patterns and traders' emotions there. The 'candlestick' charts that traders around the world still use are traditionally traced to that market."]
  ],[
-  ["Why was rice so important in old Japan?", "Samurai were paid in it and rents were collected in it", "It was the only food grown in Japan", "It was used to build houses", "It was exported to Europe for silver and gold", "Rice worked like money."],
+  ["Why was rice so important in old Japan?", "Samurai were paid in it and rents were collected in it", "It was the only food grown in Japan", "It was the only food that could be grown anywhere in Japan", "It was exported to Europe for silver and gold", "Rice worked like money."],
   ["When was the Dojima exchange officially recognized?","1730","1929","1066","1990","Often called the first organized futures market."],
   ["What trading tool is traced to that market?","Candlestick charts","Credit cards","Stock tickers","Index funds","Still used by traders today."]
  ]]

@@ -26,7 +26,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
   ["Why did a Roth IRA suit him?", "His tax bracket was fairly low", "Roths have no rules about withdrawals or limits", "It came with a match", "It avoided the 401(k)", "Pay low taxes now, none later.", "Reread 'The plan.'"],
   ["What did waiting ten years to start cost, according to his calculation?", "Roughly half of his final total", "Nothing", "About 10% of his final total", "Everything", "Compounding rewards an early start.", "Reread 'The math he saw.'"],
   ["A Roth account's main benefit is:", "Qualified withdrawals are tax-free", "A tax deduction now, in the year you contribute", "No contribution limits", "A guaranteed return", "Pay tax now, never again.", "Traditional vs. Roth."],
-  ["An HSA's 'triple tax advantage' means:", "Deductible in, tax-free growth, tax-free out for medical costs", "Three times the return of a normal savings account", "Three accounts in one", "No rules at all", "The most tax-favored account.", "What makes an HSA special?"]
+  ["An HSA's 'triple tax advantage' means:", "Deductible in, tax-free growth, tax-free out for medical costs", "Three times the return of a normal savings account", "Three accounts in one", "Three times the return of an ordinary savings account in the same year", "The most tax-favored account.", "What makes an HSA special?"]
  ]],
  dive:["How the 401(k) was born",[
   ["A line in the tax code","In 1978, Congress added Section 401(k) to the Internal Revenue Code. It was meant to clarify how certain deferred pay would be taxed, and few people paid attention."],
@@ -52,7 +52,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
    "Step-up example", ["Grandfather's basis: $10,000", "Value at death: $200,000", "Heirs' new basis: $200,000", "Sell immediately: little or no capital gains tax"]]
  ],
  dec:[
-  ["You've held a stock for 11 months with a large gain and want to sell. If nothing else matters, what might you consider?", "Waiting past one year so the gain is taxed at the lower long-term rate", "Selling immediately before the price can fall back", "Buying more to raise the cost basis", "Nothing; holding period doesn't matter", "Crossing one year can lower the tax rate on the gain."],
+  ["You've held a stock for 11 months with a large gain and want to sell. If nothing else matters, what might you consider?", "Waiting past one year so the gain is taxed at the lower long-term rate", "Selling immediately before the price can fall back", "Selling at once, because the tax rate goes up after a full year has passed", "Nothing; holding period doesn't matter", "Crossing one year can lower the tax rate on the gain."],
   ["You sell a fund at a loss and buy it back two weeks later. What happens to the loss for tax purposes?", "It's disallowed for now under the wash sale rule", "It doubles and can be used twice", "It becomes a long-term gain", "It's always allowed, as long as you held the fund over a year", "Rebuying within 30 days triggers the wash sale rule."]
  ],
  kase:["The trader and the holder",[
@@ -60,11 +60,11 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
   ["Tax time","Both were in the 22% bracket. Dovid's short-term gain was taxed as ordinary income: about $2,200. Yosef's long-term gain was taxed at 15%: about $1,500. Same profit, $700 apart."],
   ["Bigger lesson","Yosef also pointed out that Dovid had traded several other times that year, paying taxes on each gain as he went, while Yosef's other investments kept growing untaxed because he hadn't sold. Over decades, deferring taxes lets more money compound."]
  ],[
-  ["What was the difference in how they held the stock?","Dovid held six months; Yosef held 14 months","Dovid held longer","They held it the same length of time","Yosef never sold","Short-term vs. long-term.","Reread 'Two approaches.'"],
+  ["What was the difference in how they held the stock?","Dovid held six months; Yosef held 14 months","Dovid held longer","They held it the same length of time","Dovid held for three years; Yosef sold within a week","Short-term vs. long-term.","Reread 'Two approaches.'"],
   ["How much less tax did Yosef pay?","About $700","About $7,000","Nothing less","About $70","$2,200 vs. $1,500.","Reread 'Tax time.'"],
   ["Why does deferring taxes help over decades?","Untaxed gains keep compounding","Taxes disappear after ten years","The government pays interest on them","It doesn't help","More money stays invested.","Reread 'Bigger lesson.'"],
   ["A capital gain is taxed:","When the investment is sold","Every year as it rises","Never","When it's bought","Unrealized gains aren't taxed.","When is it taxed?"],
-  ["Tax-loss harvesting means:", "Selling losing investments to offset gains, then staying invested in something similar", "Avoiding all taxes on investments forever", "Buying only the stocks that fell the most last year", "Selling winners early", "Turning losses into tax savings.", "What do you harvest?"]
+  ["Tax-loss harvesting means:", "Selling losing investments to offset gains, then staying invested in something similar", "Avoiding all taxes on investments forever", "Buying only the stocks that fell the most last year", "Buying only those stocks that fell the most during the last year, and then selling them in December", "Turning losses into tax savings.", "What do you harvest?"]
  ]],
  dive:["The tax that started in 1913",[
   ["No separate rate","When the modern income tax began in 1913, capital gains were taxed exactly like wages. There was no special lower rate."],
@@ -91,7 +91,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
  ],
  dec:[
   ["Two buildings earn the same yearly profit, but one is priced much lower than the other. Which has the higher cap rate?", "The cheaper one, because the same income costs less to buy", "The more expensive one, because it costs more", "They're the same, because the income is the same", "The pricier one, because buyers pay more for buildings that earn more", "Same income at a lower price means a higher cap rate, and usually more risk, which is often why it's cheaper."],
-  ["Why do REITs typically pay high dividends?", "They must pay out at least 90% of taxable income", "They are guaranteed by the government", "Real estate never loses value", "They have no expenses", "The payout rule is part of their tax status."]
+  ["Why do REITs typically pay high dividends?", "They must pay out at least 90% of taxable income", "They are guaranteed by the government", "Real estate never loses value", "The government guarantees their rents each year", "The payout rule is part of their tax status."]
  ],
  kase:["The duplex",[
   ["The purchase","Eli's uncle bought a two-unit house for $400,000 with $80,000 down. Each unit rented for $1,800. On paper, $3,600 a month minus a $2,300 mortgage looked like $1,300 of profit."],
@@ -100,9 +100,9 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
  ],[
   ["What did the uncle first expect as monthly profit?","$1,300","$200","$3,600","Nothing","Rent minus mortgage only.","Reread 'The purchase.'"],
   ["What did he leave out of his first estimate?", "Taxes, insurance, repairs and vacancies", "The monthly mortgage payment", "The rent", "The down payment", "Operating expenses add up.", "Reread 'The real expenses.'"],
-  ["How did the rental mainly build his wealth?", "Appreciation and tenants paying down the mortgage over time", "Large monthly profits from rent after all costs", "Avoiding all taxes", "Selling quickly", "Patience and leverage.", "Reread 'Still a good deal?'"],
+  ["How did the rental mainly build his wealth?", "Appreciation and tenants paying down the mortgage over time", "Large monthly profits from rent after all costs", "Avoiding all taxes", "Large monthly profits that were left over from the rent after all of the costs", "Patience and leverage.", "Reread 'Still a good deal?'"],
   ["The cap rate equals:", "Net operating income divided by property price", "Yearly rent divided by the mortgage balance", "Price divided by rent", "The mortgage interest rate", "An income yield on the property.", "The formula."],
-  ["A REIT is:", "A company that owns income-producing real estate and pays out most of its income", "A type of mortgage used for apartment buildings", "A government bond that pays for public housing projects", "A home insurance policy", "Real estate in a stock.", "What is a REIT?"]
+  ["A REIT is:", "A company that owns income-producing real estate and pays out most of its income", "A type of mortgage used for apartment buildings", "A government bond that pays for public housing projects", "A government bond that pays for the building of new public housing projects in large cities", "Real estate in a stock.", "What is a REIT?"]
  ]],
  dive:["The man who owned Manhattan",[
   ["A fur trader turns landlord","John Jacob Astor arrived in America from Germany in 1784 with almost nothing. He built a fortune in the fur trade, becoming one of the first American multimillionaires."],
@@ -111,7 +111,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
  ],[
   ["How did Astor first make his fortune?", "The fur trade", "Banking and lending money", "Railroads", "Oil", "He came with almost nothing."],
   ["Where did Astor buy land?", "Manhattan farmland north of the city's edge", "Gold fields in California and Alaska", "Downtown London", "Florida beaches", "He bet on New York's growth."],
-  ["What real estate idea does his story show?", "Buy where growth is heading and let time work", "Always sell quickly, before prices change", "Never use land for rent", "Only buy in city centers", "Patience and location."]
+  ["What real estate idea does his story show?", "Buy where growth is heading and let time work", "Always sell quickly, before prices change", "Sell land quickly, before its price has time to change", "Only buy in city centers", "Patience and location."]
  ]]
 },
 {title:"Estate planning basics", desc:"Wills, beneficiaries, trusts and protecting what you build",
@@ -128,7 +128,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
    "The basic estate plan", ["Will (and guardian if you have children)", "Up-to-date beneficiary designations", "Durable power of attorney", "Health care proxy", "Trust if needed for complex situations"]]
  ],
  dec:[
-  ["A man's will leaves everything to his children, but his 401(k) still names his brother as beneficiary from 20 years ago. Who gets the 401(k)?", "The brother, because beneficiary designations override the will", "The children, because a newer will overrides old forms", "The court splits it", "The government", "Beneficiary designations pass outside the will."],
+  ["A man's will leaves everything to his children, but his 401(k) still names his brother as beneficiary from 20 years ago. Who gets the 401(k)?", "The brother, because beneficiary designations override the will", "The children, because a newer will overrides old forms", "The court splits it", "The children, because a will always overrides any form that was signed before it", "Beneficiary designations pass outside the will."],
   ["Parents want money for their son to be used for college, not handed over all at once at 18. Which tool fits best?", "A trust with instructions for how and when money is released", "A beneficiary designation naming the son directly", "Nothing; it's not possible", "A credit card in his name", "Trusts can set conditions and stages."]
  ],
  kase:["The forgotten form",[
@@ -137,10 +137,10 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
   ["What the family learned","The will covered only a small part of his wealth. Natan's father now reviews every family member's beneficiary forms once a year and after every major life event. 'The forms nobody reads,' he says, 'can matter more than the will everyone reads.'"]
  ],[
   ["Why did the great-uncle name his friend?", "He had no family of his own at 24", "The friend asked him to", "Burning old notes was required by law", "His employer chose", "Life circumstances changed later.", "Reread 'The account.'"],
-  ["Why did the 401(k) and insurance go to the friend?","Beneficiary forms override the will","The will was invalid","The sons refused it","The court chose the friend","Designations pass outside the will.","Reread 'Years later.'"],
-  ["What habit did Natan's father adopt?", "Reviewing beneficiary forms yearly and after big life events", "Never writing a will, to keep things simple", "Avoiding life insurance", "Closing all accounts", "Simple and important.", "Reread 'What the family learned.'"],
+  ["Why did the 401(k) and insurance go to the friend?","Beneficiary forms override the will","The will was invalid","The will was found to be invalid by the court","The court chose the friend","Designations pass outside the will.","Reread 'Years later.'"],
+  ["What habit did Natan's father adopt?", "Reviewing beneficiary forms yearly and after big life events", "Never writing a will, to keep things simple", "Avoiding life insurance", "Leaving every form blank, so that the court could decide it for him", "Simple and important.", "Reread 'What the family learned.'"],
   ["Probate is:", "The court process that settles an estate under a will", "A type of trust used to avoid estate taxes", "A tax on income", "A life insurance policy", "Confirms the will and distributes property.", "What happens to a will?"],
-  ["A durable power of attorney:", "Names someone to handle your finances if you can't", "Transfers ownership of your house to a relative", "Is the same as a will", "Applies only after death", "Planning for incapacity.", "What does it do?"]
+  ["A durable power of attorney:", "Names someone to handle your finances if you can't", "Transfers ownership of your house to a relative", "Transfers the ownership of your house to a relative", "Applies only after death", "Planning for incapacity.", "What does it do?"]
  ]],
  dive:["Andrew Carnegie's gospel of wealth",[
   ["From bobbin boy to steel king","Andrew Carnegie came to America from Scotland as a poor boy in 1848 and worked as a bobbin boy in a cotton mill for $1.20 a week. He built Carnegie Steel into a giant and sold it in 1901 for about $480 million."],
@@ -166,7 +166,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
    "Next steps", ["Read business news critically", "Follow one company and read its annual report", "Open a Roth IRA when you have earned income", "Invest in low-cost index funds, automatically", "Keep learning: this is just the foundation"]]
  ],
  dec:[
-  ["Two people each earn $70,000 a year. One saves 15% and invests it in index funds; the other saves 15% in a savings account earning less than inflation. Over 40 years, who most likely ends up wealthier?", "The index fund investor, because ownership compounds faster", "The savings account saver, because it's safer", "They end up the same", "Neither; saving doesn't build wealth", "Owning growing businesses has historically compounded far faster than cash."],
+  ["Two people each earn $70,000 a year. One saves 15% and invests it in index funds; the other saves 15% in a savings account earning less than inflation. Over 40 years, who most likely ends up wealthier?", "The index fund investor, because ownership compounds faster", "The savings account saver, because it's safer", "The savings account saver, because his balance can never go down", "Neither; saving doesn't build wealth", "Owning growing businesses has historically compounded far faster than cash."],
   ["A business owner wants to expand by personally guaranteeing a loan larger than everything he owns. What's the main risk?", "One bad surprise could wipe him out completely", "He'll pay too little interest for the bank to agree", "His business will grow too fast", "There's no risk with a guarantee", "Leverage plus surprise equals ruin."]
  ],
  kase:["The repair shop",[
@@ -175,10 +175,10 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
   ["The sale","At 38, a national chain bought his business for $1.8 million, about 4.5 times profit. Combined with his index funds, he had built several million dollars. He told Ari the secret wasn't one big risk; it was reinvesting patiently and never risking everything at once."]
  ],[
   ["What did the uncle do with early profits?","Reinvested them in tools and training","Spent them on a new car","Paid himself a large salary","Gave them away","Reinvesting builds the business.","Reread 'The start.'"],
-  ["How did he protect himself as he grew?", "Cash reserve, insurance and avoiding heavy debt", "Borrowing as much as possible to grow faster", "Putting everything into one stock", "Closing his shops", "Survive first.", "Reread 'Growth.'"],
-  ["Why was the sale price so much larger than one year's profit?", "Buyers pay a multiple of profit for future earnings", "The chain made a mistake and badly overpaid", "Taxes were included", "The shops were made of gold", "About 4.5 times profit.", "Reread 'The sale.'"],
+  ["How did he protect himself as he grew?", "Cash reserve, insurance and avoiding heavy debt", "Borrowing as much as possible to grow faster", "Putting everything into one stock", "Borrowing as much as he could in order to grow faster", "Survive first.", "Reread 'Growth.'"],
+  ["Why was the sale price so much larger than one year's profit?", "Buyers pay a multiple of profit for future earnings", "The chain made a mistake and badly overpaid", "The chain that bought it had made a mistake and badly overpaid", "The shops were made of gold", "About 4.5 times profit.", "Reread 'The sale.'"],
   ["Most of the largest fortunes come from:", "Owning assets like businesses and stocks", "Salaries alone, saved carefully over many years", "Lottery winnings", "Savings accounts", "Ownership compounds.", "Earning vs. owning."],
-  ["'Leverage plus surprise equals ruin' means:", "Heavy debt leaves no room for unexpected events", "Debt always makes a business grow faster", "Surprises never happen", "Leverage removes risk", "The lesson of every crisis.", "What did 1929, 2008 and 1997 share?"]
+  ["'Leverage plus surprise equals ruin' means:", "Heavy debt leaves no room for unexpected events", "Debt always makes a business grow faster", "Surprises never happen", "Heavy debt always makes a business grow faster than it should", "The lesson of every crisis.", "What did 1929, 2008 and 1997 share?"]
  ]],
  dive:["The janitor's fortune",[
   ["A quiet life","Ronald Read of Brattleboro, Vermont, worked for decades as a gas station attendant and later as a janitor at a department store. He drove a used car and wore old clothes."],
@@ -187,7 +187,7 @@ advWeek(35, "Building and protecting wealth", "Tax-advantaged accounts, capital 
  ],[
   ["What jobs did Ronald Read work?", "Gas station attendant and janitor", "President of a small bank", "Manager of a large hedge fund", "Real estate developer", "An ordinary income."],
   ["About how much was his fortune when he died?","About $8 million","About $8,000","About $800 million","Nothing","A surprise to everyone."],
-  ["How did he build it?", "Buying dividend stocks for decades, reinvesting and rarely selling", "Winning the state lottery twice", "Day trading tech stocks with borrowed money", "Inheriting it", "Patience and compounding."]
+  ["How did he build it?", "Buying dividend stocks for decades, reinvesting and rarely selling", "Winning the state lottery twice", "Day trading tech stocks with borrowed money", "Trading technology stocks each day with money that he had borrowed", "Patience and compounding."]
  ]]
 }
 ], [

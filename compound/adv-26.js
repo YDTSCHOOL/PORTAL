@@ -15,27 +15,27 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
  ],
  dec:[
   ["A country's prices are doubling every month. Which job of money breaks down first?", "Store of value", "Unit of account", "Medium of exchange", "None of them; money still works fine", "When prices double monthly, money held for even a few weeks loses half its buying power, so it fails as a store of value first."],
-  ["What gives today's U.S. dollar its value?", "Legal tender status, tax payments and everyone's trust that others will accept it", "A promise that each dollar can be swapped for gold at the Treasury", "The silver content of each coin and bill in circulation", "The value of the paper and ink used to print each bill", "The dollar is fiat money. It has been unconvertible to gold since 1971."]
+  ["What gives today's U.S. dollar its value?", "Legal tender status, tax payments and everyone's trust that others will accept it", "A promise that each dollar can be swapped for gold at the Treasury", "The silver content of each coin and bill in circulation", "A promise that each paper dollar can be swapped for a fixed amount of gold at the U.S. Treasury", "The dollar is fiat money. It has been unconvertible to gold since 1971."]
  ],
  kase:["The game-coin economy",[
   ["The setup","Eli plays an online game where players trade gear using in-game coins. Every player gets 100 coins when the game launches, and the only way to get more is to win battles, which pay 10 coins each."],
   ["The flood","Then the developers added a daily login bonus of 1,000 coins for everyone. Within two weeks, a sword that used to cost 50 coins was selling for 600. Players who had saved coins found their savings could buy almost nothing."],
   ["The fix","Some players stopped accepting coins at all and started trading gear for gear, like barter. Eli noticed that rare gems, which the developers couldn't create in bulk, became the item everyone priced things in. The developers finally removed the bonus and added a fee that destroyed coins whenever items were traded."]
  ],[
-  ["What made the sword's price jump from 50 coins to 600?","The coin supply grew far faster than the supply of gear","The sword got stronger after an update","Fewer players wanted swords","The developers raised the sword's official price","More money chasing the same goods pushes prices up.","Reread 'The flood.'"],
+  ["What made the sword's price jump from 50 coins to 600?","The coin supply grew far faster than the supply of gear","The sword got stronger after an update","The developers raised the sword's official price tenfold overnight","The developers raised the sword's official price","More money chasing the same goods pushes prices up.","Reread 'The flood.'"],
   ["Why did some players go back to trading gear for gear?","Coins had stopped holding their value","Barter is always faster than using money","The game banned coin trading","Gear could not be sold for coins","When money fails as a store of value, people abandon it.","Reread 'The fix.'"],
   ["Why did rare gems start working as money?","Their supply was limited, so they held their value","They were the cheapest item in the game","The developers ordered players to use them","They could be created by anyone","Scarcity is what let gems store value, just like gold.","Think about supply."],
   ["Money's 'store of value' job means:","It still buys something later","It is accepted in every trade","Prices are quoted in it","It is made of a valuable metal","Money that loses value quickly fails this job first.","Think about saving."],
-  ["Fiat money's biggest risk is that:","Too much can be created, causing inflation","It can never be created in a crisis","It is tied to the supply of gold","No one is required to accept it","Nothing physically limits how much fiat money is created.","What limits a gold supply that fiat lacks?"]
+  ["Fiat money's biggest risk is that:","Too much can be created, causing inflation","It can never be created in a crisis","It is tied to the supply of gold","Stores will stop accepting it as soon as it gets old","Nothing physically limits how much fiat money is created.","What limits a gold supply that fiat lacks?"]
  ]],
  dive:["Yap's giant stone money",[
   ["Stones too big to move","On the Pacific island of Yap, people used huge carved limestone disks called rai as money. Some were taller than a man and weighed several tons. They were quarried on another island hundreds of miles away and brought back by canoe at great risk."],
   ["Ownership without moving","Because the stones were so heavy, they usually stayed in one place. When one changed hands, everyone simply agreed it now belonged to someone else. One famous stone sank to the bottom of the sea during transport, and it still counted as money because everyone agreed it existed."],
   ["A lesson for today","Economists love Yap because it shows that money is really a shared record of who owns what. Today's bank balances work the same way: no bills move when you pay with a card. The bank's records change, and everyone agrees the money moved."]
  ],[
-  ["Why did Yap's stones usually stay in one place?","They were too heavy to move easily","Moving them was against the law","They were buried underground","They were owned by the government","Some weighed several tons."],
+  ["Why did Yap's stones usually stay in one place?","They were too heavy to move easily","Moving them was against the law","Moving a stone was a crime under the island's laws","They were owned by the government","Some weighed several tons."],
   ["Why did the sunken stone still count as money?", "Everyone agreed it existed and who owned it", "It was pulled back up the next year", "It was replaced by a new stone", "It was backed by a large store of gold coins", "Money is a shared agreement, not the object."],
-  ["How is a modern card payment like Yap's stones?","Records change, and no physical money moves","Paper bills are carried to the store","Gold is shipped between banks","The card itself is the money","The bank's ledger is the modern stone."]
+  ["How is a modern card payment like Yap's stones?","Records change, and no physical money moves","Paper bills are carried to the store","Gold is shipped between banks","Gold is shipped between the banks at the end of each day","The bank's ledger is the modern stone."]
  ]]
 },
 {title:"How banks create money", desc:"Fractional reserves, the money multiplier and bank runs",
@@ -60,19 +60,19 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
   ["Rates jump","In 2022 the Federal Reserve raised rates quickly to fight inflation. SVB's bonds fell in value by billions of dollars. Meanwhile, its startup customers were burning cash and withdrawing deposits. Most of those deposits were far above the $250,000 FDIC limit, so the customers had good reason to worry."],
   ["Forty-eight hours","On March 8, 2023, SVB announced it had sold bonds at a $1.8 billion loss and needed to raise money. Founders and investors warned each other in group chats and on social media. On March 9, customers tried to pull out $42 billion in a single day. On March 10, regulators shut the bank. Officials later protected all depositors, including the uninsured ones, to stop the panic spreading."]
  ],[
-  ["Why did SVB's bonds lose value even though they were safe from default?", "Interest rates rose, so older low-rate bonds were worth less", "The government delayed paying interest on its older bonds", "The bonds were counterfeit", "Tech companies stopped paying their loans", "Bond prices fall when rates rise, even for government bonds.", "Reread 'A bank built on one industry.'"],
+  ["Why did SVB's bonds lose value even though they were safe from default?", "Interest rates rose, so older low-rate bonds were worth less", "The government delayed paying interest on its older bonds", "Too many tech companies had stopped paying back their loans to SVB", "Tech companies stopped paying their loans", "Bond prices fall when rates rise, even for government bonds.", "Reread 'A bank built on one industry.'"],
   ["Why were SVB's depositors especially likely to run?", "Most of their deposits were above the FDIC insurance limit", "They had all borrowed money from the bank", "They had heard the FDIC was being shut down that same week", "Their deposits earned no interest", "Uninsured depositors have the most reason to flee first.", "Reread 'Rates jump.'"],
   ["What made this run so fast?", "Customers warned each other instantly online", "The bank kept its branches open late so people could line up", "Depositors had to visit in person", "The Fed told people to withdraw", "Social media and phone banking turned a run into a stampede.", "Reread 'Forty-eight hours.'"],
   ["A bank whose assets are worth more than its debts, but which can't raise cash fast enough, is:","Illiquid","Insolvent","Fully reserved","Overcapitalized","Illiquid means a cash problem, not a value problem.","Liquidity vs. solvency."],
-  ["Deposit insurance reduces bank runs because:", "Insured depositors know they'll be paid even if the bank fails", "It makes banks keep every deposit in the vault", "It stops banks from making any risky loans with deposits", "It lets the bank refuse withdrawals", "No reason to run if your money is guaranteed.", "What removes the fear?"]
+  ["Deposit insurance reduces bank runs because:", "Insured depositors know they'll be paid even if the bank fails", "It makes banks keep every deposit in the vault", "It stops banks from making any risky loans with deposits", "It makes every bank keep all of its deposits in the vault, ready to be collected", "No reason to run if your money is guaranteed.", "What removes the fear?"]
  ]],
  dive:["The Panic of 1907 and J.P. Morgan",[
   ["A failed bet","In October 1907, a scheme to corner the stock of a copper company collapsed. The men behind it were tied to several New York trust companies, and depositors began pulling money out of the Knickerbocker Trust, one of the largest. It failed, and panic spread to other banks."],
   ["One man as the central bank","The United States had no central bank then. The banker J.P. Morgan gathered the leaders of New York's banks in his library and pressured them to pool money to rescue the institutions that were still sound. He decided, almost alone, which banks would be saved."],
   ["The lesson Congress took","The rescue worked, but it showed that the country's financial system depended on one private citizen's judgment. Congress studied the problem for years. The result, in 1913, was the Federal Reserve Act, which created a permanent lender of last resort."]
  ],[
-  ["What set off the Panic of 1907?", "A failed scheme to corner a copper company's stock", "A sudden war with Spain that frightened investors", "A drop in the price of gold", "The founding of the Fed", "Trust companies linked to the scheme lost depositors' confidence."],
-  ["What role did J.P. Morgan play?", "He organized bankers to rescue sound institutions", "He caused the panic on purpose", "He was the head of the new Federal Reserve", "He bought the Knickerbocker Trust", "There was no central bank, so he acted like one."],
+  ["What set off the Panic of 1907?", "A failed scheme to corner a copper company's stock", "A sudden war with Spain that frightened investors", "A drop in the price of gold", "A sudden war with Spain that frightened investors abroad", "Trust companies linked to the scheme lost depositors' confidence."],
+  ["What role did J.P. Morgan play?", "He organized bankers to rescue sound institutions", "He caused the panic on purpose to buy banks cheaply", "He was the head of the new Federal Reserve", "He bought the Knickerbocker Trust", "There was no central bank, so he acted like one."],
   ["What did Congress create because of 1907?","The Federal Reserve","The FDIC","The stock exchange","The income tax","The Federal Reserve Act passed in 1913."]
  ]]
 },
@@ -91,18 +91,18 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
  ],
  dec:[
   ["Inflation is running at 6% and unemployment is low. What is the Fed most likely to do?", "Raise its interest-rate target", "Cut its interest-rate target", "Leave rates alone and print more money", "Lower the reserve requirement", "High inflation with a strong job market calls for higher rates to cool spending."],
-  ["Why do Fed governors get 14-year terms?", "To shield interest-rate decisions from short-term political pressure", "Because the job takes about 14 years to learn well", "So that each President appoints the whole board", "To match the length of a mortgage", "Independence lets the Fed act against inflation even when it's unpopular."]
+  ["Why do Fed governors get 14-year terms?", "To shield interest-rate decisions from short-term political pressure", "Because the job takes about 14 years to learn well", "So that each President appoints the whole board", "To make sure that every President gets to choose the whole board himself", "Independence lets the Fed act against inflation even when it's unpopular."]
  ],
  kase:["The summer job and the rate hike",[
   ["The plan","Yosef's older cousin wanted to open a car-detailing shop. In early 2022 the bank quoted him a 5-year equipment loan at 4.5%. He took a few months to finalize his plan."],
   ["The Fed moves","During those months, the Federal Reserve raised its target rate several times to fight inflation that had climbed above 8%. By the time he went back to the bank, the same loan cost 8.5%. His monthly payment was much higher, and his projected profit shrank."],
   ["The trade-off","He scaled down the plan: fewer machines, a smaller space, and a goal to expand later. Yosef asked why the Fed would make it harder for people to start businesses. His cousin explained that this was the point: slowing borrowing and spending is how higher rates bring inflation down, even though it hurts some people in the short run."]
  ],[
-  ["Why did the loan rate jump from 4.5% to 8.5%?","The Fed raised its target rate to fight inflation","The bank decided he was a worse borrower","Equipment prices doubled","The loan was for a longer term","Fed rate hikes push up loan rates across the economy.","Reread 'The Fed moves.'"],
+  ["Why did the loan rate jump from 4.5% to 8.5%?","The Fed raised its target rate to fight inflation","The bank decided he was a worse borrower","The bank had decided that he was now a much riskier borrower","The loan was for a longer term","Fed rate hikes push up loan rates across the economy.","Reread 'The Fed moves.'"],
   ["What did the cousin do about the higher rate?","Scaled down the plan and borrowed less","Gave up on the business completely","Borrowed more to make up for it","Waited for the Fed to pay his interest","He adjusted the size of the plan.","Reread 'The trade-off.'"],
-  ["How does making loans more expensive fight inflation?", "Less borrowing means less spending, so prices rise more slowly", "It forces stores to lower the price of every product directly", "It makes banks print less paper money", "It raises taxes on businesses", "Cooling demand is how rate hikes work.", "Reread 'The trade-off.'"],
+  ["How does making loans more expensive fight inflation?", "Less borrowing means less spending, so prices rise more slowly", "It forces stores to lower the price of every product directly", "It makes banks print less paper money", "It forces every store to lower the price of each of its products by law", "Cooling demand is how rate hikes work.", "Reread 'The trade-off.'"],
   ["The Fed's two official goals are:","Maximum employment and stable prices","High stock prices and low taxes","A strong dollar and balanced trade","Low unemployment and a balanced budget","That's the dual mandate from Congress.","Two goals."],
-  ["Rate changes by the Fed usually affect the economy:","With a long delay, often a year or more","Within the same day","Only after ten years","Never; rates don't affect spending","Monetary policy works with long lags.","How fast do they work?"]
+  ["Rate changes by the Fed usually affect the economy:","With a long delay, often a year or more","Within the same day, since every price is updated at once","Only after ten years","Never; rates don't affect spending","Monetary policy works with long lags.","How fast do they work?"]
  ]],
  dive:["Jekyll Island",[
   ["A secret trip","In November 1910, a small group of senators and bankers boarded a private rail car in New Jersey, telling reporters they were going duck hunting. They traveled to an exclusive club on Jekyll Island, off the coast of Georgia."],
@@ -128,8 +128,8 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
    "Effects of QE", ["Winners: borrowers, stock and home owners", "Losers: savers earning near-zero interest", "Supporters: prevented a much worse depression", "Critics: inflated asset prices and widened wealth gaps"]]
  ],
  dec:[
-  ["The Fed wants to lower 30-year mortgage rates, but its short-term target is already 0%. Which tool fits best?", "Quantitative easing: buying long-term bonds", "Raising the federal funds rate above 5%", "Selling its bonds to the public", "Raising the reserve requirement", "QE pushes long-term bond yields down directly, and mortgage rates follow."],
-  ["When the Fed buys $100 billion of bonds through QE, its balance sheet shows:", "$100 billion more in assets, and $100 billion more in reserves owed to banks", "$100 billion less in assets, since it spent the money", "No change, because the money it spends already existed", "A $100 billion loss that taxpayers must eventually cover", "The bonds are new assets; the reserves it created to pay for them are new liabilities."]
+  ["The Fed wants to lower 30-year mortgage rates, but its short-term target is already 0%. Which tool fits best?", "Quantitative easing: buying long-term bonds", "Raising the federal funds rate above 5%", "Selling its bonds to the public", "Raising the federal funds rate until it is above 5%", "QE pushes long-term bond yields down directly, and mortgage rates follow."],
+  ["When the Fed buys $100 billion of bonds through QE, its balance sheet shows:", "$100 billion more in assets, and $100 billion more in reserves owed to banks", "$100 billion less in assets, since the money it spent on the bonds is now gone for good", "No change, because the money it spends already existed", "A $100 billion loss that taxpayers must eventually cover", "The bonds are new assets; the reserves it created to pay for them are new liabilities."]
  ],
  kase:["Two savers, two strategies",[
   ["2010","Ari and his neighbor Dov each had $50,000 saved. Ari kept his in a bank savings account. Dov put his into a stock index fund. Savings accounts paid almost nothing because the Fed was holding rates near zero and buying bonds through QE."],
@@ -138,9 +138,9 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
  ],[
   ["Why did Ari's savings account pay almost nothing?","The Fed kept rates near zero","His bank was about to fail","Savings accounts are taxed at 100%","He chose the wrong branch","Near-zero policy rates mean near-zero savings rates.","Reread '2010.'"],
   ["Why did QE help Dov's index fund?", "Low bond yields pushed investors toward stocks", "The Fed bought shares of his index fund directly", "It made stocks risk-free", "It lowered his taxes", "Investors hunting for returns bid up stock prices.", "Reread 'Ten years later.'"],
-  ["What did Dov accept in exchange for higher growth?", "Big swings, like a one-third drop in 2020", "A government guarantee against any drop", "Paying no taxes on gains", "Lower fees than a bank", "Higher returns come with volatility.", "Reread 'The catch.'"],
+  ["What did Dov accept in exchange for higher growth?", "Big swings, like a one-third drop in 2020", "A government guarantee against any drop", "Paying no taxes on gains", "A government promise to repay him for any drop", "Higher returns come with volatility.", "Reread 'The catch.'"],
   ["Quantitative easing mainly works by:","Buying long-term bonds to push long-term rates down","Raising short-term interest rates","Printing paper bills and mailing them out","Cutting income taxes","QE targets long-term yields.","What does the Fed buy?"],
-  ["Critics argue QE widened wealth gaps because:", "It raised prices of assets that wealthier people already owned", "It raised taxes on families that rent instead of own", "It banned saving", "It lowered wages directly", "Asset owners gained most.", "Who owns the assets?"]
+  ["Critics argue QE widened wealth gaps because:", "It raised prices of assets that wealthier people already owned", "It raised taxes on families that rent instead of own", "It raised the taxes of families that rent their homes instead of owning them", "It lowered wages directly", "Asset owners gained most.", "Who owns the assets?"]
  ]],
  dive:["Japan's lost decades",[
   ["The bubble","In the late 1980s, Japanese stock and land prices soared. At the peak, the land under the Imperial Palace in Tokyo was said to be worth more than all the land in California. The Nikkei stock index reached nearly 39,000 at the end of 1989."],
@@ -148,7 +148,7 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
   ["The first QE","In 2001 the Bank of Japan, with rates already at zero, began buying bonds to add money to the banking system. It was the first modern quantitative easing program. The Nikkei did not get back above its 1989 peak until 2024, about 34 years later."]
  ],[
   ["Where did Japan's stock index peak in 1989?","Nearly 39,000","About 5,000","Over 100,000","Exactly 10,000","The Nikkei peaked near 39,000."],
-  ["Why were falling prices a problem for Japan?", "People delayed buying and debts got harder to repay", "Imports were banned to protect Japanese companies", "Wages rose too fast", "The yen disappeared", "Deflation discourages spending and raises the real burden of debt."],
+  ["Why were falling prices a problem for Japan?", "People delayed buying and debts got harder to repay", "Imports were banned to protect Japanese companies", "Imports were banned in order to protect Japanese companies", "The yen disappeared", "Deflation discourages spending and raises the real burden of debt."],
   ["How long did the Nikkei take to pass its 1989 peak?","About 34 years","About 3 years","It never did","About 10 years","It finally passed the peak in 2024."]
  ]]
 },
@@ -167,7 +167,7 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
  ],
  dec:[
   ["Why can't a Bitcoin user simply copy a coin and spend it twice?", "Every node checks the public ledger, which shows the coin was already spent", "Bitcoin files are locked so computers can't copy them", "A central bank approves each Bitcoin transaction first", "The government tracks every coin", "The shared blockchain is what prevents double spending."],
-  ["A coin advertises it will 'always be worth $1' but is backed only by a computer formula, not by real dollars. The biggest risk is:", "In a panic, nothing real backs the $1 promise and it can collapse", "It will rise far above $1", "It will be insured by the FDIC like a bank account", "It will be too stable to be useful", "That's what happened to TerraUSD in 2022."]
+  ["A coin advertises it will 'always be worth $1' but is backed only by a computer formula, not by real dollars. The biggest risk is:", "In a panic, nothing real backs the $1 promise and it can collapse", "It will be so stable that nobody will ever want to use it for payments", "It will be insured by the FDIC like a bank account", "It will be too stable to be useful", "That's what happened to TerraUSD in 2022."]
  ],
  kase:["The exchange that vanished",[
   ["The pitch","Natan's older cousin heard about a crypto exchange paying 8% a year on deposited coins. Banks were paying under 1%. The exchange had famous ads and celebrity endorsements, and it felt safe."],
@@ -176,7 +176,7 @@ advWeek(26, "Banks, the Fed and the money supply", "Where money comes from, who 
  ],[
   ["Why did the 8% rate attract the cousin?","Banks were paying under 1%","It was insured by the government","It was guaranteed by a celebrity","He didn't know banks paid interest","The rate gap looked like free money.","Reread 'The pitch.'"],
   ["What did the exchange do with customer deposits?", "Lent them to an affiliated firm making risky bets", "Kept them safely in a vault", "Bought short-term government bonds to keep them safe", "Returned them each week", "That's what made the run fatal.", "Reread 'The collapse.'"],
-  ["Why was his money stuck for years?", "There was no deposit insurance, so it went through bankruptcy court", "The FDIC took years to process his insurance claim", "He forgot his password", "Crypto can't be withdrawn on weekends", "Without insurance, customers wait in line with other creditors.", "Reread 'The lesson.'"],
+  ["Why was his money stuck for years?", "There was no deposit insurance, so it went through bankruptcy court", "The FDIC took years to process his insurance claim", "The government's insurance fund took several years to process his claim for the money", "Crypto can't be withdrawn on weekends", "Without insurance, customers wait in line with other creditors.", "Reread 'The lesson.'"],
   ["A much higher promised return usually means:","Much higher risk","A better-run company","Guaranteed safety","Lower fees","Return and risk travel together.","Is there a free lunch?"],
   ["Bitcoin's maximum supply is:", "21 million coins", "Unlimited, if the stock keeps falling", "1 billion coins", "Set by the Federal Reserve each year", "The cap is written into its code.", "Is the supply fixed?"]
  ]],

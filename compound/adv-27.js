@@ -24,7 +24,7 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
  ],[
   ["Why was Meir's first total too big?", "He counted the same wood at several stages", "He forgot to count the boats they had finished", "He counted meals twice by mistake", "He used the wrong prices", "Counting intermediate goods double-counts.", "Reread 'The trouble with counting.'"],
   ["What did they count instead?","Only finished items","Only the raw wood","Only the tools","Only the time they worked","Final goods avoid double counting, just like GDP.","Reread 'The fix.'"],
-  ["Why did they divide output by the number of players?", "More players producing more doesn't mean each is better off", "Each player needed a separate score for the leaderboard", "The game required it", "To make the number smaller", "That's the idea behind GDP per capita.", "Reread 'The fix.'"],
+  ["Why did they divide output by the number of players?", "More players producing more doesn't mean each is better off", "Each player needed a separate score for the leaderboard", "Each player needed a separate score so that a winner could be chosen", "To make the number smaller", "That's the idea behind GDP per capita.", "Reread 'The fix.'"],
   ["In GDP, 'investment' means:", "Buying new physical capital like machines and buildings", "Buying shares of stock in companies that build machines", "Putting money in a savings account", "Buying government bonds", "Financial purchases just transfer ownership.", "What builds future production?"],
   ["Imports are subtracted in the GDP formula because:", "They were produced in another country", "They are always bad for the country's economy", "They are taxed", "They are used goods", "GDP counts only domestic production.", "Where were they made?"]
  ]],
@@ -33,9 +33,9 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
   ["The first national accounts","In 1932, the Senate asked the economist Simon Kuznets to measure national income. His report in 1934 showed that national income had roughly halved between 1929 and 1932. His methods became the basis of today's GDP. He later won the Nobel Prize."],
   ["His warning","Kuznets himself warned that a nation's welfare can hardly be inferred from a measure of national income. He knew that a single number could never capture everything that makes a country well off."]
  ],[
-  ["Why did the Senate ask Kuznets to measure national income?", "No one knew how badly the Depression had shrunk the economy", "To decide the new income tax rates for each bracket", "To start World War II", "To create the Fed", "There were no good national statistics."],
+  ["Why did the Senate ask Kuznets to measure national income?", "No one knew how badly the Depression had shrunk the economy", "To decide the new income tax rates for each bracket", "To start World War II", "The government wanted to decide the new income tax rates for each family", "There were no good national statistics."],
   ["What did Kuznets's 1934 report show?", "National income roughly halved from 1929 to 1932", "The economy kept growing slowly during the Depression", "Unemployment was 1%", "Prices doubled", "The collapse was enormous."],
-  ["What did Kuznets warn about his own measure?","It can't capture a nation's overall welfare","It is always too high","It should replace all other statistics","It measures happiness perfectly","He knew GDP had limits."]
+  ["What did Kuznets warn about his own measure?","It can't capture a nation's overall welfare","It should replace every other number the government collects","It should replace all other statistics","It measures happiness perfectly","He knew GDP had limits."]
  ]]
 },
 {title:"Real vs. nominal GDP", desc:"Separating real growth from rising prices",
@@ -53,15 +53,15 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
  ],
  dec:[
   ["A country's GDP in dollars went up this year, but almost all of the increase came from higher prices. What really happened?", "The country produced about the same amount; things just cost more", "The economy boomed, because GDP rose", "Everyone became richer, because more dollars changed hands this year", "Prices fell", "That's why economists watch real GDP, which strips out price changes."],
-  ["A news report says GDP 'grew at a 3% annual rate last quarter.' What does that mean?", "The quarter's growth, if repeated for a full year, would equal about 3%", "GDP grew exactly 3% during those three months alone", "GDP has grown 3% every year for a decade", "Prices rose 3% during the quarter", "Quarterly growth is reported annualized."]
+  ["A news report says GDP 'grew at a 3% annual rate last quarter.' What does that mean?", "The quarter's growth, if repeated for a full year, would equal about 3%", "GDP grew exactly 3% during those three months alone", "GDP has grown 3% every year for a decade", "Prices across the whole economy rose by 3% during those three months, compared with a year ago", "Quarterly growth is reported annualized."]
  ],
  kase:["The record that wasn't",[
   ["The headline","Sam read that his state's economy hit a record $500 billion, up from $400 billion ten years earlier. He wrote a school report claiming his state had grown 25% richer."],
   ["The question","His teacher asked what had happened to prices over those ten years. Sam checked: prices had risen about 25% over the decade. That meant the state's real output had barely grown at all."],
   ["Per person","Then he looked at population, which had grown 10%. With almost the same real output spread across more people, real GDP per person had actually fallen. Sam rewrote his report: the headline number was true, but it didn't mean what it seemed to mean."]
  ],[
-  ["What mistake did Sam make in his first report?", "He treated nominal growth as real growth", "He used the wrong state", "He added the yearly numbers wrong", "He used GDP per person", "Rising prices inflated the dollar total.", "Reread 'The question.'"],
-  ["Why had real output barely grown?","Prices rose about as much as nominal GDP","The population shrank","The state stopped producing goods","The numbers were made up","25% nominal growth minus 25% inflation leaves almost nothing.","Reread 'The question.'"],
+  ["What mistake did Sam make in his first report?", "He treated nominal growth as real growth", "He used the wrong state", "He added the yearly numbers wrong", "He used the figures of a different state by mistake", "Rising prices inflated the dollar total.", "Reread 'The question.'"],
+  ["Why had real output barely grown?","Prices rose about as much as nominal GDP","The state's factories had stopped making most goods","The state stopped producing goods","The numbers were made up","25% nominal growth minus 25% inflation leaves almost nothing.","Reread 'The question.'"],
   ["Why did real GDP per person fall?", "Population grew but real output didn't", "Prices fell", "Everyone worked more hours for less pay", "The state's area shrank", "Same output, more people.", "Reread 'Per person.'"],
   ["Real GDP measures output using:", "Prices from a fixed base year", "The prices from this year", "The price of gold", "Stock market prices", "Holding prices fixed isolates real production.", "Real vs. nominal."],
   ["Over the long run, real GDP per person grows mainly because of:","Rising productivity","Rising prices","Higher taxes","More money being printed","More output per hour of work.","What makes each worker more productive?"]
@@ -90,7 +90,7 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
    "Sources of cycles", ["Supply shocks: oil, pandemics, wars", "Demand swings: confidence rising and falling", "Credit cycles: borrowing booms and busts", "Policy mistakes: rates too high or too low"]]
  ],
  dec:[
-  ["New claims for unemployment benefits jumped sharply for six straight weeks. This is a:", "Leading indicator that a slowdown may be coming", "Lagging indicator that a recession has ended", "Sign that GDP is rising quickly", "Measure of inflation", "Jobless claims move early, before the overall economy turns."],
+  ["New claims for unemployment benefits jumped sharply for six straight weeks. This is a:", "Leading indicator that a slowdown may be coming", "Lagging indicator that a recession has ended", "Sign that GDP is rising quickly", "Lagging indicator that a recession has already ended", "Jobless claims move early, before the overall economy turns."],
   ["Two-year Treasury bonds yield 5% and ten-year Treasuries yield 4%. The yield curve is:", "Inverted", "Normal", "Flat", "Impossible", "Short-term rates above long-term rates means an inverted curve."]
  ],
  kase:["The hiring freeze",[
@@ -98,11 +98,11 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
   ["The signs","Then he noticed changes. Builders' permit requests in his county dropped for several months. Mortgage rates had climbed. Two of his biggest contractors delayed projects. His sales were still fine, but his pipeline of future jobs was shrinking."],
   ["Acting early","He froze hiring, delayed buying a third van, and built up cash. Six months later, a slowdown hit the housing market. Competitors who had expanded had to lay off workers. His company stayed steady because he had watched the signals that move before sales do."]
  ],[
-  ["Which signal did Ben's uncle notice first?", "Building permit requests were dropping", "His own sales had already crashed", "His workers quit", "His vans broke down", "Permits are a leading indicator for construction.", "Reread 'The signs.'"],
-  ["Why didn't he wait until his sales fell?","By then it would be too late to adjust","Sales never fall in his business","He didn't track sales","His accountant told him not to","Acting on leading signals gives time to prepare.","Reread 'Acting early.'"],
-  ["What did he do to prepare?", "Froze hiring, delayed a purchase and built up cash", "Borrowed more money to expand", "Cut his prices in half to win more jobs", "Closed the business", "He reduced risk before the downturn.", "Reread 'Acting early.'"],
+  ["Which signal did Ben's uncle notice first?", "Building permit requests were dropping", "His own sales had already crashed", "Two of his best workers had quit without notice", "His vans broke down", "Permits are a leading indicator for construction.", "Reread 'The signs.'"],
+  ["Why didn't he wait until his sales fell?","By then it would be too late to adjust","Sales never fall in his business","His accountant had told him never to look at sales","His accountant told him not to","Acting on leading signals gives time to prepare.","Reread 'Acting early.'"],
+  ["What did he do to prepare?", "Froze hiring, delayed a purchase and built up cash", "Borrowed more money to expand", "Cut his prices in half to win more jobs", "Borrowed more money to buy vans and hire new workers", "He reduced risk before the downturn.", "Reread 'Acting early.'"],
   ["The unemployment rate is usually a:","Lagging indicator","Leading indicator","Measure of inflation","Measure of GDP","It often keeps rising after recovery starts.","When do businesses rehire?"],
-  ["In the U.S., the official dates of recessions are set by:", "A committee at the National Bureau of Economic Research", "The President", "The stock market", "The Federal Reserve's board of governors", "The NBER's Business Cycle Dating Committee.", "Who is the referee?"]
+  ["In the U.S., the official dates of recessions are set by:", "A committee at the National Bureau of Economic Research", "The Federal Reserve's own board of governors in Washington", "The stock market", "The Federal Reserve's board of governors", "The NBER's Business Cycle Dating Committee.", "Who is the referee?"]
  ]],
  dive:["Wesley Mitchell, cycle hunter",[
   ["Measuring the waves","Economist Wesley Mitchell spent his career at Columbia University and the NBER, which he helped found in 1920, gathering data on how business activity rose and fell."],
@@ -136,10 +136,10 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
   ["The numbers","Unemployment in the county jumped from 4% to 11%. A year later it fell to 7%. The mayor celebrated. But Chaim's grandfather pointed out that many of his old coworkers had simply stopped looking. Some retired early; others moved away."],
   ["The retraining","The county partnered with a community college to train former mill workers as electricians and medical technicians. Those who finished found new jobs, though many earned less than at the mill. It took the town almost ten years to fully recover."]
  ],[
-  ["What type of unemployment did the mill closing cause?","Structural: demand for the product dropped for good","Frictional: people switching jobs by choice","Cyclical: a temporary recession","None; everyone found work","The job loss came from a permanent change in the economy.","Reread 'The plant.'"],
+  ["What type of unemployment did the mill closing cause?","Structural: demand for the product dropped for good","Frictional: people switching jobs by choice","Cyclical: a temporary recession","Cyclical: a short recession that would soon pass by itself","The job loss came from a permanent change in the economy.","Reread 'The plant.'"],
   ["Why didn't the drop from 11% to 7% mean everyone found jobs?", "Many people stopped looking or moved away", "The plant reopened", "The government hired them all for new jobs", "The numbers were wrong", "Leaving the labor force lowers the rate too.", "Reread 'The numbers.'"],
   ["What helped workers find new jobs?","Retraining for skills in demand","Waiting for the mill to reopen","Lower taxes on paper","Moving the mill to another state","Retraining is a remedy for structural unemployment.","Reread 'The retraining.'"],
-  ["To count as unemployed, a person must:", "Have no job, be available, and have looked in the past four weeks", "Have no job, whether or not he is looking for one", "Be receiving government benefits", "Be under 65", "Not looking means not in the labor force.", "The three conditions."],
+  ["To count as unemployed, a person must:", "Have no job, be available, and have looked in the past four weeks", "Have no job, whether or not he is looking for one", "Be receiving government benefits", "Be receiving unemployment benefits from the state during the past four weeks", "Not looking means not in the labor force.", "The three conditions."],
   ["The 'natural rate' of unemployment is the rate when:","There's no cyclical unemployment","Nobody is unemployed","The economy is in recession","Inflation is zero","Frictional and structural unemployment remain.","What's left in a healthy economy?"]
  ]],
  dive:["The Phillips curve",[
@@ -147,9 +147,9 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
   ["A menu for policy","American economists Paul Samuelson and Robert Solow applied the idea to prices. It seemed governments could choose from a menu: a little more inflation in exchange for a little less unemployment."],
   ["The menu breaks","Milton Friedman and Edmund Phelps warned that the trade-off would vanish once people expected inflation. The 1970s proved them right: inflation and unemployment rose together. Both men later won Nobel Prizes."]
  ],[
-  ["What pattern did Phillips find?","Low unemployment came with faster wage growth","Low unemployment came with falling wages","Unemployment never changed","Wages and jobs were unrelated","His data covered nearly a century of Britain."],
+  ["What pattern did Phillips find?","Low unemployment came with faster wage growth","Low unemployment came with falling wages","High unemployment came with much faster wage growth","Wages and jobs were unrelated","His data covered nearly a century of Britain."],
   ["What 'menu' did the Phillips curve seem to offer?", "More inflation in exchange for less unemployment", "Lower taxes in exchange for higher growth", "More imports for more exports", "Higher rates for higher stock prices", "Policymakers thought they could pick a point."],
-  ["Why did Friedman and Phelps say the trade-off would vanish?","People would come to expect inflation","Unemployment can't be measured","Inflation always falls on its own","Wages are fixed by law","Expectations break the trade-off."]
+  ["Why did Friedman and Phelps say the trade-off would vanish?","People would come to expect inflation","Unemployment can't be measured","Inflation always falls on its own","Wages were about to be fixed by a new law","Expectations break the trade-off."]
  ]]
 },
 {title:"Inflation, deflation and stagflation", desc:"Where rising and falling prices come from, and why both can be dangerous",
@@ -167,16 +167,16 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
  ],
  dec:[
   ["A war cuts off much of the world's oil supply, and gas prices double. Unemployment rises as businesses cut back. This is:", "Stagflation from a supply shock", "Demand-pull inflation from too much spending", "Deflation", "A normal expansion", "A supply shock raises prices while shrinking output and jobs at the same time."],
-  ["Why is a deflationary spiral especially painful for people with mortgages?", "Their payments stay fixed while their wages fall", "Their mortgage rate rises automatically", "Banks cancel mortgages during deflation", "Home prices always rise in deflation", "Deflation increases the real weight of debt."]
+  ["Why is a deflationary spiral especially painful for people with mortgages?", "Their payments stay fixed while their wages fall", "Their mortgage rate rises automatically", "Banks cancel mortgages during deflation", "Their banks raise the mortgage rate each time that prices fall", "Deflation increases the real weight of debt."]
  ],
  kase:["Paid twice a day",[
   ["Berlin, 1923","Workers at a factory in Berlin were paid in the morning and again in the afternoon. As soon as they got their money, they handed it to relatives waiting at the gate, who ran to buy food before prices rose again by evening."],
   ["How it happened","Germany owed huge reparations after World War I. When it fell behind, French and Belgian troops occupied the Ruhr, its industrial heartland. Workers there went on strike, and the government printed money to pay them. With less being produced and more money being printed, prices exploded."],
   ["The fix","In late 1923, Germany introduced a new currency, the Rentenmark, with strict limits on how much could be issued. One new mark replaced a trillion old ones. Because people trusted the limits, inflation stopped almost overnight."]
  ],[
-  ["Why did workers hand their pay to relatives immediately?", "Prices rose so fast that waiting meant losing value", "Banks were closed all week, so cash was needed", "Workers weren't allowed to shop", "Relatives needed the money for taxes", "Money lost value by the hour.", "Reread 'Berlin, 1923.'"],
+  ["Why did workers hand their pay to relatives immediately?", "Prices rose so fast that waiting meant losing value", "Banks were closed all week, so cash was needed", "Workers were not allowed to go shopping themselves", "Relatives needed the money for taxes", "Money lost value by the hour.", "Reread 'Berlin, 1923.'"],
   ["What two things combined to cause the hyperinflation?", "Falling production and massive money printing", "Rising production and higher taxes on factories", "Low wages and high savings", "A gold rush and a strong mark", "Less stuff plus more money.", "Reread 'How it happened.'"],
-  ["Why did the Rentenmark stop the inflation so quickly?", "People trusted the strict limits on how much could be issued", "It was backed by a large store of gold coins", "It was printed in another country", "Prices were frozen by law", "Credible limits restored trust.", "Reread 'The fix.'"],
+  ["Why did the Rentenmark stop the inflation so quickly?", "People trusted the strict limits on how much could be issued", "It was backed by a large store of gold coins", "It was printed in another country", "It could be exchanged at any bank for a fixed weight of real gold coins", "Credible limits restored trust.", "Reread 'The fix.'"],
   ["Stagflation means:", "High inflation and high unemployment at the same time", "Low inflation and low unemployment in the same year", "Falling prices and rising jobs", "A booming stock market", "It's the worst of both.", "Stagnation + inflation."],
   ["Core inflation leaves out:","Food and energy","Housing and rent","Medical care","Clothing","They swing too much month to month.","Which prices are most volatile?"]
  ]],
@@ -187,7 +187,7 @@ advWeek(27, "Measuring the economy", "GDP, recessions, unemployment, and the for
  ],[
   ["What did a loaf of bread cost in Berlin by November 1923?","About 200 billion marks","About 250 marks","About 1 million marks","About 2 marks","Prices rose almost unimaginably."],
   ["Why did some people burn banknotes?", "They were cheaper than firewood", "Burning old notes was required by law", "To stop inflation", "They were counterfeit", "The notes were worth less than the fuel they replaced."],
-  ["How did 1923 affect Germany's later attitude toward inflation?","It made Germany especially strict about keeping it low","It made Germans stop using money","It led Germany to adopt the gold standard forever","It had no lasting effect","The memory shaped policy for generations."]
+  ["How did 1923 affect Germany's later attitude toward inflation?","It made Germany especially strict about keeping it low","It made Germans stop using money","It led Germany to adopt the gold standard forever","It led Germany to give up having a currency of its own","The memory shaped policy for generations."]
  ]]
 }
 ], [

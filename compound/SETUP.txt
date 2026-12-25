@@ -1,3 +1,17 @@
+COMPOUND 4.6 - WHAT CHANGED (nothing left blank, harder quizzes, writing)
+  - WRITTEN ANSWERS: every lesson day from Week 26 ends with a short answer in his own words (2 sentences, 25 words), and
+    every weekly quiz with a memo (4 sentences, 60 words). Blank, too short, random typing, copied or repeated answers are
+    not accepted. Pasting is off. Drafts save as he types. Minimums are at the top of write.js; WRITING_ON in core.js turns it off.
+  - TEACHER VIEW: new "Writing" tab with every answer, newest first. Print all, Mark all as read.
+  - WEEKLY QUIZZES 26-45: 240 new questions (bank-1.js, bank-2.js) that don't appear in the lessons.
+  - EXAMS: Week 35 and Week 45 end with 20 questions. Week 45 also has a six-part final project.
+  - DEEP DIVE: he needs 2 of 3 to finish the day. His first try is what counts for the grade.
+  - ANSWER CHOICES: 176 questions in Weeks 26-35 fixed so the right answer no longer stands out by its length.
+  - REFRESHERS: six lessons (28-1, 28-3, 31-1, 31-4, 34-3, 35-5) open with a page on earlier ideas (refresh.js).
+  - No database changes. His progress is kept.
+  - (4.5 was the separate teacher dashboard. It is not part of this update.)
+
+
 COMPOUND 4.4 - WHAT CHANGED (50 more lessons: Weeks 36-45)
   - Ten new weeks, five lessons each plus a weekly quiz, at a 10th-12th grade and early college level:
     36 how prices work, 37 competition and monopoly, 38 game theory and hidden information,

@@ -14,7 +14,7 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
    "Workers per Social Security beneficiary", ["1960: about 5.1", "2000: about 3.4", "Today: about 2.7", "Projected 2035: about 2.3"]]
  ],
  dec:[
-  ["Congress doesn't pass any spending bills by October 1. Which program keeps paying anyway?", "Social Security, because it's mandatory spending", "National parks, because they're popular", "Scientific research grants", "New highway construction", "Mandatory programs are funded by existing law, so they continue during a shutdown."],
+  ["Congress doesn't pass any spending bills by October 1. Which program keeps paying anyway?", "Social Security, because it's mandatory spending", "National parks, because they're popular", "Scientific research grants", "National parks, because they are the most popular program", "Mandatory programs are funded by existing law, so they continue during a shutdown."],
   ["Which choice would shrink a budget deficit?", "Raising taxes or cutting spending, or both", "Cutting taxes while raising spending", "Printing more Treasury bonds", "Raising the debt ceiling", "The deficit is spending minus revenue; it shrinks only if that gap narrows."]
  ],
  kase:["The household that ran like Washington",[
@@ -24,7 +24,7 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
  ],[
   ["In the club's example, the family borrows each year:","$20,000","$50,000","$70,000","Nothing","Spending minus income.","Reread 'The comparison.'"],
   ["Where is the family comparison accurate?", "Growing debt brings growing interest costs", "The government can never borrow", "Families can print their own money just like governments", "Interest rates never change", "Interest crowds out other spending for both.", "Reread 'Where the comparison works.'"],
-  ["Why can't the U.S. 'run out of dollars' like a family?", "It borrows in a currency its own central bank issues", "It keeps a large gold reserve in Fort Knox", "Families never borrow", "The Constitution forbids it", "That's a key difference.", "Reread 'Where it breaks.'"],
+  ["Why can't the U.S. 'run out of dollars' like a family?", "It borrows in a currency its own central bank issues", "It keeps a large gold reserve in Fort Knox", "It keeps enough gold in Fort Knox to pay all its debts", "The Constitution forbids it", "That's a key difference.", "Reread 'Where it breaks.'"],
   ["Mandatory spending is:","Set by existing law and paid automatically","Voted on every single year","Only for defense","Always smaller than discretionary spending","Social Security and Medicare are mandatory.","Which programs run automatically?"],
   ["The largest source of federal revenue is:", "Individual income taxes", "Corporate income taxes on company profits", "Tariffs", "Sales taxes", "About half of revenue.", "Who pays most?"]
  ]],
@@ -34,8 +34,8 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
   ["Building credit","By paying debts reliably, Hamilton gave the United States a strong credit reputation. That trust let the government borrow cheaply for generations, and it's a big reason U.S. Treasury bonds are still seen as among the safest investments in the world."]
  ],[
   ["About how much did the U.S. owe when Hamilton took office?","About $75 million","About $75 billion","Nothing","About $750","Mostly Revolutionary War debts."],
-  ["What did the 1790 dinner compromise trade?", "Support for Hamilton's debt plan for a capital on the Potomac", "Gold for silver", "A new federal tax in exchange for admitting a new state", "Votes for a central bank", "The capital's location was part of the deal."],
-  ["What was the long-term benefit of paying debts reliably?", "The U.S. could borrow cheaply for generations", "It never had to borrow money again", "It eliminated taxes", "It created the dollar", "A strong credit reputation lowers borrowing costs."]
+  ["What did the 1790 dinner compromise trade?", "Support for Hamilton's debt plan for a capital on the Potomac", "A new federal tax for the admission of two more states to the Union", "A new federal tax in exchange for admitting a new state", "Votes for a central bank", "The capital's location was part of the deal."],
+  ["What was the long-term benefit of paying debts reliably?", "The U.S. could borrow cheaply for generations", "It never had to borrow money again", "The U.S. never had to borrow any money ever again", "It created the dollar", "A strong credit reputation lowers borrowing costs."]
  ]]
 },
 {title:"Deficits, debt and the debt ceiling", desc:"How the national debt grows and what limits it",
@@ -53,15 +53,15 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
  ],
  dec:[
   ["The deficit falls from $2 trillion to $1.5 trillion. What happens to the national debt that year?", "It still rises, by $1.5 trillion", "It falls by $500 billion, the amount of the improvement", "It stays the same", "It is cut in half", "Any deficit adds to the debt; a smaller deficit just adds less."],
-  ["Raising the debt ceiling does what?", "Lets the Treasury borrow to pay bills Congress already approved", "Approves new spending programs for the coming year", "Raises tax rates", "Cancels part of the debt", "The ceiling is a borrowing limit, not a spending decision."]
+  ["Raising the debt ceiling does what?", "Lets the Treasury borrow to pay bills Congress already approved", "Approves new spending programs for the coming year", "Approves the new spending programs that Congress would like to begin next year", "Cancels part of the debt", "The ceiling is a borrowing limit, not a spending decision."]
  ],
  kase:["The credit card and the ceiling",[
   ["The setup","Dovid's older brother set himself a rule: his credit card balance could never go over $3,000. He was careful about it, but every month he bought more than he paid off."],
   ["The day he hit it","When the balance hit $3,000, the card was declined at the pharmacy. His phone bill and car insurance were also due, for services he'd already used. He realized the limit didn't stop the spending; it just stopped him paying for things he'd already committed to."],
   ["The real fix","His father explained that to really solve the problem he had to change what came in or what went out: earn more, spend less, or both. Raising his self-imposed limit would buy time, but the balance would keep growing until he fixed the gap between income and spending."]
  ],[
-  ["Why did the card get declined?","His balance reached his $3,000 limit","His bank closed","He had paid too much","The pharmacy didn't take cards","He hit the ceiling he'd set.","Reread 'The day he hit it.'"],
-  ["What did he realize about the limit?", "It didn't stop spending; it blocked paying for things already used", "It made his balance go to zero", "It raised his credit score and limit automatically", "It cancelled his bills", "Like the debt ceiling, it's a borrowing limit.", "Reread 'The day he hit it.'"],
+  ["Why did the card get declined?","His balance reached his $3,000 limit","His bank had closed for the day","He had paid too much","The pharmacy didn't take cards","He hit the ceiling he'd set.","Reread 'The day he hit it.'"],
+  ["What did he realize about the limit?", "It didn't stop spending; it blocked paying for things already used", "It made his balance go to zero", "It raised his credit score and limit automatically", "It raised his credit score and his spending limit automatically each month", "Like the debt ceiling, it's a borrowing limit.", "Reread 'The day he hit it.'"],
   ["According to his father, what would really solve the problem?", "Closing the gap between income and spending", "Raising his limit a little every single year", "Getting a second card", "Ignoring the bills", "The gap is what creates the borrowing.", "Reread 'The real fix.'"],
   ["The national debt is:","The total of all past borrowing still owed","The shortfall in a single year","The amount of tax collected each year","The Fed's interest rate","The deficit is one year; the debt is the total.","Flow vs. level."],
   ["If the interest rate on government debt stays above the economy's growth rate:", "Debt tends to grow faster than the economy", "Debt automatically shrinks as the economy grows", "Taxes must fall", "Inflation must be zero", "That's the r > g danger.", "r vs. g."]
@@ -73,7 +73,7 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
  ],[
   ["When did the U.S. pay off its entire national debt?","1835","1776","1913","2001","Under President Jackson."],
   ["Where did the money to pay it off largely come from?", "Western land sales and tariffs", "Income taxes", "Borrowing from banks in Britain and France", "Printing money", "There was no income tax then."],
-  ["What happened soon after?", "The Panic of 1837 and renewed borrowing", "A century of steady budget surpluses", "The founding of the Fed", "The gold standard ended", "The debt has never been zero since."]
+  ["What happened soon after?", "The Panic of 1837 and renewed borrowing", "A century of steady budget surpluses", "A full century of steady budget surpluses", "The gold standard ended", "The debt has never been zero since."]
  ]]
 },
 {title:"Treasury bonds and the yield curve", desc:"The world's benchmark safe asset, and what its interest rates are telling you",
@@ -99,10 +99,10 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
   ["What he learned","A financial adviser explained that safe from default isn't the same as safe from price swings. Long bonds have high duration. If he had held individual bonds to maturity he would get face value back, but a fund that keeps buying long bonds never 'matures.' Shorter-term bonds would have barely moved."]
  ],[
   ["Why did the uncle think long-term Treasuries were safe?", "The U.S. government had never missed a payment", "They were insured by the FDIC like bank deposits", "They paid a fixed 10%", "Prices of Treasuries can't change", "He was thinking only about default risk.", "Reread 'The plan.'"],
-  ["What caused his fund to lose about a third of its value?", "Interest rates rose sharply, and long bonds are very sensitive to rates", "The government missed several interest payments", "The fund's managers secretly sold the bonds and kept the cash", "Inflation fell to zero", "High duration magnified the rate increase.", "Reread '2022.'"],
+  ["What caused his fund to lose about a third of its value?", "Interest rates rose sharply, and long bonds are very sensitive to rates", "The government missed several interest payments", "The fund's managers secretly sold the bonds and kept the cash", "The government missed several interest payments that it owed to the bond holders", "High duration magnified the rate increase.", "Reread '2022.'"],
   ["What would have barely moved in value?","Shorter-term bonds","Longer-term bonds","Stocks","Gold coins","Short duration means small price changes.","Reread 'What he learned.'"],
   ["The yield on Treasury securities is often called:","The risk-free rate","The credit spread","The discount rate","The prime rate","It's the starting point for pricing other investments.","Why are Treasuries special?"],
-  ["A bond's duration measures:", "How much its price changes when interest rates change", "How long until the bond reaches its maturity date", "Its credit rating", "Its coupon rate", "Longer duration, bigger swings.", "Rate sensitivity."]
+  ["A bond's duration measures:", "How much its price changes when interest rates change", "How long until the bond reaches its maturity date", "Its credit rating", "How many years remain until the bond's final payment date", "Longer duration, bigger swings.", "Rate sensitivity."]
  ]],
  dive:["Liberty Bonds",[
   ["Paying for a war","When the U.S. entered World War I in 1917, the government needed billions of dollars quickly. The Treasury sold Liberty Bonds directly to ordinary Americans, not just banks."],
@@ -136,10 +136,10 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
   ["The delay","But the project needed environmental reviews, engineering plans and bidding. Construction didn't start for two and a half years. By then the recession was over, unemployment was low, and the bridge company struggled to find workers."],
   ["The lesson","Yehuda's economics teacher used the bridge to explain the timing problem. Projects that were 'shovel-ready' did help during the slump. Long-delayed projects added demand when the economy no longer needed it. Meanwhile, unemployment benefits had started helping the moment people lost their jobs."]
  ],[
-  ["What was the bridge supposed to do during the recession?", "Put idle workers back to work and boost local spending", "Raise taxes to pay down the state's debt", "Lower interest rates", "Reduce the state's population", "It was meant as stimulus.", "Reread 'The plan.'"],
+  ["What was the bridge supposed to do during the recession?", "Put idle workers back to work and boost local spending", "Raise taxes to pay down the state's debt", "Raise enough in tolls to pay off all of the state's old debts", "Reduce the state's population", "It was meant as stimulus.", "Reread 'The plan.'"],
   ["Why didn't the bridge help much with the recession?", "It took two and a half years to start", "It was never built", "It cost too little to make any difference", "Workers refused to build it", "By the time it began, the recession was over.", "Reread 'The delay.'"],
   ["What helped right away?","Unemployment benefits","The bridge","Higher taxes","Environmental reviews","Automatic stabilizers act immediately.","Reread 'The lesson.'"],
-  ["'Crowding out' means:", "Government borrowing pushes up rates and reduces private investment", "Too many workers crowding onto one government project", "Stores being too crowded", "The government hiring every worker", "Borrowing competes for savings.", "An argument against stimulus."],
+  ["'Crowding out' means:", "Government borrowing pushes up rates and reduces private investment", "Too many workers crowding onto one government project", "Too many workers being hired for one government project, so that others go unfinished", "The government hiring every worker", "Borrowing competes for savings.", "An argument against stimulus."],
   ["Fiscal policy is controlled by:", "Congress and the President", "The Federal Reserve's board of governors", "The stock exchange", "The FDIC", "Taxes and spending are set by law.", "Who writes budgets?"]
  ]],
  dive:["Keynes and the paradox of thrift",[
@@ -166,7 +166,7 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
    "Planning around Social Security", ["Expect it to replace about 40% of average income", "Possibly less if benefits are trimmed", "Your 401(k) and IRA fill the gap", "Starting early is the most powerful lever"]]
  ],
  dec:[
-  ["If nothing changes, what happens when the Social Security trust fund runs out?", "Benefits are cut to roughly what payroll taxes can cover, about 80%", "All benefits stop completely until Congress acts", "Benefits double", "Workers stop paying payroll taxes", "Payroll taxes keep flowing, so most benefits continue."],
+  ["If nothing changes, what happens when the Social Security trust fund runs out?", "Benefits are cut to roughly what payroll taxes can cover, about 80%", "All benefits stop completely until Congress acts", "All benefits stop completely until Congress can agree on a new tax to pay for them", "Workers stop paying payroll taxes", "Payroll taxes keep flowing, so most benefits continue."],
   ["Which change would bring more money INTO Social Security?", "Raising the cap on wages subject to the payroll tax", "Lowering the full retirement age to 62 for everyone", "Increasing benefits for all retirees", "Cutting the payroll tax rate", "More wages taxed means more revenue."]
  ],
  kase:["Grandfather's check",[
@@ -174,10 +174,10 @@ advWeek(28, "Government finance", "Budgets, deficits, the national debt, Treasur
   ["How it really works","Yehuda looked it up. His grandfather's taxes had mostly paid the benefits of retirees decades ago. His grandfather's check now came mostly from the payroll taxes on Yehuda's older brother's paycheck and millions of others working today."],
   ["Yehuda's plan","He realized that by the time he retired, the ratio of workers to retirees would be lower than ever. He decided to count on Social Security for part of his retirement, but to start a Roth IRA with his first job and invest steadily, so his future wouldn't depend on decisions Congress hasn't made yet."]
  ],[
-  ["What did the grandfather assume about his check?", "It came from money he paid in over his career", "It came from investments in the stock market", "It came from his former employer", "It was a loan", "He thought it was his own saved money.", "Reread 'The question.'"],
-  ["Where does most of the grandfather's check come from today?","Payroll taxes on today's workers","His own account at the Treasury","Interest from his savings","Corporate profits","Social Security is mostly pay-as-you-go.","Reread 'How it really works.'"],
+  ["What did the grandfather assume about his check?", "It came from money he paid in over his career", "It came from investments in the stock market", "It came from his former employer", "It came from a pension that his old employer had set up", "He thought it was his own saved money.", "Reread 'The question.'"],
+  ["Where does most of the grandfather's check come from today?","Payroll taxes on today's workers","His own account at the Treasury","Interest from his savings","A personal account in his name at the Treasury","Social Security is mostly pay-as-you-go.","Reread 'How it really works.'"],
   ["What did Yehuda decide to do?", "Start investing in a Roth IRA with his first job", "Never pay payroll taxes", "Rely only on Social Security for his retirement", "Retire at 50", "He planned his own savings on top of Social Security.", "Reread 'Yehuda's plan.'"],
-  ["The main reason Social Security's finances are strained is:", "Fewer workers per retiree as people live longer and families shrink", "Widespread fraud by people claiming false benefits", "The program has no revenue", "Interest rates are too high", "Demographics drive the squeeze.", "What changed since 1935?"],
+  ["The main reason Social Security's finances are strained is:", "Fewer workers per retiree as people live longer and families shrink", "Widespread fraud by people claiming false benefits", "Too many people are claiming benefits that they were never supposed to be getting", "Interest rates are too high", "Demographics drive the squeeze.", "What changed since 1935?"],
   ["Social Security typically replaces about what share of an average worker's income?","About 40%","About 100%","About 5%","About 75%","It's a foundation, not a full plan.","How much does it cover?"]
  ]],
  dive:["Seventeen cents, and the 1983 rescue",[

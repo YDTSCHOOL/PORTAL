@@ -5,11 +5,13 @@ const SUPABASE_URL = "https://belathxxgwayxdmiqvpd.supabase.co";   // SCHOOL pro
 const SUPABASE_KEY = "sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"; // public key, safe to keep here
 const IDLE_MINUTES = 20;   // signs out after this long with no activity
 const PASS_MARK = 90;      // quiz percent needed to open the next week
-const VERSION = "4.4 (Dec 2026)";
+const VERSION = "4.6 (Dec 2026)";
 const START_WEEK = 26;    // students below this week are moved here automatically when they sign in (1 = off)
 const MASTERY = 90;       // practice percent needed for a day to count
 const REREAD_SECONDS = 25; // after a wrong answer, Check stays locked this long while he rereads
 const STEP_SECONDS = 8;   // a new lesson step must stay on screen this long
+const WRITING_ON = true;  // a written answer ends every lesson day and quiz from Week 26 (false = off)
+const DIVE_PASS = 2;      // Deep Dive answers needed (of 3) before the day can finish
 const DIVE_SECONDS = 40;  // reading time before Deep Dive answers can be checked
 const WEEKLY_GOAL = 4;    // lesson days per week
 // Daily lock. The real settings live in Supabase and are changed from the Teacher view.
@@ -22,7 +24,7 @@ const PRACTICE_CALC = 0;    // typed calculation problems per lesson day (0 = no
 const PRACTICE_CONCEPT = 2; // decision and concept questions per lesson day (pick an answer, no typing)
 const CASE_SECONDS = 45;    // reading time before the first Case File question can be checked
 const QUIZ_CALC = 0;        // weekly quiz: typed calculation problems; the rest are reading and decision questions
-const QV = 4;               // question-set version, so a lesson saved under the old setup restarts cleanly
+const QV = 5;               // question-set version, so a lesson saved under the old setup restarts cleanly
 const READ_WPS = 4;          // reading speed for the timers: 4 words a second (240 a minute). Longer pages stay locked longer.
 const SHOW_CALCULATOR = false; // calculator panel on question screens (off: the course asks no math)
 const SHOW_FORMULAS = false;   // "Formula sheet" tab in the Library

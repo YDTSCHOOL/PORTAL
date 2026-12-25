@@ -26,7 +26,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["What share did the angel investor get?","20%","50%","2%","100%","His $500,000 was one fifth of the $2.5 million post-money value, so 20%.","Reread 'The offer.'"],
   ["Why was taking the deal smart?", "The money made the company far more valuable", "They kept 100% ownership and control of the company", "The angel paid them a salary", "It avoided all risk", "A smaller share of a bigger company.", "Reread 'The choice.'"],
   ["Post-money valuation equals:", "Pre-money valuation plus the new investment", "Pre-money valuation minus the new investment", "Revenue times ten", "The founders' salaries", "Value after the money arrives.", "Pre vs. post."],
-  ["Dilution means:", "Existing owners' percentage shrinks when new shares are issued", "The company's total value falls after each round", "Shares are destroyed", "Investors lose all their money", "More shares, smaller slices.", "What happens to old owners?"]
+  ["Dilution means:", "Existing owners' percentage shrinks when new shares are issued", "The company's total value falls after each round", "The total value of the company falls after every new round of funding", "Investors lose all their money", "More shares, smaller slices.", "What happens to old owners?"]
  ]],
  dive:["The garage in Palo Alto",[
   ["A coin toss","In 1939, Bill Hewlett and David Packard started a company in a rented garage in Palo Alto, California, with about $538. They flipped a coin to decide whose name would go first."],
@@ -62,7 +62,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
  ],[
   ["Why couldn't he buy at the $102 IPO price?", "Those shares went to large clients of the underwriters", "The SEC banned individual investors from that IPO", "He was too young", "The IPO was cancelled and shares were returned", "Allocation favors big clients.", "Reread 'Day one.'"],
   ["What drove his decision to buy at $180?", "Fear of missing out on a hot stock", "A careful valuation of the company's future profits", "A dividend", "His employer's advice", "Buzz, not analysis.", "Reread 'Day one.'"],
-  ["What did research on IPOs suggest about long-run returns?", "On average, IPOs lag similar stocks over three to five years", "IPOs usually double within the first five years", "IPOs never fall", "IPOs pay the highest dividends", "Excitement fades.", "Think about Ritter's research."],
+  ["What did research on IPOs suggest about long-run returns?", "On average, IPOs lag similar stocks over three to five years", "IPOs usually double within the first five years", "IPOs usually double in price within their first five years of trading", "IPOs pay the highest dividends", "Excitement fades.", "Think about Ritter's research."],
   ["An underwriter's job in an IPO is to:", "Help prepare filings, market and sell the shares", "Run the company's operations after it goes public", "Insure deposits", "Set interest rates", "Investment banks manage the sale.", "Who runs the IPO?"],
   ["The S-1 is:", "The registration document filed with the SEC before an IPO", "A type of stock option given to employees", "A bank loan", "The tax form a company files after its first profitable year", "It discloses business, finances and risks.", "What gets filed?"]
  ]],
@@ -72,7 +72,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["The result","The IPO priced at $85 a share, lower than the range first proposed, and Wall Street saw it as a disappointment. Shares rose 18% the first day. Over the next two decades, the company, now Alphabet, became one of the most valuable in the world."]
  ],[
   ["What unusual method did Google use for its IPO?", "A Dutch auction open to ordinary investors", "A lottery among the bank's best clients", "Selling only to employees", "A private sale to one bank", "Bidders set the price."],
-  ["What did the founders' letter warn investors about?","Google wouldn't focus on short-term results","Google would pay huge dividends","Google would sell itself soon","Google would stop growing","It's not a conventional company."],
+  ["What did the founders' letter warn investors about?","Google wouldn't focus on short-term results","Google would pay huge dividends","Google would sell itself soon","Google would be paying out unusually large dividends","It's not a conventional company."],
   ["At what price did Google's IPO sell?","$85 a share","$850 a share","$8.50 a share","$1,000 a share","Lower than first proposed."]
  ]]
 },
@@ -91,7 +91,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
  ],
  dec:[
   ["A project costs $500,000 today. The present value of its future cash flows, at the company's WACC, is $460,000. The company should:", "Reject it, because NPV is negative", "Accept it, because it produces cash", "Accept it, because $460,000 is a lot", "Delay forever", "The project brings in less (in today's dollars) than it costs, so the NPV is negative: it destroys value."],
-  ["A company has spent $30 million developing a product that now looks like it will fail. Finishing it costs $5 million more and would bring in $2 million. What should drive the decision?", "Only the future: $5 million more for $2 million back means stop", "The $30 million already spent: they must finish", "Finish it to avoid looking bad", "Spend more to double the return", "Sunk costs shouldn't matter; only future cash flows do."]
+  ["A company has spent $30 million developing a product that now looks like it will fail. Finishing it costs $5 million more and would bring in $2 million. What should drive the decision?", "Only the future: $5 million more for $2 million back means stop", "The $30 million already spent: they must finish", "The $30 million already spent, since stopping now would mean wasting all of it", "Spend more to double the return", "Sunk costs shouldn't matter; only future cash flows do."]
  ],
  kase:["The concert tour",[
   ["The plan","Avi's uncle ran a small events company. He considered a project: rent a large hall for a series of shows costing $200,000 upfront, expected to bring in $70,000 a year in profit for four years."],
@@ -102,7 +102,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["What was the project's IRR?", "About 15%", "About 10% of his final total", "About 50%", "About 2%", "Higher than the 10% hurdle.", "Reread 'Running the numbers.'"],
   ["What mistake was the uncle at risk of making halfway?","The sunk cost fallacy","Ignoring inflation","Paying too little tax","Borrowing too little","Past spending shouldn't drive future choices.","Reread 'Halfway.'"],
   ["A positive NPV means a project:","Creates value for the owners","Loses money","Has no risk","Will pay back in one year","Future cash is worth more than the cost.","What does NPV tell you?"],
-  ["WACC is:", "The blended required return of a company's lenders and shareholders", "The interest rate the company earns on its savings", "A company's tax rate", "Its share price", "The hurdle rate for new projects.", "Cost of capital."]
+  ["WACC is:", "The blended required return of a company's lenders and shareholders", "The interest rate the company earns on its savings", "A company's tax rate", "The interest that a company earns on the money in its savings", "The hurdle rate for new projects.", "Cost of capital."]
  ]],
  dive:["The Concorde fallacy",[
   ["A supersonic dream","In 1962, Britain and France agreed to build the Concorde, a passenger jet that would fly faster than the speed of sound. Costs soared far beyond estimates."],
@@ -110,7 +110,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["A name for a mistake","Concorde flew from 1976 to 2003, a technical marvel but a financial loss. Economists and biologists now use 'the Concorde fallacy' as another name for the sunk cost fallacy."]
  ],[
   ["Which two countries built the Concorde?","Britain and France","The U.S. and Japan","Germany and Italy","Russia and China","They agreed in 1962."],
-  ["Why did funding continue despite losses?", "So much had already been spent, plus national pride", "It was earning huge profits on every flight", "Airlines demanded it", "It was cheap to build", "Classic sunk-cost thinking."],
+  ["Why did funding continue despite losses?", "So much had already been spent, plus national pride", "It was earning huge profits on every flight", "The airlines had already paid for a hundred of the planes", "It was cheap to build", "Classic sunk-cost thinking."],
   ["What is 'the Concorde fallacy' another name for?","The sunk cost fallacy","Loss aversion","Anchoring","The paradox of thrift","Continuing because of past spending."]
  ]]
 },
@@ -129,7 +129,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
  ],
  dec:[
   ["A company announces it will buy a rival for 35% above the rival's current stock price. Historically, whose shareholders usually gain the most?", "The target's shareholders", "The buyer's shareholders", "Both gain exactly equally", "Neither; deals have no effect", "The premium goes straight to the target's owners."],
-  ["A private equity firm buys a company with 70% debt. A recession cuts the company's cash flow in half. What's the main danger?", "It may not be able to pay its debt, risking bankruptcy", "Its stock will double because debt is cheap", "Its taxes will rise to 70%", "Nothing; debt is always safe", "Heavy leverage leaves little room when cash flow falls."]
+  ["A private equity firm buys a company with 70% debt. A recession cuts the company's cash flow in half. What's the main danger?", "It may not be able to pay its debt, risking bankruptcy", "Its stock will double because debt is cheap", "Its taxes will rise until they reach 70% of everything it earns", "Nothing; debt is always safe", "Heavy leverage leaves little room when cash flow falls."]
  ],
  kase:["The bakery chain buyout",[
   ["The deal","A private equity firm bought a regional bakery chain for $200 million: $60 million of its own money and $140 million borrowed, with the debt placed on the bakery company."],
@@ -137,7 +137,7 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["The exit","They sold the chain to a larger food company for $260 million. After repaying the $60 million of debt, $200 million was left for the PE firm: more than three times its $60 million. Moshe's father, who worked there, noted that some stores closed, but the remaining stores were healthier than before."]
  ],[
   ["How much of the purchase price was borrowed?","$140 million","$60 million","$200 million","Nothing","70% debt.","Reread 'The deal.'"],
-  ["What improved the company's profits?", "Closing weak stores, cheaper contracts and better ovens", "Raising prices tenfold at every location", "Stopping all baking", "Borrowing even more", "Operational changes.", "Reread 'The changes.'"],
+  ["What improved the company's profits?", "Closing weak stores, cheaper contracts and better ovens", "Raising prices tenfold at every location", "Raising prices tenfold at every one of its locations", "Borrowing even more", "Operational changes.", "Reread 'The changes.'"],
   ["How much did the PE firm's $60 million become?","$200 million","$60 million","$260 million","$140 million","$260M sale minus $60M debt.","Reread 'The exit.'"],
   ["In a leveraged buyout, the debt is usually placed on:","The company being bought","The buyer's employees","The government","The previous owners","The target repays it from its own cash.","Who owes the debt?"],
   ["The winner's curse suggests that in bidding wars, the winner often:", "Overpays, because he was the most optimistic", "Gets a bargain, because rivals dropped out", "Pays the lowest price", "Loses nothing", "Optimism wins auctions.", "Why do buyers struggle?"]
@@ -174,9 +174,9 @@ advWeek(34, "Corporate finance", "How companies raise money, choose projects, bu
   ["The plan","Months later, the company's reorganization plan was announced. Bondholders, owed $2 billion, would swap their debt for nearly all the shares of the new company. The old shares would be cancelled."],
   ["The result","The company survived, smaller, with new owners. His shares became worthless. He learned that in bankruptcy, the business and the stock can have completely different fates, and that shareholders stand last in line."]
  ],[
-  ["Why did the cousin think the stock was a bargain?", "The company still had many stores and a famous brand", "The stock still paid a quarterly dividend", "The government guaranteed it", "Bondholders recommended it", "He saw a strong business.", "Reread 'The bargain.'"],
+  ["Why did the cousin think the stock was a bargain?", "The company still had many stores and a famous brand", "The stock still paid a quarterly dividend", "The government guaranteed it", "The government had promised to protect the company's shareholders", "He saw a strong business.", "Reread 'The bargain.'"],
   ["Who became the new owners?","The bondholders","The old shareholders","The government","The employees","Debt swapped for equity.","Reread 'The plan.'"],
-  ["What was his main lesson?", "The business can survive while old shareholders are wiped out", "Bankruptcy always helps shareholders by cutting debt", "Stocks under $2 always rebound", "Bonds are worthless in bankruptcy", "Shareholders are last in line.", "Reread 'The result.'"],
+  ["What was his main lesson?", "The business can survive while old shareholders are wiped out", "Bankruptcy always helps shareholders by cutting debt", "Bankruptcy usually helps shareholders, since it cuts the company's debt", "Bonds are worthless in bankruptcy", "Shareholders are last in line.", "Reread 'The result.'"],
   ["Under the absolute priority rule, who is paid last?","Common stockholders","Secured creditors","Unsecured bondholders","The bankruptcy court","Owners get what's left, if anything.","The payment line."],
   ["Chapter 7 bankruptcy means:", "The business is shut down and its assets sold", "The business keeps operating while debts are restructured", "Debts are paid in full", "Shareholders get paid first", "Liquidation.", "Which chapter closes the company?"]
  ]],

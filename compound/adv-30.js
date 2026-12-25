@@ -15,7 +15,7 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
  ],
  dec:[
   ["A new kind of digital collectible jumps 1,000% in a year. Most buyers say they're buying because 'it will be worth way more next year.' This most resembles:", "The euphoria stage of a bubble", "A displacement with no speculation", "Purchasing power parity", "A normal dividend-paying investment", "When buyers focus only on resale price, not value, that's the bubble mindset."],
-  ["Why do professional investors sometimes buy into assets they suspect are overpriced?", "Sitting out can mean lagging rivals and losing clients for years", "They are required to by law once they manage enough money", "Bubbles never collapse", "They earn a guaranteed government return", "Career pressure pushes professionals to keep dancing."]
+  ["Why do professional investors sometimes buy into assets they suspect are overpriced?", "Sitting out can mean lagging rivals and losing clients for years", "They are required to by law once they manage enough money", "They are required by law to buy whatever has gone up the most that year", "They earn a guaranteed government return", "Career pressure pushes professionals to keep dancing."]
  ],
  kase:["The trading-card spike",[
   ["The rush","In 2020 and 2021, Avi watched prices of rare trading cards explode. A card he'd seen sell for $300 in 2019 was selling for $3,000. Videos of collectors opening packs got millions of views, and people who'd never collected before started buying."],
@@ -26,7 +26,7 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
   ["Why was the cousin's plan especially risky?","He borrowed money to buy","He bought only one card","He planned to keep the cards forever","He bought from a store","Borrowing magnifies losses when prices fall.","Reread 'Borrowing to buy.'"],
   ["What caused prices to fall?","New buyers stopped coming","The government banned cards","The cards became counterfeit","Collectors all retired","A bubble needs ever more buyers.","Reread 'The drop.'"],
   ["In the five stages of a bubble, the stage where caution disappears is:","Euphoria","Displacement","Distress","Panic","Everyone wants in.","Which stage sounds like 'prices only go up'?"],
-  ["The South Sea Company's stock in 1720:","Rose about eightfold and then crashed back","Rose slowly for 50 years","Never traded publicly","Paid huge dividends from real trade","£128 to about £1,000 to about £125.","What happened that year?"]
+  ["The South Sea Company's stock in 1720:","Rose about eightfold and then crashed back","Rose slowly for 50 years","Rose slowly and steadily for the next fifty years","Paid huge dividends from real trade","£128 to about £1,000 to about £125.","What happened that year?"]
  ]],
  dive:["Isaac Newton's loss",[
   ["The early profit","Isaac Newton, the greatest scientist of his age, owned South Sea shares early in 1720 and sold them for a solid profit in the spring."],
@@ -53,18 +53,18 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
  ],
  dec:[
   ["An investor buys stock mostly with borrowed money and only a little of his own. The stock drops a modest amount. Why can this be a disaster for him?", "Leverage magnifies losses, so a small drop can wipe out his own money", "Borrowed money protects him, because the lender shares in every single loss", "He only loses when he sells, so there's no danger", "The lender takes all the losses first", "Borrowing makes every move bigger for the owner, in both directions."],
-  ["Why did bank failures in the 1930s shrink the money supply?", "Deposits that were lent out vanished, and survivors hoarded cash instead of lending", "The government burned old paper money to limit inflation", "Gold was shipped overseas by banks", "Interest rates were raised to 50% to stop people withdrawing", "Fractional reserve money creation ran in reverse."]
+  ["Why did bank failures in the 1930s shrink the money supply?", "Deposits that were lent out vanished, and survivors hoarded cash instead of lending", "The government burned old paper money to limit inflation", "The government collected old paper money and burned it to keep prices from rising", "Interest rates were raised to 50% to stop people withdrawing", "Fractional reserve money creation ran in reverse."]
  ],
  kase:["Great-grandfather's lesson",[
   ["1928","Shmuel's great-great-grandfather was a tailor in New York. In 1928 a neighbor bragged about stock profits, so he put his savings into stocks on margin, borrowing three dollars for every dollar of his own."],
   ["1929","When the market crashed, his broker sent a margin call. He didn't have the cash, so the broker sold his shares at the bottom. His savings were gone. Worse, his bank failed in 1931, taking the small emergency account he'd kept."],
   ["The family rule","The family story passed down was simple: never borrow to buy stocks, and keep your savings where they're protected. Shmuel realized both lessons now have names: avoid margin leverage, and keep emergency money in FDIC-insured accounts, a protection his ancestor never had."]
  ],[
-  ["How did the ancestor buy his stocks?", "On margin, borrowing three dollars for every one of his", "With cash he saved", "Through a government bond fund his bank sold him", "He inherited them", "Heavy leverage.", "Reread '1928.'"],
+  ["How did the ancestor buy his stocks?", "On margin, borrowing three dollars for every one of his", "With cash he saved", "Through a government bond fund his bank sold him", "Through a bond fund that his bank had sold to him in 1928", "Heavy leverage.", "Reread '1928.'"],
   ["Why were his shares sold at the bottom?","He couldn't meet the margin call","He decided to sell","The company went bankrupt","The government took them","Brokers sell when margin calls go unmet.","Reread '1929.'"],
   ["What protection did he lack that savers have today?","FDIC deposit insurance","Credit cards","Online banking","A Social Security number","His bank failure took his savings.","Reread 'The family rule.'"],
   ["The Dow's loss from its 1929 peak to its 1932 bottom was about:","89%","25%","10%","50%","381 down to 41.","How deep was the fall?"],
-  ["The SEC was created to:", "Require honest company reports and police securities fraud", "Insure bank deposits against failures and runs", "Set interest rates", "Collect income taxes", "It's the stock market's regulator.", "What does the SEC do?"]
+  ["The SEC was created to:", "Require honest company reports and police securities fraud", "Insure bank deposits against failures and runs", "Insure people's bank deposits against failures and bank runs", "Collect income taxes", "It's the stock market's regulator.", "What does the SEC do?"]
  ]],
  dive:["The bank holiday",[
   ["A country closed","When Franklin Roosevelt took office on March 4, 1933, banks in most states were closed or restricting withdrawals. Two days later he declared a national 'bank holiday,' closing every bank in the country."],
@@ -91,17 +91,17 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
  ],
  dec:[
   ["A buyer puts 5% down on a home. Home prices then fall 10%. Where does he stand?", "He owes more than the home is worth", "He has lost 10% of his down payment", "He is unaffected until he sells", "He gained equity", "His 5% equity is wiped out and then some: he's underwater."],
-  ["Why did the 'originate-to-distribute' model weaken lending standards?", "Lenders sold the loans quickly, so they didn't bear the risk of default", "Borrowers had to be wealthy to get any mortgage at all", "Regulators required riskier loans", "Banks kept every loan for 30 years", "When you don't keep the risk, you care less about it."]
+  ["Why did the 'originate-to-distribute' model weaken lending standards?", "Lenders sold the loans quickly, so they didn't bear the risk of default", "Borrowers had to be wealthy to get any mortgage at all", "Regulators ordered lenders to make riskier loans to every person who applied", "Banks kept every loan for 30 years", "When you don't keep the risk, you care less about it."]
  ],
  kase:["The house flip",[
   ["The plan","In 2005, Yosef's uncle's friend bought a $400,000 condo in Florida with no down payment, planning to sell within a year for a $60,000 profit. Prices there had risen 25% the year before."],
   ["The loan","His adjustable mortgage had a low 2-year teaser rate. After that, his payment would jump from about $1,900 to $2,900 a month. He wasn't worried, because he planned to sell long before."],
   ["The trap","By 2007, prices had stalled and then fell. Buyers vanished. When the rate reset, he couldn't afford the payment and couldn't sell for what he owed. The condo was foreclosed. His credit was ruined for years. He'd been sure prices couldn't fall."]
  ],[
-  ["Why did he think he couldn't lose?", "Prices had been rising fast, and he planned to sell quickly", "His loan was fixed-rate", "The government promised to buy condos if prices fell", "He paid cash", "He assumed the trend would continue.", "Reread 'The plan.'"],
+  ["Why did he think he couldn't lose?", "Prices had been rising fast, and he planned to sell quickly", "His loan was fixed-rate", "The government promised to buy condos if prices fell", "The government had promised to buy back any condo if prices ever fell", "He assumed the trend would continue.", "Reread 'The plan.'"],
   ["What would happen to his payment after two years?", "Jump from about $1,900 to $2,900", "Fall to zero", "Stay the same", "Be paid by the bank until he could sell", "The teaser rate reset.", "Reread 'The loan.'"],
   ["Why couldn't he sell to escape?", "Prices fell and buyers disappeared, so the condo was worth less than he owed", "Florida passed a law banning condo sales for a year", "His lender refused to let him sell until the teaser rate ended", "He forgot to list it", "He was underwater.", "Reread 'The trap.'"],
-  ["A homeowner is 'underwater' when:", "He owes more on the mortgage than the home is worth", "His basement floods", "He pays off the mortgage early", "His interest rate is fixed for all thirty years", "Negative equity.", "What does underwater mean?"],
+  ["A homeowner is 'underwater' when:", "He owes more on the mortgage than the home is worth", "He has paid off his mortgage many years earlier than planned", "He pays off the mortgage early", "His interest rate is fixed for all thirty years", "Negative equity.", "What does underwater mean?"],
   ["From peak to bottom, U.S. home prices nationally fell about:","27%","2%","90%","They never fell","A big national decline.","How far did they fall?"]
  ]],
  dive:["The man who shorted housing",[
@@ -128,17 +128,17 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
    "Diversification and correlation", ["Calm times: defaults scattered, pools look safe", "Crisis: a common cause hits everything at once", "Correlations jump toward 1", "Diversification fails exactly when you need it"]]
  ],
  dec:[
-  ["In a mortgage pool, 8% of loans default. Which tranche is most likely to lose money?", "The equity tranche, because it absorbs the first losses", "The senior tranche, because it holds the most loans", "All tranches lose exactly 8%", "None, because pools never lose", "The waterfall protects senior holders by putting equity holders first in line for losses."],
-  ["Why did the issuer-pays model weaken credit ratings?", "Agencies were paid by the banks whose bonds they rated, and banks could shop for better ratings", "Investors paid the agencies directly for each rating", "The government set all the ratings", "Ratings were free, so agencies had little reason to work hard", "A conflict of interest pushed ratings up."]
+  ["In a mortgage pool, 8% of loans default. Which tranche is most likely to lose money?", "The equity tranche, because it absorbs the first losses", "The senior tranche, because it holds the most loans", "The senior tranche, because it holds the largest number of loans", "None, because pools never lose", "The waterfall protects senior holders by putting equity holders first in line for losses."],
+  ["Why did the issuer-pays model weaken credit ratings?", "Agencies were paid by the banks whose bonds they rated, and banks could shop for better ratings", "Investors paid the agencies directly for each rating", "The government set all of the ratings, and it wanted every bond to look as safe as possible", "Ratings were free, so agencies had little reason to work hard", "A conflict of interest pushed ratings up."]
  ],
  kase:["The town's safe investment",[
   ["The pitch","A small town's pension fund needed safe investments to pay its retired workers. A salesman offered CDO bonds rated AAA, the same rating as Treasuries, but paying about 1% more interest."],
   ["The fine print","The fund's board didn't fully understand what was inside. The salesman explained that the bonds were backed by thousands of mortgages across America and that national home prices hadn't fallen since the 1930s."],
   ["The loss","In 2008, the bonds were downgraded and lost most of their value. The fund had to ask taxpayers to cover the shortfall. Afterward, the board adopted a rule: never buy something you can't explain in two sentences, and never trust a rating alone."]
  ],[
-  ["Why did the bonds seem attractive?", "AAA rating with about 1% more interest than Treasuries", "The town's taxpayers guaranteed every payment in full", "They had no risk at all", "They were stocks", "Extra yield with a top rating.", "Reread 'The pitch.'"],
+  ["Why did the bonds seem attractive?", "AAA rating with about 1% more interest than Treasuries", "The town's taxpayers guaranteed every payment in full", "They had no risk at all", "The town's own taxpayers had promised to cover any loss", "Extra yield with a top rating.", "Reread 'The pitch.'"],
   ["What assumption was the salesman relying on?","National home prices wouldn't fall","Interest rates would stay at zero","The town would grow","Borrowers had perfect credit","The same flawed assumption as the models.","Reread 'The fine print.'"],
-  ["What rule did the board adopt?", "Never buy what you can't explain in two sentences, and don't trust ratings alone", "Only buy bonds that pay at least 1% more than Treasuries", "Never invest at all", "Always follow the salesman's advice about ratings", "Understand what you own.", "Reread 'The loss.'"],
+  ["What rule did the board adopt?", "Never buy what you can't explain in two sentences, and don't trust ratings alone", "Only buy bonds that pay at least 1% more than Treasuries", "Never buy any bond that pays less than 1% above Treasuries, whatever its rating happens to be", "Always follow the salesman's advice about ratings", "Understand what you own.", "Reread 'The loss.'"],
   ["In a tranche structure, the senior tranche:", "Gets paid first and takes losses last", "Gets paid last", "Earns the highest return", "Takes the first losses but earns the highest return", "It's the safest layer.", "Waterfall order."],
   ["Diversification fails when:", "The assets are all driven by the same underlying factor", "There are too many assets in the pool to track", "Assets are from different states", "Interest rates are low", "High correlation defeats diversification.", "What happened in 2008?"]
  ]],
@@ -149,7 +149,7 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
  ],[
   ["Where did Ranieri start at Salomon Brothers?","In the mailroom","As president","As a lawyer","As a regulator","He worked his way up."],
   ["What market did he help build?", "Mortgage-backed securities", "Cryptocurrency trading platforms", "Tulip futures", "Stock options", "He turned home loans into bonds."],
-  ["What was his view after the crisis?","A good idea had been abused with terrible loans","Securitization should never have existed","The crisis was entirely the Fed's fault","Nothing went wrong","He blamed poor underwriting."]
+  ["What was his view after the crisis?","A good idea had been abused with terrible loans","Securitization should never have existed","The crisis was entirely the Fed's fault","Securitization should never have been invented by anyone","He blamed poor underwriting."]
  ]]
 },
 {title:"2008: the crisis and the rescue", desc:"Lehman Brothers, AIG, the bailouts and the rules that followed",
@@ -167,14 +167,14 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
  ],
  dec:[
   ["A firm owns huge amounts of assets but almost all of it is paid for with borrowed money. Its assets lose a small amount of value. What's the danger?", "Its own thin cushion can be wiped out, leaving it insolvent", "None, because big firms can't fail", "It will simply earn a little less this year and then recover", "Its lenders must cover the loss", "This is what happened to Lehman Brothers: extreme leverage leaves no room for even small losses."],
-  ["Why did the government rescue AIG?", "Banks worldwide depended on AIG's promises to pay on credit default swaps", "AIG was partly owned by the government already", "AIG owned the Federal Reserve", "AIG had too much cash that needed to be invested quickly", "Its failure would have spread losses through the whole system."]
+  ["Why did the government rescue AIG?", "Banks worldwide depended on AIG's promises to pay on credit default swaps", "AIG was partly owned by the government already", "AIG was already partly owned by the government, which wanted to protect its own shares", "AIG had too much cash that needed to be invested quickly", "Its failure would have spread losses through the whole system."]
  ],
  kase:["The overnight run",[
   ["Friday","Natan's uncle worked in the trading department of a mid-sized investment firm in 2008. The firm funded its bond holdings by borrowing billions overnight, rolling the loans every morning."],
   ["The rumor","After Lehman failed, rumors spread that his firm owned similar mortgage bonds. On Monday morning, several lenders refused to roll over their loans. Others demanded much more collateral. The firm had to sell bonds into a falling market to raise cash, pushing prices down further."],
   ["The weekend deal","Within days the firm was sold to a large bank at a fraction of its former value. Natan's uncle kept his job, but many coworkers lost theirs. He told Natan the firm hadn't died from losing money slowly. It died because its funding vanished in a day."]
  ],[
-  ["How did the firm fund its holdings?", "By borrowing billions overnight and rolling it daily", "With deposits insured by the FDIC", "With money raised by selling new shares of stock", "With cash it had saved", "Very short-term funding.", "Reread 'Friday.'"],
+  ["How did the firm fund its holdings?", "By borrowing billions overnight and rolling it daily", "With deposits insured by the FDIC", "With money raised by selling new shares of stock", "With deposits insured by the government's bank fund", "Very short-term funding.", "Reread 'Friday.'"],
   ["What did lenders do after the rumor?", "Refused to roll over loans or demanded more collateral", "Lent even more money at lower rates", "Bought the firm's stock because the price had fallen so far", "Ignored the rumor", "A run on short-term funding.", "Reread 'The rumor.'"],
   ["Why did forced selling make things worse?", "Selling into a falling market pushed bond prices lower", "It raised the firm's credit rating and lowered its costs", "It was illegal", "It lowered interest rates", "Fire sales feed the spiral.", "Reread 'The rumor.'"],
   ["Bank stress tests check whether:","A bank could survive a severe recession","A bank's employees are healthy","Customers are happy","A bank pays taxes","Required after 2008.","What do regulators test?"],
@@ -185,8 +185,8 @@ advWeek(30, "Bubbles, crashes and crises", "Four centuries of financial manias, 
   ["Nine banks in one room","On October 13, 2008, Paulson called the heads of the nine biggest U.S. banks to the Treasury and handed each a one-page document. Each would accept a government investment, $125 billion in total, whether it wanted one or not, so no single bank would look weak."],
   ["Did it work?","Markets stayed shaky for months, and the economy fell into its deepest recession since the 1930s. But no other giant U.S. bank failed after Lehman, and the banks repaid the government's investments with interest within a few years."]
  ],[
-  ["Why did officials race to finish deals by Sunday night?", "Asian markets opened Sunday night, U.S. time", "U.S. banks were closed on Mondays back then", "Thai law required builders to borrow abroad", "Congress met on Sundays", "The world's markets never sleep."],
-  ["Why did Paulson make all nine banks take investments?","So no single bank would look weak","To punish them","Because they asked for it","To buy their headquarters","Stigma would have hurt any bank singled out."],
+  ["Why did officials race to finish deals by Sunday night?", "Asian markets opened Sunday night, U.S. time", "U.S. banks were closed on Mondays back then", "U.S. banks were always closed on Mondays in those days", "Congress met on Sundays", "The world's markets never sleep."],
+  ["Why did Paulson make all nine banks take investments?","So no single bank would look weak","To punish them for the losses of others","Because they asked for it","To buy their headquarters","Stigma would have hurt any bank singled out."],
   ["What happened to those investments?","They were repaid with interest within a few years","They were all lost","The banks were nationalized forever","Nothing was ever invested","Taxpayers got their money back."]
  ]]
 }

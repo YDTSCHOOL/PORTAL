@@ -4,7 +4,7 @@ drawSeal($("bigSeal"), sealRings(10));
 
 /* ================= State ================= */
 let S, TOKEN=null, NAME="", DEMO=/[?&]demo/.test(location.search);
-function normState(st){st=st||{};return {wk:st.wk||1, done:st.done||{}, quiz:st.quiz||{}, xp:st.xp||0, cur:st.cur||null, boss:st.boss||{}, ach:st.ach||[], bestCombo:st.bestCombo||0, dive:st.dive||{}, act:st.act||{}, hist:st.hist||[], vid:st.vid||{}, walk:st.walk||{}, help:st.help||{}, oriented:!!st.oriented}}
+function normState(st){st=st||{};return {wk:st.wk||1, done:st.done||{}, quiz:st.quiz||{}, xp:st.xp||0, cur:st.cur||null, boss:st.boss||{}, ach:st.ach||[], bestCombo:st.bestCombo||0, dive:st.dive||{}, act:st.act||{}, hist:st.hist||[], vid:st.vid||{}, walk:st.walk||{}, help:st.help||{}, wr:st.wr||{}, miss:st.miss||{}, oriented:!!st.oriented}}
 S = normState({});
 const key=(w,d)=>w+"-"+d;
 const UNITS=[["Money and time",1,3],["Earning, spending and borrowing",4,9],["Investing",10,15],["Business",16,20],["A plan for life",21,25],["Advanced: the economy and global money",26,30],["Advanced: markets, valuation and wealth",31,35],["Expert: prices, strategy and fraud",36,40],["Expert: companies, technology and risk",41,45]];
@@ -177,7 +177,7 @@ function renderDash(){
   if(nx.none){ next=`<span class="eyebrow">Up next: week ${nx.w}</span><h2>${esc(WEEKS[nx.w-1].title)}</h2><p class="muted">You've finished every lesson that's ready. This week is being written now. Until it arrives, sharpen your skills: retake bosses for a faster time, or redo any day for a higher score.</p><div style="margin-top:auto"><button class="btn" id="goCourse">Open the course</button></div>`; }
   else { const D=WEEKS[nx.w-1].days[nx.d-1];
     next=`<span class="eyebrow">${nx.resume?"Resume":"Up next"}: week ${nx.w}, day ${nx.d}</span><h2>${esc(D.title)}</h2><p class="muted" style="margin:0">${esc(D.desc)}. ${esc(WEEKS[nx.w-1].title)}.</p>
-      <div class="next-meta"><span>${D.quiz?(CASES[key(nx.w,1)]?(QUIZ_CALC?`Weekly quiz: ${QUIZ_CALC} problems, ${10-QUIZ_CALC} reading questions`:"Weekly quiz: 10 reading and decision questions"):"Weekly quiz: 10 questions"):`${hasVid(nx.w,nx.d)?"Video, lesson":hasWalk(nx.w,nx.d)?"Walkthrough, lesson":"Lesson"}, ${CASES[key(nx.w,nx.d)]?(n=>n?`${n} quick ${PRACTICE_CALC?"practice problem":"decision question"}${n>1?"s":""}, Case File`:"Case File")(dayPractice(nx.w,nx.d,D).length):"10 practice problems"}, Deep Dive`}</span><span>About 35 to 40 minutes</span><span>${D.quiz?`Pass mark ${PASS_MARK}%`:`Mastery ${MASTERY}%`}</span></div>
+      <div class="next-meta"><span>${D.quiz?(CASES[key(nx.w,1)]?(BANK[nx.w]?(isExam(nx.w)?`20 questions, then ${nx.w===45?"the final project":"a memo"}`:"10 new questions, then a memo"):QUIZ_CALC?`Weekly quiz: ${QUIZ_CALC} problems, ${10-QUIZ_CALC} reading questions`:"Weekly quiz: 10 reading and decision questions"):"Weekly quiz: 10 questions"):`${hasVid(nx.w,nx.d)?"Video, lesson":hasWalk(nx.w,nx.d)?"Walkthrough, lesson":"Lesson"}, ${CASES[key(nx.w,nx.d)]?(n=>n?`${n} quick ${PRACTICE_CALC?"practice problem":"decision question"}${n>1?"s":""}, Case File`:"Case File")(dayPractice(nx.w,nx.d,D).length):"10 practice problems"}, Deep Dive${writeTask(nx.w,nx.d,D)?", written answer":""}`}</span><span>About ${D.quiz&&nx.w===45?"two class periods":"20 to 30 minutes"}</span><span>${D.quiz?`Pass mark ${PASS_MARK}%`:`Mastery ${MASTERY}%`}</span></div>
       <div class="next-row"><button class="btn" id="goNext">${nx.resume?"Resume":"Start"} day ${nx.d}</button>
       <div class="goal ${tA.n>0?"met":""}"><span class="dot"></span><span>${tA.n>0?(tA.n>1?`Today's goal met with ${tA.n} days finished. You're ahead of pace.`:`Today's goal met. Keep going: a second day today earns a ${AHEAD_BONUS}‑point ahead‑of‑pace bonus.`):"Today's goal: finish one full lesson day."}</span></div></div>`; }
   const days=[...Array(10)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-9+i);return d});
@@ -275,10 +275,23 @@ function readQ(rng,src,extra){
   const order=shuffle(rng,src.choices.map((_,i)=>i));
   return Object.assign({q:src.q,choices:order.map(i=>src.choices[i]),correct:order.indexOf(0),hint:src.hint||"Look back at the reading. The answer is in it.",steps:[src.why],reading:true},extra||{});
 }
+/* Weekly quiz from the bank: ten questions he hasn't seen in the lessons. Weeks 35 and 45 are exams: ten from the week
+   and ten held back from the nine weeks before. On a retake he gets the ones he missed, more from the bank, and five lesson questions. */
+function bankQuiz(rng,w){
+  const own=BANK[w].map((q,i)=>({q,i,w})), ex=isExam(w), rt=L&&L.rt;
+  let set;
+  if(ex){ const held=[]; for(let v=w-9;v<w;v++) held.push(...BANK[v].map((q,i)=>({q,i,w:v})).slice(10)); set=shuffle(rng,own).slice(0,10).concat(shuffle(rng,held).slice(0,10)) }
+  else if(!rt) set=own.slice(0,10);
+  else { const miss=own.filter(x=>rt.includes(x.i)&&x.i<10).slice(0,5), rest=shuffle(rng,own.slice(0,10).filter(x=>!miss.includes(x))); set=miss.concat(rest).slice(0,5) }
+  const qs=set.map(x=>readQ(rng,{q:x.q[0],choices:x.q.slice(1,5),why:x.q[5]},{bi:x.w===w?x.i:null}));
+  if(rt&&!ex){ const old=WEEKS[w-1].days.flatMap((D,i)=>{const k=key(w,i+1);return D.quiz?[]:[...(CASES[k]?CASES[k].qs.slice(3):[]),...(DIVES[k]?DIVES[k].qs:[])]}); qs.push(...shuffle(rng,old).slice(0,5).map(s=>readQ(rng,{q:s.q,choices:s.choices,why:s.why}))) }
+  return shuffle(rng,qs);
+}
 function buildQs(day,seed,w,d){
   const rng=mulberry(seed); RNG=rng;
   const gen=g=>{const q=G[g](rng); if(q.correctText) q.correct=q.choices.indexOf(q.correctText); return q};
   if(day.quiz){
+    if(BANK[w]) return bankQuiz(rng,w);
     const lessonDays=WEEKS[w-1].days.map((D,i)=>D.quiz?0:i+1).filter(Boolean), cs=lessonDays.map(n=>CASES[key(w,n)]).filter(Boolean), dv=lessonDays.map(n=>DIVES[key(w,n)]).filter(Boolean);
     if(!cs.length) return shuffle(rng,day.quizFrom).slice(0,10).map(gen);
     const calc=shuffle(rng,[...new Set(day.quizFrom)]).slice(0,QUIZ_CALC).map(gen);
@@ -298,18 +311,19 @@ function openDay(w,d){
   const day=WEEKS[w-1].days[d-1];
   if(S.cur&&S.cur.w===w&&S.cur.d===d){L=Object.assign({},S.cur);
     if(L.qv!==QV&&(L.phase==="practice"||L.phase==="dive")){L.phase="practice";L.qi=0;L.pts=0;L.res=[];L.combo=0;L.bonus=0;L.maxCombo=0;L.qh={};delete L.diveScore}}
-  else{L={w,d,seed:Math.floor(Math.random()*1e9),phase:hasVid(w,d)?"video":(hasWalk(w,d)?"walk":"learn"),step:0,seen:0,qi:0,pts:0,res:[],combo:0,bonus:0,maxCombo:0}; save("start",`Week ${w} day ${d}: ${day.title}`)}
+  else{L={w,d,seed:Math.floor(Math.random()*1e9),phase:hasVid(w,d)?"video":(hasWalk(w,d)?"walk":"learn"),step:0,seen:0,qi:0,pts:0,res:[],combo:0,bonus:0,maxCombo:0,rt:day.quiz&&S.quiz[w]!==undefined?(S.miss[w]||[]):null}; save("start",`Week ${w} day ${d}: ${day.title}`)}
   L.day=day; L.qs=buildQs(day,L.seed,w,d); L.tries=0; L.answered=false; L.boss=false; L.seen=L.seen||0;
   if(L.phase==="dive") L.diveT0=Date.now();
   persistCur(); renderLesson(); show("lesson");
 }
-function persistCur(){if(L.boss)return; S.cur={qv:QV,w:L.w,d:L.d,seed:L.seed,phase:L.phase,step:L.step,seen:L.seen,qi:L.qi,pts:L.pts,res:L.res,combo:L.combo,bonus:L.bonus,maxCombo:L.maxCombo}; save()}
+function persistCur(){if(L.boss)return; S.cur={qv:QV,w:L.w,d:L.d,seed:L.seed,phase:L.phase,step:L.step,seen:L.seen,qi:L.qi,pts:L.pts,res:L.res,combo:L.combo,bonus:L.bonus,maxCombo:L.maxCombo,rt:L.rt||null,diveScore:L.diveScore,dr:L.dr||[]}; save()}
 function renderTrack(){
   let html="";
   if(!L.boss&&(hasVid(L.w,L.d)||hasWalk(L.w,L.d)||L.phase==="walk")){html+=`<i class="${L.phase==="video"||L.phase==="walk"?"h":"f"}" style="flex:3"></i><span style="width:8px"></span>`}
   if(!L.boss){L.day.steps.forEach((_,i)=>html+=`<i class="${(L.phase!=="learn"&&L.phase!=="video"&&L.phase!=="walk")||(L.phase==="learn"&&i<=L.step)?"f":""}"></i>`); html+=`<span style="width:8px"></span>`}
   L.qs.forEach((q,i)=>{if(q.first)html+=`<span style="width:8px"></span>`; const r=L.res[i];html+=`<i class="${r===undefined?(L.phase==="practice"&&i===L.qi?"h":""):r>=1?"r":r>0?"h":"w"}"></i>`});
   if(!L.boss&&!L.day.quiz&&DIVES[key(L.w,L.d)]){html+=`<span style="width:8px"></span><i class="${L.phase==="dive"?"h":""}" style="flex:3"></i>`}
+  if(!L.boss&&writeTask(L.w,L.d,L.day)) html+=`<span style="width:8px"></span><i class="${L.phase==="write"?"h":""}" style="flex:2"></i>`;
   $("lTrack").innerHTML=html;
   const ans=L.res.filter(x=>x!==undefined);
   if((L.phase==="practice")&&ans.length){const pc=Math.round(ans.reduce((a,b)=>a+b,0)/ans.length*100); $("lScore").innerHTML=`<span class="muted">Score so far</span> ${pc}% ${gchip(pc)}`; $("lScore").hidden=false}
@@ -319,7 +333,7 @@ function renderTrack(){
 /* "Part 2 of 5 · " so he always knows where he is in the day */
 function partOf(ph){ if(!L||L.boss||L.day.quiz) return "";
   const parts=[]; if(hasVid(L.w,L.d)||hasWalk(L.w,L.d)) parts.push("vid"); parts.push("learn");
-  if(L.qs.some(q=>!q.kase)) parts.push("dec"); if(L.qs.some(q=>q.kase)) parts.push("case"); if(DIVES[key(L.w,L.d)]) parts.push("dive");
+  if(L.qs.some(q=>!q.kase)) parts.push("dec"); if(L.qs.some(q=>q.kase)) parts.push("case"); if(DIVES[key(L.w,L.d)]) parts.push("dive"); if(writeTask(L.w,L.d,L.day)) parts.push("write");
   const i=parts.indexOf(ph); return i<0?"":`Part ${i+1} of ${parts.length} · `; }
 let stepTimer=null;
 function renderLesson(){
@@ -341,6 +355,7 @@ function renderLesson(){
     if(L.step>=L.seen && !DEMO_FAST){ let left=readSecs($("lLeft").textContent+" "+$("lRight").textContent,STEP_SECONDS); const b=$("nNext"); b.disabled=true; b.textContent=`${label} (${left})`;
       stepTimer=setInterval(()=>{left--; if(left<=0){clearInterval(stepTimer); b.disabled=false; b.textContent=label} else b.textContent=`${label} (${left})`},1000) }
   } else if(L.phase==="dive") renderDive();
+  else if(L.phase==="write") renderWrite();
   else renderQuestion();
   $("lLeft").scrollTop=0;
 }
@@ -403,8 +418,8 @@ function reviewLesson(start){
   let i=start||0; const tries=L.tries;
   $("lBody").className="lbody"; $("lLeft").className="col lesson-text";
   const draw=()=>{const st=L.day.steps[i];$("lPhase").textContent=`Reviewing step ${i+1} of ${L.day.steps.length}`;$("lLeft").innerHTML=`<h2>${st.h}</h2>${st.t}`;$("lRight").innerHTML=st.b();
-    $("lNav").innerHTML=`<button class="btn ghost" id="rB" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="rN" ${i===L.day.steps.length-1?"disabled":""}>Next step</button><span class="spacer"></span><button class="btn" id="rDone">Back to question</button>`;
-    $("rB").onclick=()=>{i--;draw()};$("rN").onclick=()=>{i++;draw()};$("rDone").onclick=()=>{renderQuestion();L.tries=tries}};
+    $("lNav").innerHTML=`<button class="btn ghost" id="rB" ${i===0?"disabled":""}>Back</button><button class="btn ghost" id="rN" ${i===L.day.steps.length-1?"disabled":""}>Next step</button><span class="spacer"></span><button class="btn" id="rDone">${L.phase==="write"?"Back to my answer":"Back to question"}</button>`;
+    $("rB").onclick=()=>{i--;draw()};$("rN").onclick=()=>{i++;draw()};$("rDone").onclick=()=>{if(L.phase==="write"){renderWrite();return} renderQuestion();L.tries=tries}};
   draw();
 }
 function parseNum(s){s=String(s).replace(/[$,%\s]/g,"").replace(/−/g,"-");if(s===""||!/^-?\d*\.?\d+$/.test(s))return NaN;return parseFloat(s)}
@@ -443,6 +458,7 @@ function next(){
   const sb=$("stuckBox"); if(sb) sb.remove();
   if(L.qi<L.qs.length-1){L.qi++;persistCur();renderQuestion();renderTrack();return}
   if(!L.boss && !L.day.quiz && DIVES[key(L.w,L.d)] && L.pts/L.qs.length*100>=MASTERY){L.phase="dive"; L.diveT0=Date.now(); persistCur(); renderLesson(); return}
+  if(L.day.quiz && Math.round(L.pts/L.qs.length*100)>=PASS_MARK){goWriteOrFinish();return}
   finishDay(false);
 }
 
@@ -517,18 +533,24 @@ function renderDive(){
   $("lLeft").className="col read"; $("lLeft").innerHTML=`<span class="eyebrow">Deep Dive</span><h2>${esc(D.title)}</h2>${D.sections.map(s=>`<h3>${esc(s[0])}</h3><p>${esc(s[1])}</p>`).join("")}`;
   $("lRight").innerHTML=`<div class="board">${L.diveQs.map((q,qi)=>`<div class="dq"><p>${qi+1}. ${esc(q.q)}</p><div class="choices">${q.choices.map((c,i)=>`<button class="choice" data-q="${qi}" data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="why" id="why${qi}"></div></div>`).join("")}</div>`;
   $("lRight").querySelectorAll(".choice").forEach(b=>b.onclick=()=>{if(L.diveDone)return; const qi=+b.dataset.q; $("lRight").querySelectorAll(`.choice[data-q="${qi}"]`).forEach(x=>x.classList.remove("picked")); b.classList.add("picked"); L.dPick[qi]=+b.dataset.i});
-  $("lNav").innerHTML=`<span class="muted" style="font-size:13px">Each correct answer is worth 10 points.</span><span class="spacer"></span><button class="btn" id="dCheck">Check answers</button>`;
+  $("lNav").innerHTML=`<span class="muted" style="font-size:13px">You need ${DIVE_PASS} of 3 to finish the day. Your first try is the one that counts for your grade.</span><span class="spacer"></span><button class="btn" id="dCheck">Check answers</button>`;
   const diveSecs=readSecs(D.sections.map(s=>s.join(" ")).join(" "),DIVE_SECONDS); const b=$("dCheck"); const tick=()=>{const left=Math.ceil((diveSecs*1000-(Date.now()-L.diveT0))/1000); if(left>0&&!DEMO_FAST){b.disabled=true;b.textContent=`Check answers (${left})`} else {b.disabled=false;b.textContent="Check answers";clearInterval(stepTimer)}};
   tick(); stepTimer=setInterval(tick,1000);
   b.onclick=()=>{
     if(Object.keys(L.dPick).length<L.diveQs.length){toast("Answer all three questions first.");return}
-    L.diveDone=true; let right=0;
+    let right=L.diveQs.filter((q,qi)=>L.dPick[qi]===q.correct).length;
+    if(L.diveScore===undefined) L.diveScore=right;
+    if(right<DIVE_PASS){ // not enough: he rereads and tries again. The right answers aren't shown yet.
+      L.diveQs.forEach((q,qi)=>{const ok=L.dPick[qi]===q.correct; $("why"+qi).textContent=ok?"This one is right.":"Not this one. Look for it in the reading."; if(!ok){$("lRight").querySelectorAll(`.choice[data-q="${qi}"]`).forEach(x=>x.classList.remove("picked")); delete L.dPick[qi]}});
+      persistCur(); renderTrack(); toast(`You need ${DIVE_PASS} of 3. Reread and try again.`);
+      let left=DEMO_FAST?0:REREAD_SECONDS; clearInterval(stepTimer); const t2=()=>{if(left>0){b.disabled=true;b.textContent=`Reread first (${left--})`}else{b.disabled=false;b.textContent="Check answers";clearInterval(stepTimer)}}; t2(); stepTimer=setInterval(t2,1000); return }
+    L.diveDone=true; right=0;
     L.diveQs.forEach((q,qi)=>{const ok=L.dPick[qi]===q.correct; if(ok)right++;
       $("lRight").querySelectorAll(`.choice[data-q="${qi}"]`).forEach((x,i)=>{x.disabled=true; if(i===q.correct)x.classList.add("right"); else if(i===L.dPick[qi])x.classList.add("wrong")});
       $("why"+qi).textContent=(ok?"Correct. ":"")+q.why});
-    L.diveScore=right; renderTrack();
-    $("lNav").innerHTML=`<span><b>${right} of 3</b> correct</span><span class="spacer"></span><button class="btn" id="dFin">Finish day</button>`;
-    $("dFin").onclick=()=>{$("lLeft").className="col lesson-text"; finishDay(false)};
+    persistCur(); renderTrack();
+    $("lNav").innerHTML=`<span><b>${right} of 3</b> correct</span><span class="spacer"></span><button class="btn" id="dFin">${writeTask(L.w,L.d,L.day)?"Last step: your turn":"Finish day"}</button>`;
+    $("dFin").onclick=()=>{$("lLeft").className="col lesson-text"; goWriteOrFinish()};
   };
 }
 
@@ -601,6 +623,8 @@ function finishDay(timedOut){
     const n=bumpDay(); if(n>=2){gained+=AHEAD_BONUS; extra.push(`+${AHEAD_BONUS} ahead of pace`); award("ahead",got)}
     if(weekCount()===WEEKLY_GOAL){gained+=WEEK_BONUS; extra.push(`+${WEEK_BONUS} weekly goal`); award("weekgoal",got)}
   }
+  if(L.wrote){gained+=L.wrote; extra.push(`+${L.wrote} for your writing`)}
+  if(day.quiz&&BANK[w]) S.miss[w]=L.qs.map((q,i)=>q.bi!=null&&!(L.res[i]>=1)?q.bi:null).filter(x=>x!==null);
   S.xp+=gained;
   let title,msg="";
   if(day.quiz){
@@ -640,7 +664,7 @@ function calc(){
 const HELP_PAGES={
  signin:["Signing in","<p>Type your first name exactly as it appears on the school list, and the same PIN you use for the school portal.</p><p>After 5 wrong PINs, sign‑in pauses for 5 minutes. If you've forgotten your PIN, ask your teacher.</p>"],
  dash:["Your dashboard","<p><b>Up next</b> always shows the next lesson. Press Start to begin, or Resume to pick up where you stopped.</p><p><b>Course grade</b> is your grade so far. <b>This week</b> tracks your goal of 4 lesson days. <b>Active minutes</b> counts only time you're actually working.</p>"],
- course:["The course map","<p>The course has 25 weeks in 5 units. A green tag means the week's quiz is passed. Finished lessons are locked, so the course only moves forward. The Start button appears on the one lesson that's next.</p>"],
+ course:["The course map","<p>The course has 45 weeks in 9 units. A green tag means the week's quiz is passed. Finished lessons are locked, so the course only moves forward. The Start button appears on the one lesson that's next.</p>"],
  library:["The library","<p>Use the search box to look up any term or formula from the course. Terms from weeks you haven't reached yet are shown lighter.</p>"],
  trophies:["Achievements","<p>Trophies are earned for skill and steady work. Your rank goes up as you earn points. Boss records show your best time on each boss round.</p>"],
  result:["Your results","<p>Your score and letter grade for the day are shown at the top. The next lesson starts automatically. Press Continue to start it now.</p><p>The boss round is optional. Pressing it pauses the countdown.</p>"],
@@ -652,9 +676,9 @@ const HELP_PHASES={
  learn:["Reading the lesson","<p>Read the left side first, then study the worked example on the right. Each new step stays on screen for a few seconds before Next unlocks.</p><p>The gold boxes are formulas. You'll find all of them in the Library later. Use Back to reread an earlier step in this lesson.</p>"],
  practice:["Decision questions","<p>These questions ask you to make a call: which deal is better, what a term means, what someone should do. Pick an answer. After you answer, you'll see the numbers worked out for you.</p><p><b>Hint</b> gives you a nudge without giving away the answer. <b>Review lesson</b> shows the lesson steps again.</p><p>You get two tries. Right the first time earns 1 point, right the second time earns ½, and after that you'll see the worked solution. You need "+MASTERY+"% for the day to count.</p>"],
  kase:["Case File","<p>A Case File is a short real‑life story about a money decision. Read the whole file first: the first question unlocks once you\u2019ve had time to read it (longer files stay locked longer).</p><p>The questions ask you to think, not calculate: what went wrong, what's the smarter choice, and why. You get two tries, and <b>Hint</b> points you to the right part of the story.</p>"],
- quiz:["The weekly quiz","<p>10 questions, one try each, no hints"+(QUIZ_CALC?": "+QUIZ_CALC+" problems and "+(10-QUIZ_CALC)+" reading questions":", all pick‑an‑answer")+" from this week's Case Files and Deep Dives. You need "+PASS_MARK+"% to open next week. If you don't make it, you retake the quiz with a new mix. The calculator is still available.</p>"],
+ quiz:["The weekly quiz","<p>10 questions, one try each, no hints"+(QUIZ_CALC?": "+QUIZ_CALC+" problems and "+(10-QUIZ_CALC)+" reading questions":", all pick‑an‑answer")+" about this week's ideas. You won't have seen them in the lessons. Weeks 35 and 45 end with a 20-question exam. You need "+PASS_MARK+"% to open next week. If you don't make it, you retake the quiz with a new mix. After you pass, you write a short memo to finish the week.</p>"],
  boss:["Boss round","<p>5 questions, 2 minutes, no hints. Get "+BOSS_WIN+" right before time runs out to win. It's optional, and every try has new numbers.</p>"],
- dive:["Deep Dive","<p>Read all three sections before answering. The questions are about details in the reading, so scan back to find each answer. Answers unlock once you\u2019ve had time to read it all. Each one is worth 10 points.</p>"]
+ dive:["Deep Dive","<p>Read all three sections before answering. The questions are about details in the reading, so scan back to find each answer. Answers unlock once you\u2019ve had time to read it all. You need 2 of 3 to finish the day, and your first try counts for your grade.</p>"]
 };
 function helpContext(){
   if(CUR_SCREEN==="lesson"&&OR&&$("lTitle").textContent==="Course orientation") return ["Orientation","<p>This tour explains what the course is about and what is expected of you. Read each step, then answer the three quick‑check questions to start week 1. You can open it again later from Help.</p>"];

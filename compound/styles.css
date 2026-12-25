@@ -492,3 +492,17 @@ h4.mini .muted{font-weight:400}
 .result .tokbox{margin-top:6px;padding:6px 12px}
 .result .tokbox + .boss-card{margin-top:8px}
 .bal strong{font-size:16px;color:var(--ink)}
+
+/* Written answers (4.6) */
+.writing .wpart{margin:0 0 18px}
+.writing .wpart h3{font-size:19px;margin:0 0 4px}
+.writing label{display:block;margin:0 0 8px}
+.writing textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);color:var(--ink);resize:vertical}
+.writing textarea.bad{border-color:var(--bad)}
+.wmeta{display:flex;gap:14px;font-size:13.5px;color:var(--muted);margin-top:5px}
+.wmeta .ok{color:var(--good);font-weight:600}
+.werr{color:var(--bad)}
+.wread{border-top:1px solid var(--line);padding:12px 0}
+.wread h4{margin:4px 0}
+.wread .wans{white-space:pre-wrap;font-size:15px}
+.writing textarea:focus-visible{outline-offset:-2px}
