@@ -112,7 +112,10 @@ begin
   -- auto: each boy moves to his next lesson by himself. It is on unless the teacher picks a lesson to stop at.
   return jsonb_build_object('open', op, 'until', until, 'lesson', coalesce((cl->>'lesson')::int, 1), 'auto', coalesce((cl->>'auto')::boolean, true),
     'freeze', coalesce((cl->>'freeze')::boolean, false), 'days', sc->'days', 'start', sc->>'start', 'end', sc->>'end',
-    'extra', ex, 'today', to_char(loc, 'YYYY-MM-DD'));
+    'extra', ex, 'today', to_char(loc, 'YYYY-MM-DD'),
+    -- a study session that is on now. left = seconds to go (the boys' own clocks may be wrong)
+    'study', case when (cl#>>'{study,until}') is not null and (cl#>>'{study,until}')::timestamptz > now() then
+      jsonb_build_object('les', cl#>'{study,les}', 'until', cl#>'{study,until}', 'left', extract(epoch from (cl#>>'{study,until}')::timestamptz - now())::int) end);
 end $$;
 
 -- the class status a student sees: his grade's class, or always-open for a staff trial account
@@ -642,7 +645,7 @@ begin
     update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')
      where student_id = p_student;
     d := 'Changed '||nm||'''s grade on '||coalesce(p_val->>'label',p_val->>'key')||' ('||public._hist_ln((p_val->>'lesson')::int)||') to '||(p_val->>'g');
-  elsif p_action in ('freeze','unfreeze','open','close','extend','lesson') then
+  elsif p_action in ('freeze','unfreeze','open','close','extend','lesson','study_on','study_off') then
     select val into cl from public.hist_settings where key = 'class';
     if p_action = 'freeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'true'); d := 'Froze all screens';
     elsif p_action = 'unfreeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'false'); d := 'Unfroze all screens';
@@ -658,6 +661,20 @@ begin
     elsif p_action = 'extend' then
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(coalesce((public.hist_class(p_grade)->>'until')::timestamptz, now()) + interval '10 minutes'));
       d := 'Added 10 minutes';
+    elsif p_action = 'study_on' then
+      -- the boys study the lessons they have finished. The class opens if it was locked, and stays open until the session ends.
+      begin pn := (p_val->>'min')::int; exception when others then pn := null; end;
+      if pn is null or pn < 5 or pn > 120 or (p_val ? 'les' and jsonb_typeof(p_val->'les') not in ('array','null')) or length(coalesce(p_val->>'les','')) > 400 then return json_build_object('ok',false,'error','study'); end if;
+      xl := public.hist_class(p_grade); xt := now() + make_interval(mins => pn);
+      if not (xl->>'open')::boolean then
+        cl := jsonb_set(jsonb_set(cl, array[p_grade,'closed_until'], 'null'), array[p_grade,'opened_at'], to_jsonb(now()));
+        cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(xt));
+      elsif (xl->>'until') is null or (xl->>'until')::timestamptz < xt then cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(xt)); end if;
+      cl := jsonb_set(cl, array[p_grade,'study'], jsonb_build_object('until', xt, 'les', coalesce(p_val->'les','null'::jsonb), 'opened', not (xl->>'open')::boolean));
+      d := 'Started a study session for '||pn||' minutes';
+    elsif p_action = 'study_off' then
+      if coalesce((cl#>>array[p_grade,'study','opened'])::boolean, false) then cl := jsonb_set(cl, array[p_grade,'open_until'], 'null'); end if; -- it was only open for studying
+      cl := jsonb_set(cl, array[p_grade,'study'], 'null'); d := 'Ended the study session';
     else
       if (p_val->>'lesson')::int < 0 or (p_val->>'lesson')::int > 79 then return json_build_object('ok',false,'error','lesson'); end if;
       if (p_val->>'lesson')::int = 0 then cl := jsonb_set(cl, array[p_grade,'auto'], 'true'); d := 'Set lessons to automatic';

@@ -188,6 +188,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .libd nav button.on{background:var(--bg);font-weight:700}
 .libd article{overflow:auto;padding:20px 24px;font-family:"Newsreader",serif;font-size:18px;line-height:1.65}
 .lookr{margin:0 0 16px}.lookb{background:var(--card);color:var(--ink);border:2px solid var(--dom);border-radius:10px;padding:10px 18px;min-height:48px;font-weight:700;font-size:16px}.libd article .card{padding:0;border:0;background:none}
+.sless,.sles{margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}.sles button{text-align:left}.ssb{font-family:"Newsreader",serif;font-size:18px;line-height:1.6;margin-top:14px}.ssb .card{padding:0;border:0;background:none;box-shadow:none}
 .libd article h2{font-family:"Fraunces",serif}
 .libd .after{background:var(--bg);border-radius:10px;padding:12px}
 .libd .locked{color:var(--mute);font-style:italic}
@@ -1028,11 +1029,11 @@ function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const 
   document.querySelectorAll("[data-libid]").forEach(b=>b.onclick=()=>{st.libs--;openLib(b.dataset.libid)});
 }
 // Deep Dive: everything he has read in this lesson, to look back at. It is only for reading: no answers, no questions, and nothing he did changes.
-function lookList(st){const paras=t=>String(t).split("\n\n").map(x=>`<p>${x}</p>`).join(""),out=[["The story",storyOf(st).map(p=>sceneHTML(p,false)).join("")]],has=t=>SCR.some(s=>(s.L||[]).concat(s.R||[]).some(b=>b.t===t));
+function lookList(st,noDive){const paras=t=>String(t).split("\n\n").map(x=>`<p>${x}</p>`).join(""),out=[["The story",storyOf(st).map(p=>sceneHTML(p,false)).join("")]],has=t=>SCR.some(s=>(s.L||[]).concat(s.R||[]).some(b=>b.t===t));
   if(L.source&&has("psrc"))out.push(["Primary source",B.psrc.r(st)]);
   D.forEach((d,i)=>{const docs=SCR.filter(s=>s.step===i+1).flatMap(s=>(s.L||[]).concat(s.R||[])).filter(b=>b.t==="doc"||b.t==="plain"&&b.doc).map(b=>B.doc.r(st,b)).join("");
     out.push([d.name,B.evidence.r(st,{i})+docs+`<h3>What really happened: ${d.ht}</h3>${paras(byG(st,d,"real"))}`])});
-  out.push(["Deep Dive source",B.source.r(st)]);if(DV(L.n0)&&(SCR[st.step].rd||0)>=2||SCR[st.step].tr)if(DV(L.n0))out.push(["Two views",B.views.r(st)]);return out}
+  if(noDive)return out;out.push(["Deep Dive source",B.source.r(st)]);if(DV(L.n0)&&(SCR[st.step].rd||0)>=2||SCR[st.step].tr)if(DV(L.n0))out.push(["Two views",B.views.r(st)]);return out}
 function openLook(k){const st=P(),a=lookList(st),i=Math.min(k||0,a.length-1);S.look=i;
   $("libT").textContent="Look back at the evidence";$("libList").innerHTML=a.map((x,j)=>`<button class="${i===j?"on":""}" data-look="${j}">${x[0]}</button>`).join("");
   $("libBody").innerHTML=`<h2>${a[i][0]}</h2>${a[i][1]}`;$("libBody").scrollTop=0;$("libD").classList.add("show");
@@ -5048,7 +5049,7 @@ async function hrpc(fn,args,opts){
 const t12=s=>{if(!s)return"";let[h,m]=s.split(":").map(Number);h=h>12?h-12:h;return h+":"+String(m).padStart(2,"0")};
 const DAYN=["","Monday","Tuesday","Wednesday","Thursday","Friday","Sunday"];
 function dayList(a){a=(a||[]).map(d=>["","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"][d]);return a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:(a[0]||"")}
-function applyClass(c){if(!c)return;LV.cls=c;const g=LV.grade;S.open[g]=!!c.open;if(LV.trial){S.open['7']=S.open['8']=true}S.freeze=!!c.freeze;SCHED[g]={days:dayList(c.days),start:t12(c.start),end:t12(c.end)}}
+function applyClass(c){if(!c)return;LV.cls=c;if(c.study)c.study.end=performance.now()+(+c.study.left||0)*1000;const g=LV.grade;S.open[g]=!!c.open;if(LV.trial){S.open['7']=S.open['8']=true}S.freeze=!!c.freeze;SCHED[g]={days:dayList(c.days),start:t12(c.start),end:t12(c.end)}}
 function normState(s){s=s&&typeof s==="object"?s:{};s.profile=s.profile||{pts:0,dives:0};s.lessons=s.lessons||{};s.done=s.done||[];return s}
 
 function signInScreen(msg){
@@ -5106,7 +5107,7 @@ function welcomeScreen(){
   const worked=r&&r.day&&!r.missed;
   const goal=`<section class="wgoal"><div><p>Today's goal</p><h2>${deep?`Deep Dive, ${lname(n)}`:going?`Finish ${lname(n)}`:lname(n)}: ${esc(L.title.replace(/^Checkpoint: /,""))}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start ${lname(n)}`}</button></section>`;
   const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
-  const newsP=news?`<div class="wgrid wnews"><section class="card"><h2>What's new</h2><p>The program has been updated.</p></section><section class="card"><h2>What we expect of you</h2>${li(["<b>Read first.</b> Then answer.","<b>Stay on your lesson</b> until class is over.","<b>Finish the Verdict.</b> Then start the Deep Dive.","<b>Stuck?</b> Press Help or raise your hand."])}</section></div>${goal}`:"";
+  const newsP=news?`<div class="wnews"><section class="card"><h2>What we expect of you</h2>${li(["<b>Read first.</b> Then answer.","<b>Stay on your lesson</b> until class is over.","<b>Finish the Verdict.</b> Then start the Deep Dive.","<b>Stuck?</b> Press Help or raise your hand."])}</section></div>${goal}`:"";
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage welc" data-k="${m.k}"><h1>${s.done.length||going||(r&&r.day)?"Welcome back":"Welcome"}, ${esc(firstName(LV.name))}.</h1>
   ${news?"":goal}
@@ -5189,7 +5190,7 @@ function snipOf(st,sc){
 function livePayload(){
   if(!LV.started)return {};
   const away=document.hidden||winAway;
-  const dv=deskView();if(dv){const r=tGet(dv[1].id),base={status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>90000?"idle":"work",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0,leaves:r.leaves||0};return Object.assign(base,dv[0]==="study"?{label:"Studying: "+dv[1].title,snip:`Practice: ${stu.right} of ${stu.done} right`}:{label:"Test: "+dv[1].title,snip:dv[0]==="over"?`Finished: ${r.pts} of ${r.of}`:r.q?`${r.q.length+r.ty.length+(dv[1].wr||[]).length-tLeft(dv[1],r)} answered so far`:"Has not started yet"})}
+  const dv=deskView();if(dv){const r=tGet(dv[1].id),base={status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>90000?"idle":"work",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0,leaves:r.leaves||0};return Object.assign(base,dv[0]==="sess"?{label:"Study session",snip:`Reading ${lname(stu.les)}. Practice: ${stu.right} of ${stu.done} right`}:dv[0]==="study"?{label:"Studying: "+dv[1].title,snip:`Practice: ${stu.right} of ${stu.done} right`}:{label:"Test: "+dv[1].title,snip:dv[0]==="over"?`Finished: ${r.pts} of ${r.of}`:r.q?`${r.q.length+r.ty.length+(dv[1].wr||[]).length-tLeft(dv[1],r)} answered so far`:"Has not started yet"})}
   if(LV.proj){const d=pbox().draft,p=pcur();return {status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>60000?"idle":"work",label:"Historian's Project"+(p?` (${p.cards.length} of ${PNEED} facts)`:""),snip:String(d.w||d.claim||(p&&p.claim)||"").slice(0,260),lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0}}
   if(LV.caught||!LV.lesson)return {status:away?"away":"caught",label:"All caught up",snip:"",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0};
   const st=P(),sc=SCR[st.step],idle=Date.now()-LV.lastInput>60000;
@@ -5315,14 +5316,28 @@ function studyScreen(t){const r=tRec(t.id);if(t.study.day===(LV.cls||{}).today&&
   ${must&&!left?`<div class="row" style="margin:0 0 18px"><button class="go xl" data-tt="sdone">${t.date===today&&t.how==="laptop"?"Go to the test":"Go to my lesson"}</button></div>`:""}
   <div class="grid"><div class="col"><section class="card"><h2>What to know</h2><div class="stabs">${t.les.map(n=>`<button class="${n===stu.les?"on":""}" data-tt="sl" data-n="${n}">${dn(n)}</button>`).join("")}</div><p class="kicker" style="margin-top:12px">${lname(M.n)}</p><h3 class="sh">${M.L.title}</h3>${M.L.D.map(d=>`<div class="sfact"><b>${d.when}: ${d.ht}.</b><p>${kwSents([byG({g:LV.grade},d,"real")]).slice(0,3).join(" ")}</p></div>`).join("")}<h3 class="sh">Words</h3><dl class="words">${M.L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl></section></div>
   <div class="col"><section class="card"><h2>Practice</h2><p class="note">These questions are not on the test. Right so far: ${stu.right} of ${stu.done}.</p>${q?`<div class="q"><small class="note">${lname(+stu.q.r.split(".")[0])}</small><p>${q.q}</p><div class="opts">${stu.q.o.map(j=>`<button class="opt ${stu.q.ok&&j===0?"right":""} ${stu.q.cut.includes(j)?"cutx":""}" data-tt="sp" data-j="${j}" ${stu.q.ok||stu.q.cut.includes(j)?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${stu.q.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Right.</div><div class="row"><button class="go" data-tt="sn">Next question</button></div>`:stu.q.cut.length?`<div class="fb C">Not that one. Look it up on the left, in ${lname(+stu.q.r.split(".")[0])}.</div>`:""}</div>`:`<p>No practice questions left.</p>`}</section></div></div></main></div>`}
+/* a study session: the teacher or principal starts it from the dashboard, for the whole class. Each boy can open the lessons he has finished,
+   read everything in them and practice. Nothing counts, and he goes back to his own page when it ends. */
+const sess=()=>{const s=(LV.cls||{}).study;if(!s||s.end<=performance.now())return null;const les=REALN.filter(n=>LV.state.done.includes(n)&&(!Array.isArray(s.les)||s.les.includes(n)));return les.length?{id:"ss",title:"Study session",les,items:[],end:s.end}:null};
+const sessMin=t=>{const m=Math.max(1,Math.ceil((t.end-performance.now())/60000));return `About ${m} minute${m===1?"":"s"} left.`};
+// everything he read in a finished lesson, without touching the lesson he is in now
+function sessList(n){const keep=[L,D,X,SCR,FMT,LIB,kwCache],M=lessonOf(n);try{L=M.L;L.n0=M.n;D=L.D;X=M.X||{};LIB=M.LIB;SCR=M.screens();const a=lookList({g:LV.grade,tr:S.tr,step:0,ans:{},a:{}},true);a.splice(1,0,["Words",`<dl class="words">${L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl>`]);return a}finally{[L,D,X,SCR,FMT,LIB,kwCache]=keep}}
+function sessNext(){stuNext({les:[stu.les],items:[]})}
+function sessScreen(t){const key="ss"+t.les.join();if(stu.t!==key){Object.assign(stu,{t:key,les:t.les[t.les.length-1],sec:0,q:null,done:0,right:0,used:[]});sessNext()}
+ const a=sessList(stu.les),i=Math.min(stu.sec||0,a.length-1),q=stu.q&&qOf(stu.q.r);
+ $("root").innerHTML=`<div class="app" data-g="${LV.grade}">${deskHead("Study session",`${LV.grade==="7"?"Turning Points":"The Verdict"} \u00b7 Grade ${LV.grade}`)}<main class="stage sess"><h1>Study time</h1><p class="setup">Pick a lesson. Read it over, then practice. <b id="ssm">${sessMin(t)}</b></p>
+  <div class="stabs sles">${t.les.map(n=>`<button class="${n===stu.les?"on":""}" data-tt="ssl" data-n="${n}"><b>${lname(n)}</b> ${esc(lessonOf(n).L.title)}</button>`).join("")}</div>
+  <div class="grid"><div class="col"><section class="card"><h2>${esc(lessonOf(stu.les).L.title)}</h2><div class="stabs">${a.map((x,j)=>`<button class="${i===j?"on":""}" data-tt="sss" data-n="${j}">${x[0]}</button>`).join("")}</div><div class="ssb"><h3>${a[i][0]}</h3>${a[i][1]}</div></section></div>
+  <div class="col"><section class="card"><h2>Practice</h2><p class="note">Questions from ${lname(stu.les)}. These don't count for a grade. Right the first time: ${stu.right} of ${stu.done}.</p>${q?`<div class="q"><p>${q.q}</p><div class="opts">${stu.q.o.map(j=>`<button class="opt ${stu.q.ok&&j===0?"right":""} ${stu.q.cut.includes(j)?"cutx":""}" data-tt="sp" data-j="${j}" ${stu.q.ok||stu.q.cut.includes(j)?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${stu.q.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Right.</div><div class="row"><button class="go" data-tt="sn">Next question</button></div>`:stu.q.cut.length?`<div class="fb C">Not that one. Look for it in the lesson.</div>`:""}</div>`:`<p>No practice questions left.</p>`}</section></div></div></main></div>`}
 const studyBtn=()=>{const a=studyFor();return a.length?`<div class="card pinv"><h2>Test coming up</h2><p><b>${esc(a[0].title)}</b>: ${a[0].date===(LV.cls||{}).today?"today":dayName(a[0].date)}.</p><button class="go xl" data-tt="study" data-id="${a[0].id}">Study for the test</button></div>`:""};
 // what a boy should be looking at instead of his lesson: study time, a test, or the score he just got
-function deskView(){if(!window.HIST_LIVE||!LV.started||LV.trial)return null;const m=studyMust();if(m)return ["study",m];if(LV.tover){const t=TS().find(x=>x.id===LV.tover);if(t)return ["over",t];LV.tover=null}const d=dueTest();if(d)return ["test",d];if(LV.study){const t=studyFor().find(x=>x.id===LV.study);if(t)return ["study",t];LV.study=null}return null}
-function deskDraw(v){v[0]==="study"?studyScreen(v[1]):v[0]==="over"?testOver(v[1]):testScreen(v[1])}
+function deskView(){if(!window.HIST_LIVE||!LV.started||LV.trial)return null;const ss=sess(),d0=ss&&dueTest();if(ss&&!(d0&&tGet(d0.id).q))return ["sess",ss];const m=studyMust();if(m)return ["study",m];if(LV.tover){const t=TS().find(x=>x.id===LV.tover);if(t)return ["over",t];LV.tover=null}const d=dueTest();if(d)return ["test",d];if(LV.study){const t=studyFor().find(x=>x.id===LV.study);if(t)return ["study",t];LV.study=null}return null}
+function deskDraw(v){v[0]==="sess"?sessScreen(v[1]):v[0]==="study"?studyScreen(v[1]):v[0]==="over"?testOver(v[1]):testScreen(v[1])}
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.tt;if(!k||!LV.started)return;const v=deskView();if(!v||v[0]!=="test")return;const r=tRec(v[1].id);if(k==="t")r.t[e.target.dataset.i]=e.target.value;if(k==="w")r.w[e.target.dataset.i]=e.target.value;backup();queueSave()});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-tt]");if(!b||!LV.started||LV.locked||S.freeze||!S.open[LV.grade])return;const a=b.dataset.tt,up=()=>window.scrollTo(0,0);
  if(a==="study"){if(!LV.trial)keepWork();LV.study=+b.dataset.id;up();render();return}
- const v=deskView();if(!v)return;const t=v[1],r=tRec(t.id);
+ const v=deskView();if(!v)return;if(v[0]==="sess"){if(a==="ssl"){stu.les=+b.dataset.n;stu.sec=0;stu.used=[];sessNext()}else if(a==="sss")stu.sec=+b.dataset.n;else if(a==="sp"){const j=+b.dataset.j;if(!stu.q.cut.length)stu.done++;if(j===0){stu.q.ok=1;if(!stu.q.cut.length)stu.right++}else stu.q.cut.push(j)}else if(a==="sn")sessNext();else return;render();return}
+ const t=v[1],r=tRec(t.id);
  if(a==="go"){tStart(t);up()}else if(a==="p"){r.p[b.dataset.i]=+b.dataset.j;r.ask=0}else if(a==="n"){r.pg++;up()}else if(a==="b"){r.pg--;r.ask=0;up()}else if(a==="fin")r.ask=1;else if(a==="no")r.ask=0;
  else if(a==="fin2"){r.ask=0;tFinish(t,r);LV.tover=t.id;up();save()}else if(a==="ok"){LV.tover=null;up()}
  else if(a==="sl"){stu.les=+b.dataset.n}else if(a==="sp"){const j=+b.dataset.j;if(!stu.q.cut.length)stu.done++;if(j===0){stu.q.ok=1;if(!stu.q.cut.length)stu.right++}else stu.q.cut.push(j)}else if(a==="sn")stuNext(t);
@@ -5331,6 +5346,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener("visibilitychange",()=>{if(!document.hidden||!window.HIST_LIVE||!LV.started)return;const v=deskView();if(v&&v[0]==="test"&&tGet(v[1].id).q){const r=tRec(v[1].id);r.leaves=(r.leaves||0)+1;LV.events.push({e:"left the test",d:v[1].title})}});
 let tBlur;window.addEventListener("blur",()=>{clearTimeout(tBlur);tBlur=setTimeout(()=>{if(document.hidden||document.hasFocus()||!LV.started)return;const v=deskView();if(v&&v[0]==="test"&&tGet(v[1].id).q){const r=tRec(v[1].id);r.leaves=(r.leaves||0)+1;LV.events.push({e:"left the test",d:v[1].title+" (another window)"});queueSave()}},3000)});
 window.addEventListener("focus",()=>clearTimeout(tBlur));
+let ssWas=false;if(window.HIST_LIVE)setInterval(()=>{if(!LV.started)return;const t=sess(),on=!!t;if(on!==ssWas){ssWas=on;if(!on&&LV.lesson){const p=P();p.shownAt=p.sceneAt=Date.now()}render()}else if(t&&$("ssm"))$("ssm").textContent=sessMin(t)},2000);
 if(window.HIST_LIVE)setInterval(()=>{if(!LV.started||S.freeze||LV.locked||!S.open[LV.grade])return;const v=deskView();if(v&&v[0]==="study"){const n=stuLeft(v[1]);if(n!==stu.left){stu.left=n;render()}}},5000);
 
 /* ---------- Historian's Project: one big question, worked on over many classes, for boys who finish early ---------- */

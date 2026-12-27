@@ -324,10 +324,10 @@ function draw(soft){
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
-  <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button><button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
+  <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button>${c.study?"":`<button id="ssOpen" style="font-weight:700">Study session</button>`}<button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
   <label class="note" style="font-size:14px">Lessons <select id="lsn">${lessonOpts}</select></label></div>
   ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Each boy moves to his next lesson when he finishes, and starts one new lesson per class at most. To hold the class back, pick a lesson to stop at.</p>`}
-  ${memoBar(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect),last=(Lx.grades||[]).slice(-1)[0];
+  ${c.study?`<div class="panel" id="ssP" style="margin-bottom:14px;border:2px solid var(--ok)"><h3>Study session is on</h3><p style="margin:0">About <b>${Math.max(1,Math.ceil(c.study.left/60))} minutes</b> left. The boys are studying ${Array.isArray(c.study.les)?"the lessons you picked":"every lesson they have finished"}. When it ends, each boy goes back to where he was.</p><div class="pbtn"><button class="warn" id="ssOff">End it now</button></div></div>`:""}${memoBar(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect),last=(Lx.grades||[]).slice(-1)[0];
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?(lnm(Lx.lesson)+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
     <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
@@ -365,6 +365,18 @@ function studentPanel(s,L){
    ${ST.role==="principal"?`<div class="pbtn"><button id="rmBoy" class="${ST.rmArm===s.id?"warn":""}">${ST.rmArm===s.id?"Click again to take "+esc(s.name)+" out":"Take him out of American History"}</button></div>`:""}</div>
    ${spanPanel(s)}${gradesP}${testP}${ctP}${projPanel(st,s)}<div class="panel"><h3>His decisions and grades${ln?": "+lnm(ln):""}</h3>${det?(ans||"<p class='note' style='margin:0'>No graded answers yet in this lesson.</p>"):"<p class='note' style='margin:0'>Loading...</p>"}<p class="note">The program does all the grading. Everything in a lesson is right or wrong for certain. The questions and activities are 70% of a lesson grade. Backing up his decisions, the verdict and the Deep Dive is 30%: A for no misses, B for one, C for more. Only the principal can change a letter, and every change is in the log.</p></div>`;
 }
+/* ---------- study session: the whole class goes back over finished lessons ---------- */
+function openStudy(){
+  const parts=[];let a=[];LESSONS.forEach(x=>{if(isCp(x.n)){if(a.length)parts.push(a);a=[]}else a.push(x.n)});if(a.length)parts.push(a);const num=n=>REALS.indexOf(n)+1,open=(ST.data.class||{}).open;
+  const top=Math.max(0,...(ST.data.students||[]).flatMap(s=>(s.done||[]).map(Number).filter(n=>!isCp(n)).map(num)));
+  $("cmodal").innerHTML=`<div class="cmodal"><div class="cbox" role="dialog" aria-modal="true" aria-label="Study session"><h2>${ST.grade}th grade study session</h2>
+   <p class="note" style="margin:0 0 12px">Every boy's screen switches to the lessons he has finished. He can read them over and practice. Nothing counts for a grade, and he can't open a lesson he hasn't done.</p>
+   <label class="note">Lessons<br><select id="ssL" style="width:100%;min-height:44px;font-size:16px"><option value="">Every lesson they have finished</option>${parts.filter(p=>num(p[0])<=top).map(p=>`<option value="${p.join()}">Lessons ${num(p[0])} to ${num(p[p.length-1])}</option>`).join("")}${LESSONS.filter(x=>!isCp(x.n)&&num(x.n)<=top).map(x=>`<option value="${x.n}">Only ${lnm(x.n)}: ${esc(x.t)}</option>`).join("")}</select></label>
+   <label class="note" style="display:block;margin-top:10px">How long<br><select id="ssM" style="width:100%;min-height:44px;font-size:16px">${[10,15,20,30,45].map(m=>`<option value="${m}" ${m===20?"selected":""}>${m} minutes</option>`).join("")}</select></label>
+   <p class="note">${open?"The class is open now. It stays open at least until the session ends.":"The class is locked now. This opens it, and it locks again when the session ends."} A boy who has not finished any of these lessons just works on his own lesson.</p>
+   <div class="pbtn"><button class="good" id="ssGo">Start now</button><button id="ssC">Cancel</button></div></div></div>`;
+  $("ssC").onclick=()=>{$("cmodal").innerHTML=""};
+  $("ssGo").onclick=async()=>{const l=$("ssL").value,m=+$("ssM").value;$("ssGo").disabled=true;if(await act("study_on",null,{min:m,les:l?l.split(",").map(Number):null},"Study session started")){$("cmodal").innerHTML="";draw()}else if($("ssGo"))$("ssGo").disabled=false}}
 /* ---------- memos from the teacher to the principal ---------- */
 const mWhen=x=>new Date(x).toLocaleString([],{weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 function memoBar(d){const m=d.memos||[],pr=ST.role==="principal",un=m.filter(x=>!x.read_at);
@@ -446,7 +458,7 @@ function bind(s){
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
   if($("pvOpen"))$("pvOpen").onclick=()=>{ST.view="prog";draw();window.scrollTo(0,0)};
-  $("atOpen").onclick=openAtt;
+  $("atOpen").onclick=openAtt;if($("ssOpen"))$("ssOpen").onclick=openStudy;if($("ssOff"))$("ssOff").onclick=()=>act("study_off",null,null,"Study session ended");
   document.querySelectorAll("[data-mr]").forEach(b=>b.onclick=()=>act("memo_read",null,{id:+b.dataset.mr},"Marked as read"));
   document.querySelectorAll("[data-ms]").forEach(b=>b.onclick=()=>{const m=((ST.data||{}).memos||[]).find(x=>x.student_id===b.dataset.ms);if(m&&m.grade&&m.grade!==ST.grade)ST.grade=m.grade;ST.sel=b.dataset.ms;ST.detail=null;ST.detailFor=null;refresh().then(()=>{draw();loadDetail()});window.scrollTo(0,0)});
   if($("mAll"))$("mAll").onclick=()=>{ST.memoAll=!ST.memoAll;draw()};
