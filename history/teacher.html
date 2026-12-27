@@ -98,7 +98,7 @@ const REALS=LESSONS.filter(x=>!isCp(x.n)).map(x=>x.n),ordN=n=>LESSONS.findIndex(
 const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
-const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
+const TOP=[10,"Hall of Fame"],tierOf=(n,p)=>{if((p||0)>=TOP[0])return TOP;let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
 const TRN={core:"Average",boost:"Support",ch:"Advanced"};
 const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0,rf:{name:"",username:"",pin:""},rmArm:null,rosterMsg:"",xf:{date:"",start:"",end:""},xMsg:""};
 async function rpc(fn,args){
@@ -317,7 +317,7 @@ function draw(soft){
   const s=list.find(x=>x.id===ST.sel)||list[0]||null;const flags=flagsOf(list,c);
   const L=s?(s.live||{}):{};
   const lessonOpts=`<option value="0" ${c.auto!==false?"selected":""}>Automatic: each boy moves on when he finishes</option>`+LESSONS.map(x=>`<option value="${x.n}" ${c.auto===false&&x.n===c.lesson?"selected":""}>Stop at ${lnm(x.n)}: ${esc(x.t)}</option>`).join("");
-  const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0)).sort((p,q)=>(q.profile.dives||0)-(p.profile.dives||0));
+  const elite=list.filter(x=>tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect)).sort((p,q)=>((q.profile.perfect||0)>=TOP[0])-((p.profile.perfect||0)>=TOP[0])||(q.profile.dives||0)-(p.profile.dives||0));
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
   <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="pvOpen" style="background:#1f3b73;color:#fff;border-color:#1f3b73;font-weight:700">Class progress</button><button class="tab" id="atOpen" style="background:#0f5132;color:#fff;border-color:#0f5132;font-weight:700">Attendance</button><button class="tab" id="tmOpen" style="background:#7a1f2b;color:#fff;border-color:#7a1f2b;font-weight:700">Testmaker</button><button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
@@ -327,7 +327,7 @@ function draw(soft){
   <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button><button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
   <label class="note" style="font-size:14px">Lessons <select id="lsn">${lessonOpts}</select></label></div>
   ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Each boy moves to his next lesson when he finishes, and starts one new lesson per class at most. To hold the class back, pick a lesson to stop at.</p>`}
-  ${memoBar(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0),last=(Lx.grades||[]).slice(-1)[0];
+  ${memoBar(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect),last=(Lx.grades||[]).slice(-1)[0];
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?(lnm(Lx.lesson)+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
     <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
@@ -341,7 +341,7 @@ function draw(soft){
   ${ST.role==="principal"?activityPanel(d):""}
   ${ST.role==="principal"?rosterPanel(d):""}
   <div class="panel"><h3>Flags</h3>${flags.length?flags.map(f=>`<div class="flag">${f}</div>`).join(""):"<p class='note' style='margin:0'>Nothing to check.</p>"}</div>
-  <div class="panel"><h3>\u2605 The Elite</h3><p class="note" style="margin-top:0">Boys who finished all three rounds of a Deep Dive with no more than 2 misses (Support: 3). The lesson is already finished by then, so a boy who runs out of time loses nothing.</p>${elite.length?elite.map(x=>`<div class="flag"><b>${esc(x.name)}</b> \u00b7 ${tierOf(x.profile.dives)[1]} <span class="note">(${x.profile.dives} Deep Dive${x.profile.dives>1?"s":""})</span></div>`).join(""):"<p class='note' style='margin:0'>No members yet.</p>"}</div>
+  <div class="panel"><h3>\u2605 The Elite</h3><p class="note" style="margin-top:0">Boys who finished all three rounds of a Deep Dive with no more than 2 misses (Support: 3). The lesson is already finished by then, so a boy who runs out of time loses nothing. The top honor, the Hall of Fame, takes 10 Deep Dives with no misses at all.</p>${elite.length?elite.map(x=>`<div class="flag"><b>${esc(x.name)}</b> \u00b7 ${tierOf(x.profile.dives,x.profile.perfect)[1]} <span class="note">(${x.profile.dives} Deep Dive${x.profile.dives>1?"s":""}${x.profile.perfect?`, ${x.profile.perfect} perfect`:""})</span></div>`).join(""):"<p class='note' style='margin:0'>No members yet.</p>"}</div>
   <div class="panel"><h3>Groups</h3><p style="margin:0">Core <b>${gcount("core")}</b> \u00b7 Support <b>${gcount("boost")}</b> \u00b7 Challenge <b>${gcount("ch")}</b></p><p class="note">Core: the main path. Support: smaller card sorts, easier retries and Comeback points for fixing a miss. Challenge: more questions, one hint per page, the other side's best argument and Extra missions. If a boy asks why his screen looks different: \u201cEveryone's lesson changes based on how you answer.\u201d</p></div>
   </aside></div></div>`;
   bind(s);

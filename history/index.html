@@ -251,7 +251,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .cere .note{color:#e9d9ad}.cere.off{background:var(--card);color:var(--ink);box-shadow:none;border:1px solid var(--line)}.cere.off h2{color:var(--ink)}
 .sealwrap{animation:sealin .9s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes sealin{from{transform:scale(.3) rotate(-30deg);opacity:0}to{transform:none;opacity:1}}
-.ladder{list-style:none;padding:0;margin:14px 0 6px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ladder{list-style:none;padding:0;margin:14px 0 6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 .ladder li{border:1px solid rgba(243,220,154,.35);border-radius:10px;padding:8px;font-size:13px;opacity:.6}
 .ladder li b{display:block;font-family:"Bebas Neue",sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400;line-height:1.1}
 .ladder li.got{opacity:1;background:rgba(243,220,154,.12)}.ladder li.me{border-color:#f3dc9a;border-width:2px}
@@ -398,9 +398,11 @@ const floorOf=(sp,id)=>id==="te"?sp.min:Math.min(sp.min,Math.max(8,Math.ceil(sp.
 const cut=(st,b,c)=>st.tr==="boost"&&b.id!=="fact"?Object.assign({},c,{cards:c.cards.filter(x=>x[1]===0).slice(0,2).concat(c.cards.filter(x=>x[1]===1).slice(0,2))}):c;
 function helpers(st,b,sp){const bank=[...new Set(sp.g.filter(gr=>gr!==COUNTER).map(gr=>gr.find(w=>w.length>3&&!/^\d/.test(w))||gr[0]))].slice(0,6);const fr=st.ans[b.id+"frame"];
  return `<div class="frame"><b>${fr?"Build it step by step":"Sentence starter"}</b>${fr?"1. My answer is ___.<br>2. One fact from the evidence is ___.<br>3. This fact matters because ___.":esc(b.ph||"I think ___ because ___.")}</div>`}
-const tierOf=n=>{let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
+// the top of the Elite: 10 perfect Deep Dives (no misses in any of the three rounds). p = how many he has.
+const ACES=10,TOP=[ACES,"Hall of Fame"];
+const tierOf=(n,p)=>{if((p||0)>=ACES)return TOP;let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
 const nextTier=n=>TIERS.find(x=>n<x[0]);
-const seal=(n,size)=>{const t=tierOf(n);return `<svg class="seal" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sc${size}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="58" fill="#b8892b"/><circle cx="60" cy="60" r="52" fill="none" stroke="#f3dc9a" stroke-width="2" stroke-dasharray="3 4"/><circle cx="60" cy="60" r="34" fill="#8a6219"/><text font-family="Bebas Neue,sans-serif" font-size="13" fill="#fff6d8" ><textPath href="#sc${size}" textLength="268" lengthAdjust="spacing">★ THE ELITE ★ YDT HISTORY ★</textPath></text><text x="60" y="58" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="22" fill="#fff6d8">${t?TIERS.indexOf(t)+1:"★"}</text><text x="60" y="76" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="12" fill="#f3dc9a" letter-spacing="1">${t?(TIERS.indexOf(t)?"LEVEL":"MEMBER"):"JOIN"}</text></svg>`};
+const seal=(n,size,p)=>{const t=tierOf(n,p);return `<svg class="seal" width="${size}" height="${size}" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="sc${size}" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0"/></defs><circle cx="60" cy="60" r="58" fill="#b8892b"/><circle cx="60" cy="60" r="52" fill="none" stroke="#f3dc9a" stroke-width="2" stroke-dasharray="3 4"/><circle cx="60" cy="60" r="34" fill="#8a6219"/><text font-family="Bebas Neue,sans-serif" font-size="13" fill="#fff6d8" ><textPath href="#sc${size}" textLength="268" lengthAdjust="spacing">★ THE ELITE ★ YDT HISTORY ★</textPath></text><text x="60" y="58" text-anchor="middle" font-family="Fraunces,serif" font-weight="800" font-size="22" fill="#fff6d8">${t&&t!==TOP?TIERS.indexOf(t)+1:"★"}</text><text x="60" y="76" text-anchor="middle" font-family="Bebas Neue,sans-serif" font-size="12" fill="#f3dc9a" letter-spacing="1">${t===TOP?"TOP":t?(TIERS.indexOf(t)?"LEVEL":"MEMBER"):"JOIN"}</text></svg>`};
 const RANKS=["Recruit","Correspondent","Field Historian","Senior Historian","Chief Historian"];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
@@ -570,7 +572,7 @@ const STEPN=["Briefing","Decision 1","Decision 2","Decision 3","Verdict","Deep D
 const S={view:"7",freeze:false,msg:"",tr:"core",open:{"7":true,"8":true}};
 const SCHED={"7":{days:"Monday and Wednesday",start:"3:10",end:"3:55"},"8":{days:"Monday and Wednesday",start:"4:25",end:"5:10"}};
 function fresh(g,tr){
-  const st={fv:LEG?0:2,g,tr:tr||"core",dives:g==="7"||window.HIST_TE?0:4,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
+  const st={fv:LEG?0:2,g,tr:tr||"core",dives:g==="7"||window.HIST_TE?0:4,aces:0,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
   const n=LVL?2:st.tr==="ch"?6:g==="8"?5:4;if(LVL)st.lv=1;
   D.forEach((d,i)=>{const pool=shuffle(d.mc.map((_,j)=>j));st.mc[i]={slots:pool.slice(0,n),unused:pool.slice(n),done:Array(n).fill(false),wrong:Array(n).fill(0),order:{}}});
   return st;
@@ -690,7 +692,7 @@ function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.
 
 /* ---------- TEN LESSON LAYOUTS ----------
    Every lesson keeps its story, evidence, decisions and writing. The layout changes the order of the pages, how the page is laid out,
-   and what a boy does with his hands. ORDER gives the order of lessons; layouts go around in a circle, so no two lessons in a row are alike. */
+   and what a boy does with his hands. ORDER gives the order of lessons; FMR gives the order of layouts, so no two lessons in a row are alike. */
 const ORDER=[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72];
 const isTest=n=>n>=61&&n<=79,REALN=ORDER.filter(n=>!isTest(n));
 const dn=n=>REALN.indexOf(n)+1; // the number a boy sees: 1, 2, 3 ... with no gaps
@@ -707,7 +709,9 @@ const FM={
  8:{name:"The Museum",how:"You are building an exhibit. Look at each display, choose what goes on display and back up every label with a fact.",seq:"IPCR",mc:"cards",cardName:"Display",sort:"scale",vocab:"type",tl:"line",who:"quiz",form:"label",warm:"end",exh:"Choose the three facts that belong in your exhibit.",cloze:1},
  9:{name:"Fix the Book",how:"Somebody's notes are full of mistakes. Find what's wrong, using the evidence, and set the record straight.",seq:"IPCR",mc:"flash",fix:1,vocab:"pairs",who:"select",form:"editor",cloze:1},
  10:{name:"On the Air",how:"You are reporting live, as it happens. Build the time line first, take the calls, and predict what comes next.",seq:"IPCR",mc:"chat",sort:"scale",tl:"line",vocab:"quiz",who:"pairs",form:"radio",predict:1,rank:1}};
-const fmOf=n=>isTest(n)?0:REALN.indexOf(n)%10+1;
+// mixed-up order: no pattern a boy can guess, at least three other styles between repeats, and each style once in every ten lessons
+const FMR=[1,6,5,9,4,8,2,3,7,10,5,9,8,7,1,3,6,2,10,4,8,5,10,2,1,3,9,7,4,6,10,8,4,6,1,7,3,9,5];
+const fmOf=n=>isTest(n)?0:FMR[REALN.indexOf(n)]||REALN.indexOf(n)%10+1;
 let FMT=1;
 const FORMS={editorial:["Editorial","Write it as an editorial for tomorrow's newspaper."],statement:["Your statement","Write it as a statement you would read out loud in court."],report:["Field report","Write it as a report to the man in charge."],advice:["Advice","You know how it turned out. Write what you would have told them to do, and why."],diary:["Diary","Write it as a diary entry from that night."],speech:["Speech","Write it as a short speech to people who disagree with you."],label:["Museum label","Write the label visitors will read."],editor:["Correction","Write what the book should say, and why."],radio:["Radio script","Write what you would say on the radio."]};
 
@@ -809,7 +813,7 @@ function caseNext(st,b,a,S1){addPts(st,a.m[a.s]?1:S1[a.s].multi?4:2,!a.m[a.s]);a
  const miss=a.m.reduce((x,y)=>x+(y||0),0),g=miss===0?"A":miss===1?"B":"C";st.ans[b.id]=caseText(st,b,S1,a);
  if(miss&&st.tr==="boost"){st.pts+=2;st.comeback=(st.comeback||0)+2}
  st.grades.push({n:b.name.replace(": Reason",""),g,locked:false,bad:false,key:b.id,cs:miss});
- if(b.id===(DV(L.n0)?"d3":"dd")&&!st.diveEarned&&dvMiss(st)<=dvMax(st)){const before=tierOf(st.dives);st.dives++;st.fellowNew=tierOf(st.dives)!==before;st.diveEarned=true}
+ if(b.id===(DV(L.n0)?"d3":"dd")&&!st.diveEarned&&dvMiss(st)<=dvMax(st)){const before=tierOf(st.dives,st.aces);st.dives++;if(!dvMiss(st)){st.aces=(st.aces||0)+1;st.aced=true}st.fellowNew=tierOf(st.dives,st.aces)!==before;st.diveEarned=true}
  st.ans[b.id+"fb"]={g,hit:0,locked:g==="C",msg:miss===0?"Right the first time, every part.":miss===1?"One miss, and you fixed it.":`You got there, with ${miss} misses. Next time, go back to the evidence before you tap.`}}
 /* short answers: he types a name, a place, a date or a word. Small spelling mistakes are accepted. */
 const tyN=t=>String(t||"").toLowerCase().replace(/[\u2018\u2019'.]/g,"").replace(/[^a-z0-9$ ]+/g," ").replace(/\$/g,"").replace(/\s+/g," ").trim().replace(/^(the|a|an) /,"");
@@ -822,7 +826,7 @@ B.short={r:st=>{const Q=shortQ(st),a=A(st,"sh",()=>({t:{},bad:[],tries:0,bank:sh
    ${Q.map((q,i)=>{const s=tyShow(q[1]);return `<label class="tw ${a.ok||(a.tries&&!a.bad.includes(i))?"good":a.bad.includes(i)?"bad":""}"><span>${q[0]}</span>${a.bad.includes(i)&&a.tries>=4?`<small class="twh">The answer is ${esc(s)}. Type it in.</small>`:a.bad.includes(i)&&a.tries>=2?`<small class="twh">${s.split(" ").map(w=>w[0]+"\u2009_".repeat(w.length-1)).join("   ")}</small>`:""}<input data-act="sht" data-i="${i}" value="${esc(a.t[i]||"")}" ${a.ok?"readonly":""} autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(kwTxt(q[0]))}"></label>`}).join("")}
    ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>All right${a.tries===1?". +4":""}</div>`:`${a.tries?`<div class="fb C">${a.bad.length} still wrong (marked in red).</div>`:""}<div class="row"><button class="go" data-act="shc">Check</button></div>`}</section>`},done:st=>!shortQ(st).length||!!A(st,"sh",()=>({t:{},bad:[],tries:0})).ok};
 B.views={r:()=>`<article class="card">${station("Two views","f-quote")}${DV(L.n0).v.map(x=>`<div class="psrc"><cite>${x[0]}</cite><p>\u201c${x[1]}\u201d</p></div>`).join("")}<p class="note">These two people are made up for this lesson. What they say fits the facts of the time.</p></article>`,done:()=>true};
-B.dgoal={r:st=>{const m=dvMiss(st),x=dvMax(st);return `<section class="card"><h2>The last round</h2><p>This round uses the whole lesson. Take your time. You can look back at the evidence whenever you need it, and scrap paper helps.</p><p>${m>x?`You have <b>${m}</b> misses, so this Deep Dive won't count for the Elite. Finishing it can still raise your lesson grade.`:`You have <b>${m||"no"}</b> miss${m===1?"":"es"} so far. Finish with no more than <b>${x}</b> and this one counts for the Elite.`}</p></section>`},done:()=>true};
+B.dgoal={r:st=>{const m=dvMiss(st),x=dvMax(st);return `<section class="card"><h2>The last round</h2><p>This round uses the whole lesson. Take your time. You can look back at the evidence whenever you need it, and scrap paper helps.</p><p>${m>x?`You have <b>${m}</b> misses, so this Deep Dive won't count for the Elite. Finishing it can still raise your lesson grade.`:`You have <b>${m||"no"}</b> miss${m===1?"":"es"} so far. Finish with no more than <b>${x}</b> and this one counts for the Elite.${m?"":" Finish with none and it counts as a <b>perfect</b> Deep Dive for the Hall of Fame."}`}</p></section>`},done:()=>true};
 Object.assign(LEFTN,{case:"finish backing up your choice",short:"type the short answers, then press Check"});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.act==="sht")P().a.sh.t[t.dataset.i]=t.value});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||t.disabled||!L)return;const st=P(),act=t.dataset.act;
@@ -918,7 +922,7 @@ function renderStudent(){
     const h=typeof sc.h==="function"?sc.h():sc.h;
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
     ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 prove each one \u2192 your verdict. Your teacher sees every answer.</p></div><p class="why"><b>Today: ${FM[FMT].name}.</b> ${FMT===1&&LEG?"":FM[FMT].how} ${L.why||""}</p>`:`<h1>${h}</h1>`}
-    ${sc.deep&&!sc.rd?`<div class="invite">${seal(st.dives,84)}<div><b>Your shot at the Elite</b><p>Your lesson is finished and saved. Now comes the hard part: three rounds. Finish all three with no more than ${dvMax(st)} misses and ${tierOf(st.dives)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p></div></div>`:""}
+    ${sc.deep&&!sc.rd?`<div class="invite">${seal(st.dives,84,st.aces)}<div><b>Your shot at the Elite</b><p>Your lesson is finished and saved. Now comes the hard part: three rounds. Finish all three with no more than ${dvMax(st)} misses and ${tierOf(st.dives,st.aces)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p><p><b>Hall of Fame:</b> ${(st.aces||0)>=ACES?"you made it. Keep it perfect.":`finish ${ACES} Deep Dives with no misses at all. You have ${st.aces||0}.`}</p></div></div>`:""}
     ${sc.step===5&&!sc.done&&!isTest(L.n0)?`<div class="lookr"><button class="lookb" id="lookB">Look back at the evidence</button></div>`:""}
     <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>blk(st,sc,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>blk(st,sc,b)).join("")}</div></div>
     <div class="row next"><button class="go xl ${screenDone(st,sc)?"":"notyet"}" id="next">${screenDone(st,sc)?nextLabel(st):"Show me what's left"}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,sc)}</span></div>`;
@@ -926,7 +930,7 @@ function renderStudent(){
   $("root").innerHTML=`<div class="app" data-g="${g}">
   <div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div>${st.fb?`<div class="tfb ${st.fb}">${st.fb==="up"?"\ud83d\udc4d Your teacher says: good work. Keep it up.":"Your teacher is watching your screen. Get back to work."}</div>`:""}
   <header class="top"><div class="brand">${prog[0]}<span>${prog[1]}</span></div>
-  <div class="who"><div class="rank"><span>${esc(S.name||(g==="7"?"Yosef K.":"Avraham S."))}${tierOf(st.dives)?` <em class="fchip">★ ${tierOf(st.dives)[1]}</em>`:""}</span><b>${rankOf(st.pts)}</b><i class="rbar"><i style="width:${rankPct(st.pts)}%"></i></i><small>${(()=>{const i=RANKPTS.filter(x=>st.pts>=x).length;return i<RANKPTS.length?`${st.pts} pts \u00b7 ${RANKPTS[i]-st.pts} to ${RANKS[i]}`:`${st.pts} pts`})()}</small></div>
+  <div class="who"><div class="rank"><span>${esc(S.name||(g==="7"?"Yosef K.":"Avraham S."))}${tierOf(st.dives,st.aces)?` <em class="fchip">★ ${tierOf(st.dives,st.aces)[1]}</em>`:""}</span><b>${rankOf(st.pts)}</b><i class="rbar"><i style="width:${rankPct(st.pts)}%"></i></i><small>${(()=>{const i=RANKPTS.filter(x=>st.pts>=x).length;return i<RANKPTS.length?`${st.pts} pts \u00b7 ${RANKPTS[i]-st.pts} to ${RANKS[i]}`:`${st.pts} pts`})()}</small></div>
   ${sc.done||isTest(L.n0)?"":checkpoint(st)}${isTest(L.n0)?"":`<button class="lib" id="lib">Library</button>`}${window.HIST_LIVE?'<button class="lib" id="so">Sign out</button>':""}${sc.done||isTest(L.n0)?"":`<button class="help" id="help">Help</button>`}</div></header>
   <nav class="steps">${navOf().map((n,i)=>{const h=phOf(sc);return `<div class="${i<h?"done":i===h?"now":""}">${i<h?"\u2713 ":""}${n}</div>`}).join("")}</nav>
   ${(()=>{const vsc=SCR.filter(s=>!s.done&&s.step!==5),pg=vsc.indexOf(sc)+1,past=sc.done||sc.step===5&&!pg,w=past?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span><b>${lname(L.n0)}</b></span><span class="dbar"><i style="width:${w}%"></i></span><b>${past?"\u2713 Finished":""}</b></div>`})()}
@@ -939,14 +943,14 @@ function earnsX(st){if(!st.diveEarned||window.HIST_TE||!window.HIST_LIVE)return 
 function nextLabel(st){let k=st.step+1;while(SCR[k]&&SCR[k].tr&&!hasX(st)&&!earnsX(st))k++;const n=SCR[k];if(n&&n.fix)return "Finish and see my score";if(!n||n.done)return isTest(L.n0)?"Finish the checkpoint":"Finish the lesson";if(n.tr)return "Go on to your Extra mission";if(n.rd)return `Go on to round ${n.rd}`;if(phOf(n)!==phOf(SCR[st.step]))return `Go on to ${navOf()[phOf(n)]}`;return "Next";}
 function checkpoint(st){return `<div class="cpt">Today's goal<b>${st.step>=CPI?"\u2713 Reached":"Finish the Verdict"}</b></div>`}
 function ceremony(st){
-  const t=tierOf(st.dives),nx=nextTier(st.dives);
-  if(!st.diveEarned)return `<section class="cere off"><div>${seal(st.dives,96)}</div><div><h2>The Elite</h2><p>${st.over||SCR[st.step].done&&st.ans.d3fb?`Your Deep Dive had ${dvMiss(st)} misses, so this one doesn't count toward the Elite.`:"You didn't finish the Deep Dive this time."} Finish your next lesson early and get it right to earn your place.</p></div></section>`;
-  return `<section class="cere"><div class="sealwrap">${seal(st.dives,150)}</div><div>
-   <p class="ck">${st.fellowNew?"New title earned":"Deep Dive complete"}</p>
-   <h2>${st.fellowNew?`You earned ${t[0]===1?"a spot in the Elite":"the title "+t[1]}`:`Deep Dive ${st.dives} complete. You remain a ${t[1]}`}</h2>
-   <p>${t[0]===1&&st.fellowNew?"Most students finish the lesson. You finished it, did it right, and went further. That is what historians do. Your title now appears beside your name in every lesson, and your teacher and principal can see it.":"Every Deep Dive you finish correctly moves you up. Your teacher and principal see your title."}</p>
-   <ol class="ladder">${TIERS.map(x=>`<li class="${st.dives>=x[0]?"got":""} ${t===x?"me":""}"><b>${x[1]}</b><span>${x[0]} Deep Dive${x[0]>1?"s":""}</span></li>`).join("")}</ol>
-   ${nx?`<p class="note">${nx[0]-st.dives} more correct Deep Dive${nx[0]-st.dives>1?"s":""} to become <b>${nx[1]}</b>.</p>`:`<p class="note">You hold the highest title in the Elite.</p>`}
+  const t=tierOf(st.dives,st.aces),nx=nextTier(st.dives),ac=st.aces||0;
+  if(!st.diveEarned)return `<section class="cere off"><div>${seal(st.dives,96,st.aces)}</div><div><h2>The Elite</h2><p>${st.over||SCR[st.step].done&&st.ans.d3fb?`Your Deep Dive had ${dvMiss(st)} misses, so this one doesn't count toward the Elite.`:"You didn't finish the Deep Dive this time."} Finish your next lesson early and get it right to earn your place.</p></div></section>`;
+  return `<section class="cere"><div class="sealwrap">${seal(st.dives,150,st.aces)}</div><div>
+   <p class="ck">${st.fellowNew?"New title earned":st.aced?"Perfect Deep Dive":"Deep Dive complete"}</p>
+   <h2>${st.fellowNew?t===TOP?"You made the Hall of Fame":`You earned ${t[0]===1?"a spot in the Elite":"the title "+t[1]}`:t===TOP?`Deep Dive ${st.dives} complete. You are in the Hall of Fame`:`Deep Dive ${st.dives} complete. Your title: ${t[1]}`}</h2>
+   <p>${t===TOP&&st.fellowNew?`${ACES} Deep Dives without a single miss. This is the highest honor in the program. Your teacher and principal can see it.`:t[0]===1&&st.fellowNew?"Most students finish the lesson. You finished it, did it right, and went further. That is what historians do. Your title now appears beside your name in every lesson, and your teacher and principal can see it.":"Every Deep Dive you finish correctly moves you up. Your teacher and principal see your title."}</p>
+   <ol class="ladder">${TIERS.map(x=>`<li class="${st.dives>=x[0]?"got":""} ${t===x?"me":""}"><b>${x[1]}</b><span>${x[0]} Deep Dive${x[0]>1?"s":""}</span></li>`).join("")}<li class="${ac>=ACES?"got me":""}"><b>${TOP[1]}</b><span>${ACES} perfect</span></li></ol>
+   ${t!==TOP?`<p class="note">${st.aced?"No misses. ":""}Perfect Deep Dives: <b>${ac} of ${ACES}</b> for the Hall of Fame.</p>`:""}${t===TOP?`<p class="note">You hold the highest honor in the Elite.</p>`:nx?`<p class="note">${nx[0]-st.dives} more correct Deep Dive${nx[0]-st.dives>1?"s":""} to become <b>${nx[1]}</b>.</p>`:`<p class="note">Only the Hall of Fame is higher.</p>`}
   </div></section>`;
 }
 // the year in five short parts, so a boy sees a goal he can reach instead of one long count
@@ -5094,7 +5098,7 @@ function welcomeMsg(r,cs){
   return {k:"trying",tag:"Keep at it",c:"#3b6fd8",t:`You missed a lot the first time, but you went back and fixed ${fixed}. Keep doing that. It is how you get better.`};
 }
 function welcomeScreen(){
-  const s=LV.state,st=P(),r=LV.recap,n=LV.lesson,going=st.step>0,vsc=SCR.filter(x=>!x.done&&x.step!==5),pg=vsc.indexOf(SCR[st.step])+1,news=s.news!==NEWS,deep=(SCR[st.step]||{}).step===5,pts=Math.max(s.profile.pts||0,st.pts||0),tt=tierOf(s.profile.dives||0);
+  const s=LV.state,st=P(),r=LV.recap,n=LV.lesson,going=st.step>0,vsc=SCR.filter(x=>!x.done&&x.step!==5),pg=vsc.indexOf(SCR[st.step])+1,news=s.news!==NEWS,deep=(SCR[st.step]||{}).step===5,pts=Math.max(s.profile.pts||0,st.pts||0),tt=tierOf(s.profile.dives||0,s.profile.perfect);
   const cs=((r&&r.lessons)||[]).concat(going?[n]:[]).reduce((a,k)=>a+((s.lessons[k]&&s.lessons[k].grades)||[]).filter(g=>g.g==="C"&&!g.locked).length,0),m=welcomeMsg(r,cs);
   const pt=partOf(n),of=pt?pt[1]-pt[0]+1:0,k=pt?s.done.filter(x=>!isTest(x)&&dn(x)>=pt[0]&&dn(x)<=pt[1]).length:0,ri=RANKPTS.filter(x=>pts>=x).length;
   const bar=(a,w,b)=>`<div class="wbar"><span>${a}</span><b>${b}</b><span class="dbar"><i style="width:${w}%"></i></span></div>`;
@@ -5102,7 +5106,7 @@ function welcomeScreen(){
   const worked=r&&r.day&&!r.missed;
   const goal=`<section class="wgoal"><div><p>Today's goal</p><h2>${deep?`Deep Dive, ${lname(n)}`:going?`Finish ${lname(n)}`:lname(n)}: ${esc(L.title.replace(/^Checkpoint: /,""))}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start ${lname(n)}`}</button></section>`;
   const li=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
-  const newsP=news?`<div class="wgrid wnews"><section class="card"><h2>What's new</h2>${li([going?"<b>Your work is saved.</b> You start right where you stopped.":s.done.length?"<b>Your work is saved.</b> You start your next lesson today.":"<b>Your first lesson is ready.</b>",going?"<b>Your next lesson will look different.</b> From now on, lessons come in ten different styles.":"<b>Lessons look different now.</b> They come in ten different styles.","<b>No more long writing.</b> You tap the best reason, then the fact that proves it.","<b>Checkpoints.</b> After every 3 or 4 lessons, you answer questions about them.","<b>Earn your place in the Elite.</b> The Deep Dive now has three rounds. Do well and you move up."])}</section><section class="card"><h2>What we expect of you</h2>${li(["<b>Read first.</b> Then answer.","<b>Stay on your lesson</b> until class is over.","<b>Finish the Verdict.</b> Then start the Deep Dive.","<b>Stuck?</b> Press Help or raise your hand."])}</section></div>${goal}`:"";
+  const newsP=news?`<div class="wgrid wnews"><section class="card"><h2>What's new</h2><p>The program has been updated.</p></section><section class="card"><h2>What we expect of you</h2>${li(["<b>Read first.</b> Then answer.","<b>Stay on your lesson</b> until class is over.","<b>Finish the Verdict.</b> Then start the Deep Dive.","<b>Stuck?</b> Press Help or raise your hand."])}</section></div>${goal}`:"";
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage welc" data-k="${m.k}"><h1>${s.done.length||going||(r&&r.day)?"Welcome back":"Welcome"}, ${esc(firstName(LV.name))}.</h1>
   ${news?"":goal}
@@ -5154,10 +5158,10 @@ function pickLesson(){
   if(LV.lesson===n)return;
   if(!inProg&&!isTest(n))s.startedOn=(LV.cls||{}).today;
   let saved=s.lessons[n];LV.lesson=n;loadLesson(n,!!saved&&!saved.fv);if(!inProg)LV.proj=false;const g=LV.grade;if(saved&&!!saved.lv!==LVL){saved=null;loadLesson(n)} // his reading level was changed in the middle of this lesson: it starts over in the right version, and he keeps his points
-  if(saved&&dive){const up=(s.profile.pts||0)-(saved.pts||0);if(up>0){saved.pts+=up;saved.p0=(saved.p0||0)+up}saved.dives=Math.max(saved.dives||0,s.profile.dives||0)}
+  if(saved&&dive){const up=(s.profile.pts||0)-(saved.pts||0);if(up>0){saved.pts+=up;saved.p0=(saved.p0||0)+up}saved.dives=Math.max(saved.dives||0,s.profile.dives||0);saved.aces=Math.max(saved.aces||0,s.profile.perfect||0)}
   if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr});const st=ST[g],sc=SCR[st.step];
     if(sc&&sc.tr&&st.tr!=="ch"&&st.xday!==(LV.cls||{}).today)st.step=SCR.length-1} // class ended during his Extra mission: it doesn't hold up his next lesson
-  else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0}
+  else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0;st.aces=s.profile.perfect||0}
   applyOverrides();
 }
 function applyOverrides(){
@@ -5169,7 +5173,7 @@ function applyOverrides(){
 }
 function caughtScreen(){
   const s=LV.state,today=!!nextUp();
-  const p=s.profile.pts||0,t=tierOf(s.profile.dives||0);
+  const p=s.profile.pts||0,t=tierOf(s.profile.dives||0,s.profile.perfect);
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div>
   <div class="who"><div class="rank"><span>${esc(LV.name)}${t?` <em class="fchip">\u2605 ${t[1]}</em>`:""}</span><b>${rankOf(p)}</b><small>${p} pts</small></div><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage"><p class="kicker">All caught up</p><h1>${today?"Great work today.":"You're up to date."}</h1>
@@ -5217,7 +5221,7 @@ function queueSave(){clearTimeout(LV.saveT);LV.saveT=setTimeout(save,1200)}
 function keepWork(){
   const s=LV.state;
   if(LV.lesson){const st=P();s.lessons[LV.lesson]=st;const sc=SCR[st.step]||{},dn1=sc.done||sc.step===5&&!isTest(LV.lesson);if(dn1)st.final=isTest(LV.lesson)?st.test:finalOf(st);if(sc.done){st.over=1;if((s.diveOpen||{}).n===LV.lesson)delete s.diveOpen}else if(dn1){s.diveOpen={n:LV.lesson,day:(LV.cls||{}).today};st.dv5=sc.tr?0:1}
-    s.profile.pts=Math.max(s.profile.pts||0,st.pts||0);s.profile.dives=Math.max(s.profile.dives||0,st.dives||0);
+    s.profile.pts=Math.max(s.profile.pts||0,st.pts||0);s.profile.dives=Math.max(s.profile.dives||0,st.dives||0);s.profile.perfect=Math.max(s.profile.perfect||0,st.aces||0);
     if(dn1&&!s.done.includes(LV.lesson)){s.done.push(LV.lesson);s.lastDone=LV.lesson;s.finishedOn=(LV.cls||{}).today;LV.events.push({e:"finished lesson",d:lname(LV.lesson)})}}
 }
 // one save at a time, so an older save can never land on top of a newer one; if the server doesn't answer, it tries again by itself
