@@ -216,8 +216,8 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .hstats div{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr);gap:14px;align-items:center}
 .hstats b{font-family:"Bebas Neue",sans-serif;font-size:42px;line-height:1;font-weight:400}
 .opq{font-family:"Fraunces",serif;font-size:21px;line-height:1.3;margin:0 0 12px}
-.meter{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.mbtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 4px;font-size:13px;min-height:56px;line-height:1.2}
+.meter{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:10px}
+.mbtn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:16px;min-height:46px;line-height:1.3;text-align:left}
 .mbtn.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .olist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .olist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:6px 8px}
@@ -239,7 +239,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .grp{font-family:"Special Elite",monospace;font-size:22px;letter-spacing:.08em}
 .go.xl{font-size:17px;padding:15px 26px}
 .row.next{margin-top:24px;border-top:1px solid var(--line);padding-top:18px}
-@media(max-width:520px){.meter{grid-template-columns:minmax(0,1fr)}.mbtn{min-height:44px}.stats{grid-template-columns:minmax(0,1fr)}.sorthead,.srow{grid-template-columns:minmax(0,1fr) 64px 64px}.vrow{grid-template-columns:minmax(0,1fr)}.hero{padding:20px}}
+@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}.sorthead,.srow{grid-template-columns:minmax(0,1fr) 64px 64px}.vrow{grid-template-columns:minmax(0,1fr)}.hero{padding:20px}}
 
 .fchip{font-style:normal;background:#b8892b;color:#fff6d8;border-radius:999px;padding:1px 8px;font-weight:700;font-size:11px;margin-left:4px;white-space:nowrap}
 .chip.gold{background:#b8892b;color:#fff6d8;border-color:#b8892b;font-weight:700}
@@ -303,7 +303,7 @@ body.live.trial #vd{display:none}
 .hero2 .station{color:#fff;opacity:.9}
 .hero2 .hjob{margin:12px 0 0;font-size:14px;opacity:.88}
 
-.go.wait{opacity:0;pointer-events:none}#kr{transition:opacity .6s}
+#kr{position:sticky;bottom:16px;z-index:5;display:block;width:100%;font-size:18px;min-height:52px;box-shadow:0 0 0 6px var(--card),0 -8px 18px 6px var(--card)}#kr.wait{background:#fff;color:#1f3b73;box-shadow:inset 0 0 0 2px #9aa9c7,0 0 0 6px var(--card),0 -8px 18px 6px var(--card)}
 .read h3.sh{font-family:var(--hf,inherit);font-size:17px;letter-spacing:.02em;margin:18px 0 6px;color:var(--acc,#1f3b73)}
 .psrc{border-left:4px solid var(--line);padding:4px 0 4px 16px;margin:14px 0;font-family:var(--rf),serif;font-size:18px;line-height:1.6}
 .psrc cite{display:block;font-style:normal;font-weight:700;font-size:14px;margin-bottom:4px;font-family:inherit}
@@ -594,7 +594,7 @@ function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class
 const B={
  story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go ${krLeft(st)>0?"wait":""}" data-act="scene" id="kr">${krLabel(st)}</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
  psrc:{r:st=>{const P=L.source,g=st.g,items=P["items"+g]||P.items;return `<article class="card src">${station("Primary source","f-quote")}<p class="note">${P["intro"+g]||P.intro}</p>${items.map(x=>`<div class="psrc"><cite>${x.src}</cite>${x.text.split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note"><b>Words:</b> ${P["gloss"+g]||P.gloss}</p>`:""}</article>`},done:()=>true},
- poll:{r:(st,b)=>{const v=st.ans[b.id];return `<section class="card poll">${station("Quick vote","f-cond")}<p class="opq">${b.q}</p><div class="opts">${b.o.map((o,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div><p class="note">${v!==undefined?"Vote counted.":"No wrong answer. Tap one."}</p></section>`},done:(st,b)=>st.ans[b.id]!==undefined},
+ poll:{r:(st,b)=>{const v=st.ans[b.id];return `<section class="card poll">${station("Quick vote","f-cond")}<p class="opq">${b.q}</p><div class="opts">${b.o.map((o,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div><p class="note">${v!==undefined?"Vote counted.":"What do you think? Tap one."}</p></section>`},done:(st,b)=>st.ans[b.id]!==undefined},
  tap:{r:(st,b)=>{const c=b.cfg,a=A(st,b.id,()=>({o:shuffle(c.o.map((_,j)=>j))}));return `<section class="card">${station(c.station,"f-cond")}<div class="q"><p>${c.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="${b.id}" data-o="${j}" ${a.ok?"disabled":""}>${c.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>${c.yes}</div>`:a.w?`<div class="fb C">Not that one. ${c.no}</div>`:""}</div></section>`},done:(st,b)=>A(st,b.id,()=>({})).ok},
  words:{r:()=>`<aside class="card"><h2>Words to know</h2><dl class="words">${L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl></aside>`,done:()=>true},
  evidence:{r:(st,b)=>{const d=D[b.i],evs=d.ev.concat(d.ev8||[]);
@@ -604,9 +604,9 @@ const B={
    ${d.doc?`<div class="tgram f-tel"><div class="th1">${d.doc[0]}</div><div class="th2">${d.doc[1]}</div><p>${d.doc[2]}</p></div>`:""}
    <ul>${evs.map(e=>`<li>${e}</li>`).join("")}</ul></article>`},done:()=>true},
  opinion:{r:(st,b)=>{const v=st.ans[b.id],pre=st.ans.op1;
-   return `<section class="card f-op">${station("Where do you stand?","f-cond")}<p class="opq">\u201c${X.opinion.q}\u201d</p>
+   return `<section class="card f-op">${station("Your opinion","f-cond")}<p class="opq">\u201c${X.opinion.q}\u201d</p>
    <div class="meter">${X.opinion.o.map((o,i)=>`<button class="mbtn ${v===i?"on":""}" data-act="op" data-id="${b.id}" data-v="${i}">${o}</button>`).join("")}</div>
-   ${b.post&&pre!==undefined?`<p class="note">Before the lesson you chose <b>${X.opinion.o[pre]}</b>.${v!==undefined?(v===pre?" You haven't changed your mind.":" You changed your mind. Your verdict should explain why."):""}</p>`:`<p class="note">There's no right answer. You'll see this again at the end.</p>`}</section>`},
+   ${b.post&&pre!==undefined?`<p class="note">Before the lesson you chose <b>${X.opinion.o[pre]}</b>.${v!==undefined?(v===pre?" You haven't changed your mind.":" You changed your mind after seeing the evidence."):""}</p>`:`<p class="note">What do you think? Tap the one that fits you.</p>`}</section>`},
   done:(st,b)=>st.ans[b.id]!==undefined},
  mc:{r:(st,b)=>{const d=D[b.d],m=st.mc[b.d];
    return `<section class="card">${station("Investigate","f-cond")}<p class="note">First try: +2. Miss twice and you sit out a few seconds.</p>
@@ -669,7 +669,7 @@ const B={
    ${okd(f)||st.ans[b.id+"fu"]?"":`<div class="row"><button class="go" data-act="wchk" data-id="${b.id}">Check my answer</button></div>`}</div></section>`},
   done:(st,b)=>okd(st.ans[b.id+"fb"])},
  mine:{r:st=>`<section class="card">${station("Your decisions today","f-cond")}<ul class="mine">${D.map((d,i)=>`<li><b>${d.name}:</b> you chose ${esc(lc1(d.ch[st.ans["c"+i]]||""))}. History: ${lc1(d.ht)}.</li>`).join("")}</ul></section>`,done:()=>true},
- gut:{r:st=>{const d=D[0],v=st.ans.gut;return `<section class="card gut">${station("First call","f-cond")}<p class="opq"><b>${d.name}${/[?.!]$/.test(d.name)?"":"."}</b> ${(d.setup||byG(st,d,"setup")).split("\n\n")[0]}</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="gut" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Go with your gut. No wrong answer. You'll make your real decision later, after the evidence.":"<b>Your mission while you read:</b> find one fact that could change your mind."}</p></section>`},done:st=>st.ans.gut!==undefined},
+ gut:{r:st=>{const d=D[0],v=st.ans.gut;return `<section class="card gut">${station("First call","f-cond")}<p class="opq"><b>${d.name}${/[?.!]$/.test(d.name)?"":"."}</b> ${(d.setup||byG(st,d,"setup")).split("\n\n")[0]}</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="gut" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Go with your gut. You'll make your real decision later, after the evidence.":"<b>Your mission while you read:</b> find one fact that could change your mind."}</p></section>`},done:st=>st.ans.gut!==undefined},
  quick:{r:st=>{const a=A(st,"qk",()=>({o:shuffle(QUICK.o.map((_,j)=>j))}));return `<section class="card">${station("Quick start","f-vocab")}<div class="q"><p>${QUICK.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="qk" data-o="${j}" ${a.ok?"disabled":""}>${QUICK.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>You're on the board. +2</div>`:a.w?`<div class="fb C">Not that one. The story tells you.</div>`:""}</div></section>`},done:st=>A(st,"qk",()=>({})).ok},
  xsrc:{r:()=>`<article class="card"><div class="tgram f-quote"><div class="th1">${/^Facts from/.test(EXTRA.src)?"LESSON SUMMARY":"PRIMARY SOURCES"}</div><div class="th2">${EXTRA.src}</div><p>${EXTRA.text}</p></div><p class="note">Extra missions are for boys who finish the Deep Dive. Your answer is saved to your Historian's Journal for this unit.</p></article>`,done:()=>true},
  xmc:{r:st=>{const q=EXTRA.mc,a=A(st,"xm0",()=>({o:shuffle(q.o.map((_,j)=>j))}));return `<section class="card">${station("Source question","f-cond")}<div class="q"><p>${q.q}</p><div class="opts">${a.o.map(j=>`<button class="opt ${a.ok&&j===0?"right":""}" data-act="one" data-id="xm0" data-o="${j}" ${a.ok?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Correct.</div>`:a.w?`<div class="fb C">Not right. Check the two dates.</div>`:""}</div></section>`},done:st=>A(st,"xm0",()=>({})).ok},
@@ -682,11 +682,11 @@ const vis=(st,b)=>(!b.g||b.g===st.g)&&(!b.tr||b.tr===st.tr);
 const blocks=(st,sc)=>(sc.L||[]).concat(sc.R||[]).filter(b=>vis(st,b));
 const screenDone=(st,sc)=>blocks(st,sc).every(b=>B[b.t].done(st,b));
 // what is still missing on this page, in words a boy knows
-const LEFTN={story:"read the story to the end (a Keep reading button comes up after each part)",gut:"make your First call at the top",quick:"answer the Quick start question",opinion:"tap where you stand",mc:"answer every Investigate question",rq:"answer the Reading check",map:"tap the right spot on the map",paper:"pick a headline",choose:"make your choice",poll:"tap your Quick vote",tap:"answer the question",dmc:"answer the source questions",xmc:"answer the source question"};
+const LEFTN={story:"read the story to the end (a Keep reading button comes up after each part)",gut:"make your First call at the top",quick:"answer the Quick start question",opinion:"tap your opinion",mc:"answer every Investigate question",rq:"answer the Reading check",map:"tap the right spot on the map",paper:"pick a headline",choose:"make your choice",poll:"tap your Quick vote",tap:"answer the question",dmc:"answer the source questions",xmc:"answer the source question"};
 function leftOf(st,sc){return blocks(st,sc).filter(b=>!B[b.t].done(st,b))}
 function leftName(st,b){if(b.t==="write")return st.ans[b.id+"fu"]?(st.ans[b.id+"fu"].one?"answer the quick question":"answer the two short questions"):"write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;if(b.t==="case"&&!/^(r\d|v)$/.test(b.id))return "answer the questions";return LEFTN[b.t]||"finish this page"}
 function leftText(st,sc){const l=leftOf(st,sc);return l.length?"Still to do: "+leftName(st,l[0])+(l.length>1?`. (${l.length} things left)`:"."):""}
-function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.querySelector(`[data-blk="${blocks(st,sc).indexOf(b)}"]`),e=b.t==="story"&&$("kr")||(w&&w.lastElementChild);const t=$("tmr");if(t)t.textContent=leftText(st,sc);flash(b.t==="story"&&krLeft(st)>0?"Keep reading the story. The Keep reading button comes up in a few seconds.":leftText(st,sc),"Not done yet");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("todo");setTimeout(()=>e.classList.remove("todo"),3500)}}
+function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.querySelector(`[data-blk="${blocks(st,sc).indexOf(b)}"]`),e=b.t==="story"&&$("kr")||(w&&w.lastElementChild);const t=$("tmr");if(t)t.textContent=leftText(st,sc);flash(b.t==="story"&&krLeft(st)>0?"Finish reading this part of the story. Then press Keep reading.":leftText(st,sc),"Not done yet");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("todo");setTimeout(()=>e.classList.remove("todo"),3500)}}
 
 /* ---------- TEN LESSON LAYOUTS ----------
    Every lesson keeps its story, evidence, decisions and writing. The layout changes the order of the pages, how the page is laid out,
@@ -929,7 +929,7 @@ function renderStudent(){
   <div class="who"><div class="rank"><span>${esc(S.name||(g==="7"?"Yosef K.":"Avraham S."))}${tierOf(st.dives)?` <em class="fchip">★ ${tierOf(st.dives)[1]}</em>`:""}</span><b>${rankOf(st.pts)}</b><i class="rbar"><i style="width:${rankPct(st.pts)}%"></i></i><small>${(()=>{const i=RANKPTS.filter(x=>st.pts>=x).length;return i<RANKPTS.length?`${st.pts} pts \u00b7 ${RANKPTS[i]-st.pts} to ${RANKS[i]}`:`${st.pts} pts`})()}</small></div>
   ${sc.done||isTest(L.n0)?"":checkpoint(st)}${isTest(L.n0)?"":`<button class="lib" id="lib">Library</button>`}${window.HIST_LIVE?'<button class="lib" id="so">Sign out</button>':""}${sc.done||isTest(L.n0)?"":`<button class="help" id="help">Help</button>`}</div></header>
   <nav class="steps">${navOf().map((n,i)=>{const h=phOf(sc);return `<div class="${i<h?"done":i===h?"now":""}">${i<h?"\u2713 ":""}${n}</div>`}).join("")}</nav>
-  ${(()=>{const vsc=SCR.filter(s=>!s.done&&s.step!==5),pg=vsc.indexOf(sc)+1,past=sc.done||sc.step===5&&!pg,w=past?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span>Today's work</span><span class="dbar"><i style="width:${w}%"></i></span><b>${past?"\u2713 Lesson finished":`Page ${pg} of ${vsc.length}`}</b></div>`})()}
+  ${(()=>{const vsc=SCR.filter(s=>!s.done&&s.step!==5),pg=vsc.indexOf(sc)+1,past=sc.done||sc.step===5&&!pg,w=past?100:Math.round((pg-1)/vsc.length*100);return `<div class="dayp"><span><b>${lname(L.n0)}</b></span><span class="dbar"><i style="width:${w}%"></i></span><b>${past?"\u2713 Finished":""}</b></div>`})()}
   <main class="stage fmt fmt${FMT}${isTest(L.n0)?" tst":""}">${st.holdUntil>Date.now()&&st.holdUntil<Date.now()+60000?`<div class="holdb">Read this page carefully. Your questions open again in a few seconds.</div>`:""}${st.needTeacher?`<div class="tlock"><b>Waiting for your teacher.</b> He has been notified and will come help you. <button id="tunl">Preview only: teacher unlocks</button></div>`:""}${body}</main></div>`;
   bindStudent();
 }
@@ -1084,7 +1084,7 @@ document.addEventListener("click",e=>{
   if(act==="kw"){const k=id+"kw";st.ans[k]=st.ans[k]===t.dataset.v?undefined:t.dataset.v;render();return}
   if(act==="fuq"){fuPick(st,findBlock(st,id),+t.dataset.j);render();return}
   if(act==="choose"){const first=st.ans[id]===undefined;st.ans[id]=+t.dataset.v;render()}
-  if(act==="scene"){if(krLeft(st)>0)return;st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
+  if(act==="scene"){if(krLeft(st)>0){flash("Finish reading this part first. Then press Keep reading.","Not yet");return}st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
   if(act==="wchk"){const b=findBlock(st,id);
     if(st.needTeacher){flash("Your teacher has been notified. Wait for him to unlock you.");return}
     if(!needsMet(st,b)){flash(b.needs==="code"?"Crack the code first.":(b.needs==="dmc"||b.needs==="xmc")?"Answer the source questions first.":"Make your choice first.");return}
@@ -5108,7 +5108,7 @@ function welcomeScreen(){
   ${news?"":goal}
   <div class="wgrid"><section class="card"><h2>${worked?dayName(r.day):"Your last class"}</h2>${m.tag?`<span class="rating" style="background:${m.c}">${m.tag}</span>`:""}<p>${m.t}</p>
   ${worked&&r.tot?`<table class="wr">${row("Questions done",r.tot)}${r.tot>=8?row("Right on the first try",Math.round(r.ft/r.tot*100)+"%"):""}${r.pts>0?row("Points earned",r.pts):""}</table>`:""}</section>
-  <section class="card"><h2>Where you are</h2>${going&&pg?bar(lname(n),Math.round((pg-1)/vsc.length*100),`Page ${pg} of ${vsc.length}`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
+  <section class="card"><h2>Where you are</h2>${going&&pg?bar(lname(n),Math.round((pg-1)/vsc.length*100),`${Math.round((pg-1)/vsc.length*100)}% done`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
   ${newsP}${studyBtn()}<p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
 }
 document.addEventListener("click",e=>{if(!LV.welcome||!e.target.closest||!e.target.closest("#welGo")||S.freeze||LV.locked)return;
@@ -5416,7 +5416,7 @@ window.HIST_API={dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,sho
 }
 
 </script>
-<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=3"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=8"><\/script>')</script>
+<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=3"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=9"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>
