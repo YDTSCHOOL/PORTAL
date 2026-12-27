@@ -456,9 +456,12 @@ function fuMake(st,id){const m=/^[ra](\d)$/.exec(id),r=n=>Math.floor(Math.random
  return {a:[],q:[{k:"s",d:d1,side,o:shuffle([yes,...no]),yes},{k:"m",d:d2,q,o:shuffle(D[d2].mc[q].o.map((_,j)=>j)).filter(j=>!LVL||j<3),yes:0}]}}
 function fuHTML(st,b){const F=st.ans[b.id+"fu"];if(!F||okd(st.ans[b.id+"fb"]))return "";const i=F.a.length,x=F.q[i];if(!x)return "";
  const d=D[x.d],ask=x.k==="s"?`Which of these facts goes with <b>\u201c${d.side[x.side]}\u201d</b>?`:d.mc[x.q].q,tx=j=>x.k==="s"?d.sort[j][0]:d.mc[x.q].o[j];
- return `<div class="q" data-fu="1" style="margin-top:14px;padding-top:12px;border-top:2px solid var(--line,#d5dae2)"><p><b>Let's work on one part at a time.</b> Question ${i+1} of 2. One try each, so check your reading first.</p>${i?`<div class="fb ${F.a[i-1]?"A":"C"}">${F.a[i-1]?"Right.":"Not that one."}</div>`:""}<p>${m1(d.name)}${ask}</p><div class="opts">${x.o.map(j=>`<button class="opt" data-act="fuq" data-id="${b.id}" data-j="${j}" data-o="${j===x.yes?0:1}">${tx(j)}</button>`).join("")}</div></div>`}
+ return `<div class="q" data-fu="1" style="margin-top:14px;padding-top:12px;border-top:2px solid var(--line,#d5dae2)"><p>${F.one?"<b>Good. Now one quick question about the facts.</b> One try, so check your reading first.":`<b>Let's work on one part at a time.</b> Question ${i+1} of 2. One try each, so check your reading first.`}</p>${i?`<div class="fb ${F.a[i-1]?"A":"C"}">${F.a[i-1]?"Right.":"Not that one."}</div>`:""}<p>${m1(d.name)}${ask}</p><div class="opts">${x.o.map(j=>`<button class="opt" data-act="fuq" data-id="${b.id}" data-j="${j}" data-o="${j===x.yes?0:1}">${tx(j)}</button>`).join("")}</div></div>`}
 const m1=n=>`<span class="note">${esc(n)}</span><br>`;
-function fuPick(st,b,j){const F=st.ans[b.id+"fu"];if(!F||okd(st.ans[b.id+"fb"]))return;const x=F.q[F.a.length];if(!x)return;F.a.push(j===x.yes?1:0);if(F.a.length<2)return;
+function fuPick(st,b,j){const F=st.ans[b.id+"fu"];if(!F||okd(st.ans[b.id+"fb"]))return;const x=F.q[F.a.length];if(!x)return;F.a.push(j===x.yes?1:0);if(F.a.length<F.q.length)return;
+ if(F.one){const ok=F.a[0],r=F.res,g=ok?r.g:r.g==="A"?"B":r.g,back=st.tr==="boost"&&st.tries[b.id]>1,ans=x.k==="s"?D[x.d].sort[x.yes][0]:D[x.d].mc[x.q].o[0];
+  st.grades.push({n:b.name,g,locked:false,bad:false,key:b.id,qk:ok});addPts(st,g==="A"?4:3,st.tries[b.id]===1);if(back){st.pts+=2;st.comeback=(st.comeback||0)+2}
+  st.ans[b.id+"fb"]={g,hit:r.hit,msg:(ok?r.msg+" You got the fact question right.":(r.g==="A"?"Your writing earned an A, but you missed the fact question, so this is a B.":r.msg+" You missed the fact question.")+" The answer was: \u201c"+ans+"\u201d")+(back?" Comeback! +2 for fixing it.":"")};return}
  const n=F.a[0]+F.a[1],p=F.bad?(n===2?60:50):n===2?70:n===1?60:50;
  st.grades.push({n:b.name,g:"C",locked:true,bad:!!F.bad,key:b.id,p,fu:n,why:F.why||""});addPts(st,1,false);
  st.ans[b.id+"fb"]={g:"C",locked:true,hit:0,msg:n===2?"Both right. You know the facts. Next time, put one of them in your writing.":n===1?"One right. You can go on. Next time, read the evidence again before you write.":"Neither was right. You can go on, but read the next page slowly."}}
@@ -676,7 +679,7 @@ const screenDone=(st,sc)=>blocks(st,sc).every(b=>B[b.t].done(st,b));
 // what is still missing on this page, in words a boy knows
 const LEFTN={story:"read the story to the end (a Keep reading button comes up after each part)",gut:"make your First call at the top",quick:"answer the Quick start question",opinion:"tap where you stand",mc:"answer every Investigate question",rq:"answer the Reading check",map:"tap the right spot on the map",paper:"pick a headline",choose:"make your choice",poll:"tap your Quick vote",tap:"answer the question",dmc:"answer the source questions",xmc:"answer the source question"};
 function leftOf(st,sc){return blocks(st,sc).filter(b=>!B[b.t].done(st,b))}
-function leftName(st,b){if(b.t==="write")return st.ans[b.id+"fu"]?"answer the two short questions":"write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;return LEFTN[b.t]||"finish this page"}
+function leftName(st,b){if(b.t==="write")return st.ans[b.id+"fu"]?(st.ans[b.id+"fu"].one?"answer the quick question":"answer the two short questions"):"write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;return LEFTN[b.t]||"finish this page"}
 function leftText(st,sc){const l=leftOf(st,sc);return l.length?"Still to do: "+leftName(st,l[0])+(l.length>1?`. (${l.length} things left)`:"."):""}
 function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.querySelector(`[data-blk="${blocks(st,sc).indexOf(b)}"]`),e=b.t==="story"&&$("kr")||(w&&w.lastElementChild);const t=$("tmr");if(t)t.textContent=leftText(st,sc);flash(b.t==="story"&&krLeft(st)>0?"Keep reading the story. The Keep reading button comes up in a few seconds.":leftText(st,sc),"Not done yet");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("todo");setTimeout(()=>e.classList.remove("todo"),3500)}}
 
@@ -914,6 +917,8 @@ function setGrade(st,name,res,key){
   }
   if(okd(res)&&key==="dd"&&(res.g==="A"||res.g==="B")){const before=tierOf(st.dives);st.dives++;st.fellowNew=tierOf(st.dives)!==before;st.diveEarned=true}
   if(res.locked&&key!=="te"&&D.length){st.ans[key+"fu"]=Object.assign(fuMake(st,key),{bad:res.bad?1:0,why:res.review||(res.bad?res.msg:"")});return {g:"R",fu:1,msg:"Let's work on one part at a time. Answer two short questions."}}
+  // every accepted decision reason ends with one fact question: one try, and a miss turns an A into a B (principal, Dec 27)
+  if(okd(res)&&!res.locked&&/^r\d$/.test(key)&&D.length&&window.HISTG){const F=fuMake(st,key),sl=(st.mc[+key[1]]||{}).slots||[],i=!sl.includes(F.q[1].q)&&Math.random()<.5?1:0;st.ans[key+"fu"]={one:1,a:[],q:[F.q[i]],res:{g:res.g,msg:res.msg,hit:res.hit}};return {g:"R",fu:1,msg:"One quick question about the facts."}}
   if(okd(res)){st.grades.push({n:name,g:res.g,locked:!!res.locked,bad:!!res.bad,key});addPts(st,res.g==="A"?4:res.g==="B"?3:1,st.tries[key]===1)}
   if(okd(res)&&st.tr==="boost"&&st.tries[key]>1&&!res.locked){st.pts+=2;st.comeback=(st.comeback||0)+2;res.msg+=" Comeback! +2 for fixing it."}
   return res;
@@ -5249,7 +5254,7 @@ window.HIST_API={dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,OR
 }
 
 </script>
-<script>if(window.HIST_TE)document.write('<script src="te-notes.js?v=3"><\/script><script src="te.js?v=5"><\/script>')</script>
+<script>if(window.HIST_TE)document.write('<script src="te-notes.js?v=3"><\/script><script src="te.js?v=6"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>
