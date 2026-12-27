@@ -14,7 +14,7 @@ const strip=s=>String(s==null?"":s).replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+
 const qs=new URLSearchParams(location.search);
 if(qs.get("r")==="56"&&window.HIST_56)API.lvl(true);
 const TE={pass:"",role:"",view:qs.get("v")==="practice"?"practice":"guide",g:qs.get("g")==="8"?"8":"7",
-  n:(n=>n>=1&&n<=API.LESSONS.length?n:null)(+qs.get("l")),jump:qs.has("p")?+qs.get("p"):null,
+  n:(n=>API.LESSONS.some(m=>m.n===n)?n:null)(+qs.get("l")),jump:qs.has("p")?+qs.get("p"):null,
   ans:true,follow:false,cls:null,logged:{},since:Date.now(),timer:0,lastFollow:""};
 const K="\u00b7";
 
@@ -26,7 +26,7 @@ async function rpc(fn,args){
   if(!r.ok)throw new Error((d&&(d.message||d.hint))||("The server answered "+r.status));return d;
 }
 function log(key,detail){if(TE.logged[key])return;TE.logged[key]=1;rpc("t_te",{p_pass:TE.pass,p_grade:TE.g,p_detail:detail}).catch(()=>{})}
-function logTime(){const m=Math.round((Date.now()-TE.since)/60000);if(TE.n&&m>=1)rpc("t_te",{p_pass:TE.pass,p_grade:TE.g,p_detail:`Spent ${m} min on Lesson ${TE.n} (${TE.view==="practice"?"doing the lesson":"guide"}, ${TE.g}th grade)`}).catch(()=>{});TE.since=Date.now()}
+function logTime(){const m=Math.round((Date.now()-TE.since)/60000);if(TE.n&&m>=1)rpc("t_te",{p_pass:TE.pass,p_grade:TE.g,p_detail:`Spent ${m} min on ${API.lname(TE.n)} (${TE.view==="practice"?"doing the lesson":"guide"}, ${TE.g}th grade)`}).catch(()=>{});TE.since=Date.now()}
 
 /* ---------- styles ---------- */
 const css=`
@@ -112,7 +112,7 @@ document.title="American History · Teacher's Edition";
 
 /* ---------- lesson data in a form the guide can read ---------- */
 function useLesson(n,g){API.load(n);API.S.view=g;return API.get()}
-const plabel=sc=>sc.hero?"Story":sc.deep?"Deep Dive":sc.kick().split(" "+K+" ").pop();
+const plabel=sc=>sc.hero?"Story":sc.reveal!==undefined?"What happened":sc.deep?"Deep Dive":sc.kick().split(" "+K+" ").pop();
 const isCounter=grp=>Array.isArray(grp)&&grp.includes("however");
 function ideas(spec){
   return (spec.g||[]).map(grp=>isCounter(grp)?"the other side (but / however / someone might say)":grp.slice(0,4).join(" / "));
@@ -166,6 +166,16 @@ function block(b,g,C,seen){
   case "choose":{if(b.id==="vs")return box("Final verdict: take a side",`<p>${L.verdict.sides.map(esc).join(" or ")}</p><p class="note">Either side can earn an A. The writing is what's graded.</p>`);
     const i=+b.id.slice(1),d=D[i];return box("Decide",`<ul>${d.ch.map((c,k)=>`<li>${k===d.hist?`<mark><b>${esc(c)}</b></mark> \u2190 what really happened`:esc(c)}</li>`).join("")}</ul><p class="note">Any choice can earn full points. The reason is what's graded. Boys don't see what history did until the next page.</p>`)}
   case "write":return box(esc(b.name||"Writing"),writeKey(b,g,D));
+  case "predict":{const d=D[b.d];return box("Predict what really happened",`<p class="note">He guesses what history chose. No points. The answer: <b>${esc(d.ch[d.hist])}</b>.</p>`)}
+  case "rank":return box("Rank the facts",`<p class="note">He taps the four facts from strongest to weakest. No answer key. Ask him why number 1 is first.</p>`);
+  case "exh":return box("Choose three facts",`<p class="note">He picks any three facts from today's evidence. No answer key. They should help the side he takes.</p>`);
+  case "fix":{const d=D[b.d];return box("Find the mistakes",`<p class="note">He sees four of these questions with answers filled in. Two answers are wrong, and he taps those two. Each boy gets different ones. The right answers:</p><table class="pairs">${d.mc.map(q=>`<tr><td>${esc(q.q)}</td><td class="a">${esc(q.o[0])}</td></tr>`).join("")}</table>`)}
+  case "cloze":return box("Fill the gaps",`<p class="note">Sentences from today's \u201cWhat really happened\u201d cards with a number or a name missing. Every gap must be right.</p>`);
+  case "back":return box("Look back",`<p class="note">Two questions from lessons he already finished: one from last time and one from further back. Each boy gets different ones.</p>`);
+  case "tint":return box("Before he starts",`<p class="note">He reads what is on the test. No hints and no Library. One try at each question.</p>`);
+  case "tq":return b.k===1?box("Test questions",`<p class="note">Each boy gets a different set of 20 questions (10 for a boy on the grade 5-6 reading level), drawn from the lessons in this unit. The answers are in the guides for those lessons.</p>`):"";
+  case "tv":return box("Words",`<p class="note">Eight words from this unit, matched to their meanings.</p>`);
+  case "to":return box("Put them in order",`<p class="note">Five events from this unit, earliest first.</p>`);
   case "poll":return box("Quick vote",`<p>${esc(b.q)}</p><p class="note">No right answer: ${b.o.map(esc).join(" / ")}</p>`);
   case "rq":{const d=D[b.d],real=d["real"+g]||d.real;return box("What really happened",`${real.split("\n\n").map(p=>`<p>${esc(p)}</p>`).join("")}<div class="q"><p>Reading check: ${esc(d.rq.q)}</p>${opts(d.rq.o)}</div>`)}
   case "mine":return box("Your decisions today",`<p class="note">Each boy sees his three choices next to what history did.</p>`);
@@ -181,8 +191,10 @@ function mainPoint(sc,i,C,n){
   if(sc.hero)return L.why;
   if(/Primary source/.test(kick))return "A real source from the time. "+strip(L.source["intro"+API.S.view]||L.source.intro||"");
   if(/Warm-up/.test(kick))return "The words and dates they need for the whole lesson. Every match and the order must be right to go on.";
+  if(API.isTest(n))return "A test. Boys work alone, with no hints. It takes about 10 to 20 minutes.";
   if(sc.reveal!==undefined){const d=D[sc.reveal];return `<strong>${esc(d.ht)}.</strong> `+esc((d.real.match(/^.*?[.!?](\s|$)/)||[d.real])[0]);}
-  if(sc.step>=1&&sc.step<=3){const d=D[sc.step-1],dn=(N.dec||[])[sc.step-1];
+  if(API.isTest(n))return "A test. Boys work alone, with no hints. It takes about 10 to 20 minutes.";
+  if(sc.step>=1&&sc.step<=3&&D[sc.step-1]){const d=D[sc.step-1],dn=(N.dec||[])[sc.step-1];
     if(lab==="Investigate")return dn?esc(dn):esc(d.name);
     if(lab==="Decide")return `Every choice can earn full points; the reason is graded. <strong>History chose: ${esc(d.ch[d.hist])}.</strong>`;
     if(lab==="Analyze")return "Sort the facts: which ones push toward each side of the decision. Every card must be right.";
@@ -190,6 +202,7 @@ function mainPoint(sc,i,C,n){
     if(/Front page/.test(lab))return "The same events through two different newspapers: each paper puts first the facts its readers care about.";
     if(/Fact check/.test(lab))return "True or not true? Each statement is checked against the evidence.";
     if(/Decoder/.test(lab))return "They decode the document with a codebook, then answer what it says.";
+    if(/Fix the notes/.test(lab))return "Two of the four notes are wrong. He finds them with the evidence.";
     return esc(lab);
   }
   if(sc.step===4)return `<strong>${esc(L.verdict.q)}</strong> They take a side and write their verdict with evidence from two decisions, plus the best argument against them.`;
@@ -211,12 +224,13 @@ function guideHTML(n,g){
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
   const walk=[
    ["Any part: a boy clicking fast","He may be tapping without reading.","He should be able to show you the fact behind his answer.","\u201cPoint to the fact you used.\u201d"],
-   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.",`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
+   ...(API.isTest(n)?[]:[["How today works: "+API.FM[API.fmOf(n)].name,API.FM[API.fmOf(n)].how,"The pages come in a different order from last time. That is how it is built.","\u201cPress the button at the bottom. It tells you what is left.\u201d"]]),
+   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.",!D.length?"":`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
    ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.",`\u201cOn \u2018${strip(d.name).replace(/\?$/,"")}\u2019, which choice are you leaning toward? Show me the fact that helped you decide.\u201d`]),
    ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cWhich side are you on? Show me one fact from Decision 1 or 2 that proves it.\u201d"],
    ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
-   <p class="kick">Lesson ${n} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
+   <p class="kick">${API.lname(n)} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
    <div class="opener"><p><b>Say this when class starts</b> (read it out loud as written):</p><div class="say">\u201cMake your first call. Find one fact that might change your mind. At the end, I may ask one of you what you chose and why.\u201d</div></div>
    <h3>While you walk around the room</h3>
    <p class="note">Your main job is to keep every boy working. Stand where you can see the screens and walk the rows. Red on the dashboard means <b>check in</b>, not that he's off task: he may be on a long reading page. Walk over and look at his screen before you say anything. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
@@ -243,9 +257,9 @@ function guideHTML(n,g){
      return `<section class="card page ${cnt?"here":""}" id="p${p.i}"><div class="phead"><span class="pnum">Page ${k+1}</span><span class="plabel">${esc(sc.kick())}</span>${sc.tr?`<span class="tag ch">Advanced boys only</span>`:""}${cnt?`<span class="now">${cnt} boy${cnt>1?"s":""} here now</span>`:""}</div>
       <h2>${esc(strip(h||""))}</h2>${mp?`<div class="main"><b>Main point</b>${mp}</div>`:""}${blocks}</section>`}).join("");
   return `<div class="teg"><div class="wrap">
-   <p class="kick">Teacher's Edition ${K} ${esc(prog)}</p><h1>Lesson ${n}: ${esc(L.title)}</h1>
+   <p class="kick">Teacher's Edition ${K} ${esc(prog)}</p><h1>${API.isTest(n)?"":API.lname(n)+": "}${esc(L.title)}</h1>
    <p class="sub">${esc(L.why)}</p>
-   ${cheat}
+   ${API.isTest(n)?`<section class="card cheat"><h2>Running a unit test</h2><p>It opens by itself when a boy finishes the last lesson of the unit, so boys will take it on different days. Keep it quiet around him. He gets one try at each question, no hints and no Library.</p><p>His score shows on the teacher page with his grades. The score counts questions (60 points), words (15), events in order (10) and the essay (15). <b>Read the essay yourself:</b> the program can only check that it uses facts from the unit. You can change the grade.</p></section>`:cheat}
    <div class="pagebypage"><section class="card noprint"><h3 style="margin-top:0">Every page the boys see, in order</h3><div class="toc">${toc}</span></div>
    <p class="note">Yellow boxes are the main points. Green check marks are the right answers. The boys see the questions in mixed order, so go by the words, not the position.${TE.follow?"":" Turn on <b>Follow my class</b> to see which page the boys are on."}</p></section>
    ${body}</div>
@@ -255,7 +269,7 @@ function pickerHTML(){
   const today=TE.todayLesson;
   return `<div class="teg"><div class="wrap"><p class="kick">Teacher's Edition</p><h1>Pick a lesson</h1>
   <p class="sub">Every lesson has a one-page sheet to read out loud from, and every page the boys see with the main point and the answers. Or press <b>Do the lesson</b> to go through it like a student, with the answers marked.</p>
-  <div class="lgrid">${API.LESSONS.map(m=>`<button data-ln="${m.n}" class="${m.n===today?"today":""}"><span class="note">Lesson ${m.n}${m.n===today?" \u00b7 most boys are here":""}</span><b>${esc(m.L.title)}</b></button>`).join("")}</div></div></div>`;
+  <div class="lgrid">${API.LESSONS.map(m=>`<button data-ln="${m.n}" class="${m.n===today?"today":""}"><span class="note">${API.lname(m.n)}${API.isTest(m.n)?"":" \u00b7 "+API.FM[API.fmOf(m.n)].name}${m.n===today?" \u00b7 most boys are here":""}</span><b>${esc(m.L.title)}</b></button>`).join("")}</div></div></div>`;
 }
 
 /* ---------- top bar ---------- */
@@ -265,7 +279,7 @@ function bar(){
   let b=$("tebar");if(!b){b=document.createElement("div");b.id="tebar";b.className="tebar";document.body.insertBefore(b,document.body.firstChild)}
   setTimeout(barH,0);
   const today=TE.todayLesson;
-  const opts=`<option value="">Pick a lesson...</option>`+API.LESSONS.map(m=>`<option value="${m.n}" ${m.n===TE.n?"selected":""}>Lesson ${m.n}: ${esc(m.L.title)}${m.n===today?" (most boys)":""}</option>`).join("");
+  const opts=`<option value="">Pick a lesson...</option>`+API.LESSONS.map(m=>`<option value="${m.n}" ${m.n===TE.n?"selected":""}>${API.isTest(m.n)?"":API.lname(m.n)+": "}${esc(m.L.title)}${m.n===today?" (most boys)":""}</option>`).join("");
   let pg="";if(TE.view==="practice"&&TE.n){const C=API.get(),st=API.P(),vis=C.SCR.map((s,i)=>({s,i})).filter(x=>!x.s.done&&(!x.s.tr||x.s.tr===st.tr));
     pg=`<select id="tePg" aria-label="Jump to page">${vis.map((x,k)=>`<option value="${x.i}" ${x.i===st.step?"selected":""}>Page ${k+1}: ${esc(plabel(x.s))}</option>`).join("")}</select>`}
   const live=followSummary();
@@ -284,8 +298,8 @@ function bar(){
   if($("tePg"))$("tePg").onchange=e=>{const st=API.P();st.step=+e.target.value;st.shownAt=Date.now();API.render();bar();window.scrollTo(0,0)};
   if($("teAns"))$("teAns").onclick=()=>{TE.ans=!TE.ans;document.body.classList.toggle("te-ans",TE.ans);bar()};
   if($("teNotes"))$("teNotes").onclick=()=>{document.body.classList.toggle("notes-open");$("tenotes").classList.toggle("show",document.body.classList.contains("notes-open"));notes();bar()};
-  if($("tePr1"))$("tePr1").onclick=()=>{document.body.classList.add("print-sheet");window.print();setTimeout(()=>document.body.classList.remove("print-sheet"),500);log("print1:"+TE.n+TE.g,`Printed the one-page sheet for Lesson ${TE.n} (${TE.g}th grade)`)};
-  if($("tePr2"))$("tePr2").onclick=()=>{window.print();log("print2:"+TE.n+TE.g,`Printed the full guide for Lesson ${TE.n} (${TE.g}th grade)`)};
+  if($("tePr1"))$("tePr1").onclick=()=>{document.body.classList.add("print-sheet");window.print();setTimeout(()=>document.body.classList.remove("print-sheet"),500);log("print1:"+TE.n+TE.g,`Printed the one-page sheet for ${API.lname(TE.n)} (${TE.g}th grade)`)};
+  if($("tePr2"))$("tePr2").onclick=()=>{window.print();log("print2:"+TE.n+TE.g,`Printed the full guide for ${API.lname(TE.n)} (${TE.g}th grade)`)};
   $("teFol").onclick=()=>{TE.follow=!TE.follow;if(TE.follow){poll();clearInterval(TE.timer);TE.timer=setInterval(poll,5000)}else{clearInterval(TE.timer);TE.cls=null}show(true)};
   $("teBack").onclick=()=>{location.href="teacher.html"};
   const go=$("teGo");if(go)go.onclick=()=>goToClass(true);
@@ -294,10 +308,10 @@ function followSummary(){
   if(!TE.follow)return "";
   if(!TE.cls)return `<span class="chip dim">Loading ${TE.g}th grade...</span>`;
   const c=TE.cls.class||{},here=classHere(),keys=Object.keys(here);
-  if(!keys.length)return `<span class="chip dim">${c.open?"No boys signed in yet":"Class is closed"} \u00b7 most boys: Lesson ${TE.todayLesson||"?"}</span>`;
+  if(!keys.length)return `<span class="chip dim">${c.open?"No boys signed in yet":"Class is closed"} \u00b7 most boys: ${TE.todayLesson?API.lname(TE.todayLesson):"?"}</span>`;
   const top=keys.sort((a,b)=>here[b]-here[a])[0],[ln,st]=top.split(":").map(Number),tot=keys.reduce((s,k)=>s+here[k],0);
   let label="";try{const sc=API.LESSONS.find(m=>m.n===ln).screens()[st];label=sc.done?"Finished":API.STEPN[sc.step]+" "+K+" "+plabel(sc)}catch(e){}
-  return `<button class="chip" id="teGo" title="Go to that page">${here[top]} of ${tot} boys: Lesson ${ln} ${K} ${esc(label)} \u2192</button>`;
+  return `<button class="chip" id="teGo" title="Go to that page">${here[top]} of ${tot} boys: ${API.lname(+ln)} ${K} ${esc(label)} \u2192</button>`;
 }
 function goToClass(force){
   const here=classHere(),keys=Object.keys(here);if(!keys.length)return;
@@ -334,7 +348,7 @@ function show(soft){
     closeNotesQuiet();
     if(!TE.n){$("root").innerHTML=pickerHTML();bindGuide();bar();return}
     $("root").innerHTML=guideHTML(TE.n,TE.g);bindGuide();bar();
-    log("guide:"+TE.n+":"+TE.g,`Opened the guide for Lesson ${TE.n} (${TE.g}th grade)`);
+    log("guide:"+TE.n+":"+TE.g,`Opened the guide for ${API.lname(TE.n)} (${TE.g}th grade)`);
     if(TE.jump!=null){const el=$("p"+TE.jump);TE.jump=null;if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),50)}
     return;
   }
@@ -345,7 +359,7 @@ function show(soft){
   }
   const sel=$("lessonPick");if(sel)sel.value=TE.n;
   API.render();bar();notes();
-  log("practice:"+TE.n+":"+TE.g,`Started doing Lesson ${TE.n} as a student (${TE.g}th grade practice)`);
+  log("practice:"+TE.n+":"+TE.g,`Started doing ${API.lname(TE.n)} as a student (${TE.g}th grade practice)`);
 }
 function closeNotesQuiet(){document.body.classList.remove("notes-open");const n=$("tenotes");if(n)n.classList.remove("show")}
 
@@ -374,7 +388,7 @@ function start(p,d){
   const small=document.querySelector(".demo small");if(small)small.textContent="Practice: nothing is saved and no one sees your answers. No timers or lockouts for you.";
   const pick=$("lessonPick");if(pick)pick.addEventListener("change",e=>{TE.n=+e.target.value;bar();notes()});
   new MutationObserver(()=>{if(TE.view==="practice"){const s=API.P();if(s&&s.step!==TE._step){TE._step=s.step;bar();notes();
-    const sc=API.get().SCR[s.step];if(sc&&!sc.done&&sc.step>0)log("pstep:"+TE.n+":"+TE.g+":"+sc.step,`Doing Lesson ${TE.n} (${TE.g}th grade): reached ${API.STEPN[sc.step]}`)}}}).observe($("root"),{childList:true});
+    const sc=API.get().SCR[s.step];if(sc&&!sc.done&&sc.step>0)log("pstep:"+TE.n+":"+TE.g+":"+sc.step,`Doing ${API.lname(TE.n)} (${TE.g}th grade): reached ${API.STEPN[sc.step]}`)}}}).observe($("root"),{childList:true});
   ["tcore","tboost","tch","t56"].forEach(id=>{const b=$(id);if(b)b.addEventListener("click",()=>setTimeout(()=>{bar();notes()},0))});
   window.addEventListener("pagehide",logTime);
   log("open","Opened the Teacher's Edition");

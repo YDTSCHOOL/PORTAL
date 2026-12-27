@@ -122,6 +122,10 @@ create or replace function public._hist_tot(s jsonb) returns jsonb language sql 
     'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
   from (select value v from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object') q $$;
 
+-- the number a boy sees for a lesson: its place in the year. Lessons 36 to 39 were added later, and 61 to 65 are the unit tests.
+create or replace function public._hist_ln(n int) returns text language sql immutable as $$
+  select case when n between 61 and 65 then 'Unit test '||(n-60) else 'Lesson '||coalesce(array_position(array[1,2,3,4,5,6,7,36,8,9,10,11,12,13,14,15,37,38,16,17,18,19,20,21,22,23,39,24,25,26,27,28,29,30,31,32,33,34,35]::int[], n)::text, n::text) end $$;
+
 -- puts each boy in the right group by himself: once after each finished lesson, and at sign-in if he is stuck in the middle of one.
 -- Guessing never moves a boy to easier work. The principal can fix a boy's group; then this leaves him alone.
 create or replace function public._hist_autogroup(sid text) returns void
@@ -134,9 +138,13 @@ begin
   select * into x from public.hist_extra where student_id = sid;
   if x.grp is not null then return; end if;
   if jsonb_typeof(h.state->'lessons') is distinct from 'object' or jsonb_typeof(coalesce(h.state->'done','[]')) <> 'array' then return; end if;
-  select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$' and not coalesce(h.state->'done','[]') @> to_jsonb(key::int);
+  select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$' and key::int not between 61 and 65 and not coalesce(h.state->'done','[]') @> to_jsonb(key::int);
   if n is not null then mid := true;
-  else select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$'; end if;
+  else -- the lesson he finished last. Lessons are not taught in the order of their numbers, so go by when he finished it.
+    n := (h.state->>'lastDone')::int;
+    if n is null then select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$'; end if;
+    if n between 61 and 65 then return; end if;
+  end if;
   if n is null then return; end if;
   k := n::text||case when mid then '*' else '' end;
   if x.auto_key is not distinct from k then return; end if;
@@ -161,7 +169,7 @@ begin
     update public.hist_students set track = t where student_id = sid;
     select name into nm from public.portal_students where id::text = sid;
     insert into public.hist_tlog(grade, who, kind, detail) values (h.grade, 'program', 'track',
-      'Moved '||nm||' to '||case t when 'ch' then 'Advanced' when 'boost' then 'Support' else 'Average' end||' (Lesson '||n||': '||round(p*100)||'% right on the first try)');
+      'Moved '||nm||' to '||case t when 'ch' then 'Advanced' when 'boost' then 'Support' else 'Average' end||' ('||public._hist_ln(n)||': '||round(p*100)||'% right on the first try)');
   end if;
 end $$;
 revoke all on function public._hist_autogroup(text) from public, anon, authenticated;
@@ -455,7 +463,7 @@ begin
     if p_val->>'g' not in ('A','B','C') then return json_build_object('ok',false,'error','grade'); end if;
     update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')
      where student_id = p_student;
-    d := 'Changed '||nm||'''s grade on '||coalesce(p_val->>'label',p_val->>'key')||' (Lesson '||(p_val->>'lesson')||') to '||(p_val->>'g');
+    d := 'Changed '||nm||'''s grade on '||coalesce(p_val->>'label',p_val->>'key')||' ('||public._hist_ln((p_val->>'lesson')::int)||') to '||(p_val->>'g');
   elsif p_action in ('freeze','unfreeze','open','close','extend','lesson') then
     select val into cl from public.hist_settings where key = 'class';
     if p_action = 'freeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'true'); d := 'Froze all screens';
@@ -474,7 +482,7 @@ begin
       if (p_val->>'lesson')::int = 0 then cl := jsonb_set(cl, array[p_grade,'auto'], 'true'); d := 'Set lessons to automatic';
       else
         cl := jsonb_set(jsonb_set(cl, array[p_grade,'lesson'], to_jsonb((p_val->>'lesson')::int)), array[p_grade,'auto'], 'false');
-        d := 'Set the class to stop at Lesson '||(p_val->>'lesson');
+        d := 'Set the class to stop at '||public._hist_ln((p_val->>'lesson')::int);
       end if;
     end if;
     update public.hist_settings set val = cl where key = 'class';
