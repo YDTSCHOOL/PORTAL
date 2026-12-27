@@ -267,6 +267,8 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .youvs{margin-bottom:20px}
 body.live .demo{display:none}
 body.live.trial .demo{display:flex}
+.cutx{opacity:.45;text-decoration:line-through}.cdone{border-left:4px solid var(--ok);padding:2px 0 2px 12px;margin:0 0 12px}.cdone b{font-size:13px;color:var(--mute)}.cdone p{margin:2px 0}.casep{font-family:var(--rf),serif;font-size:19px;line-height:1.55;margin:0 0 6px}
+.twh{display:block;font-size:14px;font-weight:700;color:var(--bad)}.stabs{display:flex;flex-wrap:wrap;gap:6px}.stabs button{min-width:44px;min-height:44px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:700}.stabs button.on{background:var(--dom);color:#fff;border-color:var(--dom)}.sfact{margin:0 0 12px}.sfact p{margin:2px 0 0}.tests{max-width:820px}.tqc{margin-bottom:16px}.tests .q{margin:0}.tests .q>p{font-size:18px}.holdb .go,.lib2{margin:8px 8px 0 0}.lib2{background:none;border:0;text-decoration:underline;font-weight:700;color:inherit;min-height:44px}
 body.live.trial #vd{display:none}
 .signin{max-width:460px;margin:40px auto}.signin h1{font-size:40px}.signin label{display:block;font-weight:700;margin:14px 0 0}
 .signin input{display:block;width:100%;margin-top:6px;font:18px var(--hf),sans-serif;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:50px}
@@ -380,7 +382,8 @@ body.live.trial #vd{display:none}
 <script src="reading-78.js?v=1"></script>
 <script src="choices.js?v=2"></script>
 <script src="grader.js?v=1"></script>
-<script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
+<script src="cases.js?v=1"></script>
+<script>window.HIST_TE=/[?&](te|tm|pl)(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
 
@@ -655,7 +658,7 @@ const B={
   done:(st,b)=>A(st,b.id,()=>({})).ok},
  codeintro:{r:(st,b)=>`<section class="card f-tel">${station(b.label||"Intercepted","f-tel")}<p>${b.text}</p></section>`,done:()=>true},
  plain:{r:(st,b)=>{const ok=A(st,"code",()=>({})).ok;return ok?`<section class="card"><div class="tgram f-tel"><div class="th1">FULL TEXT, DECODED</div><div class="th2">${b.doc[1]}</div><p>${b.doc[2]}</p></div></section>`:`<section class="card"><p class="note">The full decoded text appears here once you crack the code.</p></section>`},done:()=>true},
- choose:{r:(st,b)=>{const v=st.ans[b.id],lock=b.id==="vs"?okd(st.ans.vfb):okd(st.ans["r"+b.id.slice(1)+"fb"]);
+ choose:{r:(st,b)=>{const v=st.ans[b.id],lock=b.id==="vs"?okd(st.ans.vfb)||caseOn(st,"v"):okd(st.ans["r"+b.id.slice(1)+"fb"])||caseOn(st,"r"+b.id.slice(1));
    return `<section class="card">${station(b.label,"f-cond")}<div class="opts">${b.opts.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}" ${lock?"disabled":""}>${c}</button>`).join("")}</div>${b.note?`<p class="note">${b.note}</p>`:""}${b.id==="c0"&&st.ans.gut!==undefined?`<p class="note"><b>Your first call:</b> ${D[0].ch[st.ans.gut]}. Did the evidence change your mind? Either way is fine.</p>`:""}</section>`},
   done:(st,b)=>st.ans[b.id]!==undefined},
  write:{r:(st,b)=>{const f=st.ans[b.id+"fb"],sp=adj(st,b.spec(st.g));
@@ -686,20 +689,20 @@ function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.
 /* ---------- TEN LESSON LAYOUTS ----------
    Every lesson keeps its story, evidence, decisions and writing. The layout changes the order of the pages, how the page is laid out,
    and what a boy does with his hands. ORDER gives the order of lessons; layouts go around in a circle, so no two lessons in a row are alike. */
-const ORDER=[1,2,3,4,5,6,7,36,61,8,9,10,11,12,13,14,15,37,38,62,16,17,18,19,20,21,63,22,23,39,24,25,26,27,28,29,64,30,31,32,33,34,35,65];
-const isTest=n=>n>=61&&n<=65,REALN=ORDER.filter(n=>!isTest(n));
+const ORDER=[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72];
+const isTest=n=>n>=61&&n<=79,REALN=ORDER.filter(n=>!isTest(n));
 const dn=n=>REALN.indexOf(n)+1; // the number a boy sees: 1, 2, 3 ... with no gaps
-const lname=n=>isTest(n)?"Unit test "+(n-60):"Lesson "+dn(n);
+const lname=n=>isTest(n)?"Checkpoint "+(n-60):"Lesson "+dn(n);
 const ordOf=n=>{const i=ORDER.indexOf(n);return i<0?999:i};
 const FM={
  1:{name:"Decision Points",how:"Read, investigate, decide, then find out what really happened.",seq:"IPCR"},
- 2:{name:"The Front Page",how:"You are the newsman today. Answer the reporter, pick the facts that belong in the story, and write editorials.",seq:"IPCR",mc:"chat",sort:"strike",vocab:"pairs",tl:"next",who:"quiz",form:"editorial",warm:"afterD1"},
+ 2:{name:"The Front Page",how:"You are the newsman today. Answer the reporter, pick the facts that belong in the story, and back up your editorials with facts.",seq:"IPCR",mc:"chat",sort:"strike",vocab:"pairs",tl:"next",who:"quiz",form:"editorial",warm:"afterD1"},
  3:{name:"On Trial",how:"History is on trial today. Open the exhibits, weigh the evidence, predict the outcome and give your statement.",seq:"IPCR",mc:"cards",cardName:"Exhibit",sort:"scale",vocab:"quiz",who:"pairs",form:"statement",predict:1,exh:"Choose the three strongest exhibits for your side."},
  4:{name:"The Climb",how:"One question at a time. Each right answer moves you up a step. You sort the facts first, then climb.",seq:"PICR",mc:"climb",sort:"tug",vocab:"type",tl:"line",form:"report"},
  5:{name:"Rewind",how:"Today runs backward. You see what happened first. Then you go back, find out why, and say what you would have done.",seq:"RIPC",mc:"flash",sort:"strike",vocab:"pairs",tl:"next",who:"quiz",form:"advice",rew:1},
  6:{name:"Three Crossroads",how:"First you investigate all three problems. Then you decide all three. Only then do you find out what really happened.",macro:1,mc:"cards",cardName:"Question",vocab:"quiz",tl:"line",who:"pairs",form:"diary"},
  7:{name:"Head to Head",how:"Two sides pull against each other. Sort the facts, rank them, take a stand, and then defend it.",seq:"PCIR",mc:"list",sort:"tug",rank:1,tl:"next",form:"speech"},
- 8:{name:"The Museum",how:"You are building an exhibit. Look at each display, choose what goes on display and write the labels.",seq:"IPCR",mc:"cards",cardName:"Display",sort:"scale",vocab:"type",tl:"line",who:"quiz",form:"label",warm:"end",exh:"Choose the three facts that belong in your exhibit.",cloze:1},
+ 8:{name:"The Museum",how:"You are building an exhibit. Look at each display, choose what goes on display and back up every label with a fact.",seq:"IPCR",mc:"cards",cardName:"Display",sort:"scale",vocab:"type",tl:"line",who:"quiz",form:"label",warm:"end",exh:"Choose the three facts that belong in your exhibit.",cloze:1},
  9:{name:"Fix the Book",how:"Somebody's notes are full of mistakes. Find what's wrong, using the evidence, and set the record straight.",seq:"IPCR",mc:"flash",fix:1,vocab:"pairs",who:"select",form:"editor",cloze:1},
  10:{name:"On the Air",how:"You are reporting live, as it happens. Build the time line first, take the calls, and predict what comes next.",seq:"IPCR",mc:"chat",sort:"scale",tl:"line",vocab:"quiz",who:"pairs",form:"radio",predict:1,rank:1}};
 const fmOf=n=>isTest(n)?0:REALN.indexOf(n)%10+1;
@@ -754,7 +757,7 @@ B.write.r=(st,b)=>{const h=baseR.write(st,b),f=FORMS[b.form];return f?h.replace(
 B.rq.r=(st,b)=>{let h=baseR.rq(st,b);const c=st.ans["c"+b.d],p=st.ans["pr"+b.d],d=D[b.d];if(c===undefined)h=h.replace(/<div class="match">[^<]*<\/div>/,`<div class="match">This is what really happened. Next, find out why.</div>`);if(p!==undefined)h=h.replace('<div class="read">',`<div class="match pm">${p===d.hist?"You predicted it":"You predicted something else: "+esc(lc1(d.ch[p]))}</div><div class="read">`);return h};
 Object.assign(B,{
  predict:{r:(st,b)=>{const d=D[b.d],v=st.ans["pr"+b.d];return `<section class="card poll">${station("Predict","f-cond")}<p class="opq">Forget what you would do. What do you think <b>really</b> happened?</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="pr${b.d}" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Tap one. You find out on the next page.":"Locked in. Turn the page to find out."}</p></section>`},done:(st,b)=>st.ans["pr"+b.d]!==undefined},
- rank:{r:(st,b)=>{const d=D[b.d],a=A(st,"rk"+b.d,()=>({r:[]}));return `<section class="card">${station("Rank the facts","f-cause")}<p class="note">Which fact matters most for this decision? Tap them from strongest to weakest. There's no answer key: be ready to say why.</p><div class="opts">${d.ev.map((e,i)=>{const k=a.r.indexOf(i);return `<button class="opt rk ${k>=0?"sel":""}" data-act="rank" data-id="rk${b.d}" data-k="${i}"><b>${k>=0?k+1:"\u00b7"}</b><span>${e}</span></button>`}).join("")}</div>${a.r.length===d.ev.length?`<div class="fb A">Your strongest fact is number 1. Use it when you write. <button class="ilib" data-act="rankre" data-id="rk${b.d}">Start over</button></div>`:""}</section>`},done:(st,b)=>A(st,"rk"+b.d,()=>({r:[]})).r.length===D[b.d].ev.length},
+ rank:{r:(st,b)=>{const d=D[b.d],a=A(st,"rk"+b.d,()=>({r:[]}));return `<section class="card">${station("Rank the facts","f-cause")}<p class="note">Which fact matters most for this decision? Tap them from strongest to weakest. There's no answer key: be ready to say why.</p><div class="opts">${d.ev.map((e,i)=>{const k=a.r.indexOf(i);return `<button class="opt rk ${k>=0?"sel":""}" data-act="rank" data-id="rk${b.d}" data-k="${i}"><b>${k>=0?k+1:"\u00b7"}</b><span>${e}</span></button>`}).join("")}</div>${a.r.length===d.ev.length?`<div class="fb A">Your strongest fact is number 1. <button class="ilib" data-act="rankre" data-id="rk${b.d}">Start over</button></div>`:""}</section>`},done:(st,b)=>A(st,"rk"+b.d,()=>({r:[]})).r.length===D[b.d].ev.length},
  exh:{r:(st,b)=>{const a=A(st,"exh",()=>({r:[]}));return `<section class="card">${station(FMT===3?"Your exhibits":"Your exhibit","f-quote")}<p class="note">${FM[FMT].exh||"Choose three facts."} ${a.r.length} of 3 chosen.</p>${D.map((d,i)=>`<p class="exd">${d.name}</p><div class="opts">${d.ev.map((e,j)=>{const k=i*10+j,on=a.r.includes(k);return `<button class="opt exb ${on?"sel":""}" data-act="exh" data-k="${k}" ${!on&&a.r.length>=3?"disabled":""}>${e}</button>`}).join("")}</div>`).join("")}</section>`},done:st=>A(st,"exh",()=>({r:[]})).r.length===3},
  fix:{r:(st,b)=>{const d=D[b.d],a=A(st,"fx"+b.d,()=>{const p=shuffle(d.mc.map((_,i)=>i)).slice(0,4),w=shuffle(p.map((_,i)=>i)).slice(0,p.length<4?1:2);return {it:p.map((q,i)=>[q,w.includes(i)?1+Math.floor(Math.random()*(d.mc[q].o.length-1)):0]),x:[],bad:[]}});
   return `<section class="card nb">${station("Find the mistakes","f-tel")}<p class="note">Somebody took these notes about \u201c${d.name}\u201d. <b>${a.it.length<4?"One of them is wrong.</b> Tap the wrong one":"Two of the four are wrong.</b> Tap the two wrong ones"}, then press Check.</p>${a.it.map((x,i)=>`<button class="opt nt ${a.x.includes(i)?"sel":""} ${a.ok&&x[1]?"was":""}" data-act="fixp" data-id="fx${b.d}" data-k="${i}" data-o="${x[1]?0:1}" ${a.ok?"disabled":""}><span><i>${d.mc[x[0]].q}</i><br><b>${d.mc[x[0]].o[x[1]]}</b>${a.ok&&x[1]?`<br><em>Should be: ${d.mc[x[0]].o[0]}</em>`:""}</span></button>`).join("")}${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Fixed${a.tries===1?". +4":""}</div>`:a.tries?`<div class="fb C">Not right yet. Check each note against the evidence.</div>`:""}${a.ok?"":`<div class="row"><button class="go" data-act="fixchk" data-id="fx${b.d}">Check</button></div>`}</section>`},done:(st,b)=>A(st,"fx"+b.d,()=>({})).ok},
@@ -763,6 +766,71 @@ Object.assign(B,{
  back:{r:st=>{const a=A(st,"bk",()=>({q:backPick()}));if(!a.q.length)return "";return `<section class="card">${station("Look back","f-vocab")}<p class="note">From lessons you already finished.</p>${a.q.map((x,s)=>{const q=backQ(x);if(!q)return "";const o=A(st,"bk"+s,()=>({o:shuffle(q.o.map((_,j)=>j))}));return `<div class="q"><p>${q.q}</p><small class="note">${lname(x[0])}</small><div class="opts">${o.o.map(j=>`<button class="opt ${o.ok&&j===0?"right":""}" data-act="one" data-id="bk${s}" data-o="${j}" ${o.ok?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${o.ok?`<div class="fb A"><span class="gr gA">\u2713</span>You remembered.</div>`:o.w?`<div class="fb C">Not that one. Try again.</div>`:""}</div>`}).join("")}</section>`},done:st=>{const a=A(st,"bk",()=>({q:backPick()}));return a.q.every((x,s)=>!backQ(x)||(st.a["bk"+s]||{}).ok)}}
 });
 Object.assign(LEFTN,{predict:"make your prediction",rank:"rank all the facts",exh:"choose your three facts",fix:"find the mistakes, then press Check",cloze:"fill the gaps, then press Check",back:"answer the Look back questions"});
+/* ---------- BUILD YOUR CASE (Dec 27, 2026): right-or-wrong work in place of graded writing. The material is in cases.js. ----------
+   A decision: the strongest reason for his choice, then the fact that proves it, and (8th grade and Advanced) the other side's best argument.
+   The verdict: the facts that support his side, then the conclusion the evidence supports. Deep Dive and Extra mission: one source question. */
+const CS=n=>(window.HIST_CASE||{})[n]||{c:[],f:[[],[]],j:[],d7:[],d8:[],x:[],t:[],k:[]};
+const rsn=c=>Array.isArray(c)?c[0]:c;
+const caseA=(st,b)=>A(st,"cs"+b.id,()=>({s:0,ord:[],m:[],cut:{},sel:[]}));
+const casePick=(st,b)=>/^r\d$/.test(b.id)?st.ans["c"+b.id[1]]:b.id==="v"?st.ans.vs:0;
+const caseOn=(st,id)=>{const a=st.a["cs"+id];return !!a&&(a.s>0||(a.m||[]).some(Boolean))};
+// every step: k = what kind, q = question, o = [text, right?, what to say if he taps it]
+function caseDef(st,b,p,other){const C=CS(L.n0),S1=[],hard=!LVL&&(st.g==="8"||st.tr==="ch"),pl=(k,q,list,right,say)=>S1.push({k,q,o:list.map((t,i)=>[t,i===right,say(i)])});
+ if(/^r\d$/.test(b.id)){const i=+b.id[1],c=C.c[i],d=D[i],n=d.ch.length,list=c.map(rsn).slice(0,LVL?3:4),wrong=k=>k<n?`That argues for \u201c${esc(d.ch[k])}.\u201d`:"That isn't true. Check it against the evidence.";
+  pl("r",`Which is the strongest reason for <b>your</b> choice, \u201c${esc(d.ch[p])}\u201d?`,list,p,k=>k<n?wrong(k)+" Find the reason that fits your choice.":wrong(k));
+  if(!LVL)pl("p","Which fact from the evidence proves that reason?",d.ev.map(kwTxt),c[p][1],()=>"That's a true fact, but it doesn't prove this reason. Read the reason again.");
+  if(hard&&other!==undefined)pl("o",`Another boy chose \u201c${esc(d.ch[other])}.\u201d What is <b>his</b> best argument?`,list,other,k=>k===p?"That's your reason, not his.":wrong(k)+(k<n?" He chose something else.":""))}
+ else if(b.id==="v"){const n=LVL?2:3;S1.push({k:"f",multi:n,q:`Which ${n===2?"two":"three"} facts support your side, <b>${esc(L.verdict.sides[p])}</b>?`,o:[0,1].flatMap(s=>C.f[s].slice(0,n).map(t=>[t,s===p,""]))});
+  if(!LVL)pl("j","Which conclusion does today's evidence support best?",C.j,0,()=>"That says more than the evidence can prove, or something it doesn't say. Look for the careful one.")}
+ else if(b.id==="dd"){if(LVL)pl("j","Which sentence sums up today's lesson best?",C.j.slice(0,3),0,()=>"Today's lesson doesn't show that. Try again.");else{const q=C["d"+st.g];pl("s",q[0],q.slice(1),0,()=>"Go back to the source. What does it really say?")}}
+ else if(b.id==="xm")pl("s",C.x[0],C.x.slice(1,LVL?4:5),0,()=>"Read the source again.");
+ return S1}
+function caseSteps(st,b,a,p){if(a.p!==p){const c=/^r\d$/.test(b.id)?D[+b.id[1]].ch.map((_,i)=>i).filter(i=>i!==p):[];Object.assign(a,{p,x:c.length?shuffle(c)[0]:undefined,s:0,ord:[],m:[],cut:{},sel:[],msg:""})}
+ const S1=caseDef(st,b,p,a.x);S1.forEach((q,i)=>{if((a.ord[i]||[]).length!==q.o.length)a.ord[i]=shuffle(q.o.map((_,j)=>j))});return S1}
+const caseText=(st,b,S1,a)=>{const R=k=>{const q=S1.find((x,i)=>x.k===k&&i<a.s);return q?q.o.filter(x=>x[1]).map(x=>x[0]).join(" "):""};
+ return /^r\d$/.test(b.id)?[`My choice: ${kwTxt(D[+b.id[1]].ch[a.p])}.`,R("r"),R("p")&&"The proof: "+R("p"),R("o")&&"The other side says: \u201c"+R("o")+"\u201d"].filter(Boolean).join(" "):b.id==="v"?[`My side: ${L.verdict.sides[a.p]}.`,R("f"),R("j")].filter(Boolean).join(" "):R("s")||R("j")};
+const CNAME={r:"Your reason",p:"Your proof",o:"The other side",f:"Your facts",j:"Your conclusion",s:"The source"};
+B.case={r:(st,b)=>{const p=casePick(st,b),f=st.ans[b.id+"fb"],F=FORMS[b.form],head=station(F?F[0]:b.id==="dd"||b.id==="xm"?"Read between the lines":"Build your case",F?"f-quote":"f-cond"),cls=`card${F?" form fm-"+b.form:""}`;
+  if(okd(f))return `<section class="${cls}">${head}${st.ans[b.id]?`<p class="casep">${esc(st.ans[b.id])}</p>`:""}${gfb(f)}</section>`;
+  if(!needsMet(st,b)||p===undefined)return `<section class="${cls}">${head}<p class="note">${b.id==="dd"||b.id==="xm"?"Answer the source question first.":b.id==="v"?"Take a side first. Then prove it here.":"Make your choice first. Then back it up here."}</p></section>`;
+  const a=caseA(st,b),S1=caseSteps(st,b,a,p),q=S1[a.s];if(!q)return "";
+  return `<section class="${cls}">${head}${S1.length>1?`<p class="note">Part ${a.s+1} of ${S1.length}</p>`:""}${S1.slice(0,a.s).map(x=>`<div class="cdone"><b>${CNAME[x.k]}</b>${x.o.filter(y=>y[1]).map(y=>`<p>${y[0]}</p>`).join("")}</div>`).join("")}
+   <div class="q"><p>${q.q}</p><div class="opts">${a.ord[a.s].map(j=>{const cut=(a.cut[a.s]||[]).includes(j);return q.multi?`<button class="opt ${a.sel.includes(j)?"sel":""}" data-act="csm" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" aria-pressed="${a.sel.includes(j)}">${q.o[j][0]}</button>`:`<button class="opt ${cut?"cutx":""}" data-act="csp" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" ${cut?"disabled":""}>${q.o[j][0]}</button>`}).join("")}</div>
+   ${a.msg?`<div class="fb C">${a.msg}</div>`:""}${q.multi?`<div class="row"><button class="go" data-act="csc" data-id="${b.id}">Check</button><span class="note">${a.sel.length} of ${q.multi} chosen</span></div>`:""}</div></section>`},
+ done:(st,b)=>okd(st.ans[b.id+"fb"])};
+function caseNext(st,b,a,S1){addPts(st,a.m[a.s]?1:S1[a.s].multi?4:2,!a.m[a.s]);a.s++;a.msg="";a.sel=[];if(a.s<S1.length)return;
+ const miss=a.m.reduce((x,y)=>x+(y||0),0),g=miss===0?"A":miss===1?"B":"C";st.ans[b.id]=caseText(st,b,S1,a);
+ if(miss&&st.tr==="boost"){st.pts+=2;st.comeback=(st.comeback||0)+2}
+ if(b.id==="dd"&&g!=="C"){const before=tierOf(st.dives);st.dives++;st.fellowNew=tierOf(st.dives)!==before;st.diveEarned=true}
+ st.grades.push({n:b.name.replace(": Reason",""),g,locked:false,bad:false,key:b.id,cs:miss});
+ st.ans[b.id+"fb"]={g,hit:0,locked:g==="C",msg:miss===0?"Right the first time, every part.":miss===1?"One miss, and you fixed it.":`You got there, with ${miss} misses. Next time, go back to the evidence before you tap.`}}
+/* short answers: he types a name, a place, a date or a word. Small spelling mistakes are accepted. */
+const tyN=t=>String(t||"").toLowerCase().replace(/[\u2018\u2019'.]/g,"").replace(/[^a-z0-9$ ]+/g," ").replace(/\$/g,"").replace(/\s+/g," ").trim().replace(/^(the|a|an) /,"");
+function edits(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function tyOk(v,ans){const x=tyN(v);if(!x)return false;return ans.split("|").some(y=>{const z=tyN(y);if(x===z||x.replace(/ /g,"")===z.replace(/ /g,""))return true;if(/\d/.test(z)||/\d/.test(x))return false;const n=z.length;return n>=5&&edits(x,z)<=(n>=9?2:1)})}
+const tyShow=ans=>ans.split("|")[0].split(" ").map((w,i)=>/^(naacp|fdic|ac|gm|uaw|gi|us)$/.test(w)?w.toUpperCase():i&&/^(the|a|of|on)$/.test(w)?w:w.replace(/(^|-)([a-z])/g,(m,x,y)=>x+y.toUpperCase())).join(" ");
+const shortQ=st=>{const T=CS(L.n0).t;return T.slice(0,LVL?2:st.g==="8"||st.tr==="ch"?4:3)};
+B.short={r:st=>{const Q=shortQ(st),a=A(st,"sh",()=>({t:{},bad:[],tries:0,bank:shuffle(CS(L.n0).t.map((_,i)=>i))}));if(!Q.length)return "";
+  return `<section class="card">${station("Short answers","f-vocab")}<p class="note">Type each answer. Use what you learned today.${LVL?"":" Small spelling mistakes are fine."}</p>${LVL&&!a.ok?`<div class="bank">${a.bank.map(i=>`<span>${esc(tyShow(CS(L.n0).t[i][1]))}</span>`).join("")}</div>`:""}
+   ${Q.map((q,i)=>{const s=tyShow(q[1]);return `<label class="tw ${a.ok||(a.tries&&!a.bad.includes(i))?"good":a.bad.includes(i)?"bad":""}"><span>${q[0]}</span>${a.bad.includes(i)&&a.tries>=4?`<small class="twh">The answer is ${esc(s)}. Type it in.</small>`:a.bad.includes(i)&&a.tries>=2?`<small class="twh">${s.split(" ").map(w=>w[0]+"\u2009_".repeat(w.length-1)).join("   ")}</small>`:""}<input data-act="sht" data-i="${i}" value="${esc(a.t[i]||"")}" ${a.ok?"readonly":""} autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(kwTxt(q[0]))}"></label>`}).join("")}
+   ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>All right${a.tries===1?". +4":""}</div>`:`${a.tries?`<div class="fb C">${a.bad.length} still wrong (marked in red).</div>`:""}<div class="row"><button class="go" data-act="shc">Check</button></div>`}</section>`},done:st=>!shortQ(st).length||!!A(st,"sh",()=>({t:{},bad:[],tries:0})).ok};
+Object.assign(LEFTN,{case:"finish backing up your choice",short:"type the short answers, then press Check"});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.act==="sht")P().a.sh.t[t.dataset.i]=t.value});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||t.disabled||!L)return;const st=P(),act=t.dataset.act;
+ if(act==="shc"){const a=st.a.sh,Q=shortQ(st);if(Q.some((_,i)=>!tyN(a.t[i]))){flash("Type an answer for every question first.");return}a.tries++;a.bad=Q.map((_,i)=>i).filter(i=>!tyOk(a.t[i],Q[i][1]));a.ok=!a.bad.length;if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();return}
+ if(!/^cs[pmc]$/.test(act))return;const b=findBlock(st,t.dataset.id);if(!b||okd(st.ans[b.id+"fb"]))return;const a=caseA(st,b),S1=caseSteps(st,b,a,casePick(st,b)),q=S1[a.s],j=+t.dataset.j;if(!q)return;
+ if(act==="csm"){a.sel=a.sel.includes(j)?a.sel.filter(x=>x!==j):a.sel.concat(j).slice(-q.multi);render();return}
+ const right=act==="csp"?q.o[j][1]:a.sel.length===q.multi&&a.sel.every(k=>q.o[k][1]);
+ if(act==="csc"&&a.sel.length<q.multi){flash(`Choose ${q.multi} facts first.`);return}
+ if(guess(st,right))return;
+ if(right){caseNext(st,b,a,S1);st.shownAt=Date.now();render();return}
+ a.m[a.s]=(a.m[a.s]||0)+1;st.streak=0;
+ if(act==="csp"){(a.cut[a.s]=a.cut[a.s]||[]).push(j);a.msg=q.o[j][2]}else a.msg=`${a.sel.filter(k=>q.o[k][1]).length} of your ${q.multi} facts support your side. Ask: who would use this fact in an argument?`;
+ render();if(a.m[a.s]>=2)lockout("Timeout!","Two misses. Go back to the evidence while the clock runs.",5)});
+// puts the new work where the writing used to be. The number of pages stays the same, so a boy in the middle of a lesson keeps his place.
+const toCase=b=>b.t==="write"&&b.id!=="te"?Object.assign({},b,{t:"case"}):b;
+const caseScreens=scr=>scr.map(s=>{const f=x=>(x||[]).filter(b=>!(b.t==="write"&&/^a\d$/.test(b.id))).map(toCase),o=Object.assign({},s,{L:f(s.L),R:f(s.R)});if(o.R.some(b=>b.t==="case"&&b.id==="v"))o.R=[{t:"short",id:"sh",name:"Short answers"}].concat(o.R);return o});
+
 // two questions from lessons he already had: one from the last lesson, one from further back
 function backPick(){const i=REALN.indexOf(L.n0),r=n=>Math.floor(Math.random()*n),out=[];if(i<1)return out;const f=k=>[REALN[k],r(3),r(6)];out.push(f(i-1));if(i>1)out.push(f(Math.max(0,i-2-r(Math.min(6,i-1)))));return out}
 function backQ(x){const M=LESSONS.find(m=>m.n===x[0]);if(!M||!M.L.D[x[1]])return null;const q=M.L.D[x[1]].mc[x[2]];return q&&!/\b(he|she|they|this|that|it|your?)\b/i.test(q.q)?q:Object.assign({},M.L.D[x[1]].rq,{q:M.L.D[x[1]].name+" "+M.L.D[x[1]].rq.q})}
@@ -822,7 +890,7 @@ function layout(scr,n){
  out.push(v,...tail.map(S1));
  return out}
 const MACN=["Briefing","The problems","Words and dates","Decide","What happened","Verdict","Deep Dive"];
-const navOf=()=>FM[FMT]&&FM[FMT].macro&&SCR.some(s=>s.ph!==undefined)?MACN:isTest(L.n0)?["Unit test"]:STEPN;
+const navOf=()=>FM[FMT]&&FM[FMT].macro&&SCR.some(s=>s.ph!==undefined)?MACN:isTest(L.n0)?["Checkpoint"]:STEPN;
 const phOf=sc=>navOf()===MACN?(sc.ph!==undefined?sc.ph:sc.step===0?0:sc.step+1):isTest(L.n0)?0:sc.step;
 
 const needsMet=(st,b)=>!b.needs||(b.needs==="dmc"?B.dmc.done(st):b.needs==="xmc"?B.xmc.done(st):b.needs==="code"?A(st,"code",()=>({})).ok:st.ans[b.needs]!==undefined);
@@ -840,7 +908,7 @@ function renderStudent(){
     const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));
     const h=typeof sc.h==="function"?sc.h():sc.h;
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
-    ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 write your reasons and verdict. Your teacher sees every answer.</p></div><p class="why"><b>Today: ${FM[FMT].name}.</b> ${FMT===1&&LEG?"":FM[FMT].how} ${L.why||""}</p>`:`<h1>${h}</h1>`}
+    ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 prove each one \u2192 your verdict. Your teacher sees every answer.</p></div><p class="why"><b>Today: ${FM[FMT].name}.</b> ${FMT===1&&LEG?"":FM[FMT].how} ${L.why||""}</p>`:`<h1>${h}</h1>`}
     ${sc.deep?`<div class="invite">${seal(st.dives,84)}<div><b>Your shot at the Elite</b><p>You finished every part of today's lesson. Only boys who get here get the chance. Finish this Deep Dive with an A or B and ${tierOf(st.dives)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p></div></div>`:""}
     <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>blk(st,sc,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>blk(st,sc,b)).join("")}</div></div>
     <div class="row next"><button class="go xl ${screenDone(st,sc)?"":"notyet"}" id="next">${screenDone(st,sc)?nextLabel(st):"Show me what's left"}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,sc)}</span></div>`;
@@ -858,8 +926,8 @@ function renderStudent(){
 // Extra mission: always for the Advanced group; for any other boy who earned an A or B on the Deep Dive with 10 or more minutes of class left
 const hasX=st=>st.tr==="ch"||!!st.xday;
 function earnsX(st){if(!st.diveEarned||window.HIST_TE||!window.HIST_LIVE)return false;if(LV.trial)return true;const u=(LV.cls||{}).until;return !!u&&new Date(u).getTime()-Date.now()>=10*60000}
-function nextLabel(st){let k=st.step+1;while(SCR[k]&&SCR[k].tr&&!hasX(st)&&!earnsX(st))k++;const n=SCR[k];if(!n||n.done)return "Finish the lesson";if(n.tr)return "Go on to your Extra mission";if(phOf(n)!==phOf(SCR[st.step]))return `Go on to ${navOf()[phOf(n)]}`;return "Next";}
-function checkpoint(st){return `<div class="cpt">Today's checkpoint<b>${st.step>=CPI?"\u2713 Reached":"Finish the Verdict"}</b></div>`}
+function nextLabel(st){let k=st.step+1;while(SCR[k]&&SCR[k].tr&&!hasX(st)&&!earnsX(st))k++;const n=SCR[k];if(n&&n.fix)return "Finish and see my score";if(!n||n.done)return isTest(L.n0)?"Finish the checkpoint":"Finish the lesson";if(n.tr)return "Go on to your Extra mission";if(phOf(n)!==phOf(SCR[st.step]))return `Go on to ${navOf()[phOf(n)]}`;return "Next";}
+function checkpoint(st){return `<div class="cpt">Today's goal<b>${st.step>=CPI?"\u2713 Reached":"Finish the Verdict"}</b></div>`}
 function ceremony(st){
   const t=tierOf(st.dives),nx=nextTier(st.dives);
   if(!st.diveEarned)return `<section class="cere off"><div>${seal(st.dives,96)}</div><div><h2>The Elite</h2><p>Your Deep Dive didn't earn an A or B this time, so it doesn't count toward the Elite. Finish your next lesson early and get it right to earn your place.</p></div></section>`;
@@ -872,11 +940,11 @@ function ceremony(st){
   </div></section>`;
 }
 // the year in five short parts, so a boy sees a goal he can reach instead of one long count
-const PARTS=[[1,8,"America Booms"],[9,18,"Fixing America"],[19,24,"World War I"],[25,33,"Boom and Bust"],[34,39,"World War II"]];const partOf=n=>isTest(n)?PARTS[n-61]:PARTS.find(x=>dn(n)>=x[0]&&dn(n)<=x[1]);
-function partBar(n){const p=partOf(n);if(!p)return "";const k=isTest(n)?p[1]-p[0]+1:dn(n)-p[0]+1,of=p[1]-p[0]+1;
+const PARTS=[[1,8,"America Booms"],[9,18,"Fixing America"],[19,24,"World War I"],[25,33,"Boom and Bust"],[34,39,"World War II"]];const partOf=n=>isTest(n)?partOf(UNITS[n-61].les.slice(-1)[0]):PARTS.find(x=>dn(n)>=x[0]&&dn(n)<=x[1]);
+function partBar(n){const p=partOf(n);if(!p)return "";const k=dn(isTest(n)?UNITS[n-61].les.slice(-1)[0]:n)-p[0]+1,of=p[1]-p[0]+1;
  return `<div class="dayp" style="padding:0;border:0;background:none"><span>${p[2]}</span><span class="dbar"><i style="width:${Math.round(k/of*100)}%"></i></span><b>${k===of?"\u2713 All "+of+" lessons finished":`${k} of ${of} lessons`}</b></div>`}
 // the lesson grade: the program works it out by itself, mostly from answers that are right or wrong for certain.
-// 70% questions and activities (full credit for right the first time, part credit (40%) for fixing a miss), 30% writing, minus 5 for each slow-down warning (up to 15).
+// 70% questions and activities (full credit for right the first time, part credit (40%) for fixing a miss), 30% the letters for backing up his decisions, verdict and Deep Dive (A 100, B 85, C 70), minus 5 for each slow-down warning (up to 15).
 function finalOf(st){const t=st.tot||0,q=t?((st.ft||0)+(t-(st.ft||0))*.4)/t*100:0,av=a=>a.reduce((x,y)=>x+y,0)/a.length,
  W=st.grades.filter(x=>x.key!=="test").map(x=>[x.key,x.p!==undefined&&!x.changed?x.p:x.bad&&!x.changed?50:{A:100,B:85,C:70}[x.g]||70]);
  const all=W.map(x=>x[1]),core=W.filter(x=>x[0]!=="xm").map(x=>x[1]),w=core.length?Math.max(av(core),av(all)):all.length?av(all):0; // the Extra mission can raise his grade, never lower it
@@ -885,7 +953,7 @@ const finalL=p=>p>=90?"A":p>=80?"B":p>=70?"C":"Needs work";
 function report(st){const fin=finalOf(st);const ft=st.tot?Math.round((st.ft||0)/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C"&&!g.locked).length;
  const r=(st.rush||0)>=2||st.fast>=5?["Slow down: several quick answers were wrong","#b91c1c"]:ft>=80&&!cs&&!st.leaves&&!st.rush?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Keep at it: go back over what you missed","#b45309"];
  const i=RANKPTS.filter(x=>st.pts>=x).length;
- return `<p class="lgr" style="font-size:22px;margin:18px 0 4px">Lesson grade: <b>${fin}%</b> \u00b7 <b>${finalL(fin)}</b></p><p class="note">Most of it is getting questions right the first time. Your writing counts too.</p><h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
+ return `<p class="lgr" style="font-size:22px;margin:18px 0 4px">Lesson grade: <b>${fin}%</b> \u00b7 <b>${finalL(fin)}</b></p><p class="note">Most of it is getting questions right the first time. Backing up your choices counts too.</p><h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
  ${partBar(L.n)}`}
@@ -951,7 +1019,7 @@ const HINTS=s=>{const sc=SCR[s.step];const t=blocks(s,sc).map(b=>b.t);
   if(t.includes("paper"))return "Think about who reads each newspaper, and which facts they would care about most.";
   if(t.includes("codeintro"))return "Find each number in the codebook. The codebook is sorted by number, smallest first.";
   if(t.includes("rq"))return "Every answer on this page is in the What Really Happened card. Read it slowly.";
-  if(sc.step===4)return L.verdict.hint; if(sc.deep)return "Look at who is speaking, to whom, and on what date. Then ask: what does he want his listeners to do?";
+  if(sc.step===4)return "For each fact, ask which side would use it in an argument. Then pick the conclusion that claims only what the evidence shows."; if(sc.deep)return "Look at who is speaking, to whom, and on what date. Then ask: what does he want his listeners to do?";
   if(t.includes("sort"))return "For each card, ask: who would use this fact in an argument, and to argue for what?";
   const d=sc.L.concat(sc.R).find(b=>b.t==="evidence");return d?D[d.i].hint:L.storyHint};
 
@@ -966,7 +1034,7 @@ function bindStudent(){
   $("next")&&($("next").onclick=()=>{
     if(st.readUntil>Date.now()+60000)st.readUntil=0;
     if(st.step===0&&Date.now()<st.readUntil){flash("Read the story carefully first. You can go on when the timer ends.");return}
-    if(!screenDone(st,sc)){showLeft(st,sc);return}st.fb=null;S.msg="";if(sc.deep&&st.tr!=="ch"&&earnsX(st))st.xday=(LV.cls||{}).today||"x";st.step++;while(SCR[st.step].tr&&!hasX(st))st.step++;if(SCR[st.step].done&&isTest(L.n0))scoreTest(st);st.shownAt=Date.now();$("sheet").classList.remove("show");window.scrollTo(0,0);render()});
+    if(!screenDone(st,sc)){showLeft(st,sc);return}st.fb=null;S.msg="";if(sc.deep&&st.tr!=="ch"&&earnsX(st))st.xday=(LV.cls||{}).today||"x";st.step++;while(SCR[st.step].tr&&!hasX(st))st.step++;if(SCR[st.step].fix){scoreTest(st);if(tst(st).q.every((_,s)=>tst(st).p[s]===0))st.step++}st.shownAt=Date.now();$("sheet").classList.remove("show");window.scrollTo(0,0);render()});
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t||S.view==="d")return;
@@ -4842,41 +4910,44 @@ function reused(st,id,t){const W=new Set(words(t).filter(x=>x.length>2));if(W.si
  if(window.HIST_LIVE&&LV.state&&!LV.trial)for(const n in LV.state.lessons){const x=LV.state.lessons[n];if(+n===LV.lesson||!x||!x.ans)continue;for(const k in x.ans)if(/^(r\d|a\d|v|dd|xm|te)$/.test(k)&&typeof x.ans[k]==="string")old.push(x.ans[k])}
  return old.some(o=>{const V=new Set(words(o).filter(x=>x.length>2));let n=0;W.forEach(x=>{if(V.has(x))n++});return n/Math.min(W.size,V.size)>0.8&&Math.min(W.size,V.size)/Math.max(W.size,V.size)>0.6})}
 
-/* ---------- unit tests ---------- */
+/* ---------- checkpoints: one after every 3 or 4 lessons. They took the place of the five unit tests on Dec 27, 2026. ---------- */
 const UNITS=[
- {t:"America Booms",les:[1,2,3,4,5,6,7,36],q:"Between 1865 and 1910, who gained the most from America's growth, and who paid the price for it? Use facts from at least two lessons."},
- {t:"Fixing America",les:[8,9,10,11,12,13,14,15,37,38],q:"Which problem of this time was the most important to fix, and how well did Americans fix it? Use facts from at least two lessons."},
- {t:"World War I",les:[16,17,18,19,20,21],q:"Was America right to fight in World War I? Use facts from at least two lessons."},
- {t:"Boom and Bust",les:[22,23,39,24,25,26,27,28,29],q:"What did the government do about the Depression, and did it do too much or too little? Use facts from at least two lessons."},
- {t:"World War II",les:[30,31,32,33,34,35],q:"What was the hardest decision America's leaders faced in World War II, and did they choose right? Use facts from at least two lessons."}];
-Object.assign(B,{
- tint:{r:st=>`<article class="card read"><h2>What's on it</h2><p>This test covers everything in <b>${UNITS[L.n0-61].t}</b>: ${LVL?10:20} questions, words, putting events in order, and one short essay.</p><p>You get <b>one try</b> at each question. You can change an answer until you go to the next page. You see your score at the end.</p><p>There are no hints and no Library today. Take your time: a careful boy who did the lessons knows this.</p></article>`,done:()=>true},
- tq:{r:(st,b)=>{const T=tst(st);return `<section class="card">${station("Part "+b.k,"f-cond")}${T.q.slice(b.a,b.z).map((x,i)=>{const s=b.a+i,q=tQ(x);return `<div class="q"><p>${s+1}. ${q.q}</p><div class="opts">${T.o[s].map(j=>`<button class="opt ${T.p[s]===j?"sel":""}" data-act="tqp" data-s="${s}" data-j="${j}" data-o="${j}">${q.o[j]}</button>`).join("")}</div></div>`}).join("")}</section>`},done:(st,b)=>{const T=tst(st);for(let s=b.a;s<Math.min(b.z,T.q.length);s++)if(T.p[s]===undefined)return false;return true}},
- tv:{r:st=>{const T=tst(st),a=A(st,"tv",()=>({pick:{}}));return `<section class="card">${station("Words","f-vocab")}<p class="note">Choose the meaning of each word.</p><div class="vgrid">${T.w.map((w,i)=>`<label class="vrow"><b>${w[0]}</b><select data-act="matchpick" data-id="tv" data-i="${i}"><option value="">Choose...</option>${T.wo.map(o=>`<option ${a.pick[i]===o?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`).join("")}</div></section>`},done:st=>{const T=tst(st),a=A(st,"tv",()=>({pick:{}}));return T.w.every((_,i)=>a.pick[i])}},
- to:{r:st=>{const T=tst(st),a=A(st,"to",()=>({cur:shuffle(T.e.map((_,i)=>i)),bad:[]}));return `<section class="card f-time">${station("Put them in order","f-time")}<p class="note">Earliest at the top. Then press \u201cThis is my order.\u201d</p><ol class="olist">${a.cur.map((k,p)=>`<li><span class="n">${p+1}</span><span class="tx">${T.e[k][0]}</span><span class="arr"><button data-act="mv" data-id="to" data-p="${p}" data-dir="-1" ${p===0?"disabled":""} aria-label="Move up">\u25b2</button><button data-act="mv" data-id="to" data-p="${p}" data-dir="1" ${p===a.cur.length-1?"disabled":""} aria-label="Move down">\u25bc</button></span></li>`).join("")}</ol><div class="row"><button class="go" data-act="toset">${a.set?"\u2713 Saved. Tap again if you change it":"This is my order"}</button></div></section>`},done:st=>!!A(st,"to",()=>({})).set}});
-Object.assign(LEFTN,{tq:"answer every question",tv:"choose a meaning for every word",to:"put the events in order, then press \u201cThis is my order\u201d"});
-const tQ=x=>{const q=x[2]===6?null:LESSONS.find(m=>m.n===x[0]).L.D[x[1]].mc[x[2]];return q||backRq(x)};
-const backRq=x=>{const d=LESSONS.find(m=>m.n===x[0]).L.D[x[1]];return Object.assign({},d.rq,{q:d.name+" "+d.rq.q})};
+ {t:"A country speeds up",les:[1,2,3,4]},{t:"Winners, workers and the West",les:[5,6,7,36]},
+ {t:"Workers and newcomers",les:[8,9,10]},{t:"Cities and reformers",les:[11,12,13]},{t:"Power, rights and empire",les:[14,15,37,38]},
+ {t:"Europe explodes",les:[16,17,18]},{t:"America in the war",les:[19,20,21]},
+ {t:"The twenties",les:[22,23,39]},{t:"Crash and Depression",les:[24,25,26]},{t:"The New Deal and its fights",les:[27,28,29]},
+ {t:"The road to war",les:[30,31,32]},{t:"Winning the war and the peace",les:[33,34,35]}];
+// a question by its short name: "5.k.2" = checkpoint question 3 of lesson 5, "5.m.1.4" = Investigate question 5 of its second decision, "5.r.0" = a reading check
+function qOf(ref){const [n,k,a,b]=ref.split("."),M=lessonOf(+n);if(!M)return null;if(k==="k"){const q=CS(+n).k[+a];return q?{q:q[0],o:q.slice(1,LVL?4:5)}:null}const d=M.L.D[+a];if(!d)return null;if(k==="r")return Object.assign({},d.rq,{q:d.name.replace(/([^?.!])$/,"$1:")+" "+d.rq.q});return d.mc[+b]||null}
 const alone=q=>!/\b(he|she|they|this|that|it|its|your?|his|their)\b/i.test(q.q)&&!/\bthe (bill|law|company|test|plan|deal|men|workers|leaders|machine)\b/i.test(q.q);
-function tst(st){if(st.a.tst)return st.a.tst;const U=UNITS[L.n0-61],N=LVL?10:20,Q=[],pool=U.les.map(n=>{const D1=LESSONS.find(m=>m.n===n).L.D;return shuffle(D1.flatMap((d,i)=>d.mc.map((q,k)=>alone(q)?[n,i,k]:null).filter(Boolean).concat([[n,i,6]])))});
- for(let r=0;Q.length<N&&r<18;r++)pool.forEach(p=>{if(Q.length<N&&p[r]&&!Q.some(y=>y[0]===p[r][0]&&y[1]===p[r][1]&&r<4&&y[2]===p[r][2]))Q.push(p[r])});
- const W=shuffle(U.les.flatMap(n=>lessonOf(n).L.words)).filter((w,i,a)=>a.findIndex(y=>y[0]===w[0])===i).slice(0,LVL?5:8);
- const ys=new Set(),E=shuffle(U.les.flatMap(n=>LESSONS.find(m=>m.n===n).L.D.map(d=>[d.ht,+(/\d{4}/.exec(d.when)||[0])[0]]))).filter(e=>e[1]&&![...ys].some(y=>Math.abs(y-e[1])<(L.n0===61||L.n0===62?3:1))&&ys.add(e[1])).slice(0,LVL?4:5).sort((a,b)=>a[1]-b[1]);
- return st.a.tst={q:Q,o:Q.map(x=>shuffle(tQ(x).o.map((_,j)=>j)).filter(j=>!LVL||j!==3)),p:{},w:W,wo:shuffle(W.map(w=>w[1])),e:E}}
-function scoreTest(st){if(st.test!==undefined)return;const T=tst(st),v=A(st,"tv",()=>({pick:{}})),o=A(st,"to",()=>({cur:[]})),miss={};let r=0,w=0,k=0;
- T.q.forEach((x,s)=>{st.tot=(st.tot||0)+1;if(T.p[s]===0){r++;st.ft=(st.ft||0)+1}else miss[x[0]]=(miss[x[0]]||0)+1});T.w.forEach((y,i)=>{if(v.pick[i]===y[1])w++});o.cur.forEach((x,i)=>{if(x===i)k++});
- const f=st.ans.tefb||{},es=f.locked?6:f.g==="A"?15:f.g==="B"?12:8;st.test=Math.round(r/T.q.length*60+w/T.w.length*15+k/T.e.length*10+es);st.tparts=[r,T.q.length,w,T.w.length,k,T.e.length,es];st.tmiss=Object.keys(miss).map(Number).sort((a,b)=>miss[b]-miss[a]||ordOf(a)-ordOf(b)).slice(0,3);
- st.grades.unshift({n:`Unit test: ${st.test}%`,g:st.test>=85?"A":st.test>=70?"B":"C",key:"test"});st.pts+=Math.round(st.test/2)}
-function testDone(st){const p=st.tparts||[0,0,0,0,0,0,0],U=UNITS[L.n0-61];return `<p class="kicker">Unit test finished</p><h1>${U.t}: ${st.test}%</h1><div class="done-wrap"><section class="card"><h2>How you did</h2><table class="wr"><tr><td>Questions</td><td><b>${p[0]} of ${p[1]}</b></td></tr><tr><td>Words</td><td><b>${p[2]} of ${p[3]}</b></td></tr><tr><td>Events in the right place</td><td><b>${p[4]} of ${p[5]}</b></td></tr><tr><td>Essay</td><td><b>${p[6]} of 15</b></td></tr></table>${nextBox()}</section><section class="card"><h2>${st.tmiss&&st.tmiss.length?"What to go over":"Nothing to go over"}</h2>${st.tmiss&&st.tmiss.length?`<ul class="mine">${st.tmiss.map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul>`:"<p>You got every question right.</p>"}</section></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p>`}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||!L||!isTest(L.n0))return;const st=P();if(t.dataset.act==="tqp"){tst(st).p[+t.dataset.s]=+t.dataset.j;render()}if(t.dataset.act==="toset"){st.a.to.set=1;render()}});
-UNITS.forEach((U,k)=>{const n=61+k,T={n,title:"Unit test: "+U.t,why:"",story:[""],words:[],D:[],storyHint:"There are no hints on a test.",vocabHint:"",verdict:{sides:[],g:[],hint:""},then:{q:"",o:[]},deep:{"7":{text:"",mc:[]},"8":{text:"",mc:[]}}};
- const spec=g=>({min:LVL?15:g==="8"?55:35,g:[["because","since"]],need:1,why:true});
- LESSONS.push({n,L:T,LIB:[{id:"dates",t:"Unit test",b:"The Library is closed during a test."}],ART:{name:"",text:""},X:{order:{items:[],hint:""}},QUICK:{q:"",o:[]},EXTRA:{title:"",src:"",text:"",mc:{q:"",o:[]},w:{q:"",g:[]}},screens:()=>[
-  {step:0,kick:()=>"Unit test",h:T.title,L:[{t:"tint"}],R:[{t:"tq",id:"tqa",k:1,a:0,z:4}]},
-  {step:0,kick:()=>"Unit test \u00b7 Questions",h:"More questions",L:[{t:"tq",id:"tqb",k:2,a:4,z:LVL?7:12}],R:[{t:"tq",id:"tqc",k:3,a:LVL?7:12,z:20}]},
-  {step:0,kick:()=>"Unit test \u00b7 Words and dates",h:"Words and dates",L:[{t:"tv",id:"tvb"}],R:[{t:"to",id:"tob"}]},
-  {step:0,kick:()=>"Unit test \u00b7 Essay",h:"One short essay",L:[wr("te",spec,"Unit test essay",{q:()=>U.q,big:true,ph:"Write in full sentences. Name real facts."})],R:[]},
+const stdRefs=n=>{const M=lessonOf(n);return M?M.L.D.flatMap((d,i)=>d.mc.map((q,k)=>alone(q)?`${n}.m.${i}.${k}`:null).filter(Boolean).concat(`${n}.r.${i}`)):[]};
+const hardRefs=n=>CS(n).k.map((_,i)=>`${n}.k.${i}`);
+Object.assign(B,{
+ tint:{r:st=>{const U=UNITS[L.n0-61],T=tst(st);return `<article class="card read"><h2>What's on it</h2><p>${T.q.length} questions from these lessons:</p><ul class="mine">${U.les.map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul><p>Read slowly. <b>Every choice is meant to sound possible.</b> You get one try at each question, and you can change an answer until you go to the next page.</p><p>There are no hints and no Library. At the end you see your score. Then you fix the ones you missed.</p></article>`},done:()=>true},
+ tq:{r:(st,b)=>{const T=tst(st),[x,y]=tqR(T,b.k);return `<section class="card">${station("Part "+(b.k+1),"f-cond")}${T.q.slice(x,y).map((r,i)=>{const s=x+i,q=qOf(r);return `<div class="q"><small class="note">${lname(+r.split(".")[0])}: ${lessonOf(+r.split(".")[0]).L.title}</small><p>${s+1}. ${q.q}</p><div class="opts">${T.o[s].map(j=>`<button class="opt ${T.p[s]===j?"sel":""}" data-act="tqp" data-s="${s}" data-j="${j}" data-o="${j}">${q.o[j]}</button>`).join("")}</div></div>`}).join("")}</section>`},done:(st,b)=>{const T=tst(st),[x,y]=tqR(T,b.k);for(let s=x;s<y;s++)if(T.p[s]===undefined)return false;return true}},
+ tend:{r:()=>`<section class="card"><h2>Last page</h2><p>Look over your answers on this page. When you press the button below, your score is final.</p></section>`,done:()=>true},
+ tfix:{r:st=>{const T=tst(st),F=A(st,"tfx",()=>({i:T.q.map((_,s)=>s).filter(s=>T.p[s]!==0).slice(0,10),ok:{},cut:{}}));return `<section class="card">${station("Fix it","f-cause")}<p class="opq">Your score is ${st.test}%. That is saved. Now get these right before you move on.</p>${F.i.map(s=>{const q=qOf(T.q[s]),n=+T.q[s].split(".")[0],c=F.cut[s]||[T.p[s]];return `<div class="q"><small class="note">${lname(n)}: ${lessonOf(n).L.title}</small><p>${q.q}</p><div class="opts">${T.o[s].map(j=>`<button class="opt ${F.ok[s]&&j===0?"right":""} ${c.includes(j)?"cutx":""}" data-act="tfx" data-s="${s}" data-j="${j}" data-o="${j}" ${F.ok[s]||c.includes(j)?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${F.ok[s]?`<div class="fb A"><span class="gr gA">\u2713</span>Now you have it.</div>`:c.length>1?`<div class="fb C">Not that one. Think back to the lesson.</div>`:""}</div>`}).join("")}</section>`},done:st=>{const F=st.a.tfx;return !!F&&F.i.every(s=>F.ok[s])}}});
+Object.assign(LEFTN,{tq:"answer every question",tfix:"fix every question you missed"});
+const tqR=(T,k)=>[Math.ceil(T.q.length*k/4),Math.ceil(T.q.length*(k+1)/4)];
+function tst(st){if(st.a.tst&&typeof (st.a.tst.q||[])[0]==="string")return st.a.tst;const U=UNITS[L.n0-61],four=U.les.length>3,h=LVL?0:st.g==="8"?(four?5:6):four?4:5,m=LVL?(four?3:4):four?1:2;
+ const Q=shuffle(U.les.flatMap(n=>hardRefs(n).slice(0,h).concat(shuffle(stdRefs(n)).slice(0,m))));
+ return st.a.tst={q:Q,o:Q.map(r=>shuffle(qOf(r).o.map((_,j)=>j)).filter(j=>!LVL||j!==3)),p:{}}}
+function scoreTest(st){if(st.test!==undefined)return;const T=tst(st),miss={};let r=0;T.q.forEach((x,s)=>{st.tot=(st.tot||0)+1;if(T.p[s]===0){r++;st.ft=(st.ft||0)+1}else{const n=x.split(".")[0];miss[n]=(miss[n]||0)+1}});
+ st.test=Math.round(r/T.q.length*100);st.tparts=[r,T.q.length];st.tmiss=Object.keys(miss).map(Number).sort((a,b)=>miss[b]-miss[a]||ordOf(a)-ordOf(b)).slice(0,3);
+ st.grades.unshift({n:`Checkpoint: ${st.test}%`,g:st.test>=90?"A":st.test>=80?"B":"C",key:"test"});st.pts+=Math.round(st.test/2)}
+function testDone(st){const p=st.tparts||[0,0],U=UNITS[L.n0-61];return `<p class="kicker">Checkpoint finished</p><h1>${U.t}: ${st.test}%</h1><div class="done-wrap"><section class="card"><h2>How you did</h2><table class="wr"><tr><td>Right the first time</td><td><b>${p[0]} of ${p[1]}</b></td></tr></table>${nextBox()}</section><section class="card"><h2>${st.tmiss&&st.tmiss.length?"Look these over before a test":"Nothing to go over"}</h2>${st.tmiss&&st.tmiss.length?`<ul class="mine">${st.tmiss.map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul>`:"<p>You got every question right.</p>"}</section></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p>`}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||t.disabled||S.view==="d"||!L||!isTest(L.n0))return;const st=P(),s=+t.dataset.s,j=+t.dataset.j;
+ if(t.dataset.act==="tqp"){const T=tst(st);if(T.p[s]===undefined&&window.HIST_LIVE){if(st.holdUntil>Date.now()&&st.holdUntil<Date.now()+60000){flash("Read this page first. Your questions open again in a few seconds.","Read first");return}if(rushCheck(st,j===0))return;st.lastMc=Date.now()}T.p[s]=j;render()}
+ if(t.dataset.act==="tfx"){const F=st.a.tfx,T=tst(st);if(!F||F.ok[s])return;if(j===0)F.ok[s]=1;else{F.cut[s]=(F.cut[s]||[T.p[s]]).concat(j)}render();if(j!==0)lockout("Think it over","Picture the lesson. What happened, and why?",5)}});
+UNITS.forEach((U,k)=>{const n=61+k,T={n,title:"Checkpoint: "+U.t,why:"",story:[""],words:[],D:[],storyHint:"There are no hints on a checkpoint.",vocabHint:"",verdict:{sides:[],g:[],hint:""},then:{q:"",o:[]},deep:{"7":{text:"",mc:[]},"8":{text:"",mc:[]}}};
+ const kk=()=>`Checkpoint ${k+1}`;
+ LESSONS.push({n,L:T,LIB:[{id:"dates",t:"Checkpoint",b:"The Library is closed during a checkpoint."}],ART:{name:"",text:""},X:{order:{items:[],hint:""}},QUICK:{q:"",o:[]},EXTRA:{title:"",src:"",text:"",mc:{q:"",o:[]},w:{q:"",g:[]}},screens:()=>[
+  {step:0,kick:kk,h:T.title,L:[{t:"tint"}],R:[{t:"tq",id:"tq0",k:0}]},
+  {step:0,kick:kk,h:"Keep going",L:[{t:"tq",id:"tq1",k:1}],R:[{t:"tq",id:"tq2",k:2}]},
+  {step:0,kick:kk,h:"The last part",L:[{t:"tq",id:"tq3",k:3}],R:[{t:"tend"}]},
+  {step:0,kick:kk,h:"Fix what you missed",fix:true,L:[{t:"tfix",id:"tfx"}],R:[]},
   {step:0,done:true}]})});
+
 
 /* ---------- grade 5-6 reading: the same lesson in easier words (reading-56.js), only for a boy whose reading level the principal set ---------- */
 const easyMade={};
@@ -4929,7 +5000,7 @@ function easyLesson(M){
     else{if(s.L)s.L=s.L.map(fix);if(s.R)s.R=s.R.map(fix);[s.L,s.R].forEach(a=>(a||[]).forEach(b=>{if(b.t==="evidence"){if(seen[b.i])b.brief=true;seen[b.i]=1}}))}
     return s})}};
   return easyMade[M.n]=R}
-function loadLesson(n,legacy){const M=lessonOf(n)||lessonOf(LESSONS[0].n);kwCache={};L=M.L;L.n0=M.n;D=L.D;LIB=M.LIB;ART=M.ART;X=M.X||{};QUICK=M.QUICK;EXTRA=M.EXTRA;LEG=!!legacy;FMT=legacy?1:fmOf(n)||1;SCR=M.screens();if(legacy&&n!==1)SCR=SCR.filter(s=>!(s.L||[]).some(b=>b.t==="psrc"));if(!legacy&&!isTest(M.n))SCR=layout(SCR,M.n);CPI=isTest(M.n)?SCR.length-1:SCR.findIndex(s=>s.step===5);ST["7"]=fresh("7",S.tr);ST["8"]=fresh("8",S.tr);S.lesson=M.n}
+function loadLesson(n,legacy){const M=lessonOf(n)||lessonOf(LESSONS[0].n);kwCache={};L=M.L;L.n0=M.n;D=L.D;LIB=M.LIB;ART=M.ART;X=M.X||{};QUICK=M.QUICK;EXTRA=M.EXTRA;LEG=!!legacy;FMT=legacy?1:fmOf(n)||1;SCR=M.screens();if(legacy&&n!==1)SCR=SCR.filter(s=>!(s.L||[]).some(b=>b.t==="psrc"));if(!legacy&&!isTest(M.n))SCR=layout(SCR,M.n);if(!isTest(M.n))SCR=caseScreens(SCR);CPI=isTest(M.n)?SCR.length-1:SCR.findIndex(s=>s.step===5);ST["7"]=fresh("7",S.tr);ST["8"]=fresh("8",S.tr);S.lesson=M.n}
 LESSONS.sort((a,b)=>ordOf(a.n)-ordOf(b.n));
 // deeper reading and a primary source for each grade (reading-78.js), and better wrong answers (choices.js)
 LESSONS.forEach(m=>{const E=(window.HIST_78||{})[m.n],C=(window.HIST_CH||{})[m.n];
@@ -5009,11 +5080,11 @@ function welcomeScreen(){
   const worked=r&&r.day&&!r.missed;
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage welc" data-k="${m.k}"><h1>Welcome back, ${esc(firstName(LV.name))}.</h1>
-  <section class="wgoal"><div><p>Today's goal</p><h2>${going?`Finish ${lname(n)}`:lname(n)}: ${esc(L.title.replace(/^Unit test: /,""))}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start ${lname(n)}`}</button></section>
+  <section class="wgoal"><div><p>Today's goal</p><h2>${going?`Finish ${lname(n)}`:lname(n)}: ${esc(L.title.replace(/^Checkpoint: /,""))}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start ${lname(n)}`}</button></section>
   <div class="wgrid"><section class="card"><h2>${worked?dayName(r.day):"Your last class"}</h2>${m.tag?`<span class="rating" style="background:${m.c}">${m.tag}</span>`:""}<p>${m.t}</p>
   ${worked&&r.tot?`<table class="wr">${row("Questions done",r.tot)}${r.tot>=8?row("Right on the first try",Math.round(r.ft/r.tot*100)+"%"):""}${r.pts>0?row("Points earned",r.pts):""}</table>`:""}</section>
   <section class="card"><h2>Where you are</h2>${going&&pg?bar(lname(n),Math.round((pg-1)/vsc.length*100),`Page ${pg} of ${vsc.length}`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
-  <p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
+  ${studyBtn()}<p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
 }
 document.addEventListener("click",e=>{if(!LV.welcome||!e.target.closest||!e.target.closest("#welGo")||S.freeze||LV.locked)return;
   LV.welcome=false;LV.state.welcomed=(LV.cls||{}).today;const st=P(),t=Date.now();st.shownAt=st.sceneAt=t; // his reading time starts now, not while he was on this screen
@@ -5025,7 +5096,7 @@ window.addEventListener("storage",e=>{if(e.key!=="hist_tab"||!e.newValue||!LV.to
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen("American History is open in another tab. Use that tab, and close this one.")});
 // a page that can't be drawn restarts only its own activities; everything else he did is kept
 function repairPage(st){blocks(st,SCR[st.step]).forEach(b=>{if(b.id)delete st.a[b.id];if(b.t==="rq")delete st.a["rq"+b.d];if(b.t==="quick")delete st.a.qk;if(b.t==="xmc")delete st.a.xm0;if(b.t==="dmc")Object.keys(st.a).filter(k=>/^dm\d/.test(k)).forEach(k=>delete st.a[k]);if(b.t==="mc")st.mc[b.d]=fresh(st.g,st.tr).mc[b.d]})}
-function backup(){if(!LV.tok||!LV.lesson||LV.trial)return;try{sessionStorage.setItem("hist_bk",JSON.stringify({tok:LV.tok,n:LV.lesson,st:P()}))}catch(e){}}
+function backup(){if(!LV.tok||LV.trial||!LV.lesson&&!LV.state.tests)return;try{sessionStorage.setItem("hist_bk",JSON.stringify({tok:LV.tok,n:LV.lesson,st:LV.lesson?P():null,tests:LV.state.tests}))}catch(e){}}
 function zero(){["7","8"].forEach(g=>{if(ST[g]){ST[g].dives=0;ST[g].pts=0}})}
 function trialBar(){
   document.body.classList.add("trial");if(LV.trialWired)return;LV.trialWired=true;
@@ -5087,6 +5158,7 @@ function snipOf(st,sc){
 function livePayload(){
   if(!LV.started)return {};
   const away=document.hidden||winAway;
+  const dv=deskView();if(dv){const r=tGet(dv[1].id),base={status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>90000?"idle":"work",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0,leaves:r.leaves||0};return Object.assign(base,dv[0]==="study"?{label:"Studying: "+dv[1].title,snip:`Practice: ${stu.right} of ${stu.done} right`}:{label:"Test: "+dv[1].title,snip:dv[0]==="over"?`Finished: ${r.pts} of ${r.of}`:r.q?`${r.q.length+r.ty.length+(dv[1].wr||[]).length-tLeft(dv[1],r)} answered so far`:"Has not started yet"})}
   if(LV.proj){const d=pbox().draft,p=pcur();return {status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>60000?"idle":"work",label:"Historian's Project"+(p?` (${p.cards.length} of ${PNEED} facts)`:""),snip:String(d.w||d.claim||(p&&p.claim)||"").slice(0,260),lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0}}
   if(LV.caught||!LV.lesson)return {status:away?"away":"caught",label:"All caught up",snip:"",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0};
   const st=P(),sc=SCR[st.step],idle=Date.now()-LV.lastInput>60000;
@@ -5095,7 +5167,7 @@ function livePayload(){
     dives:st.dives,ft:st.ft||0,tot:st.tot||0,lk:st.lk||0,quiet:st.quiet||0,track:S.tr,
     grades:st.grades.map(x=>({n:x.n,g:x.g,key:x.key,locked:!!x.locked}))};
 }
-function sig(){const st=LV.lesson?P():{};return JSON.stringify([LV.proj&&LV.locked,S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
+function sig(){const st=LV.lesson?P():{};const dv=deskView();return JSON.stringify([dv&&[dv[0],dv[1].id,LV.locked],LV.proj&&LV.locked,S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
 async function poll(){
   if(!LV.tok||LV.busy)return;
   const tk=LV.tok;LV.busy=true;let j;try{j=await hrpc("poll",{p_token:tk,p_live:livePayload()})}catch(e){return}finally{LV.busy=false}
@@ -5148,6 +5220,7 @@ function liveStart(){
   render=function(){const back=holdPlace();try{render1()}finally{back()}};
   const render1=function(){
     if(!LV.started){return}
+    const dv=deskView();if(dv){if(!S.open[LV.grade])renderClosed();else deskDraw(dv);const stop=S.open[LV.grade]&&(S.freeze||LV.locked);if(stop){$("ovT").textContent=S.freeze?"Eyes up front":"Your screen is locked";$("ovP").textContent=S.freeze?"Your teacher has paused the class.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}$("over").classList.toggle("show",!!stop);backup();queueSave();return}
     if(LV.proj){if(!S.open[LV.grade])renderClosed();else projScreen();const stop=S.open[LV.grade]&&(S.freeze||LV.locked);if(stop){$("ovT").textContent=S.freeze?"Eyes up front":"Your screen is locked";$("ovP").textContent=S.freeze?"Your teacher has paused the class.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}$("over").classList.toggle("show",!!stop);queueSave();return}
     if(LV.caught||!LV.lesson){if(!S.open[LV.grade]){renderClosed()}else{caughtScreen()}$("over").classList.toggle("show",false);return}
     if(LV.welcome){ // if anything here ever fails, he goes straight to his lesson
@@ -5165,10 +5238,69 @@ function liveStart(){
   signInScreen("Opening your lesson...");$("sb").disabled=true;
   const fail=t=>{LV.tok="";LV.started=false;signInScreen(t)};
   LV.tok=tok;hrpc("resume",{p_token:tok}).then(j=>{if(!j||!j.ok){fail("");return}
-    try{const bk=JSON.parse(sessionStorage.getItem("hist_bk")||"null");if(bk&&bk.tok===tok&&bk.n&&bk.st){j.state=normState(j.state);if(!j.state.done.includes(bk.n))j.state.lessons[bk.n]=bk.st}}catch(e){}
+    try{const bk=JSON.parse(sessionStorage.getItem("hist_bk")||"null");if(bk&&bk.tok===tok&&bk.n&&bk.st){j.state=normState(j.state);if(!j.state.done.includes(bk.n))j.state.lessons[bk.n]=bk.st}if(bk&&bk.tok===tok&&bk.tests){j.state=normState(j.state);const sv=j.state.tests=j.state.tests||{};for(const k in bk.tests)if(!(sv[k]||{}).done)sv[k]=bk.tests[k]}}catch(e){}
     try{start(j)}catch(e){console.error(e);fail("Your lesson didn't open. Sign in again.")}}).catch(()=>fail("Could not reach the school server. Sign in again."));
 }
 
+
+/* ---------- TESTS made with the testmaker, and study time (Dec 27, 2026) ----------
+   The server sends each boy the tests for his grade with his class status (LV.cls.tests). His answers are saved with his work, in state.tests. */
+const TS=()=>window.HIST_LIVE&&LV.started&&!LV.trial?((LV.cls||{}).tests||[]):[];
+const tRec=id=>{const s=LV.state;s.tests=s.tests&&typeof s.tests==="object"&&!Array.isArray(s.tests)?s.tests:{};return s.tests[id]||(s.tests[id]={})};
+const tGet=id=>((LV.state||{}).tests||{})[id]||{};
+const tDone=t=>!!tGet(t.id).done;
+const dueTest=()=>{const d=(LV.cls||{}).today;return TS().find(t=>t.how==="laptop"&&d&&t.date<=d&&!tDone(t))};
+const studyFor=()=>{const d=(LV.cls||{}).today;return TS().filter(t=>t.study&&d&&!tDone(t)&&(t.date>d||t.how==="laptop"&&t.date>=d))};
+const studyMust=()=>{const d=(LV.cls||{}).today;return TS().find(t=>t.study&&t.study.day===d&&!tDone(t)&&t.date>=d&&!tGet(t.id).sOk&&!(t.date===d&&t.how==="laptop"&&tGet(t.id).go))};
+// his own copy of the questions. On the grade 5-6 reading version he gets fewer, in his own words, with three choices.
+function tItems(t){if(!LVL)return t.items.slice();const seen=new Set(),out=[],want=Math.max(8,Math.ceil(t.items.length*.6));t.items.forEach((r,i)=>{const [n,k,a]=r.split("."),M=lessonOf(+n);if(!M)return;const d=k==="k"?+a%3:+a,m=M.L.D[d].mc.length;for(let x=0;x<m;x++){const y=`${n}.m.${d}.${(i+x)%m}`;if(!seen.has(y)){seen.add(y);out.push(y);break}}});return out.slice(0,want)}
+function tStart(t){const r=tRec(t.id);if(r.q)return r;r.q=shuffle(tItems(t));r.o=r.q.map(x=>{const q=qOf(x);return shuffle((q?q.o:[]).map((_,j)=>j))});r.ty=shuffle((t.ty||[]).slice()).slice(0,LVL?3:99);r.p={};r.t={};r.w={};r.pg=0;r.leaves=0;r.at=Date.now();LV.events.push({e:"started a test",d:t.title});return r}
+const tPages=(t,r)=>{const P1=[];for(let i=0;i<r.q.length;i+=5)P1.push({k:"q",a:i,z:Math.min(i+5,r.q.length)});if(r.ty.length)P1.push({k:"t"});if((t.wr||[]).length)P1.push({k:"w"});return P1};
+const tyQ=x=>{const [n,i]=x.split(".");return CS(+n).t[+i]};
+const tLeft=(t,r)=>r.q.filter((_,i)=>r.p[i]===undefined).length+r.ty.filter((_,i)=>!tyN(r.t[i])).length+(t.wr||[]).filter((_,i)=>words(r.w[i]||"").length<3).length;
+function tFinish(t,r){const miss={};let c=0,y=0;r.q.forEach((x,i)=>{if(r.p[i]===0)c++;else{const n=x.split(".")[0];miss[n]=(miss[n]||0)+1}});r.ty.forEach((x,i)=>{if(tyOk(r.t[i],tyQ(x)[1]))y++;else{const n=x.split(".")[0];miss[n]=(miss[n]||0)+1}});
+ Object.assign(r,{done:(LV.cls||{}).today||true,c,cn:r.q.length,y,yn:r.ty.length,pts:c+y,of:r.q.length+r.ty.length,miss,sec:Math.round((Date.now()-r.at)/1000)});LV.events.push({e:"finished a test",d:`${t.title}: ${r.pts} of ${r.of}`})}
+const deskHead=(a,b,btn)=>`<div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${a}<span>${b}</span></div><div class="who">${btn||""}<button class="lib" id="so">Sign out</button></div></header>`;
+function testScreen(t){const r=tGet(t.id),pr=`${LV.grade==="7"?"Turning Points":"The Verdict"} \u00b7 Grade ${LV.grade}`;
+ if(!r.q){const n=LVL?tItems(t).length:t.items.length,ty=LVL?Math.min(3,(t.ty||[]).length):(t.ty||[]).length;
+  $("root").innerHTML=`<div class="app" data-g="${LV.grade}">${deskHead("Test",pr)}<main class="stage"><p class="kicker">Test today</p><h1>${esc(t.title)}</h1><section class="card" style="max-width:720px"><p>${[n+" multiple-choice questions",ty?ty+" short answers":"",(t.wr||[]).length?`${t.wr.length} written answer${t.wr.length>1?"s":""}`:""].filter(Boolean).join(", ")}.</p><p>There are no hints and no Library. You can go back and change an answer until you finish. If you leave this screen, your teacher will see it.</p><div class="row"><button class="go xl" data-tt="go">Start the test</button></div></section></main></div>`;return}
+ const pg=tPages(t,r),p=pg[r.pg=Math.max(0,Math.min(r.pg||0,pg.length-1))],left=tLeft(t,r),tot=r.q.length+r.ty.length+(t.wr||[]).length;
+ const body=p.k==="q"?r.q.slice(p.a,p.z).map((x,k)=>{const i=p.a+k,q=qOf(x);return q?`<section class="card tqc"><div class="q"><small class="note">${lessonOf(+x.split(".")[0]).L.title}</small><p>${i+1}. ${q.q}</p><div class="opts">${r.o[i].map(j=>`<button class="opt ${r.p[i]===j?"sel":""}" data-tt="p" data-i="${i}" data-j="${j}" aria-pressed="${r.p[i]===j}">${q.o[j]}</button>`).join("")}</div></div></section>`:""}).join("")
+  :p.k==="t"?`<section class="card"><h2>Short answers</h2>${LVL?`<div class="bank">${shuffleOnce(r,"bk",r.ty.length).map(i=>`<span>${esc(tyShow(tyQ(r.ty[i])[1]))}</span>`).join("")}</div>`:`<p class="note">Small spelling mistakes are fine.</p>`}${r.ty.map((x,i)=>`<label class="tw"><span>${r.q.length+i+1}. ${tyQ(x)[0]}</span><input data-tt="t" data-i="${i}" value="${esc(r.t[i]||"")}" autocomplete="off" autocapitalize="none" spellcheck="false"></label>`).join("")}</section>`
+  :`${t.wr.map((x,i)=>`<section class="card"><h2>${esc(x)}</h2><textarea data-tt="w" data-pt="tw${i}" data-i="${i}" style="min-height:190px" placeholder="Write in full sentences.">${esc(r.w[i]||"")}</textarea></section>`).join("")}`;
+ $("root").innerHTML=`<div class="app" data-g="${LV.grade}">${deskHead("Test",pr)}<div class="dayp"><span>${esc(t.title)}</span><span class="dbar"><i style="width:${Math.round((tot-left)/tot*100)}%"></i></span><b>${tot-left} of ${tot} answered</b></div><main class="stage tests">${body}
+  ${r.ask?`<div class="holdb" role="alert">${left?`You have ${left} question${left>1?"s":""} with no answer. Finish anyway?`:"Finish the test? You can't change anything after this."} <button class="go" data-tt="fin2">Yes, finish</button> <button class="lib2" data-tt="no">Keep working</button></div>`:""}
+  <div class="row next">${r.pg?`<button class="go notyet" data-tt="b">Back</button>`:""}${r.pg<pg.length-1?`<button class="go xl" data-tt="n">Next</button>`:`<button class="go xl" data-tt="fin">Finish the test</button>`}<span class="timer">Page ${r.pg+1} of ${pg.length}</span></div></main></div>`}
+const shuffleOnce=(r,k,n)=>r[k]&&r[k].length===n?r[k]:r[k]=shuffle(Array.from({length:n},(_,i)=>i));
+function testOver(t){const r=tGet(t.id),pc=Math.round(r.pts/Math.max(1,r.of)*100);
+ $("root").innerHTML=`<div class="app" data-g="${LV.grade}">${deskHead("Test",esc(t.title))}<main class="stage"><p class="kicker">Test finished</p><h1>${(t.wr||[]).length?"Your answers are in.":`Your score: ${pc}%`}</h1><section class="card" style="max-width:720px"><table class="wr">${r.cn?`<tr><td>Multiple choice</td><td><b>${r.c} of ${r.cn}</b></td></tr>`:""}${r.yn?`<tr><td>Short answers</td><td><b>${r.y} of ${r.yn}</b></td></tr>`:""}${(t.wr||[]).length?`<tr><td>Writing</td><td><b>Will be marked by hand</b></td></tr>`:""}</table>${Object.keys(r.miss||{}).length?`<h2 style="margin-top:18px">Look these over</h2><ul class="mine">${Object.keys(r.miss).map(Number).sort((a,b)=>r.miss[b]-r.miss[a]).slice(0,3).map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul>`:""}<div class="row"><button class="go xl" data-tt="ok">Go on</button></div></section></main></div>`}
+/* study time: what to know from each lesson on the test, and practice questions that are not on it */
+const stu={les:null,q:null,done:0,right:0,fb:null,used:[]};
+function stuNext(t){const pool=t.les.flatMap(n=>stdRefs(n)).filter(r=>!t.items.includes(r)&&(!LVL||!tItems(t).includes(r)));let left=pool.filter(r=>!stu.used.includes(r));if(!left.length){stu.used=[];left=pool}if(!left.length){stu.q=null;return}const r=left[Math.floor(Math.random()*left.length)];stu.used.push(r);stu.q={r,o:shuffle(qOf(r).o.map((_,j)=>j)),cut:[],ok:0}}
+const stuLeft=t=>{const r=tGet(t.id);if(!t.study||t.study.day!==(LV.cls||{}).today||r.sOk)return 0;return Math.max(0,Math.ceil((t.study.min*60000-(Date.now()-(r.s0||Date.now())))/60000))};
+function studyScreen(t){const r=tRec(t.id);if(t.study.day===(LV.cls||{}).today&&(!r.s0||r.s0>Date.now()))r.s0=Date.now();if(stu.t!==t.id){Object.assign(stu,{t:t.id,les:t.les[0],q:null,done:0,right:0,used:[]});stuNext(t)}
+ const M=lessonOf(stu.les)||lessonOf(t.les[0]),left=stuLeft(t),must=studyMust(),q=stu.q&&qOf(stu.q.r),today=(LV.cls||{}).today;
+ $("root").innerHTML=`<div class="app" data-g="${LV.grade}">${deskHead("Study time",esc(t.title),must?"":`<button class="lib" data-tt="sback">Back</button>`)}<main class="stage"><h1>Get ready for your test</h1><p class="setup">${t.date===today?"The test is today.":`The test is on ${dayName(t.date)}.`} It covers ${t.les.length} lesson${t.les.length>1?"s":""}. ${must?left?`Study for ${left} more minute${left===1?"":"s"}, and then you can go on.`:"":""}</p>
+  ${must&&!left?`<div class="row" style="margin:0 0 18px"><button class="go xl" data-tt="sdone">${t.date===today&&t.how==="laptop"?"Go to the test":"Go to my lesson"}</button></div>`:""}
+  <div class="grid"><div class="col"><section class="card"><h2>What to know</h2><div class="stabs">${t.les.map(n=>`<button class="${n===stu.les?"on":""}" data-tt="sl" data-n="${n}">${dn(n)}</button>`).join("")}</div><p class="kicker" style="margin-top:12px">${lname(M.n)}</p><h3 class="sh">${M.L.title}</h3>${M.L.D.map(d=>`<div class="sfact"><b>${d.when}: ${d.ht}.</b><p>${kwSents([byG({g:LV.grade},d,"real")]).slice(0,3).join(" ")}</p></div>`).join("")}<h3 class="sh">Words</h3><dl class="words">${M.L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl></section></div>
+  <div class="col"><section class="card"><h2>Practice</h2><p class="note">These questions are not on the test. Right so far: ${stu.right} of ${stu.done}.</p>${q?`<div class="q"><small class="note">${lname(+stu.q.r.split(".")[0])}</small><p>${q.q}</p><div class="opts">${stu.q.o.map(j=>`<button class="opt ${stu.q.ok&&j===0?"right":""} ${stu.q.cut.includes(j)?"cutx":""}" data-tt="sp" data-j="${j}" ${stu.q.ok||stu.q.cut.includes(j)?"disabled":""}>${q.o[j]}</button>`).join("")}</div>${stu.q.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Right.</div><div class="row"><button class="go" data-tt="sn">Next question</button></div>`:stu.q.cut.length?`<div class="fb C">Not that one. Look it up on the left, in ${lname(+stu.q.r.split(".")[0])}.</div>`:""}</div>`:`<p>No practice questions left.</p>`}</section></div></div></main></div>`}
+const studyBtn=()=>{const a=studyFor();return a.length?`<div class="card pinv"><h2>Test coming up</h2><p><b>${esc(a[0].title)}</b>: ${a[0].date===(LV.cls||{}).today?"today":dayName(a[0].date)}.</p><button class="go xl" data-tt="study" data-id="${a[0].id}">Study for the test</button></div>`:""};
+// what a boy should be looking at instead of his lesson: study time, a test, or the score he just got
+function deskView(){if(!window.HIST_LIVE||!LV.started||LV.trial)return null;const m=studyMust();if(m)return ["study",m];if(LV.tover){const t=TS().find(x=>x.id===LV.tover);if(t)return ["over",t];LV.tover=null}const d=dueTest();if(d)return ["test",d];if(LV.study){const t=studyFor().find(x=>x.id===LV.study);if(t)return ["study",t];LV.study=null}return null}
+function deskDraw(v){v[0]==="study"?studyScreen(v[1]):v[0]==="over"?testOver(v[1]):testScreen(v[1])}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.tt;if(!k||!LV.started)return;const v=deskView();if(!v||v[0]!=="test")return;const r=tRec(v[1].id);if(k==="t")r.t[e.target.dataset.i]=e.target.value;if(k==="w")r.w[e.target.dataset.i]=e.target.value;backup();queueSave()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button[data-tt]");if(!b||!LV.started||LV.locked||S.freeze||!S.open[LV.grade])return;const a=b.dataset.tt,up=()=>window.scrollTo(0,0);
+ if(a==="study"){if(!LV.trial)keepWork();LV.study=+b.dataset.id;up();render();return}
+ const v=deskView();if(!v)return;const t=v[1],r=tRec(t.id);
+ if(a==="go"){tStart(t);up()}else if(a==="p"){r.p[b.dataset.i]=+b.dataset.j;r.ask=0}else if(a==="n"){r.pg++;up()}else if(a==="b"){r.pg--;r.ask=0;up()}else if(a==="fin")r.ask=1;else if(a==="no")r.ask=0;
+ else if(a==="fin2"){r.ask=0;tFinish(t,r);LV.tover=t.id;up();save()}else if(a==="ok"){LV.tover=null;up()}
+ else if(a==="sl"){stu.les=+b.dataset.n}else if(a==="sp"){const j=+b.dataset.j;if(!stu.q.cut.length)stu.done++;if(j===0){stu.q.ok=1;if(!stu.q.cut.length)stu.right++}else stu.q.cut.push(j)}else if(a==="sn")stuNext(t);
+ else if(a==="sback"){LV.study=null;up()}else if(a==="sdone"){r.sOk=1;up()}
+ render()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden||!window.HIST_LIVE||!LV.started)return;const v=deskView();if(v&&v[0]==="test"&&tGet(v[1].id).q){const r=tRec(v[1].id);r.leaves=(r.leaves||0)+1;LV.events.push({e:"left the test",d:v[1].title})}});
+let tBlur;window.addEventListener("blur",()=>{clearTimeout(tBlur);tBlur=setTimeout(()=>{if(document.hidden||document.hasFocus()||!LV.started)return;const v=deskView();if(v&&v[0]==="test"&&tGet(v[1].id).q){const r=tRec(v[1].id);r.leaves=(r.leaves||0)+1;LV.events.push({e:"left the test",d:v[1].title+" (another window)"});queueSave()}},3000)});
+window.addEventListener("focus",()=>clearTimeout(tBlur));
+if(window.HIST_LIVE)setInterval(()=>{if(!LV.started||S.freeze||LV.locked||!S.open[LV.grade])return;const v=deskView();if(v&&v[0]==="study"){const n=stuLeft(v[1]);if(n!==stu.left){stu.left=n;render()}}},5000);
 
 /* ---------- Historian's Project: one big question, worked on over many classes, for boys who finish early ---------- */
 const PQ=[["Who really built modern America: the owners or the workers?",["The owners","The workers"]],["Did the big changes help ordinary people, or hurt them?",["Helped them","Hurt them"]],["When there is a big problem, should the government step in or stay out?",["Step in","Stay out"]],["What changes history more: one person, or forces bigger than any one person?",["One person","Bigger forces"]]];
@@ -5178,7 +5310,7 @@ function pbox(){const s=LV.state;s.project=s.project&&typeof s.project==="object
 const pcur=()=>pbox().list.find(p=>!p.done);
 const pdone=()=>LV.trial?LESSONS.map(m=>m.n).filter(n=>n<=(LV.lesson||1)):LV.state.done.slice().sort((a,b)=>b-a);
 function pfacts(n){const M=lessonOf(n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
-const pprojBtn=()=>window.HIST_LIVE&&LV.started&&!window.HIST_TE?`<div class="card pinv"><h2>Historian's Project</h2><p>${pcur()?`Your question: <b>${PQ[pcur().q][0]}</b> You have ${pcur().cards.length} of ${PNEED} facts.`:"You finished early. Take on one big question and build your own case, using facts from the lessons you've finished. It takes a few weeks."}</p><button class="go xl" id="projGo">${pcur()?"Keep working on my project":"Start my project"}</button></div>`:"";
+const pprojBtn=()=>studyBtn()+(window.HIST_LIVE&&LV.started&&!window.HIST_TE?`<div class="card pinv"><h2>Historian's Project</h2><p>${pcur()?`Your question: <b>${PQ[pcur().q][0]}</b> You have ${pcur().cards.length} of ${PNEED} facts.`:"You finished early. Take on one big question and build your own case, using facts from the lessons you've finished. It takes a few weeks."}</p><button class="go xl" id="projGo">${pcur()?"Keep working on my project":"Start my project"}</button></div>`:"");
 function pdoc(p){const by=i=>p.cards.filter(c=>c.side===i);return `<article class="card read pdoc"><p class="kicker">A Historian's Project by ${esc(LV.name)}</p><h2>${PQ[p.q][0]}</h2><p>${esc(p.claim)}</p>${[0,1].map(i=>by(i).length?`<h3 class="sh">Evidence: ${PQ[p.q][1][i]}</h3>${by(i).map(c=>`<p><b>${c.t}</b> ${esc(c.w)} <span class="note">(${lname(c.n)})</span></p>`).join("")}`:"").join("")}<h3 class="sh">The other side</h3><p>${esc(p.ctr)}</p><h3 class="sh">Why it matters</h3><p>${esc(p.con)}</p></article>`}
 function projScreen(){
   const b=pbox(),p=pcur(),d=b.draft,done=b.list.filter(x=>x.done);let body;
@@ -5239,7 +5371,7 @@ $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("t
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
 // he left: the tab is hidden, or another window or program has been in front for 3 seconds, even side by side
-const canLeave=()=>S.view!=="d"&&!S.freeze&&!window.HIST_TE&&!(window.HIST_LIVE&&(!LV.started||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]));
+const canLeave=()=>S.view!=="d"&&!S.freeze&&!window.HIST_TE&&!(window.HIST_LIVE&&(!LV.started||deskView()||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]));
 function leftNow(){const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}
 let blurT;
 document.addEventListener("visibilitychange",()=>{clearTimeout(blurT);if(document.hidden){if(canLeave()&&!winAway)leftNow();winAway=false}});
@@ -5250,11 +5382,11 @@ function winBack(){clearTimeout(blurT);if(!winAway)return;winAway=false;if(windo
 window.addEventListener("focus",winBack);["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
-window.HIST_API={dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
+window.HIST_API={dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,shortQ,byG,storyOf,kwTxt,kwSents,easyOn:()=>LVL,hasX,B,blocks,cut,clozeItems,nextIn:done=>ORDER.find(n=>!done.includes(n)),dn0:dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }
 
 </script>
-<script>if(window.HIST_TE)document.write('<script src="te-notes.js?v=3"><\/script><script src="te.js?v=6"><\/script>')</script>
+<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=1"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=7"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>

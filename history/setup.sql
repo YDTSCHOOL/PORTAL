@@ -72,6 +72,13 @@ alter table public.hist_att enable row level security;
 alter table public.hist_memo enable row level security;
 revoke all on public.hist_att, public.hist_memo from anon, authenticated;
 
+-- added Dec 27, 2026: tests made with the testmaker. spec: the lessons, questions, date and study time. marks: scores put in by hand, and boys who are excused.
+create table if not exists public.hist_tests(
+  id bigserial primary key, grade text not null check (grade in ('7','8')), spec jsonb not null, marks jsonb not null default '{}'::jsonb,
+  closed boolean not null default false, by_who text, at timestamptz not null default now());
+alter table public.hist_tests enable row level security;
+revoke all on public.hist_tests from anon, authenticated;
+
 -- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
 insert into public.hist_settings(key, val) values
   ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
@@ -117,7 +124,9 @@ begin
   if h.demo then
     return public.hist_class(h.grade) || jsonb_build_object('open',true,'freeze',false,'lesson',70,'demo',true);
   end if;
-  return public.hist_class(h.grade);
+  return public.hist_class(h.grade) || jsonb_build_object('tests', (select coalesce(jsonb_agg(t.spec || jsonb_build_object('id', t.id) order by t.spec->>'date', t.id), '[]'::jsonb)
+    from public.hist_tests t where t.grade = h.grade and not t.closed and not coalesce((t.marks->p_student->>'ex')::boolean, false) and not coalesce(t.marks->p_student ? 'p', false)
+     and (t.spec->>'how' = 'laptop' or t.spec->>'date' >= to_char(now() at time zone 'America/Detroit','YYYY-MM-DD'))));
 end $$;
 
 create or replace function public._hist_sid(p_token uuid) returns text
@@ -137,15 +146,15 @@ create or replace function public._hist_tot(s jsonb) returns jsonb language sql 
   select jsonb_build_object('ft',coalesce(sum(_hist_n(v->'ft')),0),'tot',coalesce(sum(_hist_n(v->'tot')),0),'hints',coalesce(sum(_hist_n(v->'hints')),0),
     'leaves',coalesce(sum(_hist_n(v->'leaves')),0),'fast',coalesce(sum(_hist_n(v->'fast')),0),'rush',coalesce(sum(_hist_n(v->'rush')),0),
     'pts',_hist_n(s#>'{profile,pts}'),
-    'avg',(select round(avg((value#>>'{final}')::numeric)) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object' and jsonb_typeof(value->'final') = 'number' and key not in ('61','62','63','64','65')),
-    'tests',(select coalesce(jsonb_object_agg(key, value->'test'),'{}'::jsonb) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where key in ('61','62','63','64','65') and jsonb_typeof(value) = 'object' and jsonb_typeof(value->'test') = 'number'),
+    'avg',(select round(avg((value#>>'{final}')::numeric)) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object' and jsonb_typeof(value->'final') = 'number' and key !~ '^[67][0-9]$'),
+    'tests',(select coalesce(jsonb_object_agg(key, value->'test'),'{}'::jsonb) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where key ~ '^[67][0-9]$' and jsonb_typeof(value) = 'object' and jsonb_typeof(value->'test') = 'number'),
     'done',case when jsonb_typeof(s->'done') = 'array' then s->'done' else '[]'::jsonb end,
     'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
   from (select value v from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object') q $$;
 
--- the number a boy sees for a lesson: its place in the year. Lessons 36 to 39 were added later, and 61 to 65 are the unit tests.
+-- the number a boy sees for a lesson: its place in the year. Lessons 36 to 39 were added later, and 61 to 79 are the checkpoints.
 create or replace function public._hist_ln(n int) returns text language sql immutable as $$
-  select case when n between 61 and 65 then 'Unit test '||(n-60) else 'Lesson '||coalesce(array_position(array[1,2,3,4,5,6,7,36,8,9,10,11,12,13,14,15,37,38,16,17,18,19,20,21,22,23,39,24,25,26,27,28,29,30,31,32,33,34,35]::int[], n)::text, n::text) end $$;
+  select case when n between 61 and 79 then 'Checkpoint '||(n-60) else 'Lesson '||coalesce(array_position(array[1,2,3,4,5,6,7,36,8,9,10,11,12,13,14,15,37,38,16,17,18,19,20,21,22,23,39,24,25,26,27,28,29,30,31,32,33,34,35]::int[], n)::text, n::text) end $$;
 
 -- puts each boy in the right group by himself: once after each finished lesson, and at sign-in if he is stuck in the middle of one.
 -- Guessing never moves a boy to easier work. The principal can fix a boy's group; then this leaves him alone.
@@ -159,12 +168,12 @@ begin
   select * into x from public.hist_extra where student_id = sid;
   if x.grp is not null then return; end if;
   if jsonb_typeof(h.state->'lessons') is distinct from 'object' or jsonb_typeof(coalesce(h.state->'done','[]')) <> 'array' then return; end if;
-  select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$' and key::int not between 61 and 65 and not coalesce(h.state->'done','[]') @> to_jsonb(key::int);
+  select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$' and key::int not between 61 and 79 and not coalesce(h.state->'done','[]') @> to_jsonb(key::int);
   if n is not null then mid := true;
   else -- the lesson he finished last. Lessons are not taught in the order of their numbers, so go by when he finished it.
     n := (h.state->>'lastDone')::int;
     if n is null then select max(key::int) into n from jsonb_each(h.state->'lessons') where key ~ '^[0-9]+$'; end if;
-    if n between 61 and 65 then return; end if;
+    if n between 61 and 79 then return; end if;
   end if;
   if n is null then return; end if;
   k := n::text||case when mid then '*' else '' end;
@@ -285,6 +294,12 @@ begin
         nw := jsonb_set(nw, '{profile,pts}', old#>'{profile,pts}', true); end if;
       if coalesce((old#>>'{profile,dives}')::numeric,0) > coalesce((nw#>>'{profile,dives}')::numeric,0) then
         nw := jsonb_set(nw, '{profile,dives}', old#>'{profile,dives}', true); end if;
+      -- a lesson marked "done on paper" stays that way
+      nw := (select jsonb_set(nw, '{lessons}', coalesce(nw->'lessons','{}'::jsonb) || coalesce(jsonb_object_agg(key, value) filter (where jsonb_typeof(value) = 'object' and value ? 'paper'), '{}'::jsonb))
+               from jsonb_each(case when jsonb_typeof(old->'lessons') = 'object' then old->'lessons' else '{}'::jsonb end));
+      -- a finished test can't be opened again or changed from his computer
+      nw := (select jsonb_set(nw, '{tests}', coalesce(nw->'tests','{}'::jsonb) || coalesce(jsonb_object_agg(key, value) filter (where jsonb_typeof(value) = 'object' and value ? 'done'), '{}'::jsonb))
+               from jsonb_each(case when jsonb_typeof(old->'tests') = 'object' then old->'tests' else '{}'::jsonb end));
     end if;
     update public.hist_students set state = nw, updated_at = now() where student_id = sid;
     -- records for reports and groups. If anything here ever fails, his work is still saved.
@@ -472,6 +487,7 @@ end $$;
 create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit'); res jsonb; msg text; xl jsonb; xd date; xs time; xn time; xt timestamptz;
+        tid bigint; tr record; st jsonb; pn int; pr int; po int; xs2 numeric; xt2 numeric;
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
@@ -489,6 +505,76 @@ begin
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
     update public.hist_memo set read_at = now() where id = (p_val->>'id')::bigint and read_at is null;
     return json_build_object('ok',true);
+  elsif p_action = 'test_list' then -- every test for the grade, with each boy's result. Reading it is not logged.
+    return json_build_object('ok',true,'role',r,'today',to_char(loc,'YYYY-MM-DD'),
+      'tests',(select coalesce(json_agg(q order by q.spec->>'date' desc, q.id desc),'[]'::json) from (select id, spec, marks, closed, by_who, at from public.hist_tests where grade = p_grade) q),
+      'boys',(select coalesce(json_agg(q order by q.name),'[]'::json) from (
+        select s.student_id as id, ps.name, coalesce(s.state->'done','[]'::jsonb) as done, (select grp = 'r56' from public.hist_extra x where x.student_id = s.student_id) as lvl,
+          (select coalesce(jsonb_object_agg(e.key, e.value - 'q' - 'o' - 'p' - 'bk'),'{}'::jsonb) from jsonb_each(case when jsonb_typeof(s.state->'tests') = 'object' then s.state->'tests' else '{}'::jsonb end) e where jsonb_typeof(e.value) = 'object') as tests
+        from public.hist_students s join public.portal_students ps on ps.id::text = s.student_id where s.grade = p_grade and not s.demo) q));
+  end if;
+  if p_action in ('test_save','test_close','test_open','test_del','test_mark') then
+    if p_grade is null or p_grade not in ('7','8') then return json_build_object('ok',false,'error','grade'); end if;
+    begin tid := (p_val->>'id')::bigint; exception when others then tid := null; end;
+    if tid is not null then
+      select * into tr from public.hist_tests where id = tid and grade = p_grade;
+      if tr.id is null then return json_build_object('ok',false,'error','test','message','That test is gone. Reload the page.'); end if;
+    elsif p_action <> 'test_save' then return json_build_object('ok',false,'error','test','message','Pick a test first.'); end if;
+    if p_action = 'test_save' then
+      xl := p_val->'spec';
+      begin xd := (xl->>'date')::date; exception when others then xd := null; end;
+      if length(trim(coalesce(xl->>'title',''))) < 1 or xd is null or coalesce(xl->>'how','') not in ('laptop','paper') or jsonb_typeof(xl->'les') is distinct from 'array'
+         or jsonb_typeof(xl->'items') is distinct from 'array' or jsonb_typeof(xl->'ty') is distinct from 'array' or jsonb_typeof(xl->'wr') is distinct from 'array'
+         or jsonb_array_length(xl->'les') = 0 or jsonb_array_length(xl->'items') + jsonb_array_length(xl->'ty') + jsonb_array_length(xl->'wr') = 0 or length(xl::text) > 12000 then
+        return json_build_object('ok',false,'error','test','message','The test needs a name, a date, at least one lesson and at least one question.'); end if;
+      if tid is null then insert into public.hist_tests(grade, spec, by_who) values (p_grade, xl, r) returning id into tid;
+      else
+        if (tr.spec->'items' is distinct from xl->'items' or tr.spec->'ty' is distinct from xl->'ty' or tr.spec->'wr' is distinct from xl->'wr')
+           and exists (select 1 from public.hist_students where grade = p_grade and state#>array['tests',tid::text] ? 'q') then
+          return json_build_object('ok',false,'error','test','message','A boy has already started this test, so the questions can''t change. You can still change the date.'); end if;
+        update public.hist_tests set spec = xl where id = tid; end if;
+      d := 'Saved the test "'||left(xl->>'title',80)||'" for '||to_char(xd,'FMDy, FMMon FMDD')||' ('||case xl->>'how' when 'paper' then 'on paper' else 'on the laptops' end||')'; res := jsonb_build_object('id', tid);
+    elsif p_action = 'test_close' then update public.hist_tests set closed = true where id = tid; d := 'Closed the test "'||(tr.spec->>'title')||'"';
+    elsif p_action = 'test_open' then update public.hist_tests set closed = false where id = tid; d := 'Opened the test "'||(tr.spec->>'title')||'" again';
+    elsif p_action = 'test_del' then
+      if exists (select 1 from public.hist_students where state#>array['tests',tid::text] ? 'q') or tr.marks <> '{}'::jsonb then
+        return json_build_object('ok',false,'error','test','message','Boys already have work or scores on this test, so it can''t be deleted. Close it instead.'); end if;
+      delete from public.hist_tests where id = tid; d := 'Deleted the test "'||(tr.spec->>'title')||'"';
+    else -- test_mark: p = points on a paper test, w = points for writing (principal only), ex = excused
+      if not exists (select 1 from public.hist_students where student_id = p_student and grade = p_grade and not demo) then return json_build_object('ok',false,'error','test','message','He isn''t on this class list.'); end if;
+      if p_val ? 'w' and r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+      if (p_val ? 'p' and p_val->'p' <> 'null'::jsonb and (jsonb_typeof(p_val->'p') <> 'number' or (p_val->>'p')::numeric < 0 or (p_val->>'p')::numeric > jsonb_array_length(tr.spec->'items') + jsonb_array_length(tr.spec->'ty')))
+         or (p_val ? 'w' and p_val->'w' <> 'null'::jsonb and (jsonb_typeof(p_val->'w') <> 'number' or (p_val->>'w')::numeric < 0 or (p_val->>'w')::numeric > jsonb_array_length(tr.spec->'wr') * coalesce((tr.spec->>'wp')::numeric,10))) then
+        return json_build_object('ok',false,'error','test','message','That score is more than the test is worth.'); end if;
+      xl := coalesce(tr.marks->p_student,'{}'::jsonb) || (p_val - 'id');
+      update public.hist_tests set marks = jsonb_set(marks, array[p_student], jsonb_strip_nulls(xl)) where id = tid;
+      d := case when p_val ? 'ex' then case when (p_val->>'ex')::boolean then 'Excused ' else 'No longer excused: ' end||nm||' from' else 'Put in '||nm||'''s score on' end||' the test "'||(tr.spec->>'title')||'"';
+    end if;
+    insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'test', d);
+    return json_build_object('ok',true,'id',tid);
+  elsif p_action = 'paper_done' then -- a boy who was kept in did the lesson on paper: the principal puts in the score, and he moves on
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    begin pn := (p_val->>'lesson')::int; pr := (p_val->>'right')::int; po := (p_val->>'of')::int; exception when others then pn := null; end;
+    select state into st from public.hist_students where student_id = p_student and grade = p_grade and not demo;
+    if st is null or pn is null or pn < 1 or pn > 79 or pr is null or po is null or po < 1 or pr < 0 or pr > po then
+      return json_build_object('ok',false,'error','paper','message','Check the score: how many right, out of how many.'); end if;
+    if coalesce(st->'done','[]'::jsonb) @> to_jsonb(pn) then return json_build_object('ok',false,'error','paper','message',nm||' has already finished '||public._hist_ln(pn)||'.'); end if;
+    st := jsonb_build_object('profile',jsonb_build_object('pts',0,'dives',0)) || st;
+    st := jsonb_set(st, '{lessons}', case when jsonb_typeof(st->'lessons') = 'object' then st->'lessons' else '{}'::jsonb end);
+    xl := case when jsonb_typeof(st->'lessons'->(pn::text)) = 'object' then st->'lessons'->(pn::text) else '{}'::jsonb end;
+    -- the questions he already answered on the laptop count together with the ones on paper (part credit, 40%, for the ones he had to fix)
+    xs2 := public._hist_n(xl->'ft') + (public._hist_n(xl->'tot') - public._hist_n(xl->'ft')) * 0.4; xt2 := public._hist_n(xl->'tot');
+    if coalesce((p_val->>'whole')::boolean, false) then xs2 := 0; xt2 := 0; end if;
+    xl := xl || jsonb_build_object('paper', jsonb_build_object('right',pr,'of',po,'day',to_char(loc,'YYYY-MM-DD')));
+    if pn >= 61 then xl := xl || jsonb_build_object('test', round((pr::numeric / po) * 100), 'tparts', jsonb_build_array(pr,po)); end if;
+    xl := xl || jsonb_build_object('final', round(((xs2 + pr) / (xt2 + po)) * 100));
+    st := jsonb_set(st, array['lessons',pn::text], xl, true);
+    st := jsonb_set(jsonb_set(st, '{done}', coalesce(st->'done','[]'::jsonb) || to_jsonb(pn)), '{lastDone}', to_jsonb(pn));
+    st := jsonb_set(st, '{finishedOn}', to_jsonb(to_char(loc,'YYYY-MM-DD')));
+    update public.hist_students set state = st, live = live || '{"status":"off"}'::jsonb, updated_at = now() where student_id = p_student;
+    delete from public.hist_sessions where student_id = p_student; -- so an open laptop can't save old work over this
+    insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'paper', nm||' did '||public._hist_ln(pn)||' on paper: '||pr||' of '||po);
+    return json_build_object('ok',true,'final',xl->'final');
   end if;
   if p_action = 'att_set' then
     begin xd := (p_val->>'day')::date; exception when others then xd := null; end;
@@ -573,7 +659,7 @@ begin
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(coalesce((public.hist_class(p_grade)->>'until')::timestamptz, now()) + interval '10 minutes'));
       d := 'Added 10 minutes';
     else
-      if (p_val->>'lesson')::int < 0 or (p_val->>'lesson')::int > 70 then return json_build_object('ok',false,'error','lesson'); end if;
+      if (p_val->>'lesson')::int < 0 or (p_val->>'lesson')::int > 79 then return json_build_object('ok',false,'error','lesson'); end if;
       if (p_val->>'lesson')::int = 0 then cl := jsonb_set(cl, array[p_grade,'auto'], 'true'); d := 'Set lessons to automatic';
       else
         cl := jsonb_set(jsonb_set(cl, array[p_grade,'lesson'], to_jsonb((p_val->>'lesson')::int)), array[p_grade,'auto'], 'false');
