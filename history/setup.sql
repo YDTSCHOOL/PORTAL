@@ -72,13 +72,21 @@ create or replace function public.hist_norm(t text) returns text language sql im
 
 create or replace function public.hist_class(g text) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions as $$
-declare sc jsonb; cl jsonb; loc timestamp := (now() at time zone 'America/Detroit'); d int; t text; op boolean; until timestamptz;
+declare sc jsonb; cl jsonb; loc timestamp := (now() at time zone 'America/Detroit'); d int; t text; op boolean; until timestamptz; ex jsonb; xe text;
 begin
   select val->g into sc from public.hist_settings where key = 'schedule';
   select val->g into cl from public.hist_settings where key = 'class';
   d := extract(isodow from loc)::int; t := to_char(loc, 'HH24:MI');
   op := (sc->'days') @> to_jsonb(d) and t >= (sc->>'start') and t < (sc->>'end');
   if op then until := ((loc::date + (sc->>'end')::time) at time zone 'America/Detroit'); end if;
+  -- extra classes the principal planned ahead: each one opens and locks by itself on its own date
+  select coalesce(jsonb_agg(x order by x->>'date', x->>'start'), '[]'::jsonb) into ex
+    from public.hist_settings s, jsonb_array_elements(coalesce(s.val->g, '[]'::jsonb)) x
+   where s.key = 'extra' and (x->>'date') || ' ' || (x->>'end') > to_char(loc, 'YYYY-MM-DD HH24:MI');
+  select max(x->>'end') into xe from jsonb_array_elements(ex) x where x->>'date' = to_char(loc, 'YYYY-MM-DD') and x->>'start' <= t;
+  if xe is not null then
+    op := true; until := greatest(coalesce(until, '-infinity'::timestamptz), (loc::date + xe::time) at time zone 'America/Detroit');
+  end if;
   if (cl->>'open_until') is not null and (cl->>'open_until')::timestamptz > now() then
     op := true; until := greatest(coalesce(until, (cl->>'open_until')::timestamptz), (cl->>'open_until')::timestamptz);
   end if;
@@ -86,7 +94,7 @@ begin
   -- auto: each boy moves to his next lesson by himself. It is on unless the teacher picks a lesson to stop at.
   return jsonb_build_object('open', op, 'until', until, 'lesson', coalesce((cl->>'lesson')::int, 1), 'auto', coalesce((cl->>'auto')::boolean, true),
     'freeze', coalesce((cl->>'freeze')::boolean, false), 'days', sc->'days', 'start', sc->>'start', 'end', sc->>'end',
-    'today', to_char(loc, 'YYYY-MM-DD'));
+    'extra', ex, 'today', to_char(loc, 'YYYY-MM-DD'));
 end $$;
 
 -- the class status a student sees: his grade's class, or always-open for a staff trial account
@@ -416,7 +424,7 @@ end $$;
 -- every teacher action goes through here and is written to the log the principal sees
 create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
-declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit'); res jsonb; msg text;
+declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit'); res jsonb; msg text; xl jsonb; xd date; xs time; xn time; xt timestamptz;
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
@@ -473,8 +481,11 @@ begin
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(now() + interval '45 minutes'));
       cl := jsonb_set(cl, array[p_grade,'closed_until'], 'null'); d := 'Opened the class';
     elsif p_action = 'close' then
-      cl := jsonb_set(cl, array[p_grade,'closed_until'], to_jsonb(((loc::date + 1)::timestamp) at time zone 'America/Detroit'));
-      cl := jsonb_set(cl, array[p_grade,'open_until'], 'null'); d := 'Locked the class for the rest of today';
+      -- locked for the rest of today, or until a planned class later today
+      select min((loc::date + (x->>'start')::time) at time zone 'America/Detroit') into xt
+        from jsonb_array_elements(public.hist_class(p_grade)->'extra') x where x->>'date' = to_char(loc,'YYYY-MM-DD') and x->>'start' > to_char(loc,'HH24:MI');
+      cl := jsonb_set(cl, array[p_grade,'closed_until'], to_jsonb(coalesce(xt, ((loc::date + 1)::timestamp) at time zone 'America/Detroit')));
+      cl := jsonb_set(cl, array[p_grade,'open_until'], 'null'); d := case when xt is null then 'Locked the class for the rest of today' else 'Locked the class until the next planned class today' end;
     elsif p_action = 'extend' then
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(coalesce((public.hist_class(p_grade)->>'until')::timestamptz, now()) + interval '10 minutes'));
       d := 'Added 10 minutes';
@@ -492,6 +503,36 @@ begin
     update public.hist_settings set val = jsonb_set(val, array[p_grade], jsonb_build_object('days', p_val->'days', 'start', p_val->>'start', 'end', p_val->>'end'))
      where key = 'schedule';
     d := 'Principal set the schedule';
+  elsif p_action in ('extra_add','extra_del') then
+    -- the principal plans a class ahead of time for one date (or takes it off). The regular schedule doesn't change.
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if p_grade is null or p_grade not in ('7','8') then return json_build_object('ok',false,'error','grade'); end if;
+    begin
+      xd := (p_val->>'date')::date; xs := (p_val->>'start')::time; xn := (p_val->>'end')::time;
+    exception when others then xd := null; end;
+    if xd is null or xs is null or xn is null then return json_build_object('ok',false,'error','extra','message','Pick a date, a start time and an end time.'); end if;
+    xl := public.hist_class(p_grade)->'extra'; -- only the ones that are not over
+    if p_action = 'extra_add' then
+      if xn <= xs then return json_build_object('ok',false,'error','extra','message','The end time has to be after the start time. Check AM and PM.'); end if;
+      if xd + xn <= loc then return json_build_object('ok',false,'error','extra','message','That time has already passed.'); end if;
+      if xd > loc::date + 366 then return json_build_object('ok',false,'error','extra','message','Pick a date within the next year.'); end if;
+      if exists (select 1 from jsonb_array_elements(xl) x where (x->>'date')::date = xd and (x->>'start')::time < xn and (x->>'end')::time > xs) then
+        return json_build_object('ok',false,'error','extra','message','There is already a planned class at that time.'); end if;
+      xl := xl || jsonb_build_object('date', to_char(xd,'YYYY-MM-DD'), 'start', to_char(xs,'HH24:MI'), 'end', to_char(xn,'HH24:MI'));
+      -- if today's class was locked for the rest of the day, the lock ends when this one starts
+      select val into cl from public.hist_settings where key = 'class';
+      xt := (xd + xs) at time zone 'America/Detroit';
+      if (cl->p_grade->>'closed_until') is not null and (cl->p_grade->>'closed_until')::timestamptz > xt then
+        update public.hist_settings set val = jsonb_set(cl, array[p_grade,'closed_until'], to_jsonb(xt)) where key = 'class'; end if;
+      d := 'Planned an extra class: ';
+    else
+      select coalesce(jsonb_agg(x),'[]'::jsonb) into xl from jsonb_array_elements(xl) x
+       where not ((x->>'date')::date = xd and (x->>'start')::time = xs and (x->>'end')::time = xn);
+      d := 'Took off the extra class: ';
+    end if;
+    insert into public.hist_settings(key, val) values ('extra', jsonb_build_object(p_grade, xl))
+      on conflict (key) do update set val = public.hist_settings.val || excluded.val;
+    d := d||p_grade||'th grade, '||to_char(xd,'FMDy, FMMon FMDD')||', '||to_char(xd+xs,'FMHH12:MI AM')||' to '||to_char(xd+xn,'FMHH12:MI AM');
   elsif p_action = 'teacher_pw' then
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
     if length(coalesce(p_val->>'pw','')) < 6 then return json_build_object('ok',false,'error','short'); end if;
