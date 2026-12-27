@@ -425,8 +425,8 @@ function mismatch(text,opts,pick){if(pick===undefined||!opts)return null;const s
 function grade(t,spec,qText){
   const j=junk(t,spec.min,qText); if(j)return {g:"R",msg:j,hit:0};
   const low=" "+t.toLowerCase()+" ";
-  const said=/\bwords?\b[\s:,"\u201c\u2018']{1,3}(?:is |are |like )?([a-z$0-9-]+)/g;for(let m;(m=said.exec(low));)if(spec.g.some(x=>x!==COUNTER&&x.some(k=>!REASON.includes(k)&&(m[1].startsWith(k)))))return {g:"R",msg:`Don\u2019t just mention the word \u201c${m[1]}.\u201d Use it to tell a fact from your reading, and how that fact proves your reason.`,hit:0};
   const ft=fits(t,P().g);
+  const said=/\bwords?\b[\s:,"\u201c\u2018']{1,3}(?:is |are |like )?([a-z$0-9-]+)/g;for(let m;(m=said.exec(low));)if(ft.link<3&&spec.g.some(x=>x!==COUNTER&&x.some(k=>!REASON.includes(k)&&(m[1].startsWith(k)))))return {g:"R",msg:`Don\u2019t just mention the word \u201c${m[1]}.\u201d Use it to tell a fact from your reading, and how that fact proves your reason.`,hit:0};
   const hit=spec.g.filter(grp=>grp.some(k=>low.includes(k))).length;
   const need=spec.need||spec.g.length;
   const hasWhy=REASON.some(r=>low.includes(r)),hasCounter=COUNTER.some(r=>low.includes(" "+r));
@@ -858,7 +858,7 @@ function doneScreen(st){
 /* ---------- actions ---------- */
 function setGrade(st,name,res,key){
   // gibberish, blanks and too-short answers never pass; but real writing the filter keeps refusing is taken on the third try and sent to the teacher
-  if(res.g==="R"){if(!/^(You're repeating|You copied)/.test(res.msg))return res;const n=st.ans[key+"rj"]=(st.ans[key+"rj"]||0)+1;if(n<3||new Set(words(st.ans[key]||"")).size<8)return res;st.tries[key]=(st.tries[key]||0)+1;res={g:"C",msg:"Accepted. Your teacher will read this answer.",locked:true,hit:0}}
+  if(res.g==="R"){if(!/^(You're repeating|You copied|Don\u2019t just mention)/.test(res.msg))return res;const n=st.ans[key+"rj"]=(st.ans[key+"rj"]||0)+1;if(n<3||new Set(words(st.ans[key]||"")).size<8)return res;st.tries[key]=(st.tries[key]||0)+1;res={g:"C",msg:"Accepted. Your teacher will read this answer.",locked:true,hit:0}}
   else st.tries[key]=(st.tries[key]||0)+1;
   if(res.g==="C"&&!res.locked){const n=st.tries[key];
     if(n>=2){if(st.tr==="boost"&&!st.ans[key+"q"]){st.ans[key+"q"]=1;st.quiet=(st.quiet||0)+1}res={g:"C",msg:"Accepted. Your teacher will read this answer.",locked:true,hit:res.hit}}
@@ -4816,7 +4816,8 @@ function easyLesson(M){
   const prim=[0,1,2].map(i=>(E.lp&&E.lp[i])||(M.LIB.find(a=>a.afterD===i)||{}).id);
   const LIB=prim.map((id,i)=>{const a=M.LIB.find(x=>x.id===id),t=E.l[i].split("|"),o={id,t:(E.lt&&E.lt[i])||a.t,b:t[0]};if(t[1]){o.after=t[1];o.afterD=i}return o}).concat(cp(M.LIB.filter(a=>a.id==="dates")));
   const q4=a=>({q:a[0],o:a.slice(1,4)}),q3=q=>Object.assign(cp(q),{o:(q.o0||q.o).slice(0,3)}); // three choices, not four
-  L.why=E.y;L.story=E.s.map(x=>(M.L.story8?"#"+x[0]+"\n":"")+x.slice(1).join("\n\n")); // headings only where the class has them, so his page looks the same["story7","story8","source"].forEach(k=>delete L[k]);
+  L.why=E.y;L.story=E.s.map(x=>(M.L.story8?"#"+x[0]+"\n":"")+x.slice(1).join("\n\n")); // headings only where the class has them, so his page looks the same
+  ["story7","story8","source"].forEach(k=>delete L[k]);
   const S0=M.L.source;if(S0&&!E.src)L.source={t:S0.t,intro:S0.intro,items:(S0.items7||S0.items).map(x=>({src:x.src,text:x.text+(S0.plain?"<br><br>In plain words: "+S0.plain:"")})),gloss:S0.gloss,qs:S0.qs.filter(q=>q.g!=="8").slice(0,2).map(q3)};
   if(E.src)L.source={t:M.L.source.t,intro:E.src.i,items:[{src:M.L.source.items8[0].src,text:E.src.t},{src:M.L.source.items8[1].src,text:E.src.t2}],gloss:E.src.g,qs:E.src.q.map(q4)};
   L.words=L.words.map(w=>[w[0],E.v[w[0]]||w[1]]);
@@ -4930,10 +4931,10 @@ function welcomeScreen(){
   const worked=r&&r.day&&!r.missed;
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage welc" data-k="${m.k}"><h1>Welcome back, ${esc(firstName(LV.name))}.</h1>
-  <section class="wgoal"><div><p>Today's goal</p><h2>${going?`Finish Lesson ${n}`:`Lesson ${n}`}: ${esc(L.title)}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start Lesson ${n}`}</button></section>
+  <section class="wgoal"><div><p>Today's goal</p><h2>${going?`Finish ${lname(n)}`:lname(n)}: ${esc(L.title.replace(/^Unit test: /,""))}</h2></div><button class="go xl" id="welGo">${going?"Keep going":`Start ${lname(n)}`}</button></section>
   <div class="wgrid"><section class="card"><h2>${worked?dayName(r.day):"Your last class"}</h2>${m.tag?`<span class="rating" style="background:${m.c}">${m.tag}</span>`:""}<p>${m.t}</p>
   ${worked&&r.tot?`<table class="wr">${row("Questions done",r.tot)}${r.tot>=8?row("Right on the first try",Math.round(r.ft/r.tot*100)+"%"):""}${r.pts>0?row("Points earned",r.pts):""}</table>`:""}</section>
-  <section class="card"><h2>Where you are</h2>${going&&pg?bar(`Lesson ${n}`,Math.round((pg-1)/vsc.length*100),`Page ${pg} of ${vsc.length}`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
+  <section class="card"><h2>Where you are</h2>${going&&pg?bar(lname(n),Math.round((pg-1)/vsc.length*100),`Page ${pg} of ${vsc.length}`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
   <p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
 }
 document.addEventListener("click",e=>{if(!LV.welcome||!e.target.closest||!e.target.closest("#welGo")||S.freeze||LV.locked)return;
@@ -5098,7 +5099,7 @@ const pcur=()=>pbox().list.find(p=>!p.done);
 const pdone=()=>LV.trial?LESSONS.map(m=>m.n).filter(n=>n<=(LV.lesson||1)):LV.state.done.slice().sort((a,b)=>b-a);
 function pfacts(n){const M=lessonOf(n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
 const pprojBtn=()=>window.HIST_LIVE&&LV.started&&!window.HIST_TE?`<div class="card pinv"><h2>Historian's Project</h2><p>${pcur()?`Your question: <b>${PQ[pcur().q][0]}</b> You have ${pcur().cards.length} of ${PNEED} facts.`:"You finished early. Take on one big question and build your own case, using facts from the lessons you've finished. It takes a few weeks."}</p><button class="go xl" id="projGo">${pcur()?"Keep working on my project":"Start my project"}</button></div>`:"";
-function pdoc(p){const by=i=>p.cards.filter(c=>c.side===i);return `<article class="card read pdoc"><p class="kicker">A Historian's Project by ${esc(LV.name)}</p><h2>${PQ[p.q][0]}</h2><p>${esc(p.claim)}</p>${[0,1].map(i=>by(i).length?`<h3 class="sh">Evidence: ${PQ[p.q][1][i]}</h3>${by(i).map(c=>`<p><b>${c.t}</b> ${esc(c.w)} <span class="note">(Lesson ${c.n})</span></p>`).join("")}`:"").join("")}<h3 class="sh">The other side</h3><p>${esc(p.ctr)}</p><h3 class="sh">Why it matters</h3><p>${esc(p.con)}</p></article>`}
+function pdoc(p){const by=i=>p.cards.filter(c=>c.side===i);return `<article class="card read pdoc"><p class="kicker">A Historian's Project by ${esc(LV.name)}</p><h2>${PQ[p.q][0]}</h2><p>${esc(p.claim)}</p>${[0,1].map(i=>by(i).length?`<h3 class="sh">Evidence: ${PQ[p.q][1][i]}</h3>${by(i).map(c=>`<p><b>${c.t}</b> ${esc(c.w)} <span class="note">(${lname(c.n)})</span></p>`).join("")}`:"").join("")}<h3 class="sh">The other side</h3><p>${esc(p.ctr)}</p><h3 class="sh">Why it matters</h3><p>${esc(p.con)}</p></article>`}
 function projScreen(){
   const b=pbox(),p=pcur(),d=b.draft,done=b.list.filter(x=>x.done);let body;
   if(!p){const used=new Set(b.list.map(x=>x.q)),left=PQ.map((q,i)=>i).filter(i=>!used.has(i));
@@ -5114,7 +5115,7 @@ function projScreen(){
      <p><b>3. How does this fact help prove it?</b></p><textarea data-pt="w" placeholder="This fact shows... because... At least 12 words.">${esc(d.w||"")}</textarea><p class="fbmsg">${esc(d.e==="w"?d.m:"")}</p><button class="go" data-pj="add">Add this fact</button>`:`<p>You have used ${PMAX} facts from every lesson you finished. More open when you finish your next lesson.</p><p>Until then, improve your answer, or swap a weak fact for a stronger one.</p>`}</section></div>
     <div class="col">${p.cards.length>=2?wr("claim"):`<section class="card"><h2>My answer</h2><p class="note">Opens after 2 facts.</p></section>`}${full?wr("ctr")+wr("con"):""}
     ${full&&p.claim&&p.ctr&&p.con?`<section class="card"><h2>Ready?</h2><p>Read it over once. After you finish, you can't change it.</p><button class="go xl" data-pj="fin">Finish my project</button></section>`:""}
-    <section class="card"><h2>My facts</h2>${p.cards.length?p.cards.map((c,i)=>`<div class="pcard"><p><b>${Q[1][c.side]}:</b> ${c.t}</p><p>${esc(c.w)}</p><p class="note">Lesson ${c.n} <button class="ilib" data-pj="rm" data-v="${i}">${d.rm===i?"Tap again to take it out":"Take it out"}</button></p></div>`).join(""):`<p class="note">None yet.</p>`}</section></div></div>`}
+    <section class="card"><h2>My facts</h2>${p.cards.length?p.cards.map((c,i)=>`<div class="pcard"><p><b>${Q[1][c.side]}:</b> ${c.t}</p><p>${esc(c.w)}</p><p class="note">${lname(c.n)} <button class="ilib" data-pj="rm" data-v="${i}">${d.rm===i?"Tap again to take it out":"Take it out"}</button></p></div>`).join(""):`<p class="note">None yet.</p>`}</section></div></div>`}
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">Historian's Project<span>${LV.grade==="7"?"Turning Points":"The Verdict"} \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="projBack">Back</button><button class="lib" id="so">Sign out</button></div></header><main class="stage">${body}${done.map(pdoc).join("")}<p class="note pnote">Saved as you work. Your teacher can read your project.</p></main></div>`;
 }
 // one better try on copied or unfinished writing, then it goes through
