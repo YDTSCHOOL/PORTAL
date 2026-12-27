@@ -169,8 +169,12 @@ function block(b,g,C,seen){
   case "case":{const cs=API.CS(L.n0),lv=API.lvl(),out=[],r=c=>Array.isArray(c)?c[0]:c;
     if(/^r\d$/.test(b.id)){const i=+b.id[1],d=D[i],c=cs.c[i];out.push(`<p class="note">First he taps the strongest reason for his own choice. ${lv?"":"Then he taps the fact that proves it."}${g==="8"&&!lv?" Then he finds the best argument of a boy who chose something else.":lv?"":" Advanced boys also find the best argument of a boy who chose something else."}</p><table class="pairs"><tr><th>If he chose</th><th>Strongest reason</th>${lv?"":"<th>The fact that proves it</th>"}</tr>${d.ch.map((x,k)=>`<tr><td>${esc(strip(x))}</td><td class="a">${esc(r(c[k]))}</td>${lv?"":`<td>${esc(strip(d.ev[c[k][1]]))}</td>`}</tr>`).join("")}</table><p class="note">Not true, so never right: ${c.slice(d.ch.length).map(x=>"\u201c"+esc(r(x))+"\u201d").join(" ")}</p>`)}
     else if(b.id==="v"){const m=lv?2:3;out.push(`<p class="note">He taps the ${m===2?"two":"three"} facts that support his side.</p><div class="cols">${[0,1].map(s=>`<div><b>${esc(L.verdict.sides[s])}</b><ul>${cs.f[s].slice(0,m).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div>${lv?"":`<div class="q"><p>Which conclusion does today's evidence support best?</p>${opts(cs.j)}</div>`}`)}
+    else if(b.id==="d2")window.HIST_DIVE[L.n0].c.forEach(q=>out.push(`<div class="q"><p>${esc(q[0])}</p>${opts(q.slice(1,lv?4:5))}</div>`));
+    else if(b.id==="d3"){const V=window.HIST_DIVE[L.n0],m=lv?2:3,ul=a=>`<ul>${a.slice(0,m).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;out.push(`<div class="cols"><div><b>False: he taps these</b>${ul(V.f)}</div><div><b>True</b>${ul(V.t)}</div></div>${V.p.map(q=>`<div class="q"><p>${esc(q[0])}</p>${opts(q.slice(1,lv?4:5))}</div>`).join("")}`)}
     else{const x=b.id==="xm"?cs.x:cs["d"+g];out.push(lv&&b.id==="dd"?`<div class="q"><p>Which sentence sums up today's lesson best?</p>${opts(cs.j.slice(0,3))}</div>`:`<div class="q"><p>${esc(x[0])}</p>${opts(x.slice(1))}</div>`)}
     return box(esc((b.name||"").replace(": Reason",": back it up")),out.join("")+`<p class="note">No misses is an A, one miss is a B, more is a C.</p>`)}
+  case "views":return box("Two views (made up for this lesson)",window.HIST_DIVE[L.n0].v.map(x=>`<p class="note"><b>${esc(x[0])}</b></p><div class="src">${esc(x[1])}</div>`).join(""));
+  case "dgoal":return "";
   case "short":return box("Short answers",`<p class="note">He types these. Small spelling mistakes are accepted.${g==="8"?"":" Average and Support boys get the first three."}</p>${API.CS(L.n0).t.slice(0,API.lvl()?2:4).map(x=>`<div class="q"><p>${esc(x[0])}</p><div class="a">${esc(API.tyShow(x[1]))}</div></div>`).join("")}`);
   case "predict":{const d=D[b.d];return box("Predict what really happened",`<p class="note">He guesses what history chose. No points. The answer: <b>${esc(d.ch[d.hist])}</b>.</p>`)}
   case "rank":return box("Rank the facts",`<p class="note">He taps the four facts from strongest to weakest. No answer key. Ask him why number 1 is first.</p>`);
@@ -212,8 +216,8 @@ function mainPoint(sc,i,C,n){
     return esc(lab);
   }
   if(sc.step===4)return `<strong>${esc(L.verdict.q)}</strong> They type a few short answers, take a side, pick the facts that support it, and choose the conclusion that the evidence really proves.`;
-  if(sc.tr==="ch")return "For Advanced boys, and for any boy who earns an A or B on the Deep Dive with 10 minutes or more of class left. Saved to their Historian's Journal.";
-  if(sc.deep)return "Required for any boy who finishes early. An A or B here puts him in the Elite. Slower boys may not reach it, and that's fine.";
+  if(sc.tr==="ch")return "For Advanced boys, and for any boy whose Deep Dive counts for the Elite with 10 minutes or more of class left. Saved to their Historian's Journal.";
+  if(sc.deep)return "For boys who finish early: three rounds that get harder. All three with no more than 2 misses (Support: 3) counts toward the Elite. His lesson is already finished, so a boy who runs out of time loses nothing.";
   return "";
 }
 function classHere(){
@@ -247,7 +251,7 @@ function guideHTML(n,g){
    ["Briefing","A first call on Decision 1, the story, and a real source from the time."+WARM,"Eyes on the text, not racing. Keep reading appears once he has had time to read.",!D.length?"":`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
    ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,SEE,`\u201cOn \u2018${strip(d.name).replace(/\?$/,"")}\u2019, which choice are you leaning toward? Show me the fact that helped you decide.\u201d`]),
    ["Final verdict",L.verdict.q,VS?VS+"typing short answers and picking the facts for his side.":"Typing short answers, then picking the facts that support his side.","\u201cWhich side are you on? Show me one fact from Decision 1 or 2 that proves it.\u201d"],
-   ["Deep Dive","Only boys who finish early: a real document and questions about it.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
+   ["Deep Dive","Only boys who finish early: three rounds: a real document, two people who disagree, and a case to crack.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
    <p class="kick">${API.lname(n)} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
    <div class="opener"><p><b>Say this when class starts</b> (read it out loud as written):</p><div class="say">\u201cMake your first call. Find one fact that might change your mind. At the end, I may ask one of you what you chose and why.\u201d</div></div>
