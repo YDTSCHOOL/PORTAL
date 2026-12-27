@@ -122,9 +122,9 @@ function writeKey(b,g,D){
   const q=b.q?b.q(g):"",min=sp.min,need=sp.need||(sp.g||[]).length,id=ideas(sp);
   const extra=[];if(sp.why)extra.push("a reason with \u201cbecause\u201d");if(sp.counter)extra.push("an answer to the other side");
   return `<div class="q"><p>${esc(q)}</p>
-   <div class="note">At least <b>${b.tr==="ch"?min+8:min} words</b>${b.tr==="ch"?"":` (Advanced boys: ${min+8})`}. For an <b>A</b> it must touch <b>${need}</b> of these ideas${extra.length?" and include "+extra.join(" and "):""}:</div>
+   <div class="note">At least <b>${b.tr==="ch"?min+8:min} words</b>${b.tr==="ch"?"":` (Advanced boys: ${min+8})`}. The automated check looks for <b>${need}</b> of these ideas${extra.length?" and include "+extra.join(" and "):""}:</div>
    <ul class="know">${id.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-   <div class="note">Fewer ideas: B or C (C means rewrite). The program grades every answer by itself, so you don't have to. A C asks him to revise once; his second try is accepted. Copied, reused or off-topic answers earn the lowest grade. Only the principal can change a grade.</div></div>`;
+   <div class="note">Fewer ideas: B or C (C means rewrite). The program checks wording and some lesson facts. It can miss errors. A C asks him to revise. Check Writing to review on student tiles, read the answer, and send the principal a memo if needed. Pending writing earns no points until reviewed. Only the principal can change a grade.</div></div>`;
 }
 const opts=(o,lead)=>`<div class="a">${esc(o[0])}</div><div class="wrong">Other choices: ${o.slice(1).map(esc).join(" \u00b7 ")}</div>`;
 function boldWords(text,words){let t=esc(text);(words||[]).forEach(w=>{const k=w[0];if(!k)return;t=t.replace(new RegExp("\\b("+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i"),"<b>$1</b>")});return t}
