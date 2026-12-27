@@ -325,16 +325,16 @@ begin
 end $$;
 revoke all on function public._hist_start(text) from public, anon, authenticated;
 
--- attendance by itself: the first time he is signed in for today's class. More than 5 minutes after the start is late.
+-- attendance: signing in only shows that he is here, so he starts as on time. The sign-in time is saved to look at, but it never
+-- makes a boy late (laptops and other things hold boys up). Only the teacher or principal marks late, absent or left early.
 create or replace function public._hist_arrive(sid text, g text) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 declare s timestamptz; d date := (now() at time zone 'America/Detroit')::date;
 begin
   if exists (select 1 from public.hist_att where student_id = sid and day = d and first_at is not null) then return; end if;
   s := public._hist_start(g); if s is null then return; end if;
-  insert into public.hist_att(student_id, day, arrive, first_at) values (sid, d, case when now() <= s + interval '5 minutes' then 'on' else 'late' end, now())
-    on conflict (student_id, day) do update set first_at = excluded.first_at, -- he was marked absent and then came: he is late. Any other mark stays.
-      arrive = case when public.hist_att.arrive = 'absent' then 'late' else public.hist_att.arrive end;
+  insert into public.hist_att(student_id, day, arrive, first_at) values (sid, d, 'on', now())
+    on conflict (student_id, day) do update set first_at = excluded.first_at; -- a mark that was already made stays
 end $$;
 revoke all on function public._hist_arrive(text,text) from public, anon, authenticated;
 
