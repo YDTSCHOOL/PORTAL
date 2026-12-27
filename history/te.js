@@ -222,21 +222,35 @@ function guideHTML(n,g){
   const sec=i=>{const sc=SCR[i];return sc.tr?"Extra":API.STEPN[sc.step]};
   let toc="",last="";pages.forEach((p,k)=>{const s=sec(p.i);toc+=`${s!==last?`${last?"</span> ":""}<span>`:""}<a href="#p${p.i}" class="${p.sc.deep||p.sc.tr?"dz":""}">${k+1}. ${esc(plabel(p.sc))}</a>`;last=s});
   const prog=g==="7"?"Turning Points (7th grade)":"The Verdict (8th grade)";
+  // what the teacher sees on a boy's screen in each layout
+  const F=API.isTest(n)?0:API.fmOf(n),SEE={
+   1:"Answering questions, sorting fact cards, then picking a choice and typing a reason.",
+   2:"Answering a reporter's questions one by one, tapping the facts that fit, then a choice and a short editorial.",
+   3:"Opening exhibits, putting facts on a scale, then a choice, a written statement and a prediction.",
+   4:"Tug of war with the facts first. Then climbing a ladder of questions, a choice and a short report.",
+   5:"What really happened comes first. Then questions one at a time, the facts, and what he would have done.",
+   6:"Early on, only the questions and facts. Later, a choice and a diary entry. At the end, what happened.",
+   7:"Tug of war first, then a choice and a short speech. The questions come after that.",
+   8:"Opening displays, putting facts on a scale, then a choice and a museum label.",
+   9:"Questions one at a time, finding the wrong notes, then a choice and a written correction.",
+   10:"Taking callers' questions, putting facts on a scale, then a choice, a radio script and a prediction."}[F]||"",
+   WARM=F===2?" Words and dates come after Decision 1.":F===6?" Words and dates come after all three problems.":F===8?" Words and dates come right before the verdict.":" Then words and dates.",
+   VS=(F===8||F===9?"Filling gaps from memory, then ":"")+(F===3||F===8?(F===8?"choosing three facts, then ":"Choosing three facts, then "):"");
   const walk=[
    ["Any part: a boy clicking fast","He may be tapping without reading.","He should be able to show you the fact behind his answer.","\u201cPoint to the fact you used.\u201d"],
-   ...(API.isTest(n)?[]:[["How today works: "+API.FM[API.fmOf(n)].name,API.FM[API.fmOf(n)].how,"The pages come in a different order from last time. That is how it is built.","\u201cPress the button at the bottom. It tells you what is left.\u201d"]]),
-   ["Briefing","A quick first call on Decision 1, then reading the story, then matching words and putting dates in order.","First call picked, then eyes on the text, not racing. The Keep reading button appears once he has had time to read.",!D.length?"":`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
-   ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,"Answering questions, sorting fact cards, then picking a choice and typing a reason.",`\u201cOn \u2018${strip(d.name).replace(/\?$/,"")}\u2019, which choice are you leaning toward? Show me the fact that helped you decide.\u201d`]),
-   ["Final verdict",L.verdict.q,"The longest writing of the day. He should be typing, not sitting.","\u201cWhich side are you on? Show me one fact from Decision 1 or 2 that proves it.\u201d"],
+   ["Briefing","A first call on Decision 1, the story, and a real source from the time."+WARM,"Eyes on the text, not racing. Keep reading appears once he has had time to read.",!D.length?"":`\u201cOn \u2018${strip(D[0].name).replace(/\?$/,"")}\u2019, which way are you leaning? Show me a line in the story that could change your mind.\u201d`],
+   ...D.map((d,i)=>[`Decision ${i+1}: ${d.name}`,`${(N.dec||[])[i]||d.name}`,SEE,`\u201cOn \u2018${strip(d.name).replace(/\?$/,"")}\u2019, which choice are you leaning toward? Show me the fact that helped you decide.\u201d`]),
+   ["Final verdict",L.verdict.q,VS?VS+"the longest writing of the day.":"The longest writing of the day. He should be typing, not sitting.","\u201cWhich side are you on? Show me one fact from Decision 1 or 2 that proves it.\u201d"],
    ["Deep Dive","Only boys who finish early: a real document and a short answer.","A fast finisher with nothing on screen should be here.","\u201cYou're done early, so the Deep Dive is your job now.\u201d"]];
   const cheat=`<section class="card cheat" id="sheet">
    <p class="kick">${API.lname(n)} ${K} ${esc(prog)} ${K} one-page sheet</p><h2>${esc(L.title)}</h2>
    <div class="opener"><p><b>Say this when class starts</b> (read it out loud as written):</p><div class="say">\u201cMake your first call. Find one fact that might change your mind. At the end, I may ask one of you what you chose and why.\u201d</div></div>
    <h3>While you walk around the room</h3>
-   <p class="note">Your main job is to keep every boy working. Stand where you can see the screens and walk the rows. Red on the dashboard means <b>check in</b>, not that he's off task: he may be on a long reading page. Walk over and look at his screen before you say anything. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
+   ${F?`<p class="note keep"><b>Today's layout: ${esc(API.FM[F].name)}.</b> ${esc(API.FM[F].how)}</p>`:""}
+   <p class="note">Your main job is to keep every boy working. Stand where you can see the screens and walk the rows. Red on the dashboard means <b>check in</b>, not that he's off task. Look at his screen before you say anything. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
    <table class="walk"><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
    ${walk.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join("")}</tbody></table>
-   <p class="note keep">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). Answers marked “accepted on second try” on the teacher page are the ones to read after class. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <p class="note keep">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). After class, read the answers marked “Please read” on the teacher page. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
    <h3 class="pb">This lesson in one minute</h3>
    ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
    <h3>The three decisions and what really happened</h3>

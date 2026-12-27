@@ -118,6 +118,7 @@ create or replace function public._hist_tot(s jsonb) returns jsonb language sql 
   select jsonb_build_object('ft',coalesce(sum(_hist_n(v->'ft')),0),'tot',coalesce(sum(_hist_n(v->'tot')),0),'hints',coalesce(sum(_hist_n(v->'hints')),0),
     'leaves',coalesce(sum(_hist_n(v->'leaves')),0),'fast',coalesce(sum(_hist_n(v->'fast')),0),'rush',coalesce(sum(_hist_n(v->'rush')),0),
     'pts',_hist_n(s#>'{profile,pts}'),
+    'tests',(select coalesce(jsonb_object_agg(key, value->'test'),'{}'::jsonb) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where key in ('61','62','63','64','65') and jsonb_typeof(value) = 'object' and jsonb_typeof(value->'test') = 'number'),
     'done',case when jsonb_typeof(s->'done') = 'array' then s->'done' else '[]'::jsonb end,
     'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
   from (select value v from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object') q $$;
