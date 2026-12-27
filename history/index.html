@@ -476,6 +476,7 @@ function fresh(g,tr){
 }
 const ST={};
 const P=()=>ST[S.view];
+let winAway=false; // another window or program is in front while the lesson is still on the screen
 const RANKPTS=[0,60,600,1800,4000];const rankOf=p=>{let r=0;RANKPTS.forEach((x,i)=>{if(p>=x)r=i});return RANKS[r]};const rankPct=p=>{const i=RANKPTS.filter(x=>p>=x).length-1;const nx=RANKPTS[i+1];return nx?((p-RANKPTS[i])/(nx-RANKPTS[i])*100):100};
 function toast(t,c){const e=document.createElement("div");e.className="toast "+(c||"");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
 function addPts(st,n,first){st.pts+=n;st.tot=(st.tot||0)+1;if(first)st.ft=(st.ft||0)+1;if(first){st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
@@ -4535,7 +4536,7 @@ function snipOf(st,sc){
 }
 function livePayload(){
   if(!LV.started)return {};
-  const away=document.hidden;
+  const away=document.hidden||winAway;
   if(LV.proj){const d=pbox().draft,p=pcur();return {status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>60000?"idle":"work",label:"Historian's Project"+(p?` (${p.cards.length} of ${PNEED} facts)`:""),snip:String(d.w||d.claim||(p&&p.claim)||"").slice(0,260),lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0}}
   if(LV.caught||!LV.lesson)return {status:away?"away":"caught",label:"All caught up",snip:"",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0};
   const st=P(),sc=SCR[st.step],idle=Date.now()-LV.lastInput>60000;
@@ -4687,7 +4688,16 @@ const setTr=(v,e)=>{const was=LVL;S.tr=v;LVL=!!e;if(was!==LVL)loadLesson(S.lesso
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view!=="d"&&!S.freeze&&!window.HIST_TE){if(window.HIST_LIVE&&(!LV.started||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]))return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}});
+// he left: the tab is hidden, or another window or program has been in front for 3 seconds, even side by side
+const canLeave=()=>S.view!=="d"&&!S.freeze&&!window.HIST_TE&&!(window.HIST_LIVE&&(!LV.started||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]));
+function leftNow(){const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}
+let blurT;
+document.addEventListener("visibilitychange",()=>{clearTimeout(blurT);if(document.hidden){if(canLeave()&&!winAway)leftNow();winAway=false}});
+window.addEventListener("blur",()=>{clearTimeout(blurT);blurT=setTimeout(()=>{
+  if(document.hidden||document.hasFocus()||winAway||!canLeave()||P().away||SCR[P().step].done)return;
+  winAway=true;leftNow();if(window.HIST_LIVE){LV.events.push({e:"left the lesson",d:where(P().step)+" (another window)"});save();setTimeout(poll,200)}},3000)});
+function winBack(){clearTimeout(blurT);if(!winAway)return;winAway=false;if(window.HIST_LIVE&&LV.started){LV.events.push({e:"came back",d:LV.lesson?where(P().step):""});setTimeout(poll,200)}}
+window.addEventListener("focus",winBack);["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
 window.HIST_API={LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};

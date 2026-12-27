@@ -52,3 +52,5 @@ FILES
   fonts/      the program's fonts, so nothing loads from Google
   The program is built from the lesson files in Claude's workspace; ask Claude to rebuild it rather
   than editing index.html by hand.
+  Dec 26, 2026: the "another window in front" check (winAway, canLeave, leftNow, winBack) was added straight
+  into index.html. Carry it over in any rebuild.
