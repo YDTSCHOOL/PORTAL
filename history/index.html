@@ -187,6 +187,7 @@ textarea{width:100%;min-height:110px;font:17px/1.5 var(--rf),serif;color:var(--i
 .libd nav button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px;border-radius:8px;font-size:14px;min-height:44px}
 .libd nav button.on{background:var(--bg);font-weight:700}
 .libd article{overflow:auto;padding:20px 24px;font-family:"Newsreader",serif;font-size:18px;line-height:1.65}
+.lookr{margin:0 0 16px}.lookb{background:var(--card);color:var(--ink);border:2px solid var(--dom);border-radius:10px;padding:10px 18px;min-height:48px;font-weight:700;font-size:16px}.libd article .card{padding:0;border:0;background:none}
 .libd article h2{font-family:"Fraunces",serif}
 .libd .after{background:var(--bg);border-radius:10px;padding:12px}
 .libd .locked{color:var(--mute);font-style:italic}
@@ -373,7 +374,7 @@ body.live.trial #vd{display:none}
 </div>
 <div id="root"></div>
 <div class="over" id="over"><div><h2 id="ovT">You left the lesson</h2><p id="ovP">Leaving the lesson is recorded and shown to your teacher.</p><button id="ovB">Return to my lesson</button></div></div>
-<aside class="libd" id="libD"><header>Library<button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
+<aside class="libd" id="libD"><header><span id="libT">Library</span><button id="libX">Close</button></header><nav id="libList"></nav><article id="libBody"></article></aside>
 <div class="sheet" id="sheet"><button id="hintC" aria-label="Close">&times;</button><h3>Hint</h3><p id="hintTx"></p><p class="note" id="hintN">Hints never give the answer. Each hint you open is recorded.</p><button class="go" id="hintX">Got it</button></div>
 
 <script src="wordlist.js?v=1"></script>
@@ -821,7 +822,7 @@ B.short={r:st=>{const Q=shortQ(st),a=A(st,"sh",()=>({t:{},bad:[],tries:0,bank:sh
    ${Q.map((q,i)=>{const s=tyShow(q[1]);return `<label class="tw ${a.ok||(a.tries&&!a.bad.includes(i))?"good":a.bad.includes(i)?"bad":""}"><span>${q[0]}</span>${a.bad.includes(i)&&a.tries>=4?`<small class="twh">The answer is ${esc(s)}. Type it in.</small>`:a.bad.includes(i)&&a.tries>=2?`<small class="twh">${s.split(" ").map(w=>w[0]+"\u2009_".repeat(w.length-1)).join("   ")}</small>`:""}<input data-act="sht" data-i="${i}" value="${esc(a.t[i]||"")}" ${a.ok?"readonly":""} autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(kwTxt(q[0]))}"></label>`}).join("")}
    ${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>All right${a.tries===1?". +4":""}</div>`:`${a.tries?`<div class="fb C">${a.bad.length} still wrong (marked in red).</div>`:""}<div class="row"><button class="go" data-act="shc">Check</button></div>`}</section>`},done:st=>!shortQ(st).length||!!A(st,"sh",()=>({t:{},bad:[],tries:0})).ok};
 B.views={r:()=>`<article class="card">${station("Two views","f-quote")}${DV(L.n0).v.map(x=>`<div class="psrc"><cite>${x[0]}</cite><p>\u201c${x[1]}\u201d</p></div>`).join("")}<p class="note">These two people are made up for this lesson. What they say fits the facts of the time.</p></article>`,done:()=>true};
-B.dgoal={r:st=>{const m=dvMiss(st),x=dvMax(st);return `<section class="card"><h2>The last round</h2><p>This round uses the whole lesson. Take your time. Scrap paper helps.</p><p>${m>x?`You have <b>${m}</b> misses, so this Deep Dive won't count for the Elite. Finishing it can still raise your lesson grade.`:`You have <b>${m||"no"}</b> miss${m===1?"":"es"} so far. Finish with no more than <b>${x}</b> and this one counts for the Elite.`}</p></section>`},done:()=>true};
+B.dgoal={r:st=>{const m=dvMiss(st),x=dvMax(st);return `<section class="card"><h2>The last round</h2><p>This round uses the whole lesson. Take your time. You can look back at the evidence whenever you need it, and scrap paper helps.</p><p>${m>x?`You have <b>${m}</b> misses, so this Deep Dive won't count for the Elite. Finishing it can still raise your lesson grade.`:`You have <b>${m||"no"}</b> miss${m===1?"":"es"} so far. Finish with no more than <b>${x}</b> and this one counts for the Elite.`}</p></section>`},done:()=>true};
 Object.assign(LEFTN,{case:"finish backing up your choice",short:"type the short answers, then press Check"});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.act==="sht")P().a.sh.t[t.dataset.i]=t.value});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||t.disabled||!L)return;const st=P(),act=t.dataset.act;
@@ -918,6 +919,7 @@ function renderStudent(){
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
     ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 prove each one \u2192 your verdict. Your teacher sees every answer.</p></div><p class="why"><b>Today: ${FM[FMT].name}.</b> ${FMT===1&&LEG?"":FM[FMT].how} ${L.why||""}</p>`:`<h1>${h}</h1>`}
     ${sc.deep&&!sc.rd?`<div class="invite">${seal(st.dives,84)}<div><b>Your shot at the Elite</b><p>Your lesson is finished and saved. Now comes the hard part: three rounds. Finish all three with no more than ${dvMax(st)} misses and ${tierOf(st.dives)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p></div></div>`:""}
+    ${sc.step===5&&!sc.done&&!isTest(L.n0)?`<div class="lookr"><button class="lookb" id="lookB">Look back at the evidence</button></div>`:""}
     <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>blk(st,sc,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>blk(st,sc,b)).join("")}</div></div>
     <div class="row next"><button class="go xl ${screenDone(st,sc)?"":"notyet"}" id="next">${screenDone(st,sc)?nextLabel(st):"Show me what's left"}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,sc)}</span></div>`;
   }
@@ -1018,9 +1020,19 @@ function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
-  $("libD").classList.add("show");
+  $("libT").textContent="Library";$("libD").classList.add("show");
   document.querySelectorAll("[data-libid]").forEach(b=>b.onclick=()=>{st.libs--;openLib(b.dataset.libid)});
 }
+// Deep Dive: everything he has read in this lesson, to look back at. It is only for reading: no answers, no questions, and nothing he did changes.
+function lookList(st){const paras=t=>String(t).split("\n\n").map(x=>`<p>${x}</p>`).join(""),out=[["The story",storyOf(st).map(p=>sceneHTML(p,false)).join("")]],has=t=>SCR.some(s=>(s.L||[]).concat(s.R||[]).some(b=>b.t===t));
+  if(L.source&&has("psrc"))out.push(["Primary source",B.psrc.r(st)]);
+  D.forEach((d,i)=>{const docs=SCR.filter(s=>s.step===i+1).flatMap(s=>(s.L||[]).concat(s.R||[])).filter(b=>b.t==="doc"||b.t==="plain"&&b.doc).map(b=>B.doc.r(st,b)).join("");
+    out.push([d.name,B.evidence.r(st,{i})+docs+`<h3>What really happened: ${d.ht}</h3>${paras(byG(st,d,"real"))}`])});
+  out.push(["Deep Dive source",B.source.r(st)]);if(DV(L.n0)&&(SCR[st.step].rd||0)>=2||SCR[st.step].tr)if(DV(L.n0))out.push(["Two views",B.views.r(st)]);return out}
+function openLook(k){const st=P(),a=lookList(st),i=Math.min(k||0,a.length-1);S.look=i;
+  $("libT").textContent="Look back at the evidence";$("libList").innerHTML=a.map((x,j)=>`<button class="${i===j?"on":""}" data-look="${j}">${x[0]}</button>`).join("");
+  $("libBody").innerHTML=`<h2>${a[i][0]}</h2>${a[i][1]}`;$("libBody").scrollTop=0;$("libD").classList.add("show");
+  document.querySelectorAll("[data-look]").forEach(b=>b.onclick=()=>openLook(+b.dataset.look))}
 const findBlock=(st,id)=>blocks(st,SCR[st.step]).find(b=>b.id===id);
 const HINTS=s=>{const sc=SCR[s.step];const t=blocks(s,sc).map(b=>b.t);
   if(s.step===0)return L.storyHint;{const bh=blocks(s,sc).find(b=>b.hint&&B[b.t]&&!B[b.t].done(s,b));if(bh)return bh.hint} if(t.includes("order"))return L.vocabHint+" "+X.order.hint;
@@ -1033,6 +1045,7 @@ const HINTS=s=>{const sc=SCR[s.step];const t=blocks(s,sc).map(b=>b.t);
 
 function bindStudent(){
   const st=P(),sc=SCR[st.step];
+  $("lookB")&&($("lookB").onclick=()=>openLook(0));
   $("lib")&&($("lib").onclick=()=>openLib(sc.step>=1&&sc.step<=3?D[sc.step-1].mc[st.mc[sc.step-1].slots[0]].lib:"dates"));
   $("help")&&($("help").onclick=()=>{if(st.tr==="ch"&&st.hintPage===st.step){flash("You get one hint per page, and you've used this page's hint.","Hint");return}st.hintPage=st.step;st.hints++;flash(esc(HINTS(st)),"Hint")});
   $("tunl")&&($("tunl").onclick=()=>teacherUnlock(S.view));
@@ -5378,7 +5391,7 @@ function render(){
   if(S.view==="d")renderDash();else if(!S.open[S.view]){renderClosed();$("over").classList.remove("show")}else{renderStudent();
     const tl=P().tlock;const aw=P().away&&!window.HIST_TE;if(S.freeze){$("ovT").textContent="Eyes up front";$("ovP").textContent="Your teacher has paused the class.";$("ovB").style.display="none"}else if(tl){$("ovT").textContent="Your screen is locked";$("ovP").textContent=P().rl?"You kept answering without reading. Raise your hand. Your teacher will come to you.":"Your teacher locked your screen. He'll unlock it when you're ready to work.";$("ovB").style.display="none"}else if(aw&&!locking)awayText(P());$("over").classList.toggle("show",!!(S.freeze||tl||aw||locking))}
 }
-const hideSheet=()=>$("sheet").classList.remove("show");$("hintX").onclick=hideSheet;$("hintC").onclick=hideSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape")hideSheet()});$("libX").onclick=()=>$("libD").classList.remove("show");
+const hideSheet=()=>$("sheet").classList.remove("show");$("hintX").onclick=hideSheet;$("hintC").onclick=hideSheet;document.addEventListener("keydown",e=>{if(e.key==="Escape"){hideSheet();$("libD").classList.remove("show")}});$("libX").onclick=()=>$("libD").classList.remove("show");
 $("ovB").onclick=()=>{$("over").classList.remove("show");const p=P();p.away=false};
 if(window.HIST_LIVE){document.body.classList.add("live");liveStart()}else{
 $("lessonPick").innerHTML=LESSONS.map(x=>`<option value="${x.n}">${isTest(x.n)?"":dn(x.n)+". "}${esc(x.L.title)}${isTest(x.n)?"":" ("+FM[fmOf(x.n)].name+")"}</option>`).join("");
@@ -5403,7 +5416,7 @@ window.HIST_API={dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,sho
 }
 
 </script>
-<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=2"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=8"><\/script>')</script>
+<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=3"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=8"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>

@@ -173,7 +173,7 @@ function boyLesson(){const s=PP.st||{},done=(s.done||[]).map(Number),les=s.lesso
 function paperBuild(){ // goes through the lesson page by page and turns every activity into something he can do with a pencil
   const g=T.g,n=PP.n,lv=!!PP.b.lvl,saved=(PP.st.lessons||{})[n],keep=Math.random;Math.random=rng("p"+PP.b.id+n);
   try{API.lvl(lv);API.S.tr=PP.b.track||"core";API.load(n);API.S.view=g;const C=API.get(),{L,D,X,QUICK}=C,st=API.P(),use=saved&&!!saved.lv===lv&&saved.fv?saved:null;if(use)Object.assign(st,JSON.parse(JSON.stringify(use)));st.tr=PP.b.track||"core";if(lv)st.lv=1;
-  const S=C.SCR,left=PP.mode==="left"&&!!use,from=left?Math.min(st.step||0,S.length-1):0,out=[],key=[],seen={};let q=0;
+  const S=C.SCR,left=PP.mode==="left"&&!!use,from=left?Math.min(st.step||0,S.length-1):0,out=[],key=[],seen={},place=use?API.where(st.step||0):"";let q=0;
   const say=(no,a)=>key.push([no,a]);
   const mc=(t,o,right,note)=>{const m=mix(o.map((_,j)=>j)),no=++q,short=o.every(z=>API.kwTxt(z).length<34);say(no,LET[m.indexOf(right||0)]);return `<div class="pq0"><b>${no}. ${t}</b>${note?`<p class="sm">${note}</p>`:""}<div class="ol ${short?"ol2":""}">${m.map((j,k)=>`<div>${LET[k]}. ${o[j]}</div>`).join("")}</div></div>`};
   const three=o=>lv?o.slice(0,3):o;
@@ -219,16 +219,16 @@ function paperBuild(){ // goes through the lesson page by page and turns every a
     body=bl.map(b=>{const work=!["story","words","evidence","psrc","doc","plain","codeintro","source"].includes(b.t);if(left&&i===from&&work&&!["rq"].includes(b.t)&&API.B[b.t].done(st,b))return "";return one(b)}).join("");
     if(!body)return;const h=typeof sc.h==="function"?sc.h():sc.h;out.push(sc.hero?body:`<h2>${h}</h2>${body}`)});
   if(left&&from>0&&PP.story&&!API.isTest(n))out.push(`<div class="pg"></div>${one({t:"story"})}`);
-  return {html:out.join(""),key,q,title:L.title,left:left&&from>0}}finally{Math.random=keep}}
+  return {html:out.join(""),key,q,title:L.title,place,left:left&&from>0}}finally{Math.random=keep}}
 function drawPaper(){const b=PP.b;if(!b){R().innerHTML=`<div class="dk">${bar("Lesson on paper")}<div class="wrap"><p>${esc(T.err||"Loading...")}</p></div></div>`;return}
   if(!PP.n){R().innerHTML=`<div class="dk">${bar("Lesson on paper")}<div class="wrap"><h1>${esc(b.name)}</h1><p>He has finished every lesson.</p></div></div>`;return}
   let P1;try{P1=paperBuild()}catch(e){console.error(e);R().innerHTML=`<div class="dk">${bar("Lesson on paper")}<div class="wrap"><p class="err">This lesson could not be printed. ${esc(e.message)}</p></div></div>`;return}
   const started=!!((PP.st.lessons||{})[PP.n]&&((PP.st.lessons||{})[PP.n]).fv),ln=API.lname(PP.n);
   const head=`<div class="ph1"><span>Name: ${esc(b.name)}</span><span style="text-align:right">Date</span></div>`;
-  R().innerHTML=`<div class="dk">${bar("Lesson on paper")}<div class="wrap"><div class="noprint"><h1>${esc(b.name)}</h1><p style="margin:0">He is up to <b>${ln}: ${esc(P1.title.replace(/^Checkpoint: /,""))}</b>${started?", and he has started it.":". He hasn't started it."}</p>
+  R().innerHTML=`<div class="dk">${bar("Lesson on paper")}<div class="wrap"><div class="noprint"><h1>${esc(b.name)}</h1><div class="c" style="border:2px solid #1f3b73"><p class="n" style="margin:0">Where he is up to</p><p style="margin:2px 0 0;font-size:20px"><b>${ln}: ${esc(P1.title.replace(/^Checkpoint: /,""))}</b></p><p style="margin:4px 0 0">${started?P1.place?`He stopped at: <b>${esc(P1.place)}</b>`:"He has started it.":"He hasn't started this lesson yet."}</p></div>
    ${started?`<div class="r"><button class="btn ${PP.mode==="left"?"go":""}" data-pp="left">Only what's left</button><button class="btn ${PP.mode==="all"?"go":""}" data-pp="all">The whole lesson</button>${PP.mode==="left"&&P1.left&&!API.isTest(PP.n)?`<label><input type="checkbox" id="ppS" ${PP.story?"checked":""}> Add the story to look back at</label>`:""}</div>`:""}
-   <div class="r"><button class="btn ${PP.view==="les"?"go":""}" data-pp="v-les">His pages</button><button class="btn ${PP.view==="key"?"go":""}" data-pp="v-key">Answer key</button><button class="btn go" data-pp="print">Print this</button></div>
-   <p class="n">Nothing on his pages says what group or level he is in. The answer key matches these pages.</p>
+   <div class="r"><button class="btn ${PP.view==="les"?"go":""}" data-pp="v-les">Lesson pages</button><button class="btn ${PP.view==="key"?"go":""}" data-pp="v-key">Answer key</button><button class="btn go" data-pp="print">Print this</button></div>
+   <p class="n">\u201cLesson pages\u201d is what you print for him. Nothing on them says what group or level he is in. The answer key matches these pages.</p>
    <div class="c"><h2>When he hands it in</h2><p style="margin:0 0 8px">Check it with the key and put in how many he got right. Then he starts the next lesson at his next class. If he is signed in now, he will be signed out.</p>
    <div class="r"><label>Right <input type="number" id="ppR" min="0" max="${P1.q}" value="${esc(PP.right)}"></label><b>out of ${P1.q}</b><button class="btn go" data-pp="done">Mark it done on paper</button></div><p class="err">${esc(PP.msg)}</p></div></div>
    <div class="sheet1">${PP.view==="key"?`<div class="ppr"><h1>Answer key</h1><p>${esc(b.name)} ${K} ${ln}: ${esc(P1.title.replace(/^Checkpoint: /,""))} ${K} ${P1.q} points ${K} for adults only</p><div style="columns:${P1.key.some(x=>x[1].length>30)?2:4};column-gap:26px">${P1.key.map(x=>`<p style="margin:0 0 5px;break-inside:avoid"><b>${x[0]}.</b> ${esc(x[1])}</p>`).join("")}</div></div>`
