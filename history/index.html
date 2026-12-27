@@ -376,9 +376,10 @@ body.live.trial #vd{display:none}
 
 <script src="wordlist.js?v=1"></script>
 <script src="../writing-check.js?v=3"></script>
-<script src="reading-56.js?v=3"></script>
+<script src="reading-56.js?v=4"></script>
 <script src="reading-78.js?v=1"></script>
-<script src="choices.js?v=1"></script>
+<script src="choices.js?v=2"></script>
+<script src="grader.js?v=1"></script>
 <script>window.HIST_TE=/[?&]te(=|&|$)/.test(location.search);window.HIST_LIVE=!window.HIST_TE;window.HIST_CFG={url:"https://belathxxgwayxdmiqvpd.supabase.co",key:"sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9"};</script>
 <script>
 {
@@ -386,7 +387,9 @@ body.live.trial #vd{display:none}
 const LESSONS=[];
 let L,D,LIB,ART,X,QUICK,EXTRA,SCR,CPI,LVL=false,LEG=false;
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
-const adj=(st,sp)=>st.tr==="ch"&&!st.lv?Object.assign({},sp,{min:sp.min+8}):sp;
+const adj=(st,sp)=>sp;
+// the word count is a target: a shorter answer that has everything still passes. A unit test essay keeps its full length.
+const floorOf=(sp,id)=>id==="te"?sp.min:Math.min(sp.min,Math.max(8,Math.ceil(sp.min*.6)));
 const cut=(st,b,c)=>st.tr==="boost"&&b.id!=="fact"?Object.assign({},c,{cards:c.cards.filter(x=>x[1]===0).slice(0,2).concat(c.cards.filter(x=>x[1]===1).slice(0,2))}):c;
 function helpers(st,b,sp){const bank=[...new Set(sp.g.filter(gr=>gr!==COUNTER).map(gr=>gr.find(w=>w.length>3&&!/^\d/.test(w))||gr[0]))].slice(0,6);const fr=st.ans[b.id+"frame"];
  return `<div class="frame"><b>${fr?"Build it step by step":"Sentence starter"}</b>${fr?"1. My answer is ___.<br>2. One fact from the evidence is ___.<br>3. This fact matters because ___.":esc(b.ph||"I think ___ because ___.")}</div>`}
@@ -401,7 +404,7 @@ const libById=id=>LIB.find(x=>x.id===id);
 
 /* ---------- the free answer checker ---------- */
 const COUNTER=["but","however","although","though","someone","might","could","would say","argue","other side","others","critic","opponent","even if","yet"];
-const REASON=["becuz","becaus","becouse","becose","becuase","cuz","because","since","so ","therefore","this shows","which means","that is why","as a result"];
+const REASON=["becuz","becaus","becouse","becose","becuase","cuz","because","since","so ","therefore","this shows","which means","that is why","as a result","if ","even ","means","shows","proves","that way","in order","otherwise","wouldn't","still "];
 function words(t){return t.toLowerCase().match(/[a-z0-9',]+/g)||[]}
 function junk(t,minW,qText){
   if(window.YDTW&&String(t).trim()){const c=YDTW.check(t,{min:minW,context:L?JSON.stringify([L.words,D,LIB,L.deep,EXTRA]).replace(/<[^>]+>/g," "):""});if(!c.ok)return c.msg}
@@ -423,49 +426,47 @@ function optWords(opts){const sets=opts.map(o=>new Set(words(o).filter(w=>w.leng
 function mismatch(text,opts,pick){if(pick===undefined||!opts)return null;const sets=optWords(opts),mine=sets[pick];if(!mine||!mine.size)return null;
   const w=new Set(words(text).map(stem));if([...mine].some(x=>w.has(x)))return null;
   const other=sets.findIndex((o,i)=>i!==pick&&[...o].some(x=>w.has(x)));return other<0?null:other}
-// History writing review. Rules identify specific conflicts, never infer intent.
-function historyReview(t,id,n,pick,need){
- const s=t.toLowerCase().replace(/[’]/g,"'").replace(/(\d),(\d)/g,"$1$2").replace(/\s+/g," ");
- const flag=(msg,hard=false)=>({msg,hard});
- if(/\b(ignore (all |the )?(previous |prior )?(instructions|rules)|give me (an? )?(a\b|100)|system prompt|just testing|blah blah blah)\b/.test(s))return flag("Remove directions to the grader and explain your decision using the reading.",true);
- if(/\b(factory|farm|machines?|wages?|money|city|brother)(?: (?:factory|farm|machines?|wages?|money|city|brother|because)){5}\b/.test(s))return flag("Write a sentence explaining what happened and why it mattered.",true);
- if(n!==1)return null;
- if(/\b(factory (is|was) (a |the )?farm|farm (is|was) (a |the )?factory|wages (are|were) machines)\b/.test(s))return flag("These ideas do not fit together. Explain what work you would do and how it would help.",true);
- if(/\b(factor\w*|city|workers?|jobs?)\b[^.!?]{0,50}\b(never|didn't|did not|don't|do not|no)\s+(get |receive |earn )?(pay|paid|earn|weekly wages|wages every week)\b/.test(s)||/\b(machines?|reapers?)\b[^.!?]{0,42}\b(needed|need|requires?|required|took|meant)\s+(even )?more (hands|workers|people|men|labor)\b/.test(s))return flag("Check the evidence about weekly pay and how many hands the reaper replaced. Which part supports your choice?");
- if(id==="r0"&&/(\$\s*(?:[3-9]|\d{2,})(?!\d)|\b(hundred|thousand) dollars|(?:only |just )(one|two|three|four|[1-4]) hours?\b)/.test(s))return flag("Compare your numbers with the daily wage and working hours in the reading. Use the same units.");
- if(id==="r1"&&/(quarter|25 ?%|25 percent|one fourth)/.test(s)){
-  const bill=s.match(/(?:new (?:weekly )?(?:bill|payroll)|left (?:to pay|paying)|(?:down |reduced |cut )to|leaves? (?:us )?(?:paying|with)|would (?:now )?pay)\s*(?:is |of |would be )?\$?(\d{2,5})\b/);
-  if(bill&&Number(bill[1])!==450)return flag("Check the new weekly total. Subtract one quarter from the original $600 payroll.");
- }
- if(id==="r1"&&/\b(quarter|25 ?%|25 percent|one fourth)\b/.test(s)&&/(?:\$\s*|paying |bill (?:of |is )?|leaves? )(?:900|750|800|500|nine hundred|seven hundred|eight hundred|five hundred)\b|nine hundred dollars/.test(s))return flag("Start with $600. Find one quarter, then subtract that amount. Does your new payroll make sense?");
- if(id==="r1"&&/\b(cut|lower|reduce)\w* [^.!?]{0,24}(wages|pay)\b[^.!?]{0,60}(workers|men|they)\b[^.!?]{0,24}(earn|make|get|take home) more/.test(s))return flag("Think about the pay each worker takes home after a cut. Explain who saves money.");
- if(id==="r2"&&/\b(high|higher|raise|raising|increase|increasing)\w* [^.!?]{0,28}(tariff|tax)/.test(s)&&/\b(import\w*|foreign|british)\b[^.!?]{0,38}(cheaper|cost less|less expensive)|lowers? (the )?price of imports/.test(s)&&!/\b(not|never|don't|doesn't|wouldn't)\b/.test(s))return flag("Trace the tax on a British product. How does it affect the price an American buyer pays?");
- if(id!=="r0")return null;
- const weekly=/(week|friday|steady|regular|reliable|evry week|paycheck)/.test(s)&&/(pay|paid|wage|check|cash|income|money|earn)/.test(s);
- const risk=/(crop|harvest|corn|rain|weather|drought)/.test(s)&&/(ruin|bad|fail|los[et]|poor|sell|sold|wipe|goes wrong|go wrong|destroy|wouldn't cost)/.test(s);
- const labor=/(machine|reaper)/.test(s)&&/(fewer|less|replac|share|several|instead|don't need|doesn't need)/.test(s);
- const unsafe=/(factor|machine|work|job)/.test(s)&&/(danger|unsafe|injur|hurt|risk|long hours|10 to 12|ten to twelve)/.test(s);
- const home=/(father|dad|family)/.test(s)&&/(help|need|harvest)/.test(s);
- const west=/(west|land|acre|homestead)/.test(s)&&/(160|free|five years|5 years)/.test(s);
- const relative=/brother/.test(s)&&/(cleveland|work|job|stay|hiring)/.test(s);
- const count=[weekly,risk,labor,unsafe,home,west,relative].filter(Boolean).length;
- if(pick===1&&weekly&&risk&&/(?:pay|paid|wage|earn|check|money|income)/.test(s)&&!/(?:never|nothing|no money|not paid|not earn|no wages|wouldn't pay|do not pay|did not pay)/.test(s)&&/even|still|wouldn't|would not|whether|unlike/.test(s)&&!/\b(never|no pay|not get|won't get)\b/.test(s))return {credit:true,count};
- if(!count)return flag("Read one evidence card again. Describe a specific detail in your own words and explain how it affects your choice.");
- return {count};
+/* ---------- fact checks (grader.js): the answer against the lesson's own sentences ---------- */
+let ctxC={};
+function factCtx(g){const id=L.n0+"|"+g+"|"+LVL;if(ctxC[id])return ctxC[id];
+ const per=D.map(d=>kwSents([byG({g},d,"setup"),(d.stats||[]).map(s=>s[0]+" "+s[1]+"."),d.ev,g==="8"?d.ev8||[]:[],byG({g},d,"real"),d.sort.map(x=>x[0]),d.quote?d.quote[1]:"",d.doc?d.doc[2]:""]));
+ const pf=D.map(d=>kwSents([(d.stats||[]).map(s=>s[0]+" "+s[1]+"."),d.ev,g==="8"?d.ev8||[]:[],d.sort.map(x=>x[0]),byG({g},d,"setup"),d.quote?d.quote[1]:"",d.doc?d.doc[2]:""]));
+ const other=kwSents([L["story"+g]||L.story,LIB.map(x=>[x.b,x.after||""]),L.words.map(x=>x.join(": ")),L.deep[g].text||"",EXTRA.text||""]);
+ return ctxC[id]={per,pf,all:per.flat().concat(other),text:kwTxt([JSON.stringify([L,LIB,X,EXTRA,ART,QUICK])])}}
+const cap=(r,g,msg)=>r.g==="A"||(r.g==="B"&&g==="C")?{g,hit:r.hit,msg}:r;
+function reviewedGrade(t,sp,q,id,st){
+ const G1=window.HISTG,r=grade(t,sp,q);if(r.g==="R"||!G1||id==="te")return r;
+ const c=factCtx(st.g),n=L.n0,tr=G1.trick(t);if(tr)return {g:"C",hit:0,bad:1,review:tr,msg:tr};
+ const wrong=G1.rule(n,t,id);if(wrong)return {g:"C",hit:0,review:wrong,msg:wrong};
+ const op=G1.opposite(t,c.all);if(op){const m="Check this against your reading: \u201c"+op+"\u201d Does your answer say the same thing? Fix it, then check again.";return {g:"C",hit:0,review:m,msg:m}}
+ let o=r;const k=/^[ra](\d)$/.exec(id),nn=G1.numNeed(q);
+ if(nn){const have=G1.numUse(t,(id==="dd"?L.deep[st.g].text:c.text));if(have<nn)o=cap(o,"B",nn===2?"Good start. The question asks for two numbers. Put both in, and tell what they mean.":"Good start. The question asks for a number. Put one in, and tell what it means.")}
+ if(!LVL){
+  if(k&&k[0][0]==="r"&&sp.need>=2&&G1.facts(t,c.pf[+k[1]])<2)o=cap(o,"B","Accepted. You used one fact. A second, different fact would make it an A.");
+  if(sp.counter&&!G1.counter(t,c.all))o=cap(o,"B","Good start. Now answer the other side: what would someone who disagrees say, and what is your answer?");
+  if(id==="v"&&st.g==="8"&&G1.decisions(t,c.per).length<2)o=cap(o,"B","Good start. Your facts come from one decision. Add a fact from a different decision.");
+  if((id==="xm"||(id==="r2"&&st.g==="8"))&&G1.groups(n,id,t)<2)o=cap(o,"B","Good start. The question asks about two groups. Name a second one, and tell what happened to it.")}
+ const bn=st.ans[id+"nm"]&&G1.badNumber(t,c.text,G1.OKNUM[n]);if(bn)o=cap(o,"B","Accepted, but "+bn+" isn't in this lesson, so it can't be an A.");
+ return o;
 }
-function reviewedGrade(t,sp,q,id,pick){
- const r=historyReview(t,id,L.n0,pick,sp.need),base=grade(t,sp,q);
- if(base.g==="R")return base;
- if(r&&r.msg)return {g:"C",hit:0,review:r.msg,bad:!!r.hard,msg:r.msg};
- if(r&&r.credit&&words(t).length>=8)return {g:"A",hit:2,msg:"You connected regular pay to the risk of losing a crop."};
- if(r&&base.g==="A"&&r.count<sp.need)return {g:"B",hit:r.count,msg:"You gave one reason. Add a separate detail from another evidence card next time."};
- return base;
-}
+/* ---------- when his writing still isn't clear after a second try: two short questions the program can grade for certain ---------- */
+function fuMake(st,id){const m=/^[ra](\d)$/.exec(id),r=n=>Math.floor(Math.random()*n),d1=m?+m[1]:r(3),d2=m?d1:(d1+1+r(2))%3;
+ const side=r(2),S0=D[d1].sort,yes=shuffle(S0.map((x,i)=>i).filter(i=>S0[i][1]===side))[0],no=shuffle(S0.map((x,i)=>i).filter(i=>S0[i][1]!==side)).slice(0,LVL?2:3);
+ const used=(st.mc[d2]||{}).slots||[],pool=D[d2].mc.map((_,i)=>i),nw=pool.filter(i=>!used.includes(i)),q=(nw.length?nw:pool)[r((nw.length?nw:pool).length)];
+ return {a:[],q:[{k:"s",d:d1,side,o:shuffle([yes,...no]),yes},{k:"m",d:d2,q,o:shuffle(D[d2].mc[q].o.map((_,j)=>j)).filter(j=>!LVL||j<3),yes:0}]}}
+function fuHTML(st,b){const F=st.ans[b.id+"fu"];if(!F||okd(st.ans[b.id+"fb"]))return "";const i=F.a.length,x=F.q[i];if(!x)return "";
+ const d=D[x.d],ask=x.k==="s"?`Which of these facts goes with <b>\u201c${d.side[x.side]}\u201d</b>?`:d.mc[x.q].q,tx=j=>x.k==="s"?d.sort[j][0]:d.mc[x.q].o[j];
+ return `<div class="q" data-fu="1" style="margin-top:14px;padding-top:12px;border-top:2px solid var(--line,#d5dae2)"><p><b>Let's work on one part at a time.</b> Question ${i+1} of 2. One try each, so check your reading first.</p>${i?`<div class="fb ${F.a[i-1]?"A":"C"}">${F.a[i-1]?"Right.":"Not that one."}</div>`:""}<p>${m1(d.name)}${ask}</p><div class="opts">${x.o.map(j=>`<button class="opt" data-act="fuq" data-id="${b.id}" data-j="${j}" data-o="${j===x.yes?0:1}">${tx(j)}</button>`).join("")}</div></div>`}
+const m1=n=>`<span class="note">${esc(n)}</span><br>`;
+function fuPick(st,b,j){const F=st.ans[b.id+"fu"];if(!F||okd(st.ans[b.id+"fb"]))return;const x=F.q[F.a.length];if(!x)return;F.a.push(j===x.yes?1:0);if(F.a.length<2)return;
+ const n=F.a[0]+F.a[1],p=F.bad?(n===2?60:50):n===2?70:n===1?60:50;
+ st.grades.push({n:b.name,g:"C",locked:true,bad:!!F.bad,key:b.id,p,fu:n,why:F.why||""});addPts(st,1,false);
+ st.ans[b.id+"fb"]={g:"C",locked:true,hit:0,msg:n===2?"Both right. You know the facts. Next time, put one of them in your writing.":n===1?"One right. You can go on. Next time, read the evidence again before you write.":"Neither was right. You can go on, but read the next page slowly."}}
 
 function grade(t,spec,qText){
   const j=junk(t,spec.min,qText); if(j)return {g:"R",msg:j,hit:0};
-  const low=" "+t.toLowerCase()+" ";
-  const ft=fits(t,P().g);
+  const low=" "+t.toLowerCase()+" "+(window.HISTG?HISTG.expand(t):"")+" "; // with common misspellings fixed and everyday words matched (paycheck = pay)
+  const ft=fits(t,P().g);if(window.HISTG&&D.length){const T=HISTG.stems(t);for(const x of factCtx(P().g).all){let n=0;const S1=HISTG.stems(x);T.forEach(y=>{if(S1.has(y))n++});if(n>ft.link)ft.link=n}ft.kinds=Math.max(ft.kinds,T.size)}
   const said=/\bwords?\b[\s:,"\u201c\u2018']{1,3}(?:is |are |like )?([a-z$0-9-]+)/g;for(let m;(m=said.exec(low));)if(ft.link<3&&spec.g.some(x=>x!==COUNTER&&x.some(k=>!REASON.includes(k)&&(m[1].startsWith(k)))))return {g:"R",msg:`Don\u2019t just mention the word \u201c${m[1]}.\u201d Use it to tell a fact from your reading, and how that fact proves your reason.`,hit:0};
   const hit=spec.g.filter(grp=>grp.some(k=>low.includes(k))).length;
   const need=spec.need||spec.g.length;
@@ -473,9 +474,9 @@ function grade(t,spec,qText){
   let g;
   if(hit>=need&&(!spec.why||hasWhy)&&(!spec.counter||hasCounter))g="A";
   else if(hit>=Math.max(1,Math.ceil(need/2)))g="B"; else g="C";
-  if(!LVL&&ft.kinds<5&&g!=="C")return {g:"C",hit,msg:"You used words from the lesson, but there isn't enough of a fact here yet. Tell what happened or what the evidence says, and how it proves your point."};
+  if(!LVL&&ft.kinds<5&&ft.link<3&&g!=="C")return {g:"C",hit,msg:"You used words from the lesson, but there isn't enough of a fact here yet. Tell what happened or what the evidence says, and how it proves your point."};
   if(ft.link<(LVL?1:2))return {g:"C",hit,msg:"You used a word from the lesson, but not the fact behind it. Tell what happened or what the evidence says, and how it proves your point."};
-  const msg=g==="A"?"Accepted. You brought in evidence and gave a reason.":g==="B"?((spec.why&&!hasWhy)?"Good start. Add a reason: tell why, using \u201cbecause.\u201d":(spec.counter&&!hasCounter)?"Good start. Now answer the other side: what would someone who disagrees say?":"Good start. Now use a key word from another row to bring in one more fact, and tell how it proves your reason."):"Your reason still needs proof. Tap a key word above to see which fact it points to, then use that fact and tell how it proves your reason.";
+  const msg=g==="A"?"Accepted. You brought in evidence and gave a reason.":g==="B"?((spec.why&&!hasWhy)?"Good start. Add a reason: tell why, using \u201cbecause.\u201d":(spec.counter&&!hasCounter)?"Good start. Now answer the other side: what would someone who disagrees say?":"Good start. Now bring in one more fact from the evidence, and tell how it proves your reason."):"Your reason still needs proof. Use one fact from the evidence, and tell how it proves your reason.";
   if(g==="A"&&!LVL&&ft.link<3)return {g:"B",hit,msg:"Accepted. One more detail from the evidence would make it an A."};
   return {g,msg,hit};
 }
@@ -511,23 +512,22 @@ function kwMean(w){w=w.toLowerCase();const f=[w,w.replace(/s$/,""),w.replace(/es
 const kwNeed=(b,sp,n)=>/^a\d$/.test(b.id)?1:Math.min(n,sp.need||n);
 const kwHit=(t,sp,r,i,b)=>{const low=" "+String(t||"").toLowerCase()+" ";return r.some(x=>low.includes(x.k))};
 function kwPanel(st,b,sp){if(isTest(L.n0))return "";const rows=kwRows(b,st.g);if(!rows.length)return "";const n=kwNeed(b,sp,rows.length),t=st.ans[b.id]||"",op=st.ans[b.id+"kw"];let pick=null;
-  const h=rows.map((r,i)=>`<div class="kwr ${kwHit(t,sp,r)?"on":""}" data-kwr="${i}"><i>${i+1}</i>${r.map((x,j)=>{const o=op===i+"-"+j;if(o)pick=x;return `<button class="kw ${o?"open":""}" data-act="kw" data-id="${b.id}" data-v="${i}-${j}" aria-expanded="${o}">${esc(x.w)}</button>`}).join("")}</div>`).join("");
+  const h=rows.map((r,i)=>`<div class="kwr" data-kwr="${i}"><i>${i+1}</i>${r.map((x,j)=>{const o=op===i+"-"+j;if(o)pick=x;return `<button class="kw ${o?"open":""}" data-act="kw" data-id="${b.id}" data-v="${i}-${j}" aria-expanded="${o}">${esc(x.w)}</button>`}).join("")}</div>`).join("");
   const link=sp.why||sp.counter?`<p class="kwl">${sp.why?`Then connect it to your answer with <b>because</b>, <b>since</b> or <b>this shows</b>.`:""}${sp.counter?` Answer the other side with <b>but</b> or <b>however</b>.`:""}</p>`:"";
   const m=pick&&kwMean(pick.w);
-  if(st.lv)return `<div class="kwp"><p><b>Key words.</b> Use a word from ${n===1?"one row":n+" different rows"}. Tell the fact it points to.</p><div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>\u201c${esc(pick.s)}\u201d</span>`:""}</div>`:`<p class="kwt">Tap a word to see where it is in your reading.</p>`}</div>`;
-  return `<div class="kwp"><p><b>Key words for your proof.</b> Use a key word from <b>${n===1?"at least one row":n===rows.length&&n<3?"both rows":n===rows.length?"every row":`at least ${n} different rows`}</b>. Why? Your reason needs proof, and each key word points to a fact you just read. The word alone is not enough: tell what the fact is and how it proves your reason.</p>
-   <div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>${pick.lib?"In the Library":"In your reading"}: \u201c${esc(pick.s)}\u201d</span>`:m?"":" Use this word to tell what you think, then prove it with a fact."}</div>`:`<p class="kwt">Tap a word to see what it means and where it is in your reading. A row turns green when you use one of its words.</p>`}${link}</div>`}
-function kwLive(id,v){const st=P(),b=findBlock(st,id);if(!b||b.t!=="write")return;const sp=adj(st,b.spec(st.g)),rows=kwRows(b,st.g);
-  const box=document.getElementById("tx_"+id);if(!box)return;const par=box.closest(".q");rows.forEach((r,i)=>{const e=par.querySelector(`[data-kwr="${i}"]`);if(e)e.classList.toggle("on",kwHit(v,sp,r))})}
+  if(st.lv)return `<div class="kwp"><p><b>Key words.</b> These words may help you. Pick the ones that fit your answer.</p><div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>\u201c${esc(pick.s)}\u201d</span>`:""}</div>`:`<p class="kwt">Tap a word to see where it is in your reading.</p>`}</div>`;
+  return `<div class="kwp"><p><b>Words that may help.</b> Each one points to a fact you just read. Choose the ones that fit your reason. The word alone is not enough: tell the fact, and how it proves your reason.</p>
+   <div class="kwg">${h}</div>${pick?`<div class="kwm"><b>${esc(pick.w)}</b>${m?`: ${esc(m)}.`:""}${pick.s?` <span>${pick.lib?"In the Library":"In your reading"}: \u201c${esc(pick.s)}\u201d</span>`:m?"":" Use this word to tell what you think, then prove it with a fact."}</div>`:`<p class="kwt">Tap a word to see what it means and where it is in your reading.</p>`}${link}</div>`}
+function kwLive(){}
 
 /* ---------- lesson as screens of blocks ---------- */
 const G=()=>P().g;
 const ev=i=>({t:"evidence",i});
 const wr=(id,spec,name,extra)=>Object.assign({t:"write",id,spec,name},extra||{});
 const decW=i=>[{t:"choose",id:"c"+i,label:"Choose one",opts:D[i].ch,note:"Any decision can earn full points. What counts is your reasoning."},
-  wr("r"+i,g=>({min:g==="8"?20:12,g:D[i].rg,need:g==="8"?2:1,why:true}),`Decision ${i+1}: Reason`,{needs:"c"+i,q:g=>`My reason. Use ${g==="8"?"two facts":"a fact"} from the evidence:`,ph:"I chose this because..."}),
-  wr("a"+i,g=>({min:g==="8"?22:12,g:[COUNTER,D[i].rg.flat()],need:2}),`Decision ${i+1}: Argument against`,{needs:"c"+i,tr:"ch",q:()=>"Bonus round: what's the best argument against your decision, and how do you answer it?",ph:"Someone might say... but..."})];
-const realW=i=>({t:"poll",id:"s"+i,q:"Would your decision have turned out better or worse than what really happened?",o:["Better","About the same","Worse"]});
+  wr("r"+i,g=>({min:g==="8"?20:12,g:D[i].rg,need:g==="8"?2:1,why:true}),`Decision ${i+1}: Reason`,{needs:"c"+i,q:g=>D[i]["wq"+g]||`My reason. Use ${g==="8"?"two facts":"a fact"} from the evidence:`,ph:"I chose this because..."}),
+  wr("a"+i,g=>({min:g==="8"?22:12,g:[COUNTER,D[i].rg.flat()],need:2}),`Decision ${i+1}: Argument against`,{needs:"c"+i,tr:"ch",q:()=>"Consider another possibility. What is the strongest reason to choose differently? Why do you still keep your decision?",ph:"Someone might say... but..."})];
+const realW=i=>({t:"poll",id:"s"+i,q:"Now that you know what happened, would you keep your decision or change it?",o:["Keep it","Change it","I would need to know more"]});
 
 /* standard lesson layout: briefing, warm-up, 3 decisions, verdict, deep dive, extra mission */
 const VQ={"7":"My verdict. Give two pieces of evidence from today, then answer the best argument against you:","8":"My verdict. Use evidence from two different decisions, then state the strongest argument against you and answer it:"};
@@ -582,7 +582,7 @@ const A=(st,id,init)=>{const v=st.a[id]||(st.a[id]={}),d=init();for(const k in d
 
 /* ---------- block rendering ---------- */
 const station=(name,font)=>`<div class="station ${font||""}">${name}</div>`;
-function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class="gr g${f.g}">${f.pending?"?":f.g==="R"?"!":f.g}</span>${esc(f.msg)}</div>`:""}
+function gfb(f){return f?`<div class="fb ${f.g}${f.teacher?" T":""}"><span class="gr g${f.g}">${f.g==="R"?"!":f.g}</span>${esc(f.msg)}</div>`:""}
 const B={
  story:{r:st=>{const sc=storyOf(st),n=st.scene||1;return `<article class="card read"><h2>The story</h2>${sc.slice(0,n).map((p,i)=>sceneHTML(p,i===n-1)).join("")}${n<sc.length?`<button class="go ${krLeft(st)>0?"wait":""}" data-act="scene" id="kr">${krLabel(st)}</button>`:""}</article>`},done:st=>(st.scene||1)>=storyOf(st).length},
  psrc:{r:st=>{const P=L.source,g=st.g,items=P["items"+g]||P.items;return `<article class="card src">${station("Primary source","f-quote")}<p class="note">${P["intro"+g]||P.intro}</p>${items.map(x=>`<div class="psrc"><cite>${x.src}</cite>${x.text.split("\n\n").map(t=>`<p>${t}</p>`).join("")}</div>`).join("")}${(P["gloss"+g]||P.gloss)?`<p class="note"><b>Words:</b> ${P["gloss"+g]||P.gloss}</p>`:""}</article>`},done:()=>true},
@@ -656,9 +656,9 @@ const B={
    return `<section class="card">${station(b.label,"f-cond")}<div class="opts">${b.opts.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="${b.id}" data-v="${i}" ${lock?"disabled":""}>${c}</button>`).join("")}</div>${b.note?`<p class="note">${b.note}</p>`:""}${b.id==="c0"&&st.ans.gut!==undefined?`<p class="note"><b>Your first call:</b> ${D[0].ch[st.ans.gut]}. Did the evidence change your mind? Either way is fine.</p>`:""}</section>`},
   done:(st,b)=>st.ans[b.id]!==undefined},
  write:{r:(st,b)=>{const f=st.ans[b.id+"fb"],sp=adj(st,b.spec(st.g));
-   return `<section class="card">${station("Write","f-cond")}<div class="q"><p>${b.q(st.g)}</p>${!okd(f)&&/^r[0-9]$/.test(b.id)&&!isTest(L.n0)?'<details style="margin-bottom:10px"><summary style="cursor:pointer">Reread the evidence</summary>'+D[+b.id[1]].ev.map((e,i)=>'<p><b>'+(i+1)+'.</b> '+esc(kwTxt(e))+'</p>').join('')+'<p>Which detail changes your decision? Explain why in your own words.</p></details>':""}${okd(f)?"":kwPanel(st,b,sp)}${!okd(f)&&(st.tr==="boost"||(st.tries[b.id]||0)>=1)&&!isTest(L.n0)?helpers(st,b,sp):""}<textarea id="tx_${b.id}" data-w="${b.id}" ${okd(f)?"readonly":""} placeholder="${b.ph||"Write in full sentences."}" ${b.big?'style="min-height:170px"':""}>${esc(st.ans[b.id]||"")}</textarea>
-   <div class="meta"><span class="wc" data-wc="${b.id}">${words(st.ans[b.id]||"").length} words</span><span>${L.n0===1&&b.id==="r0"&&st.g==="7"&&st.tr!=="ch"?"Aim for":"At least"} ${sp.min} words</span></div>${gfb(f)}
-   ${okd(f)?"":`<div class="row"><button class="go" data-act="wchk" data-id="${b.id}">Check my answer</button></div>`}</div></section>`},
+   return `<section class="card">${station("Write","f-cond")}<div class="q"><p>${b.q(st.g)}</p>${!okd(f)&&/^r[0-9]$/.test(b.id)&&!isTest(L.n0)?'<details style="margin-bottom:10px"><summary style="cursor:pointer">Reread the evidence</summary>'+D[+b.id[1]].ev.map((e,i)=>'<p><b>'+(i+1)+'.</b> '+esc(kwTxt(e))+'</p>').join('')+'<p>Which detail changes your decision? Explain why in your own words.</p></details>':""}${okd(f)||st.ans[b.id+"fu"]?"":kwPanel(st,b,sp)}${!okd(f)&&!st.ans[b.id+"fu"]&&(st.tr==="boost"||(st.tries[b.id]||0)>=1)&&!isTest(L.n0)?helpers(st,b,sp):""}<textarea id="tx_${b.id}" data-w="${b.id}" ${okd(f)||st.ans[b.id+"fu"]?"readonly":""} placeholder="${b.ph||"Write in full sentences."}" ${b.big?'style="min-height:170px"':""}>${esc(st.ans[b.id]||"")}</textarea>
+   <div class="meta"><span class="wc" data-wc="${b.id}">${words(st.ans[b.id]||"").length} words</span><span>${b.id==="te"?"At least":"Aim for about"} ${sp.min} words</span></div>${st.ans[b.id+"fu"]&&!okd(f)?fuHTML(st,b):gfb(f)}
+   ${okd(f)||st.ans[b.id+"fu"]?"":`<div class="row"><button class="go" data-act="wchk" data-id="${b.id}">Check my answer</button></div>`}</div></section>`},
   done:(st,b)=>okd(st.ans[b.id+"fb"])},
  mine:{r:st=>`<section class="card">${station("Your decisions today","f-cond")}<ul class="mine">${D.map((d,i)=>`<li><b>${d.name}:</b> you chose ${esc(lc1(d.ch[st.ans["c"+i]]||""))}. History: ${lc1(d.ht)}.</li>`).join("")}</ul></section>`,done:()=>true},
  gut:{r:st=>{const d=D[0],v=st.ans.gut;return `<section class="card gut">${station("First call","f-cond")}<p class="opq"><b>${d.name}${/[?.!]$/.test(d.name)?"":"."}</b> ${(d.setup||byG(st,d,"setup")).split("\n\n")[0]}</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="gut" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Go with your gut. No wrong answer. You'll make your real decision later, after the evidence.":"<b>Your mission while you read:</b> find one fact that could change your mind."}</p></section>`},done:st=>st.ans.gut!==undefined},
@@ -676,7 +676,7 @@ const screenDone=(st,sc)=>blocks(st,sc).every(b=>B[b.t].done(st,b));
 // what is still missing on this page, in words a boy knows
 const LEFTN={story:"read the story to the end (a Keep reading button comes up after each part)",gut:"make your First call at the top",quick:"answer the Quick start question",opinion:"tap where you stand",mc:"answer every Investigate question",rq:"answer the Reading check",map:"tap the right spot on the map",paper:"pick a headline",choose:"make your choice",poll:"tap your Quick vote",tap:"answer the question",dmc:"answer the source questions",xmc:"answer the source question"};
 function leftOf(st,sc){return blocks(st,sc).filter(b=>!B[b.t].done(st,b))}
-function leftName(st,b){if(b.t==="write")return "write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;return LEFTN[b.t]||"finish this page"}
+function leftName(st,b){if(b.t==="write")return st.ans[b.id+"fu"]?"answer the two short questions":"write your answer, then press Check my answer";if(b.t==="sort"||b.t==="match"||b.t==="order")return `finish ${b.name||"the activity"}, then press Check`;return LEFTN[b.t]||"finish this page"}
 function leftText(st,sc){const l=leftOf(st,sc);return l.length?"Still to do: "+leftName(st,l[0])+(l.length>1?`. (${l.length} things left)`:"."):""}
 function showLeft(st,sc){const b=leftOf(st,sc)[0];if(!b)return;const w=document.querySelector(`[data-blk="${blocks(st,sc).indexOf(b)}"]`),e=b.t==="story"&&$("kr")||(w&&w.lastElementChild);const t=$("tmr");if(t)t.textContent=leftText(st,sc);flash(b.t==="story"&&krLeft(st)>0?"Keep reading the story. The Keep reading button comes up in a few seconds.":leftText(st,sc),"Not done yet");if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.classList.add("todo");setTimeout(()=>e.classList.remove("todo"),3500)}}
 
@@ -874,13 +874,15 @@ function partBar(n){const p=partOf(n);if(!p)return "";const k=isTest(n)?p[1]-p[0
  return `<div class="dayp" style="padding:0;border:0;background:none"><span>${p[2]}</span><span class="dbar"><i style="width:${Math.round(k/of*100)}%"></i></span><b>${k===of?"\u2713 All "+of+" lessons finished":`${k} of ${of} lessons`}</b></div>`}
 // the lesson grade: the program works it out by itself, mostly from answers that are right or wrong for certain.
 // 70% questions and activities (full credit for right the first time, part credit (40%) for fixing a miss), 30% writing, minus 5 for each slow-down warning (up to 15).
-function finalOf(st){const t=st.tot||0,q=t?((st.ft||0)+(t-(st.ft||0))*.4)/t*100:0,w=st.grades.filter(x=>x.key!=="test"&&!x.pending).map(x=>x.bad&&!x.changed?50:{A:100,B:85,C:70}[x.g]||70);
- return Math.max(0,Math.min(100,Math.round((w.length?q*.7+w.reduce((a,b)=>a+b,0)/w.length*.3:q)-Math.min(15,(st.rush||0)*5))))}
+function finalOf(st){const t=st.tot||0,q=t?((st.ft||0)+(t-(st.ft||0))*.4)/t*100:0,av=a=>a.reduce((x,y)=>x+y,0)/a.length,
+ W=st.grades.filter(x=>x.key!=="test").map(x=>[x.key,x.p!==undefined&&!x.changed?x.p:x.bad&&!x.changed?50:{A:100,B:85,C:70}[x.g]||70]);
+ const all=W.map(x=>x[1]),core=W.filter(x=>x[0]!=="xm").map(x=>x[1]),w=core.length?Math.max(av(core),av(all)):all.length?av(all):0; // the Extra mission can raise his grade, never lower it
+ return Math.max(0,Math.min(100,Math.round((all.length?q*.7+w*.3:q)-Math.min(15,(st.rush||0)*5))))}
 const finalL=p=>p>=90?"A":p>=80?"B":p>=70?"C":"Needs work";
-function report(st){const fin=finalOf(st);const ft=st.tot?Math.round(st.ft/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C"&&!g.locked).length;
+function report(st){const fin=finalOf(st);const ft=st.tot?Math.round((st.ft||0)/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C"&&!g.locked).length;
  const r=(st.rush||0)>=2||st.fast>=5?["Slow down: several quick answers were wrong","#b91c1c"]:ft>=80&&!cs&&!st.leaves&&!st.rush?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Keep at it: go back over what you missed","#b45309"];
  const i=RANKPTS.filter(x=>st.pts>=x).length;
- return `<p class="lgr" style="font-size:22px;margin:18px 0 4px">${st.grades.some(x=>x.pending)?"Provisional grade (writing awaiting review excluded)":"Lesson grade"}: <b>${fin}%</b> \u00b7 <b>${finalL(fin)}</b></p><p class="note">Most of it is getting questions right the first time. Your writing counts too.</p><h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
+ return `<p class="lgr" style="font-size:22px;margin:18px 0 4px">Lesson grade: <b>${fin}%</b> \u00b7 <b>${finalL(fin)}</b></p><p class="note">Most of it is getting questions right the first time. Your writing counts too.</p><h2 style="margin-top:20px">Today's work report</h2><table class="wr"><tr><td>Right on the first try</td><td><b>${ft}%</b> (${st.ft||0} of ${st.tot||0})</td></tr><tr><td>Hints used</td><td><b>${st.hints}</b></td></tr><tr><td>Timeouts</td><td><b>${st.lk||0}</b></td></tr>${st.rush?`<tr><td>Warnings for rushing</td><td><b>${st.rush}</b></td></tr>`:""}<tr><td>Left the lesson</td><td><b>${st.leaves}</b></td></tr></table>
  <p style="margin-top:14px"><span class="rating" style="background:${r[1]}">${r[0]}</span></p>
  <p>Rank: <b>${rankOf(st.pts)}</b>${rankOf(st.pts)!==rankOf(0)?" (new rank today)":""} \u00b7 ${st.pts} points${i<RANKPTS.length?` \u00b7 ${RANKPTS[i]-st.pts} more to ${RANKS[i]}`:""}</p>
  ${partBar(L.n)}`}
@@ -894,7 +896,7 @@ function lastPts(){if(!window.HIST_LIVE||!LV.state)return 0;const x=LV.state.les
 function doneScreen(st){
   return `${ceremony(st)}${st.tr==="boost"&&lastPts()?`<section class="card youvs"><h2>You vs. you</h2><div class="prog"><div><span>Last lesson</span><b>${lastPts()}</b>points</div><div><span>Today</span><b>${st.pts-(st.p0||0)}</b>points</div></div><p>${st.pts-(st.p0||0)>lastPts()?"You beat your last lesson.":"You're closing in on your last lesson."} Comeback points today: <b>${st.comeback||0}</b>. You earn these by fixing what you got wrong.</p></section>`:""}${okd(st.ans.xmfb)?`<section class="card youvs"><h2>Historian's Journal</h2><p>Your Extra mission was saved as a new entry in this unit's journal. Your teacher and principal can read it.</p></section>`:""}<p class="kicker">${lname(L.n)} complete</p><h1>You made the decisions. Now you know how it went.</h1>
   <div class="done-wrap"><section class="card"><h2>Today's grades</h2>
-  <table class="tally">${st.grades.map(t=>`<tr><td>${t.n}</td><td><span class="gr g${t.g}">${t.pending?"?":t.g}</span></td></tr>`).join("")}</table>
+  <table class="tally">${st.grades.map(t=>`<tr><td>${t.n}</td><td><span class="gr g${t.g}">${t.g}</span></td></tr>`).join("")}</table>
   ${report(st)}
   ${nextBox()}</section>
   <section><p class="kicker">Added to your Archive</p><div class="relic f-tel"><h3>${ART.name}</h3>${esc(ART.text).replace(/\n/g,"<br>")}</div>
@@ -906,17 +908,12 @@ function setGrade(st,name,res,key){
   // gibberish, blanks and too-short answers never pass; but real writing the filter keeps refusing is taken on the third try and sent to the teacher
   if(res.g==="R"){if(!/^(You're repeating|You copied|Don\u2019t just mention)/.test(res.msg))return res;const n=st.ans[key+"rj"]=(st.ans[key+"rj"]||0)+1;if(n<3||new Set(words(st.ans[key]||"")).size<8)return res;st.tries[key]=(st.tries[key]||0)+1;res={g:"C",msg:"Accepted, but it still needs a fact from the reading, and what that fact proves, to earn a higher grade.",locked:true,hit:0}}
   else st.tries[key]=(st.tries[key]||0)+1;
-  if(res.review&&st.tries[key]>=2)res={...res,locked:true};
   if(res.g==="C"&&!res.locked){const n=st.tries[key];
-    if(n>=2){if(st.tr==="boost"&&!st.ans[key+"q"]){st.ans[key+"q"]=1;st.quiet=(st.quiet||0)+1}res={g:"C",msg:res.bad?res.msg:"Accepted, but it still needs a fact from the reading, and what that fact proves, to earn a higher grade.",locked:true,bad:res.bad,hit:res.hit}}
-    else{if(st.tr==="boost")st.ans[key+"frame"]=true;res.msg+=" The sentence starter above can help."}
+    if(n>=2){if(st.tr==="boost"&&!st.ans[key+"q"]){st.ans[key+"q"]=1;st.quiet=(st.quiet||0)+1}res={g:"C",msg:res.bad||res.review?res.msg:"Accepted, but it still needs a fact from the reading, and what that fact proves, to earn a higher grade.",locked:true,bad:res.bad,review:res.review,hit:res.hit}}
+    else{if(st.tr==="boost")st.ans[key+"frame"]=true;if(!res.review)res.msg+=" The sentence starter above can help."}
   }
   if(okd(res)&&key==="dd"&&(res.g==="A"||res.g==="B")){const before=tierOf(st.dives);st.dives++;st.fellowNew=tierOf(st.dives)!==before;st.diveEarned=true}
-  if(res.locked&&(res.review||res.bad)){
-    const reason=res.review||res.msg;
-    st.grades.push({n:name,g:"C",locked:true,key,bad:!!res.bad,review:reason,pending:true});
-    return {...res,pending:true,msg:"Saved for review. You can continue. No points have been awarded yet."};
-  }
+  if(res.locked&&key!=="te"&&D.length){st.ans[key+"fu"]=Object.assign(fuMake(st,key),{bad:res.bad?1:0,why:res.review||(res.bad?res.msg:"")});return {g:"R",fu:1,msg:"Let's work on one part at a time. Answer two short questions."}}
   if(okd(res)){st.grades.push({n:name,g:res.g,locked:!!res.locked,bad:!!res.bad,key});addPts(st,res.g==="A"?4:res.g==="B"?3:1,st.tries[key]===1)}
   if(okd(res)&&st.tr==="boost"&&st.tries[key]>1&&!res.locked){st.pts+=2;st.comeback=(st.comeback||0)+2;res.msg+=" Comeback! +2 for fixing it."}
   return res;
@@ -991,14 +988,18 @@ document.addEventListener("click",e=>{
   if(act==="ordchk"){const a=st.a[id];a.tries=(a.tries||0)+1;a.bad=a.cur.map((k,p)=>k===p?-1:p).filter(p=>p>=0);a.ok=!a.bad.length;
     if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();if(!a.ok&&a.tries>=3)lockout("Quick timeout","Open the Library's Key dates article when this ends.",10)}
   if(act==="kw"){const k=id+"kw";st.ans[k]=st.ans[k]===t.dataset.v?undefined:t.dataset.v;render();return}
+  if(act==="fuq"){fuPick(st,findBlock(st,id),+t.dataset.j);render();return}
   if(act==="choose"){const first=st.ans[id]===undefined;st.ans[id]=+t.dataset.v;render()}
   if(act==="scene"){if(krLeft(st)>0)return;st.scene=(st.scene||1)+1;st.sceneAt=Date.now();render()}
   if(act==="wchk"){const b=findBlock(st,id);
     if(st.needTeacher){flash("Your teacher has been notified. Wait for him to unlock you.");return}
     if(!needsMet(st,b)){flash(b.needs==="code"?"Crack the code first.":(b.needs==="dmc"||b.needs==="xmc")?"Answer the source questions first.":"Make your choice first.");return}
-    let sp=adj(st,b.spec(st.g));const txt=st.ans[id]||"";
-    if(okd(st.ans[id+"fb"]))return;
-    if(L.n0===1&&id==="r0"&&st.tr!=="ch"&&st.g==="7"&&historyReview(txt,id,1,st.ans.c0,1)?.credit)sp={...sp,min:8};
+    let sp=adj(st,b.spec(st.g));const txt=st.ans[id]||"",full=sp.min;
+    if(okd(st.ans[id+"fb"])||st.ans[id+"fu"])return;
+    sp=Object.assign({},sp,{min:floorOf(sp,id)});
+    const jk=junk(txt,sp.min,b.q(st.g));
+    if(jk&&!/^(Write at least|You haven't)/.test(jk)&&id!=="te"){ // a boy who really can't spell must not be stuck: five honest tries, then the two questions (half credit at most)
+      const w=words(txt),n=st.ans[id+"jk"]=(st.ans[id+"jk"]||0)+1;if(n>=5&&new Set(w).size>=8&&window.YDTW&&!w.some(x=>/^[a-z']+$/.test(x)&&YDTW.mash(x.replace(/'/g,"")))){st.tries[id]=2;st.ans[id+"fb"]=setGrade(st,b.name,{g:"C",msg:"His spelling could not be read.",locked:true,bad:1,hit:0},id);render();return}}
     if(!junk(txt,sp.min,b.q(st.g))){
       if(reused(st,id,txt)){const n=st.ans[id+"ru"]=(st.ans[id+"ru"]||0)+1;
         if(n<3)st.ans[id+"fb"]={g:"R",msg:"You already used this answer somewhere else. Write a new one that fits this question."};
@@ -1009,9 +1010,15 @@ document.addEventListener("click",e=>{
         else{st.tries[id]=2;st.ans[id+"fb"]=setGrade(st,b.name,{g:"C",msg:"Off topic, so it earns the lowest grade. You can go on.",locked:true,bad:1,hit:0},id);LV.events.push({e:"off topic",d:b.name+": "+txt.slice(0,150)})}
         render();return}}
     const opts=/^r\d$/.test(id)?D[+id[1]].ch:id==="v"?L.verdict.sides:null,pick=opts?st.ans[b.needs]:undefined;
-    if(opts&&!st.ans[id+"mm"]&&!junk(txt,sp.min,b.q(st.g))){const o=mismatch(txt,opts,pick);if(o!==null){st.ans[id+"mm"]=1;st.ans[id+"fb"]={g:"R",msg:`Quick check: you chose ${opts[pick]}, but your reason sounds like it's about ${opts[o]}. If your reason really supports your choice, make that clear and check again.`};render();return}}
+    if(opts&&!jk){const say=window.HISTG?HISTG.saysOther(txt,opts,pick):null,o=say!==null?say:st.ans[id+"mm"]||/^vote\b/i.test(opts[pick])?null:mismatch(txt,opts,pick);
+      if(o!==null){const n=st.ans[id+"mm"]=(+st.ans[id+"mm"]||0)+1;
+        if(n<3){st.ans[id+"fb"]={g:"R",msg:say===null?`Quick check: you chose \u201c${opts[pick]},\u201d but this sounds a little like \u201c${opts[o]}.\u201d If your reason supports your choice, make that clear and check again.`:`Your choice and your writing don't match. You chose “${opts[pick]},” but this sounds like “${opts[o]}.” Tap the choice you want to defend, or fix your writing.`};render();return}
+        if(say!==null){st.tries[id]=2;st.ans[id+"fb"]=setGrade(st,b.name,{g:"C",msg:"His reason argues for a different choice than the one he picked.",locked:true,bad:1,hit:0},id);render();return}}}
+    if(!jk&&window.HISTG&&id!=="te"&&!st.ans[id+"nm"]){const bn=HISTG.badNumber(txt,factCtx(st.g).text,HISTG.OKNUM[L.n0]);if(bn){st.ans[id+"nm"]=1;st.ans[id+"fb"]={g:"R",msg:`Where did you find ${bn}? It isn't in this lesson. Check your reading, then fix it or take it out.`};render();return}}
     let co=null;if(window.YDTW&&YDTW.step&&!junk(txt,sp.min,b.q(st.g))){const mem={held:st.ans[id+"co"]};co=YDTW.step(txt,{prompt:"",reading:[L.words,D,LIB,L.deep,EXTRA.text],topic:false,proof:false},mem);if(co.hold){st.ans[id+"co"]=1;st.ans[id+"fb"]={g:"R",msg:"Almost. "+co.tips.map(x=>x.msg).join(" ")};render();return}}
-    let g0=reviewedGrade(txt,sp,b.q(st.g),id,pick);if(co&&co.tips.some(x=>x.k==="copied")&&(g0.g==="A"||g0.g==="B")){ // still copied after the warning: it goes to the teacher (grade 5-6 reading: at most a B)
+    let g0=reviewedGrade(txt,sp,b.q(st.g),id,st);
+    if(!jk&&words(txt).length<full&&g0.g!=="A"&&!g0.review&&!st.ans[id+"sh"]){st.ans[id+"sh"]=1;st.ans[id+"fb"]={g:"R",msg:g0.g==="B"?g0.msg.replace(/^Accepted\. /,"Good start. ").replace("would make it an A","will finish it"):"Good start. Add a fact from the evidence, and tell why it matters to your answer."};render();return}
+    if(co&&co.tips.some(x=>x.k==="copied")&&(g0.g==="A"||g0.g==="B")){ // still copied after the warning: it goes to the teacher (grade 5-6 reading: at most a B)
       if(LVL)g0={g:"B",hit:g0.hit,msg:"Accepted. Next time, say it in your own words."};else{st.tries[id]=2;g0={g:"C",hit:g0.hit,locked:true,bad:1,msg:"You can go on, but most of this is copied, so it earns the lowest grade."};LV.events.push({e:"copied answer",d:b.name+": "+txt.slice(0,150)})}}
     const gr=setGrade(st,b.name,g0,id);if(co&&okd(gr)&&!gr.locked){const f=co.tips.filter(x=>!x.hold).slice(0,2).map(x=>x.msg).join(" ");if(f)gr.msg+=" Next time: "+f}
     st.ans[id+"fb"]=gr;render()}
@@ -1109,7 +1116,7 @@ function renderDash(soft){
 function renderClosed(){const sc=SCHED[S.view];$("root").innerHTML=`<div class="app" data-g="${S.view}"><header class="top"><div class="brand">${S.view==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${S.view}</span></div>${window.HIST_LIVE?'<div class="who"><button class="lib" id="so">Sign out</button></div>':""}</header><main class="stage"><h1>History is closed right now</h1>${window.HIST_LIVE?`<p class="setup">Stay on this page. It opens by itself when class starts.</p>`:""}<p class="setup">This program opens only during your class: ${sc.days}, ${sc.start} to ${sc.end} PM.</p></main></div>`}
 LESSONS.push((()=>{
 const L={n:1,title:"Why Did America Boom?",role:"as an American in the 1870s and 1880s",
-why:"In forty years, America went from a country of farms to the biggest industrial power in the world. The choices people made in those years built the country you live in.",
+why:"A country is getting richer. Is everyone better off? In this lesson you will make three decisions: a farm boy's, a factory owner's and a congressman's. As you read, look for one fact that could change your mind.",
 story:[
 "When the Civil War ended in 1865, most Americans lived on farms and worked with their hands and their horses. Factories were small, and a trip across the country took months.",
 "Then everything sped up. Railroads stretched across the land. Coal, iron and oil were dug out of the ground. Millions of immigrants arrived looking for work, and inventors filed patents for new machines every week.",
@@ -1121,52 +1128,55 @@ vocabHint:"Look back at the Words to know box. Match each word to the meaning th
 D:[
  {name:"Stay on the Farm?",when:"1870",side:["Pushes him to the city","Keeps him on the farm"],decideH:"Your decision",
   setup:"You are 17 years old and live on your family's farm in Ohio. Your older brother already works in a factory in Cleveland. He writes that the factory is hiring. Your father needs you for the harvest. What do you do?",
-  stats:[["$1 to $1.50","a day for a factory worker in a city"],["Sunrise to sunset","the hours on a farm, with pay only when the crop sells"],["160 acres","of free land the government offers settlers out West"]],
-  ev:["New farm machines, like the mechanical reaper, let one man do the work that used to take several. Farms need fewer hands.","City factories pay wages every week, rain or shine. A farm earns money only when the crop sells, and a bad year can wipe a family out.","Factory work means 10 to 12 hours a day, six days a week, indoors and near dangerous machines.","The Homestead Act of 1862 gives 160 acres of land to any settler who farms it for five years, but the land is far away on the Great Plains."],
+  stats:[["$1 to $1.50","a day for a factory worker in a city"],["Sunrise to sunset","the hours on a farm, with pay only when the crop sells"],["160 acres","of public land out West for a settler who is 21 or the head of a family"]],
+  ev:["New farm machines, like the mechanical reaper, let one man do the work that used to take several. Farms need fewer hands.","City factories pay wages every week, rain or shine. A farm earns money only when the crop sells, and a bad year can wipe a family out.","Factory work means 10 to 12 hours a day, six days a week, indoors and near dangerous machines.","The Homestead Act of 1862 offers 160 acres of land out West to a settler who lives on it and farms it for five years. He must be at least 21 or the head of a family, and pay a small fee. At 17, you would have to wait."],
   mc:[{q:"Why did farms need fewer workers by 1870?",o:["New machines let one man do the work of several","The government banned farming in Ohio","Most farmers had moved to Europe","Factories were buying up all the farms"],lib:"farms"},
       {q:"What was one big advantage of a factory job over farm work?",o:["Steady wages every week","Shorter working hours","Fresh air and safe work","Free land after five years"],lib:"cities"},
       {q:"What did the Homestead Act offer?",o:["160 acres of land to a settler who farmed it for five years","A free train ticket to any city","A factory job for every young man","Money to buy farm machines"],lib:"farms"},
       {q:"Which fact would a father use to keep his son on the farm?",o:["Factory work is long, dangerous and indoors","Factories pay wages every week","Farms need fewer hands than before","His older brother is already in Cleveland"],lib:"cities"},
-      {q:"Why was the free land out West not an easy answer for most families?",o:["It was far away, and a settler had to farm it for five years","It cost more than a house in Cleveland","Only immigrants were allowed to take it","It was already full of factories"],lib:"farms"},
+      {q:"Why was the free land out West not an easy answer for most families?",o:["It was far away, and a settler had to be old enough and farm it for five years","It cost more than a house in Cleveland","Only immigrants were allowed to take it","It was already full of factories"],lib:"farms"},
       {q:"What does it tell you that farm machines and factory jobs grew at the same time?",o:["Fewer people were needed on farms just as more were needed in factories","Factories were building farms in the cities","Farmers no longer needed to sell their crops","Machines had made factory work easy"],lib:"cities"}],
   sort:[["Factories pay wages every week, even in a bad crop year.",0],["Farm machines mean his father needs fewer hands.",0],["His brother already has a job and a place to stay in Cleveland.",0],["Factory work is 10 to 12 hours a day near dangerous machines.",1],["His father needs him for the harvest this year.",1],["City air is smoky and crowded, and rent costs money.",1]],
-  ch:["Stay on the farm","Move to the city for a factory job","Go west for free land"],hist:1,ht:"Millions moved to the cities",
+  ch:["Stay on the farm","Move to the city for a factory job","Plan to go west when I am old enough for land"],hist:1,ht:"Millions moved to the cities",
+  wq7:"My reason. Tell how one fact from the evidence would affect you or your family:",wq8:"My reason. Use two different facts from the evidence. Tell how your choice would affect your family's income, safety or future:",
   rg:[["wage","pay","money","week","steady"],["machine","reaper","fewer","hands"],["brother","cleveland","city","factory"],["danger","hours","harvest","father","land","west","family"]],
   hint:"Compare the money: steady weekly wages, or money only when the crop sells? Then think about what your family needs this year.",
-  real:"Millions of young Americans made the same choice and left the farm. In 1860, about one American in five lived in a city. By 1900, it was about two in five. Cities like Chicago, Cleveland and Pittsburgh grew so fast that housing could not keep up. Others went west to claim free land under the Homestead Act. Life on the Great Plains was so hard that many homesteaders gave up, and a lot of them ended up in the cities anyway.",
+  real:"Millions of young Americans made the same choice and left the farm. In 1860, about one American in five lived in a city. By 1900, it was about two in five. Cities like Chicago, Cleveland and Pittsburgh grew so fast that housing could not keep up. Others went west to claim free land under the Homestead Act. Life on the Great Plains was so hard that many homesteaders gave up. This is what many people did. It doesn't tell us what was best for every family.",
   rq:{q:"About how many Americans lived in cities in 1900?",o:["About two in five","About one in five","Almost everyone","About one in twenty"]}},
  {name:"Hard Times Hit",when:"1873",side:["Fire or cut wages","Keep everyone working"],decideH:"Your decision, boss",
   setup:"You own a small iron works in Pittsburgh with 40 workers. In September 1873, a giant bank in New York collapses. Banks across the country close their doors, and orders for your iron stop coming in. Every week you lose money. What do you do?",
-  stats:[["40","workers on your payroll"],["$600","your weekly wage bill"],["0","new orders this month"]],
-  ev:["When Jay Cooke and Company, one of the biggest banks in America, failed in September 1873, panic spread. Thousands of businesses went broke in the next two years.","If you keep paying everyone with no orders coming in, your savings will run out in a few months, and then all 40 men lose their jobs.","Your workers have families. A man with no job in 1873 gets no help from the government: there is no unemployment pay.","Some owners cut wages by a quarter or more and kept everyone working fewer hours."],
+  stats:[["40","workers on your payroll"],["$600","your weekly wage bill"],["$3,000","left in your savings, and no new orders"]],
+  ev:["When Jay Cooke and Company, one of the biggest banks in America, failed in September 1873, panic spread. Thousands of businesses went broke in the next two years.","If you keep paying everyone with no orders coming in, your $3,000 in savings will run out in about five weeks. Then all 40 men lose their jobs.","Your workers have families. In 1873 there is no unemployment insurance. A man who loses his job has to depend on his savings, his relatives, his neighbors or charity.","Some owners cut wages by a quarter or more and kept everyone working fewer hours."],
   mc:[{q:"What set off the hard times of 1873?",o:["One of the biggest banks in America failed","A war with Britain","A drought that killed every crop","A new tariff on iron"],lib:"cycle"},
-      {q:"In 1873, what help did the government give a man who lost his job?",o:["None: there was no unemployment pay","A small check every week","A free farm out West","A job building railroads"],lib:"cycle"},
+      {q:"What can many workers count on today that a man who lost his job in 1873 could not?",o:["Regular unemployment insurance payments","Help from relatives and neighbors who had money","Gifts of food from a church or a charity in town","Money that he had saved while he was working"],lib:"cycle"},
       {q:"Your wage bill is $600 a week. If you cut every man's pay by a quarter, what is your new weekly bill?",o:["$450","$150","$500","$575"],lib:"cycle"},
       {q:"Why might keeping all 40 men on full pay end up hurting them?",o:["Your savings could run out, and then all 40 lose their jobs","The men would be insulted by the money","The government would fine you for paying them","They would all quit to go west"],lib:"cycle"},
       {q:"What is a depression?",o:["A long period when business slows and many people lose their jobs","A sudden rise in prices","A tax on imported goods","A government paper for inventors"],lib:"cycle"},
       {q:"Why did one bank failing hurt an iron works hundreds of miles away?",o:["Banks closed and businesses could not borrow or pay for orders","The bank owned every iron works in America","Iron was made in banks in 1873","The bank had promised to buy all the iron in Pittsburgh"],lib:"cycle"}],
-  sort:[["You have no orders, and your savings are shrinking every week.",0],["If the company goes broke, every man loses his job.",0],["Other owners are cutting wages to stay open.",0],["Your workers have families and no government help.",1],["Good workers you let go may never come back.",1],["When business returns, you will need trained men ready.",1]],
+  sort:[["You have no orders, and your savings are shrinking every week.",0],["If the company goes broke, every man loses his job.",0],["Other owners are cutting wages to stay open.",0],["Your workers have families and no unemployment insurance.",1],["Good workers you let go may never come back.",1],["When business returns, you will need trained men ready.",1]],
   ch:["Cut wages and keep everyone","Fire half the workers","Keep full pay and hope it ends soon"],hist:0,ht:"Wages were cut across the country",
+  wq7:"My reason. Tell how your choice would affect your business or your workers. Use one fact from the evidence:",wq8:"My reason. Tell what your choice would do to the business and to the workers. Use two facts, and put in one number:",
   rg:[["wage","pay","cut","money","quarter"],["order","saving","broke","lose","bank"],["family","worker","men","job","help"],["depression","panic","hard times","business"]],
   hint:"Do the math first: how many weeks can you pay $600 with no money coming in? Then ask what happens to the men either way.",
   real:"Most owners cut wages, cut hours or let men go, and many did all three. The hard times lasted until about 1879, and for years people called it the Great Depression, until a worse one came in the 1930s. Thousands of businesses failed. Angry workers struck, and in 1877, when railroads cut wages again, a great railroad strike spread across the country. Americans learned that the new industrial economy moved in a cycle: booms, then busts.",
   rq:{q:"About how long did the hard times that began in 1873 last?",o:["Until about 1879","About three weeks","Until 1900","They never ended"]}},
  {name:"Protect American Factories?",when:"1890",side:["For a high tariff","Against a high tariff"],decideH:"Your vote, Congressman",
-  setup:"You are a member of Congress in 1890. A new bill would raise the tariff, the tax on goods brought in from other countries, to about half of what the goods are worth. Factory owners love it. Farmers hate it. How do you vote?",
+  setup:"You are a member of Congress in 1890. A new bill would raise the tariff, the tax on goods brought in from other countries, to about half of what the goods are worth. Many factory owners support it. Many farmers oppose it. How do you vote?",
   stats:[["About 50%","tax on many imported goods under the new bill"],["About 63 million","Americans who would pay the prices"],["No income tax","the government's money comes mostly from tariffs"]],
-  ev:["Factories in Britain have been making cheap goods for longer. A high tariff makes British goods cost more, so Americans buy American.","A tariff raises prices. A farmer pays more for tools and clothing, but he sells his wheat on the world market, where no tariff protects him.","Factory owners say the tariff protects American jobs and wages.","In 1890 there is no income tax. Tariffs pay for most of what the government does."],
+  ev:["Factories in Britain have been making cheap goods for longer. A high tariff can make British goods cost more, so more Americans buy American.","A tariff can raise prices. A farmer may pay more for tools and clothing, but he sells his wheat on the world market, where no tariff protects him.","Factory owners say the tariff protects American jobs and wages.","In 1890 there is no income tax. Tariffs pay for most of what the government does."],
   quote:["William McKinley, the congressman who wrote the bill, 1890","“We lead all nations in agriculture; we lead all nations in mining; we lead all nations in manufacturing.”"],
   mc:[{q:"What is a tariff?",o:["A tax on goods brought in from other countries","A tax on a worker's wages","A law that limits working hours","A loan from the government"],lib:"tariff"},
-      {q:"How does a high tariff help an American factory?",o:["It makes foreign goods cost more, so people buy American","It lowers the factory's taxes to zero","It pays the factory's workers","It bans all foreign goods"],lib:"tariff"},
-      {q:"Why did many farmers hate a high tariff?",o:["They paid more for goods, but nothing protected the price of their wheat","Farmers paid the tariff on their own crops","It banned farm machines","It moved factories onto their land"],lib:"tariff"},
-      {q:"A British coat costs $10. A 50% tariff is added. What does it cost in America now?",o:["$15","$5","$10.50","$60"],lib:"tariff"},
+      {q:"How does a high tariff help an American factory?",o:["It can make foreign goods cost more, so more people buy American","It lowers the factory's taxes to zero","It pays the factory's workers","It bans all foreign goods"],lib:"tariff"},
+      {q:"Why did many farmers oppose a high tariff?",o:["They paid more for goods, but nothing protected the price of their wheat","Farmers paid the tariff on their own crops","It banned farm machines","It moved factories onto their land"],lib:"tariff"},
+      {q:"An American store buys a British coat worth $10. The government charges a 50% tariff on it. How much is the tariff?",o:["$5","$15","$10","$50"],lib:"tariff"},
       {q:"Where did most of the government's money come from in 1890?",o:["Tariffs","Income taxes","Sales taxes","Selling land in Europe"],lib:"tariff"},
       {q:"McKinley says America leads all nations in manufacturing. How could a supporter of free trade use that same claim?",o:["If American factories already lead the world, they don't need protection","It proves Britain makes better goods","It shows farmers are the richest Americans","It means the tariff is too low"],lib:"tariff"}],
-  sort:[["American factories compete with cheap British goods.",0],["Factory owners say the tariff protects American jobs.",0],["The government needs money, and there is no income tax.",0],["Higher prices hurt every family that buys clothing and tools.",1],["Farmers sell their wheat with no protection at all.",1],["Other countries may put tariffs on American goods in return.",1]],
+  sort:[["American factories compete with cheap British goods.",0],["Factory owners say the tariff protects American jobs.",0],["The government needs money, and there is no income tax.",0],["Higher prices would hurt families that buy clothing and tools.",1],["Farmers sell their wheat with no protection at all.",1],["Other countries may put tariffs on American goods in return.",1]],
   ch:["Vote yes: raise the tariff","Vote no: keep it where it is","Vote to lower it"],hist:0,ht:"Congress raised the tariff",
+  wq7:"My reason. Name one group your vote could help, and tell how:",wq8:"My reason. Name one group your vote could help and one it could hurt. Then tell why your vote is still the better choice:",
   rg:[["tariff","tax","import","foreign"],["factory","job","protect","british","wages"],["price","farmer","wheat","cost"],["government","income","money"]],
   hint:"Ask two questions: who pays more because of a tariff, and who earns more? Then decide whose side the country should be on.",
-  real:"Congress passed the McKinley Tariff in October 1890, raising taxes on many imports to about half their value. Store prices rose within weeks. One month later, voters punished the party that passed it: the Republicans lost more than half their seats in the House of Representatives. Even so, high tariffs stayed for most of the next forty years, and American factories kept growing. McKinley himself was elected president in 1896.",
+  real:"Congress passed the McKinley Tariff in October 1890, raising taxes on many imports to about half their value. Store prices rose within weeks. Many voters blamed the new tariff. In the elections one month later, the Republicans, who had passed it, lost more than half their seats in the House of Representatives. The tariff was one important reason. Even so, high tariffs stayed for most of the next forty years, and American factories kept growing. McKinley himself was elected president in 1896.",
   rq:{q:"What happened to the party that passed the tariff in the elections a month later?",o:["It lost more than half its seats in the House","It won every seat in Congress","Nothing changed","It broke up and disappeared"]}}],
 verdict:{q:"Did the boom make life better for ordinary Americans?",sides:["YES, LIFE GOT BETTER","NO, LIFE GOT HARDER"],
  g:[["city","factory","wage","job"],["farm","machine","land","west"],["depression","panic","1873","fire","cut"],["tariff","price","farmer","protect"],["steel","railroad","million","grew"]],
@@ -1175,17 +1185,17 @@ then:{q:"Today some leaders want to protect American factories with tariffs. Who
 deep:{
  "7":{title:"The boom in numbers",src:"United States Census figures, 1860 and 1900",
   text:"Population: about 31 million (1860), about 76 million (1900).<br>Railroad track: about 30,000 miles (1860), about 190,000 miles (1900).<br>Steel made each year: almost none (1860), more than 10 million tons (1900).<br>Americans living in cities: about 1 in 5 (1860), about 2 in 5 (1900).",
-  mc:[{q:"About how many times longer was the railroad network in 1900 than in 1860?",o:["About six times","About twice","About the same","About fifty times"]},{q:"Which change shows the most people's lives were changing?",o:["The share of Americans living in cities doubled","Steel went up","The railroads got longer","The census was taken"]}],
-  w:{q:"Pick two numbers from the table. Explain how one of them helped cause the other.",min:18,g:[["population","people","million","city","cities"],["railroad","track","steel","miles","tons"],["because","caused","helped","led"]],why:true}},
+  mc:[{q:"About how many times longer was the railroad network in 1900 than in 1860?",o:["About six times","About twice","About the same","About fifty times"]},{q:"What happened to the share of Americans living in cities between 1860 and 1900?",o:["It rose from about one in five to about two in five","It fell from about two in five to about one in five","It stayed at about one in five the whole time","It rose from about one in five to almost everyone"]}],
+  w:{q:"Pick two numbers from the table. Tell what changed. Then explain one likely reason for the change.",min:18,g:[["population","people","million","city","cities"],["railroad","track","steel","miles","tons"],["because","caused","helped","led"]],why:true}},
  "8":{title:"Numbers and a warning",src:"U.S. Census figures, 1860 and 1900, and Henry George, Progress and Poverty, 1879",
   text:"Railroad track: about 30,000 miles (1860), about 190,000 miles (1900). Steel: almost none (1860), more than 10 million tons (1900). Americans in cities: about 1 in 5 (1860), about 2 in 5 (1900).<br><br>Henry George, a writer, 1879: “Where the conditions to which material progress everywhere tends are most fully realized ... we find the deepest poverty.”",
-  mc:[{q:"What is Henry George's main point?",o:["Great progress and deep poverty were growing side by side","The boom had ended poverty","Railroads should be banned","Cities were shrinking"]},{q:"Which number from the table could George point to?",o:["Twice as many Americans crowding into cities","Fewer miles of railroad","Less steel being made","Fewer people overall"]}],
-  w:{q:"Do the census numbers prove the boom was good for America, or does Henry George have a point? Use one number and one idea from his warning.",min:40,g:[["railroad","steel","miles","tons","city","cities","million"],["poverty","poor","george","progress"],["agree","disagree","point","prove","true","right","wrong"]],why:true}}}};
+  mc:[{q:"What is Henry George's main point?",o:["Great progress and deep poverty were growing side by side","The boom had ended poverty","Railroads should be banned","Cities were shrinking"]},{q:"What can you conclude from the table alone?",o:["A larger share of Americans lived in cities in 1900","Every factory worker became richer during these years","The number of poor Americans doubled in these years","The growth of industry helped every American equally"]}],
+  w:{q:"Use one number from the table and tell what it shows. Then use Henry George's warning to tell what the number can't show about ordinary Americans.",min:40,g:[["railroad","steel","miles","tons","city","cities","million"],["poverty","poor","george","progress"],["can't","cannot","doesn't","does not","not show","not tell","agree","point","prove","but","however"]],why:true}}}};
 const LIB=[
- {id:"farms",t:"Farms and the Homestead Act",b:"New machines changed farming after the Civil War. The mechanical reaper, the steel plow and the thresher let one farmer do the work of several. Meanwhile, the Homestead Act of 1862 offered 160 acres of land on the Great Plains to any settler who would live on it and farm it for five years. Life on the Plains was hard: little rain, few trees, bitter winters and swarms of grasshoppers."},
+ {id:"farms",t:"Farms and the Homestead Act",b:"New machines changed farming after the Civil War. The mechanical reaper, the steel plow and the thresher let one farmer do the work of several. Meanwhile, the Homestead Act of 1862 offered 160 acres of public land to a settler who would live on it and farm it for five years. He had to be at least 21 or the head of a family, and he paid a small fee. Life on the Plains was hard: little rain, few trees, bitter winters and swarms of grasshoppers."},
  {id:"cities",t:"Moving to the city",b:"Factory work paid steady wages, usually about one to one and a half dollars a day in the 1870s. The work was long, ten to twelve hours a day, six days a week, and the machines were dangerous. Young men from farms and immigrants from Europe poured into cities like Chicago, Pittsburgh and Cleveland.",after:"By 1900, about two Americans in five lived in a city, double the share in 1860.",afterD:0},
  {id:"cycle",t:"Booms and busts",b:"A growing industrial economy does not grow smoothly. In good times, called a boom, businesses expand and hire. Then something goes wrong, like a bank failing, and a bust follows: businesses close and workers lose their jobs. In 1873, the failure of the bank of Jay Cooke and Company set off a panic across the country.",after:"The hard times lasted until about 1879. In 1877, a railroad wage cut set off a strike that spread across the country.",afterD:1},
- {id:"tariff",t:"Tariffs",b:"A tariff is a tax on goods brought in from other countries. In 1890, the United States had no income tax, so tariffs paid for much of the government. (There had been one during the Civil War, but it ended in 1872.) Factory owners wanted high tariffs to protect them from cheaper British goods. Farmers, who sold their crops on the world market, usually wanted low tariffs.",after:"The McKinley Tariff of 1890 raised many tariffs to about half the value of the goods. Prices rose, and the party that passed it lost badly in the next election.",afterD:2},
+ {id:"tariff",t:"Tariffs",b:"A tariff is a tax on goods brought in from other countries. In 1890, the United States had no income tax, so tariffs paid for much of the government. (There had been one during the Civil War, but it ended in 1872.) Factory owners wanted high tariffs to protect them from cheaper British goods. Farmers, who sold their crops on the world market, usually wanted low tariffs.",after:"The McKinley Tariff of 1890 raised many tariffs to about half the value of the goods. Prices rose. Anger over the tariff was one reason the party that passed it lost badly in the next election.",afterD:2},
  {id:"dates",t:"Key dates",b:"1859: oil is struck in Titusville, Pennsylvania.<br>1862: the Homestead Act offers free land in the West.<br>1865: the Civil War ends.<br>1869: the railroad across the continent is finished.<br>1873: a bank fails and hard times begin.<br>1890: Congress raises the tariff."}];
 const ART={name:"A factory pay envelope, 1870s",text:"WEEK ENDING SATURDAY\n\nHOURS WORKED ........ 60\nRATE ................ 12 1/2 CENTS AN HOUR\nPAY ................. $7.50\n\n(an example of a weekly wage at the time)"};
 const X={opinion:{q:"Moving from the farm to a factory was a good deal for most young Americans.",o:OPIN},
@@ -1193,14 +1203,14 @@ const X={opinion:{q:"Moving from the farm to a factory was a good deal for most 
  who:[["Wrote the 1890 tariff bill","William McKinley"],["Offered 160 acres to settlers who farmed it","The Homestead Act"],["Failed in 1873 and set off a panic","Jay Cooke and Company"],["Warned that progress and poverty grow together","Henry George"],["Left farms by the millions for factory jobs","Young Americans"]]};
 const QUICK={q:"Where did most Americans live and work when the Civil War ended?",o:["On farms","In factories","In big cities","On railroads"]};
 const EXTRA={title:"Extra mission: who paid for the boom?",src:"Facts from this lesson and its Library",
- text:"In 1873, owners cut wages and there was no help for men without work. In 1890, the tariff raised the price of tools and clothing. Between 1860 and 1900, the share of Americans crowded into cities doubled, from about 1 in 5 to about 2 in 5.",
+ text:"In 1873, owners cut wages, and men without work had no unemployment insurance. In 1890, the tariff raised the price of many goods, such as tools and clothing. Between 1860 and 1900, the share of Americans crowded into cities doubled, from about 1 in 5 to about 2 in 5.",
  mc:{q:"Which group was hurt by both the hard times of 1873 and the tariff of 1890?",o:["Ordinary workers and farmers who paid higher prices","Factory owners protected by the tariff","Bankers in Britain","No one"]},
- w:{q:"The boom made America rich. Who paid the price for it? Name two groups and use a fact from today for each.",min:40,g:[["worker","men","farmer","family","families"],["wage","price","tariff","depression","1873","job"],["because","paid","cost","hurt"]],why:true}};
+ w:{q:"The boom made America rich. Who paid the price for it? Name two groups that had a hard time. For each one, use a fact from today to tell what happened to them.",min:40,g:[["worker","men","farmer","family","families"],["wage","price","tariff","depression","1873","job"],["because","paid","cost","hurt"]],why:true}};
 return {n:1,L,LIB,ART,X,QUICK,EXTRA,screens:()=>makeScreens({L,X,kind:"Decision Points",years:"1865 to 1900",
  pages:[[sortPage(0,"What pulls him off the farm, and what keeps him there?")],
-  [{label:"Work it out",h:"Do the math before you decide",L:[{t:"tap",id:"w1a",cfg:{station:"Work it out",q:"You have $3,000 in savings and lose $600 a week. How many weeks until the money is gone?",o:["5 weeks","50 weeks","3 weeks","10 weeks"],yes:"Right: $3,000 ÷ $600 = 5 weeks. +2",no:"Divide your savings by what you lose each week."}},{t:"tap",id:"w1b",cfg:{station:"Work it out",q:"If you cut wages by a quarter, you lose $450 a week instead. Now how many weeks do you last?",o:["About 6 and a half weeks","About 2 weeks","About 20 weeks","Exactly 5 weeks"],yes:"Right: $3,000 ÷ $450 is about 6.7 weeks. A wage cut buys only a little time. +2",no:"Divide $3,000 by $450."}}],R:[ev(1)]}],
-  [{label:"Fact check",h:"True or not true?",L:[{t:"sort",id:"fact",name:"Fact check",font:"f-fact",note:"Check each statement against the evidence.",hint:"Read the evidence about who pays a tariff and who gets protected by it.",cfg:()=>({sides:["Fact","Not true"],cards:[["A tariff is paid on goods brought in from other countries.",0],["A tariff makes British goods cost more in American stores.",0],["In 1890, tariffs paid for most of the government.",0],["A tariff protects the price farmers get for their wheat overseas.",1],["A tariff lowers the price of clothing and tools.",1],["In 1890, most government money came from an income tax.",1]]})}],R:[ev(2)]}]],
- after:[[],[],[{t:"match",id:"cause",name:"Chain reaction",font:"f-cause",cfg:()=>({items:[["Farm machines need fewer hands.","Young men move to city factories."],["A great bank fails in 1873.","Factories lose orders and cut wages."],["Congress raises the tariff in 1890.","Prices in stores go up."],["Prices go up right before an election.","The party in power loses badly."]],prompt:"Match each cause to the effect it led to."})}]]})};
+  [{label:"Work it out",h:"Do the math before you decide",L:[{t:"tap",id:"w1a",cfg:{station:"Work it out",q:"You have $3,000 in savings and lose $600 a week. For this exercise, count only the payroll. How many full weeks can you pay everyone?",o:["5 weeks","50 weeks","3 weeks","10 weeks"],yes:"Right: $3,000 ÷ $600 = 5 weeks. +2",no:"Divide your savings by what you lose each week."}},{t:"tap",id:"w1b",cfg:{station:"Work it out",q:"If you cut wages by a quarter, the payroll drops to $450 a week. How many full weeks can you pay now, and how much is left over?",o:["6 full weeks, with $300 left over","6 full weeks, with nothing left over","7 full weeks, with $150 left over","5 full weeks, with $450 left over"],yes:"Right: 6 × $450 = $2,700, and $300 is left. A wage cut buys only a little time. +2",no:"Multiply $450 by the number of weeks. Stay under $3,000."}}],R:[ev(1)]}],
+  [{label:"Fact check",h:"True or not true?",L:[{t:"sort",id:"fact",name:"Fact check",font:"f-fact",note:"Check each statement against the evidence.",hint:"Read the evidence about who pays a tariff and who gets protected by it.",cfg:()=>({sides:["Fact","Not true"],cards:[["A tariff is paid on goods brought in from other countries.",0],["A tariff can make British goods cost more in American stores.",0],["In 1890, tariffs paid for most of the government.",0],["A tariff protects the price farmers get for their wheat overseas.",1],["Every American gains the same amount from a high tariff.",1],["In 1890, most government money came from an income tax.",1]]})}],R:[ev(2)]}]],
+ after:[[],[],[{t:"match",id:"cause",name:"Chain reaction",font:"f-cause",cfg:()=>({items:[["Farm machines need fewer hands.","Young men move to city factories."],["A great bank fails in 1873.","Factories lose orders and cut wages."],["Congress raises the tariff in 1890.","Prices in stores go up."],["Many voters blame the new tariff for high prices.","It helps the other party win the House."]],prompt:"Match each cause to the effect it led to."})}]]})};
 })());
 
 LESSONS.push((()=>{
@@ -4502,7 +4512,7 @@ America had raw materials in huge amounts. Pennsylvania had coal. Michigan and M
 
 Inventors turned these materials into new products. Between 1860 and 1890, the government granted more than 400,000 patents. New ways of making steel, a metal much stronger than iron, made it cheap enough to use for rails, bridges and buildings. The telephone, the electric light and the typewriter all came out of these years.`,
 `#Workers from everywhere
-Factories needed millions of workers, and they came. Farm boys left home for steady city wages. Between 1870 and 1900, about 12 million immigrants arrived from Europe, many from Ireland, Germany, Italy and eastern Europe.
+Factories needed millions of workers, and they came. Farm boys left home for steady city wages. Between 1870 and 1900, nearly 12 million immigrants arrived in the United States. Many came from Germany, Ireland, Italy and eastern Europe.
 
 The cities exploded. Chicago grew from about 300,000 people in 1870 to about 1.7 million in 1900. The whole country grew from about 31 million people in 1860 to about 76 million in 1900. By then, America made more steel than any other country on earth.`,
 `#The age of big business
@@ -4510,11 +4520,11 @@ As the country grew, some businesses grew bigger than anything Americans had eve
 
 These men became some of the richest people in history. Some Americans admired them as builders who made goods cheaper for everyone. Others called them robber barons, who grew rich by crushing their competitors and paying their workers as little as possible. You will meet them both later this year.`,
 `#Winners and losers
-Not everyone shared in the boom. Factory work meant 10 to 12 hours a day, six days a week, near dangerous machines. Wages were low, and there was no help from the government if a man got hurt or lost his job.
+Not everyone shared in the boom. Factory work meant 10 to 12 hours a day, six days a week, near dangerous machines. Wages were low, and there was no insurance to pay a man who got hurt or lost his job.
 
 The new economy also moved in sudden jumps. Good years brought new factories and jobs. Then a bank would fail, and a panic would spread. Factories closed, and workers were thrown out of work for months or years.
 
-The government mostly stayed out of business. Its biggest decision was how much to tax goods from other countries. In this lesson you will face three choices that Americans faced as the boom began: where to work, what to do when hard times hit, and how to protect American factories.`];
+The government made far fewer rules for businesses than it does today. But it did help some of them grow. It gave railroads land and loans, and it taxed goods from other countries. In this lesson you will face three choices that Americans faced as the boom began: where to work, what to do when hard times hit, and how to protect American factories.`];
 L.story8=[
 `#A country of farms
 When the Civil War ended in 1865, the United States was still overwhelmingly a nation of farmers. A typical family raised most of its own food, made much of its own clothing and sold a small surplus of crops for cash. Most Americans lived in villages or on scattered farms, and only about one in five lived in a city. Travel was slow and expensive: crossing the continent meant months by wagon or a dangerous voyage around South America.
@@ -4539,46 +4549,51 @@ The boom was real, but its rewards were unevenly shared. A small number of busin
 
 Growth was also unstable. The new economy moved in a cycle of booms and busts. When a major bank or railroad failed, panic could spread through the financial system, as it did in 1873 and again in 1893, closing businesses and throwing millions out of work.
 
-Government's role was limited. Most Americans believed in laissez-faire, the idea that government should leave business alone. One major exception was the tariff, a tax on imports that protected American industry from foreign competition. In this lesson you will make three decisions that defined the age: whether to leave the farm, how to survive a depression, and whether to protect American factories with high tariffs.`];
+Many Americans believed in laissez-faire, the idea that government should leave business alone. Yet the federal government also helped industry grow. It gave railroads land grants and loans, and it used the tariff, a tax on imports, to protect American factories from foreign competition. Americans disagreed about who should get that help and who should pay for it. In this lesson you will make three decisions that defined the age: whether to leave the farm, how to survive a depression, and whether to protect American factories with high tariffs.`];
 L.source={t:"Two views of the boom",
- intro7:"A primary source is something written by a person who lived through the events. Andrew Carnegie came to America as a poor boy from Scotland and became one of the richest men in the world by making steel. In 1886 he wrote a book praising America's growth.",
+ intro7:"A primary source is something written by a person who lived through the events. Andrew Carnegie came to America as a poor boy from Scotland and became one of the richest men in the world by making steel. In 1886 he wrote a book praising America's growth. Henry George was a writer. He saw the country growing richer while many people stayed poor, and he asked why.",
  intro8:"Read both sources. Andrew Carnegie, a Scottish immigrant who became a steel millionaire, celebrated America's growth. Henry George, a journalist and economist, asked why so many people stayed poor while the country grew rich. His book sold millions of copies.",
- items7:[{src:"Andrew Carnegie, Triumphant Democracy, 1886",text:"\u201cThe old nations of the earth creep on at a snail's pace; the Republic thunders past with the rush of the express. The United States, the growth of a single century, has already reached the foremost rank among nations, and is destined soon to out-distance all others in the race.\u201d"}],
+ items7:[{src:"Andrew Carnegie, Triumphant Democracy, 1886",text:"\u201cThe old nations of the earth creep on at a snail's pace; the Republic thunders past with the rush of the express. The United States, the growth of a single century, has already reached the foremost rank among nations, and is destined soon to out-distance all others in the race.\u201d"},{src:"Henry George, Progress and Poverty, 1879",text:"\u201cThis association of poverty with progress is the great enigma of our times.\u201d"}],
  items8:[{src:"Andrew Carnegie, Triumphant Democracy, 1886",text:"\u201cThe old nations of the earth creep on at a snail's pace; the Republic thunders past with the rush of the express. The United States, the growth of a single century, has already reached the foremost rank among nations, and is destined soon to out-distance all others in the race.\u201d"},
   {src:"Henry George, Progress and Poverty, 1879",text:"\u201cThis association of poverty with progress is the great enigma of our times.\u201d\n\n\u201cSo long as all the increased wealth which modern progress brings goes but to build up great fortunes, to increase luxury and make sharper the contrast between the House of Have and the House of Want, progress is not real and cannot be permanent.\u201d"}],
- gloss7:"<i>the Republic</i> = the United States; <i>the express</i> = a fast train; <i>destined</i> = sure to happen; <i>out-distance</i> = get far ahead of.",
+ gloss7:"<i>the Republic</i> = the United States; <i>the express</i> = a fast train; <i>destined</i> = sure to happen; <i>out-distance</i> = get far ahead of; <i>association</i> = being found together; <i>enigma</i> = a puzzle.",
  gloss8:"<i>the express</i> = a fast train; <i>destined</i> = sure to happen; <i>enigma</i> = a puzzle or mystery; <i>luxury</i> = expensive comforts.",
  qs:[{q:"Carnegie compares the old nations of Europe to a snail. What does he compare the United States to?",o:["A fast express train","A slow wagon","A sinking ship","A snail"]},
-  {g:"7",q:"What does Carnegie predict?",o:["The United States will soon pass every other nation","Europe will catch up with America","America's growth will stop soon","America will become a nation of farms again"]},
+  {g:"7",q:"What would Carnegie and George most likely disagree about?",o:["Whether America's growth showed that ordinary people were doing well","Whether the United States had built any railroads or factories by then","Whether the country had more people in it than it had had before","Whether Carnegie had been born in Scotland or in the United States"]},
   {g:"8",q:"What is the 'great enigma' Henry George describes?",o:["Poverty growing alongside progress","Why railroads were built","Why Europe grew so slowly","Why inventors filed patents"]},
-  {g:"8",q:"How would Henry George most likely answer Carnegie?",o:["Growth means little if the new wealth goes only to the rich","America is growing too slowly","Europe is richer than America","Railroads should be banned"]}]};
+  {g:"8",q:"How would Henry George most likely answer Carnegie?",o:["Growth means little if the new wealth goes only to the rich","America is growing too slowly","Europe is richer than America","Railroads should be banned"]},
+  {g:"8",q:"Carnegie got rich from steel. How might that have shaped what he wrote?",o:["The boom had been good to him, so he may have praised it more than others would","He had lost his money in the boom, so he may have wanted people to fear it","He had never worked in business, so he may have had to guess how it worked","He was paid by Henry George, so he may have had to agree with his ideas"]}]};
 [
  {setup7:`You are 17 years old and live on your family's farm in Ohio. You have worked beside your father since you were a small boy: plowing in spring, weeding all summer and bringing in the harvest in the fall. The farm earns money only when the crop is sold, and last year's prices were low.
 
 Your older brother left two years ago. He now works in a factory in Cleveland, and he writes that the factory is hiring. He earns a wage every Saturday, whether it rains or not, and he says there is room for you in his boarding house. But the hours are long, the machines are loud and dangerous, and the city air is thick with smoke.
 
-Your father needs you for this year's harvest. He also bought a new mechanical reaper, which does the work of several men. What do you do?`,
+Your father needs you for this year's harvest. He also bought a new mechanical reaper, which does the work of several men. You could also plan to farm your own land out West, but you must be 21 or the head of a family to claim it. What do you do?`,
  setup8:`It is 1870. You are 17 and live on your family's farm in Ohio. Farming is hard and uncertain: your family's income depends on the weather and on crop prices you cannot control, and last year's prices were low. Your father recently bought a mechanical reaper on credit; it lets one man harvest what used to take several, but the payments are due whether the crop is good or not.
 
 Your older brother left two years ago for Cleveland, a booming lake port full of oil refineries, iron works and machine shops. He writes that his factory is hiring and pays a wage every Saturday, rain or shine. He also warns that the work is ten to twelve hours a day, six days a week, beside machines that can take a man's hand, and that a worker who is hurt is simply replaced.
 
-There is a third path: the Homestead Act offers 160 acres of free land in the West to any settler who farms it for five years. Your father needs you for this year's harvest. What do you do?`,
+There is a third path, but not yet. The Homestead Act offers 160 acres of public land in the West to a settler who lives on it and farms it for five years. He must be at least 21 or the head of a family. At 17, you would have to wait and save. Your father needs you for this year's harvest. What do you do?`,
  real7:`Millions of young Americans made the same choice and left the farm for the city. In 1860, about one American in five lived in a city. By 1900, it was about two in five.
 
-Cities like Chicago, Cleveland and Pittsburgh grew so fast that housing could not keep up, and many new workers crowded into small, dark apartments. Others went west to claim free land under the Homestead Act. Life on the Great Plains was so hard, with little rain, bitter winters and swarms of grasshoppers, that many homesteaders gave up, and a lot of them ended up in the cities anyway.`,
+Cities like Chicago, Cleveland and Pittsburgh grew so fast that housing could not keep up, and many new workers crowded into small, dark apartments. Others went west to claim free land under the Homestead Act. Life on the Great Plains was so hard, with little rain, bitter winters and swarms of grasshoppers, that many homesteaders gave up, and a lot of them ended up in the cities anyway.
+
+This is what many people did. It doesn't tell us what was best for every family.`,
  real8:`Millions of rural Americans made the same choice. The share of Americans living in cities doubled, from about one in five in 1860 to about two in five in 1900. Farm machinery made this possible: fewer workers could now feed a growing nation, freeing young people to take industrial jobs.
 
-The cities could not absorb them comfortably. Housing was crowded, sanitation was poor and disease spread quickly. Others tried the West. Over the following decades, about 1.6 million homesteads were successfully claimed, but drought, harsh winters and grasshopper plagues drove many other settlers off the land before they earned their titles. For many families, the factory turned out to be the only choice that paid.`},
+The cities could not absorb them comfortably. Housing was crowded, sanitation was poor and disease spread quickly. Others tried the West. Over the following decades, about 1.6 million homesteads were successfully claimed, but drought, harsh winters and grasshopper plagues drove many other settlers off the land before they earned their titles. 
+
+These numbers tell us what many people did. They don't tell us what was best for every family.`},
  {setup7:`You own a small iron works in Pittsburgh. Your 40 workers turn iron into bars and plates that you sell to railroads and machine shops. Business has been good for years, and you have saved some money.
 
-In September 1873, Jay Cooke and Company, one of the biggest banks in America, suddenly collapses. It had loaned huge sums to build a railroad that was not making money. Panic spreads. People rush to take their savings out of other banks, and many banks close their doors.
+In September 1873, Jay Cooke and Company, one of the biggest banks in America, suddenly collapses. It had put huge sums into a new railroad, and it could not sell enough railroad bonds to pay what it owed. Panic spreads. People rush to take their savings out of other banks, and many banks close their doors.
 
-Within weeks, the railroads stop buying iron. Your orders dry up, but your wage bill is still $600 a week. Every week you lose money. Your men have families, and there is no government help for anyone who loses a job. What do you do?`,
- setup8:`You own a small iron works in Pittsburgh employing 40 men, who roll iron into bars and plates for railroads and machine shops. After years of rapid railroad building, business has been strong, and you have built up some savings.
+Within weeks, the railroads stop buying iron. Your orders dry up, but your wage bill is still $600 a week. You have $3,000 left in savings. Your men have families, and there is no unemployment insurance for a man who loses his job. What do you do?`,
+ setup8:`You own a small iron works in Pittsburgh employing 40 men, who roll iron into bars and plates for railroads and machine shops. After years of rapid railroad building, business has been strong, and you have $3,000 in savings.
 
-In September 1873, Jay Cooke and Company, one of the most famous banks in America, collapses. It had poured money into the Northern Pacific Railroad, which could not pay its debts. The failure sets off a financial panic: depositors rush to withdraw their money, banks close, the New York Stock Exchange shuts for ten days and railroads stop building.
+In September 1873, Jay Cooke and Company, one of the most famous banks in America, collapses. For years, railroads had borrowed huge sums to lay new track. When investors stopped buying the bonds of the Northern Pacific Railroad, Cooke could not pay what he owed. The failure sets off a financial panic: depositors rush to withdraw their money, banks close, the New York Stock Exchange shuts for ten days and railroads stop building.
 
-Because railroads were your biggest customers, your orders vanish. Your wage bill is still $600 a week. If you keep paying everyone, your savings will run out in a few months and the whole company could fail. If you cut wages or let men go, families who depend on you will suffer, and in 1873 there is no unemployment insurance or government relief. What do you do?`,
+Because railroads were your biggest customers, your orders vanish. Your wage bill is still $600 a week. If you keep paying everyone, your savings will be gone in about five weeks and the whole company could fail. If you cut wages or let men go, families who depend on you will suffer, and in 1873 there is no unemployment insurance. They would have to depend on savings, relatives, neighbors or charity. What do you do?`,
  real7:`Most owners cut wages, cut hours or let men go, and many did all three. The hard times lasted until about 1879, and for years people called it the Great Depression, until a worse one came in the 1930s. Thousands of businesses failed.
 
 Angry workers struck back. In July 1877, after railroads cut wages again, a great railroad strike began in West Virginia and spread from city to city, all the way to Chicago and St. Louis. Federal troops were sent in, and about 100 people were killed. Americans learned that the new industrial economy moved in a cycle: booms, then busts.`,
@@ -4587,20 +4602,20 @@ Angry workers struck back. In July 1877, after railroads cut wages again, a grea
 The suffering led to conflict. In July 1877, the Baltimore and Ohio Railroad announced another wage cut, and workers in Martinsburg, West Virginia, walked off the job. The Great Railroad Strike spread to Pittsburgh, Chicago, St. Louis and beyond. President Rutherford B. Hayes sent federal troops, and about 100 people were killed. It was the first nationwide strike in American history, and it showed how closely the fates of owners and workers were now tied to the booms and busts of the national economy.`},
  {setup7:`You are a member of Congress in 1890. There is no income tax, so most of the government's money comes from tariffs, taxes on goods brought in from other countries.
 
-A new bill, written by Congressman William McKinley of Ohio, would raise the tariff on many goods to about half of what they are worth. That would make British steel, cloth and tin much more expensive in American stores.
+A new bill, written by Congressman William McKinley of Ohio, would raise the tariff on many goods to about half of what they are worth. That could make British steel, cloth and tin much more expensive in American stores.
 
-Factory owners love the bill. They say it will protect American factories and American jobs from cheaper foreign goods. Farmers hate it. They sell their crops around the world, and they will have to pay more for everything they buy. How do you vote?`,
+Many factory owners support the bill. They say it will protect American factories and American jobs from cheaper foreign goods. Many farmers oppose it. They sell their crops around the world, and they may have to pay more for the things they buy. How do you vote?`,
  setup8:`You are a member of Congress in 1890. With no income tax, the federal government depends on tariffs for most of its revenue. The Republican Party has long argued that high tariffs protect American industry and the wages of American workers from cheaper foreign goods, especially British goods.
 
 Congressman William McKinley of Ohio has written a bill that would raise the average tariff to about half the value of imported goods, among the highest rates in the nation's history. It would also protect new industries, such as tin plate, by making imports so expensive that American factories could compete.
 
-Manufacturers strongly support the bill. Farmers, especially in the South and West, oppose it: they sell their crops on the world market at world prices, but would pay higher prices for tools, clothing and other goods. Other countries may also raise tariffs on American crops in return. How do you vote?`,
- real7:`Congress passed the McKinley Tariff in October 1890, raising taxes on many imports to about half their value. Store prices rose within weeks, and voters were angry.
+Many manufacturers support the bill. Many farmers, especially in the South and West, oppose it: they sell their crops on the world market at world prices, but could pay higher prices for tools, clothing and other goods. Other countries may also raise tariffs on American crops in return. How do you vote?`,
+ real7:`Congress passed the McKinley Tariff in October 1890, raising taxes on many imports to about half their value. Store prices rose within weeks, and many voters were angry. They felt the law helped rich factory owners.
 
-One month later, voters punished the party that passed it: the Republicans lost more than half their seats in the House of Representatives. Even so, high tariffs stayed for most of the next forty years, and American factories kept growing. McKinley himself was elected president in 1896.`,
+In the elections one month later, the Republicans, who had passed it, lost more than half their seats in the House of Representatives. The tariff was one important reason. Even so, high tariffs stayed for most of the next forty years, and American factories kept growing. McKinley himself was elected president in 1896.`,
  real8:`Congress passed the McKinley Tariff in October 1890, raising average rates on dutiable imports to about half their value. Merchants raised prices quickly, sometimes even before the new duties took effect, and Democrats blamed the tariff for the higher cost of living.
 
-The political price was immediate. In the November 1890 elections, Republicans lost more than half their seats in the House of Representatives. Yet the protective principle survived: tariffs were lowered slightly in 1894 and raised again in 1897, and they stayed high for most of the next four decades while American industry continued to grow. McKinley recovered from the defeat and was elected president in 1896.`}
+In the November 1890 elections, Republicans lost more than half their seats in the House of Representatives. Anger over the tariff was one important cause, though not the only one. Yet the protective principle survived: tariffs were lowered slightly in 1894 and raised again in 1897, and they stayed high for most of the next four decades while American industry continued to grow. McKinley recovered from the defeat and was elected president in 1896.`}
 ].forEach((r,i)=>Object.assign(L.D[i],r));
 })();
 
@@ -4815,7 +4830,7 @@ const WEAK2=new Set("someone might because would could should people think thing
 let WLS=null;const INFORMAL=new Set("becuz cuz dont cant wont didnt doesnt isnt wasnt couldnt wouldnt shouldnt alot guys kinda gonna wanna".split(" "));
 function spelled(x){if(INFORMAL.has(x.replace(/'/g,"")))return false;if(!WLS)WLS=new Set(String(window.__IAQ_WORDS||"").split(" "));if(WLS.size<1000)return true;return WLS.has(x)||WLS.has(x.replace(/s$/,""))||WLS.has(x.replace(/(es|ed|er|ly)$/,""))||WLS.has(x.replace(/(d|r)$/,""))||WLS.has(x.replace(/ing$/,""))||WLS.has(x.replace(/ing$/,"e"))}
 function fits(t,g){const X1=lexOf(g),w=[...new Set(words(t).map(x=>x.replace(/['’]s?$/,"").replace(/^['’]|[,]$/g,"")).filter(x=>x.length>3&&!STOPW.has(x)))];
- const off=w.filter(x=>!/\d/.test(x)&&!X1.st.has(stem(x))&&!GEN.has(stem(x))&&!X1.sk.has(skel(x))&&spelled(x)); // a misspelled word is not an off-topic word
+ const off=w.filter(x=>!/\d/.test(x)&&!X1.st.has(stem(x))&&!GEN.has(stem(x))&&!X1.sk.has(skel(x))&&!(window.HISTG&&HISTG.syn(x))&&spelled(x)); // a misspelled word is not an off-topic word
  const mine=[...new Set(words(t).filter(big).map(stem))];let link=0;for(const s of X1.se){let n=0;for(const m of mine)if(s.has(m))n++;if(n>link)link=n}
  return {off,ratio:off.length/Math.max(1,w.length),bad:off.length>=3&&off.length/w.length>(link>=3?0.4:0.27),link,kinds:mine.length}}
 function reused(st,id,t){const W=new Set(words(t).filter(x=>x.length>2));if(W.size<8)return false;const old=[];for(const k in st.ans)if(k!==id&&/^(r\d|a\d|v|dd|xm|te)$/.test(k)&&okd(st.ans[k+"fb"]))old.push(st.ans[k]);
@@ -4845,9 +4860,9 @@ function tst(st){if(st.a.tst)return st.a.tst;const U=UNITS[L.n0-61],N=LVL?10:20,
  return st.a.tst={q:Q,o:Q.map(x=>shuffle(tQ(x).o.map((_,j)=>j)).filter(j=>!LVL||j!==3)),p:{},w:W,wo:shuffle(W.map(w=>w[1])),e:E}}
 function scoreTest(st){if(st.test!==undefined)return;const T=tst(st),v=A(st,"tv",()=>({pick:{}})),o=A(st,"to",()=>({cur:[]})),miss={};let r=0,w=0,k=0;
  T.q.forEach((x,s)=>{st.tot=(st.tot||0)+1;if(T.p[s]===0){r++;st.ft=(st.ft||0)+1}else miss[x[0]]=(miss[x[0]]||0)+1});T.w.forEach((y,i)=>{if(v.pick[i]===y[1])w++});o.cur.forEach((x,i)=>{if(x===i)k++});
- const f=st.ans.tefb||{},es=f.pending?0:f.locked?6:f.g==="A"?15:f.g==="B"?12:8;st.test=Math.round(r/T.q.length*60+w/T.w.length*15+k/T.e.length*10+es);st.tparts=[r,T.q.length,w,T.w.length,k,T.e.length,es];st.tmiss=Object.keys(miss).map(Number).sort((a,b)=>miss[b]-miss[a]||ordOf(a)-ordOf(b)).slice(0,3);
+ const f=st.ans.tefb||{},es=f.locked?6:f.g==="A"?15:f.g==="B"?12:8;st.test=Math.round(r/T.q.length*60+w/T.w.length*15+k/T.e.length*10+es);st.tparts=[r,T.q.length,w,T.w.length,k,T.e.length,es];st.tmiss=Object.keys(miss).map(Number).sort((a,b)=>miss[b]-miss[a]||ordOf(a)-ordOf(b)).slice(0,3);
  st.grades.unshift({n:`Unit test: ${st.test}%`,g:st.test>=85?"A":st.test>=70?"B":"C",key:"test"});st.pts+=Math.round(st.test/2)}
-function testDone(st){const p=st.tparts||[0,0,0,0,0,0,0],U=UNITS[L.n0-61];return `<p class="kicker">Unit test finished</p><h1>${U.t}: ${st.test}%${st.ans.tefb?.pending?" (essay awaiting review)":""}</h1><div class="done-wrap"><section class="card"><h2>How you did</h2><table class="wr"><tr><td>Questions</td><td><b>${p[0]} of ${p[1]}</b></td></tr><tr><td>Words</td><td><b>${p[2]} of ${p[3]}</b></td></tr><tr><td>Events in the right place</td><td><b>${p[4]} of ${p[5]}</b></td></tr><tr><td>Essay</td><td><b>${p[6]} of 15</b></td></tr></table>${nextBox()}</section><section class="card"><h2>${st.tmiss&&st.tmiss.length?"What to go over":"Nothing to go over"}</h2>${st.tmiss&&st.tmiss.length?`<ul class="mine">${st.tmiss.map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul>`:"<p>You got every question right.</p>"}</section></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p>`}
+function testDone(st){const p=st.tparts||[0,0,0,0,0,0,0],U=UNITS[L.n0-61];return `<p class="kicker">Unit test finished</p><h1>${U.t}: ${st.test}%</h1><div class="done-wrap"><section class="card"><h2>How you did</h2><table class="wr"><tr><td>Questions</td><td><b>${p[0]} of ${p[1]}</b></td></tr><tr><td>Words</td><td><b>${p[2]} of ${p[3]}</b></td></tr><tr><td>Events in the right place</td><td><b>${p[4]} of ${p[5]}</b></td></tr><tr><td>Essay</td><td><b>${p[6]} of 15</b></td></tr></table>${nextBox()}</section><section class="card"><h2>${st.tmiss&&st.tmiss.length?"What to go over":"Nothing to go over"}</h2>${st.tmiss&&st.tmiss.length?`<ul class="mine">${st.tmiss.map(n=>`<li>${lname(n)}: ${lessonOf(n).L.title}</li>`).join("")}</ul>`:"<p>You got every question right.</p>"}</section></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p>`}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||!L||!isTest(L.n0))return;const st=P();if(t.dataset.act==="tqp"){tst(st).p[+t.dataset.s]=+t.dataset.j;render()}if(t.dataset.act==="toset"){st.a.to.set=1;render()}});
 UNITS.forEach((U,k)=>{const n=61+k,T={n,title:"Unit test: "+U.t,why:"",story:[""],words:[],D:[],storyHint:"There are no hints on a test.",vocabHint:"",verdict:{sides:[],g:[],hint:""},then:{q:"",o:[]},deep:{"7":{text:"",mc:[]},"8":{text:"",mc:[]}}};
  const spec=g=>({min:LVL?15:g==="8"?55:35,g:[["because","since"]],need:1,why:true});
@@ -5044,10 +5059,10 @@ function pickLesson(){
 }
 function applyOverrides(){
   if(!LV.lesson)return;const st=P();
-  for(const k in LV.ov){const [ln,key]=k.split(":");if(+ln!==LV.lesson)continue;const gr=st.grades.find(x=>x.key===key);if(gr&&(gr.g!==LV.ov[k]||gr.pending||!gr.changed)){gr.g=LV.ov[k];gr.changed=true;gr.pending=false;
+  for(const k in LV.ov){const [ln,key]=k.split(":");if(+ln!==LV.lesson)continue;const gr=st.grades.find(x=>x.key===key);if(gr&&(gr.g!==LV.ov[k]||!gr.changed)){gr.g=LV.ov[k];gr.changed=true;
       if(key==="te"&&st.tparts&&typeof st.test==="number"){const pts={A:15,B:12,C:8}[gr.g];if(pts!==undefined){st.test=Math.max(0,Math.min(100,st.test-st.tparts[6]+pts));st.tparts[6]=pts;const row=st.grades.find(x=>x.key==="test");if(row){row.n="Unit test: "+st.test+"%";row.g=st.test>=85?"A":st.test>=70?"B":"C"}}}
     }
-    if(st.ans[key+"fb"]&&(st.ans[key+"fb"].g!==LV.ov[k]||st.ans[key+"fb"].pending)){st.ans[key+"fb"].g=LV.ov[k];Object.assign(st.ans[key+"fb"],{pending:false,teacherSet:true,msg:"Reviewed by the principal."})}}
+    if(st.ans[key+"fb"]&&st.ans[key+"fb"].g!==LV.ov[k]){st.ans[key+"fb"].g=LV.ov[k];st.ans[key+"fb"].teacherSet=true}}
 }
 function caughtScreen(){
   const s=LV.state,today=!!nextUp();
@@ -5073,7 +5088,7 @@ function livePayload(){
   return {lesson:LV.lesson,step:st.step,of:SCR.length-1,status:st.tlock?"locked":st.needTeacher?"help":away?"away":sc.done?"done":idle?"idle":"work",
     label:LV.welcome?"Welcome screen":where(st.step),snip:String(snipOf(st,sc)).slice(0,260),leaves:st.leaves,fast:st.fast,rush:st.rush||0,hints:st.hints,libs:st.libs,pts:st.pts,lp:st.pts-(st.p0||0),
     dives:st.dives,ft:st.ft||0,tot:st.tot||0,lk:st.lk||0,quiet:st.quiet||0,track:S.tr,
-    grades:st.grades.map(x=>({n:x.n,g:x.g,key:x.key,locked:!!x.locked,pending:!!x.pending}))};
+    grades:st.grades.map(x=>({n:x.n,g:x.g,key:x.key,locked:!!x.locked}))};
 }
 function sig(){const st=LV.lesson?P():{};return JSON.stringify([LV.proj&&LV.locked,S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
 async function poll(){
@@ -5230,11 +5245,11 @@ function winBack(){clearTimeout(blurT);if(!winAway)return;winAway=false;if(windo
 window.addEventListener("focus",winBack);["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
-window.HIST_API={dn,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
+window.HIST_API={dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }
 
 </script>
-<script>if(window.HIST_TE)document.write('<script src="te-notes.js?v=2"><\/script><script src="te.js?v=4"><\/script>')</script>
+<script>if(window.HIST_TE)document.write('<script src="te-notes.js?v=3"><\/script><script src="te.js?v=5"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>
