@@ -124,7 +124,7 @@ function writeKey(b,g,D){
   return `<div class="q"><p>${esc(q)}</p>
    <div class="note">At least <b>${b.tr==="ch"?min+8:min} words</b>${b.tr==="ch"?"":` (Advanced boys: ${min+8})`}. For an <b>A</b> it must touch <b>${need}</b> of these ideas${extra.length?" and include "+extra.join(" and "):""}:</div>
    <ul class="know">${id.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-   <div class="note">Fewer ideas: B or C (C means rewrite). The free checker is only a first pass: it looks for key words, so it can miss a good answer or pass a vague one. A C asks him to revise once; on his second try the answer is accepted and flagged for you to read. No boy gets locked by the checker. You can change any grade on the teacher page.</div></div>`;
+   <div class="note">Fewer ideas: B or C (C means rewrite). The program grades every answer by itself, so you don't have to. A C asks him to revise once; his second try is accepted. Copied, reused or off-topic answers earn the lowest grade. Only the principal can change a grade.</div></div>`;
 }
 const opts=(o,lead)=>`<div class="a">${esc(o[0])}</div><div class="wrong">Other choices: ${o.slice(1).map(esc).join(" \u00b7 ")}</div>`;
 function boldWords(text,words){let t=esc(text);(words||[]).forEach(w=>{const k=w[0];if(!k)return;t=t.replace(new RegExp("\\b("+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i"),"<b>$1</b>")});return t}
@@ -250,7 +250,7 @@ function guideHTML(n,g){
    <p class="note">Your main job is to keep every boy working. Stand where you can see the screens and walk the rows. Red on the dashboard means <b>check in</b>, not that he's off task. Look at his screen before you say anything. Each boy's screen shows which part he's on (for example \u201cDecision 2\u201d).</p>
    <table class="walk"><thead><tr><th>Part</th><th>What it's about</th><th>What you should see</th><th>If he's stuck, say</th></tr></thead><tbody>
    ${walk.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td>${esc(w[2])}</td><td>${esc(w[3])}</td></tr>`).join("")}</tbody></table>
-   <p class="note keep">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). After class, read the answers marked “Please read” on the teacher page. The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
+   <p class="note keep">Signs of a problem: a different tab or a blank screen, the same page for a long time, or clicking without reading (the program slows him down by itself). The program does all the grading. For any problem, send a “Memo to the principal.” The Help button gives hints, never answers, so send boys to Help before you answer for them.</p>
    <h3 class="pb">This lesson in one minute</h3>
    ${N.one?`<p><mark>${esc(N.one)}</mark></p>`:`<p>${esc(L.why)}</p>`}
    <h3>The three decisions and what really happened</h3>
@@ -273,7 +273,7 @@ function guideHTML(n,g){
   return `<div class="teg"><div class="wrap">
    <p class="kick">Teacher's Edition ${K} ${esc(prog)}</p><h1>${API.isTest(n)?"":API.lname(n)+": "}${esc(L.title)}</h1>
    <p class="sub">${esc(L.why)}</p>
-   ${API.isTest(n)?`<section class="card cheat"><h2>Running a unit test</h2><p>It opens by itself when a boy finishes the last lesson of the unit, so boys will take it on different days. Keep it quiet around him. He gets one try at each question, no hints and no Library.</p><p>His score shows on the teacher page with his grades. The score counts questions (60 points), words (15), events in order (10) and the essay (15). <b>Read the essay yourself:</b> the program can only check that it uses facts from the unit. You can change the grade.</p></section>`:cheat}
+   ${API.isTest(n)?`<section class="card cheat"><h2>Running a unit test</h2><p>It opens by itself when a boy finishes the last lesson of the unit, so boys will take it on different days. Keep it quiet around him. He gets one try at each question, no hints and no Library.</p><p>His score shows on the teacher page with his grades. The score counts questions (60 points), words (15), events in order (10) and the essay (15). The program scores all of it.</p></section>`:cheat}
    <div class="pagebypage"><section class="card noprint"><h3 style="margin-top:0">Every page the boys see, in order</h3><div class="toc">${toc}</span></div>
    <p class="note">Yellow boxes are the main points. Green check marks are the right answers. The boys see the questions in mixed order, so go by the words, not the position.${TE.follow?"":" Turn on <b>Follow my class</b> to see which page the boys are on."}</p></section>
    ${body}</div>

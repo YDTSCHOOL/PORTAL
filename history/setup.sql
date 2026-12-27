@@ -61,6 +61,17 @@ alter table public.hist_extra enable row level security;
 alter table public.hist_days enable row level security;
 revoke all on public.hist_extra, public.hist_days from anon, authenticated;
 
+-- added Dec 27, 2026: attendance (one row for each boy and class day) and the teacher's memos to the principal
+-- arrive: on = on time, late = late (nobody has marked it yet), late_e = late, excused, late_u = late, unexcused, absent
+create table if not exists public.hist_att(
+  student_id text not null, day date not null, arrive text not null default 'on' check (arrive in ('on','late','late_e','late_u','absent')),
+  first_at timestamptz, left_early boolean not null default false, left_at timestamptz, by_who text, at timestamptz not null default now(), primary key(student_id, day));
+create table if not exists public.hist_memo(
+  id bigserial primary key, student_id text not null, at timestamptz not null default now(), body text not null, read_at timestamptz);
+alter table public.hist_att enable row level security;
+alter table public.hist_memo enable row level security;
+revoke all on public.hist_att, public.hist_memo from anon, authenticated;
+
 -- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
 insert into public.hist_settings(key, val) values
   ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
@@ -126,6 +137,7 @@ create or replace function public._hist_tot(s jsonb) returns jsonb language sql 
   select jsonb_build_object('ft',coalesce(sum(_hist_n(v->'ft')),0),'tot',coalesce(sum(_hist_n(v->'tot')),0),'hints',coalesce(sum(_hist_n(v->'hints')),0),
     'leaves',coalesce(sum(_hist_n(v->'leaves')),0),'fast',coalesce(sum(_hist_n(v->'fast')),0),'rush',coalesce(sum(_hist_n(v->'rush')),0),
     'pts',_hist_n(s#>'{profile,pts}'),
+    'avg',(select round(avg((value#>>'{final}')::numeric)) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object' and jsonb_typeof(value->'final') = 'number' and key not in ('61','62','63','64','65')),
     'tests',(select coalesce(jsonb_object_agg(key, value->'test'),'{}'::jsonb) from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where key in ('61','62','63','64','65') and jsonb_typeof(value) = 'object' and jsonb_typeof(value->'test') = 'number'),
     'done',case when jsonb_typeof(s->'done') = 'array' then s->'done' else '[]'::jsonb end,
     'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
@@ -297,6 +309,35 @@ begin
   return json_build_object('ok',true,'track',tr);
 end $$;
 
+-- when today's class started for a grade: the regular time, a planned class, or when it was opened by hand. Null if there is no class within 30 minutes.
+create or replace function public._hist_start(g text) returns timestamptz
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare c jsonb := public.hist_class(g); cl jsonb; loc timestamp := (now() at time zone 'America/Detroit'); d date := loc::date; s timestamptz; t text;
+begin
+  select val->g into cl from public.hist_settings where key = 'class';
+  if (cl->>'closed_until') is not null and (cl->>'closed_until')::timestamptz > now() then return null; end if;
+  if (c->'days') @> to_jsonb(extract(isodow from loc)::int) and loc >= d + (c->>'start')::time - interval '30 minutes' and loc < d + (c->>'end')::time then
+    return (d + (c->>'start')::time) at time zone 'America/Detroit'; end if;
+  select min(x->>'start') into t from jsonb_array_elements(c->'extra') x where (x->>'date')::date = d and loc >= d + (x->>'start')::time - interval '30 minutes' and loc < d + (x->>'end')::time;
+  if t is not null then return (d + t::time) at time zone 'America/Detroit'; end if;
+  if (cl->>'open_until') is not null and (cl->>'open_until')::timestamptz > now() then return coalesce((cl->>'opened_at')::timestamptz, now()); end if;
+  return null;
+end $$;
+revoke all on function public._hist_start(text) from public, anon, authenticated;
+
+-- attendance by itself: the first time he is signed in for today's class. More than 5 minutes after the start is late.
+create or replace function public._hist_arrive(sid text, g text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare s timestamptz; d date := (now() at time zone 'America/Detroit')::date;
+begin
+  if exists (select 1 from public.hist_att where student_id = sid and day = d and first_at is not null) then return; end if;
+  s := public._hist_start(g); if s is null then return; end if;
+  insert into public.hist_att(student_id, day, arrive, first_at) values (sid, d, case when now() <= s + interval '5 minutes' then 'on' else 'late' end, now())
+    on conflict (student_id, day) do update set first_at = excluded.first_at, -- he was marked absent and then came: he is late. Any other mark stays.
+      arrive = case when public.hist_att.arrive = 'absent' then 'late' else public.hist_att.arrive end;
+end $$;
+revoke all on function public._hist_arrive(text,text) from public, anon, authenticated;
+
 -- every few seconds: he reports where he is, and gets the teacher's messages, locks and class status.
 create or replace function public.hist_poll(p_token uuid, p_live jsonb) returns json
 language plpgsql security definer set search_path = public, extensions as $$
@@ -309,6 +350,7 @@ begin
   end if;
   update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
     returning * into h;
+  if not h.demo then begin perform public._hist_arrive(sid, h.grade); exception when others then null; end; end if;
   update public.hist_students set inbox = inbox - 'fb' - 'unstick' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick');
   return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_cls(h.student_id));
 end $$;
@@ -384,6 +426,11 @@ begin
          from public.hist_students hs join public.portal_students ps on ps.id::text = hs.student_id
          left join public.hist_extra hx on hx.student_id = hs.student_id
         where hs.grade = p_grade and not hs.demo) x),
+    -- the teacher's memos: the principal gets both grades, unread first; the teacher sees the ones he sent
+    'memos', (select coalesce(json_agg(m),'[]'::json) from (
+       select mm.id, mm.student_id, ps.name, hs.grade, mm.at, mm.body, mm.read_at from public.hist_memo mm
+         join public.portal_students ps on ps.id::text = mm.student_id left join public.hist_students hs on hs.student_id = mm.student_id
+        order by (mm.read_at is null) desc, mm.at desc limit case when r = 'principal' then 60 else 20 end) m),
     'tlog', case when r = 'principal' then (select coalesce(json_agg(y),'[]'::json) from (
        select at, who, kind, detail from public.hist_tlog where grade = p_grade or grade is null order by at desc limit 60) y) else null end,
     'removed', case when r = 'principal' then (select coalesce(json_agg(z order by z.removed_at desc),'[]'::json) from (
@@ -428,7 +475,42 @@ declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc times
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
-  if p_action = 'up' then
+  if p_action = 'att_get' then -- attendance for one day, and each boy's totals for the year. Reading it is not logged.
+    begin xd := coalesce((p_val->>'day')::date, loc::date); exception when others then xd := loc::date; end;
+    return json_build_object('ok',true,'day',to_char(xd,'YYYY-MM-DD'),
+      'days',(select coalesce(json_agg(q.x order by q.x desc),'[]'::json) from (select distinct to_char(a.day,'YYYY-MM-DD') x from public.hist_att a join public.hist_students s on s.student_id = a.student_id where s.grade = p_grade) q),
+      'rows',(select coalesce(json_agg(z order by z.name),'[]'::json) from (
+        select s.student_id as id, ps.name, a.arrive, a.first_at, a.left_early, a.left_at, a.by_who, case when xd = loc::date then s.last_seen end as last_seen,
+          (select json_build_object('on',count(*) filter (where y.arrive = 'on'),'late',count(*) filter (where y.arrive = 'late'),'late_e',count(*) filter (where y.arrive = 'late_e'),
+             'late_u',count(*) filter (where y.arrive = 'late_u'),'absent',count(*) filter (where y.arrive = 'absent'),'left',count(*) filter (where y.left_early)) from public.hist_att y where y.student_id = s.student_id) as year
+        from public.hist_students s join public.portal_students ps on ps.id::text = s.student_id
+        left join public.hist_att a on a.student_id = s.student_id and a.day = xd where s.grade = p_grade and not s.demo) z));
+  elsif p_action = 'memo_read' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    update public.hist_memo set read_at = now() where id = (p_val->>'id')::bigint and read_at is null;
+    return json_build_object('ok',true);
+  end if;
+  if p_action = 'att_set' then
+    begin xd := (p_val->>'day')::date; exception when others then xd := null; end;
+    if xd is null or xd > loc::date or not exists (select 1 from public.hist_students where student_id = p_student and grade = p_grade and not demo) then return json_build_object('ok',false,'error','att'); end if;
+    if p_val ? 'arrive' then
+      if coalesce(p_val->>'arrive','') not in ('on','late_e','late_u','absent') then return json_build_object('ok',false,'error','att'); end if;
+      insert into public.hist_att(student_id, day, arrive, by_who, at) values (p_student, xd, p_val->>'arrive', r, now())
+        on conflict (student_id, day) do update set arrive = excluded.arrive, by_who = r, at = now(),
+          left_early = case when excluded.arrive = 'absent' then false else public.hist_att.left_early end, left_at = case when excluded.arrive = 'absent' then null else public.hist_att.left_at end;
+      d := case p_val->>'arrive' when 'on' then 'on time' when 'late_e' then 'late, excused' when 'late_u' then 'late, unexcused' else 'absent' end;
+    else
+      if coalesce((p_val->>'left')::boolean, false) then
+        if not exists (select 1 from public.hist_att where student_id = p_student and day = xd and arrive <> 'absent') then return json_build_object('ok',false,'error','att_first'); end if;
+        update public.hist_att set left_early = true, left_at = case when xd = loc::date then now() end, by_who = r, at = now() where student_id = p_student and day = xd; d := 'left early';
+      else update public.hist_att set left_early = false, left_at = null, by_who = r, at = now() where student_id = p_student and day = xd; d := 'did not leave early'; end if;
+    end if;
+    d := 'Attendance for '||nm||', '||to_char(xd,'FMDy, FMMon FMDD')||': '||d;
+  elsif p_action = 'memo' then
+    if nm is null or length(trim(coalesce(p_val->>'text',''))) < 2 then return json_build_object('ok',false,'error','memo'); end if;
+    insert into public.hist_memo(student_id, body) values (p_student, left(trim(p_val->>'text'),1000));
+    d := 'Sent you a memo about '||nm;
+  elsif p_action = 'up' then
     update public.hist_students set inbox = inbox || '{"fb":"up"}'::jsonb where student_id = p_student; d := 'Good work: '||nm;
   elsif p_action = 'nudge' then
     update public.hist_students set inbox = inbox || '{"fb":"nudge"}'::jsonb where student_id = p_student; d := 'Get back to work: '||nm;
@@ -469,6 +551,7 @@ begin
   elsif p_action = 'suggest' then
     d := 'Asked you to send '||nm||'''s parents a report';
   elsif p_action = 'grade' then
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if; -- the program grades; only the principal can change a grade
     if p_val->>'g' not in ('A','B','C') then return json_build_object('ok',false,'error','grade'); end if;
     update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')
      where student_id = p_student;
@@ -479,7 +562,7 @@ begin
     elsif p_action = 'unfreeze' then cl := jsonb_set(cl, array[p_grade,'freeze'], 'false'); d := 'Unfroze all screens';
     elsif p_action = 'open' then
       cl := jsonb_set(cl, array[p_grade,'open_until'], to_jsonb(now() + interval '45 minutes'));
-      cl := jsonb_set(cl, array[p_grade,'closed_until'], 'null'); d := 'Opened the class';
+      cl := jsonb_set(jsonb_set(cl, array[p_grade,'closed_until'], 'null'), array[p_grade,'opened_at'], to_jsonb(now())); d := 'Opened the class';
     elsif p_action = 'close' then
       -- locked for the rest of today, or until a planned class later today
       select min((loc::date + (x->>'start')::time) at time zone 'America/Detroit') into xt
