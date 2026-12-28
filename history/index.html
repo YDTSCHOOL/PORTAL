@@ -932,7 +932,7 @@ function renderStudent(){
     body=`${sc.reveal!==undefined?`<p class="kicker">${sc.kick()} \u00b7 ${D[sc.reveal].name}</p>`:`<p class="kicker">${sc.kick()}</p>`}
     ${sc.hero?`<div class="hero hero2"><h1>${h}</h1>${(sc.R||[]).filter(x=>x.t==="gut").map(x=>blk(st,sc,x)).join("")}<p class="hjob"><b>Today's job:</b> first call \u2192 read the story \u2192 3 decisions \u2192 prove each one \u2192 your verdict. Your teacher sees every answer.</p></div><p class="why"><b>Today: ${FM[FMT].name}.</b> ${FMT===1&&LEG?"":FM[FMT].how} ${L.why||""}</p>`:`<h1>${h}</h1>`}
     ${sc.deep&&!sc.rd?`<div class="invite">${seal(st.dives,84,st.aces)}<div><b>Your shot at the Elite</b><p>Your lesson is finished and saved. Now comes the hard part: three rounds. Finish all three with no more than ${dvMax(st)} misses and ${tierOf(st.dives,st.aces)?"you move one step closer to your next title":"you make the <b>Elite</b>"}. Your title appears beside your name on every lesson, and your teacher and principal see it.</p><p><b>Hall of Fame:</b> ${(st.aces||0)>=ACES?"you made it. Keep it perfect.":`finish ${ACES} Deep Dives with no misses at all. You have ${st.aces||0}.`}</p></div></div>`:""}
-    ${sc.step===5&&!sc.done&&!isTest(L.n0)?`<div class="lookr"><button class="lookb" id="lookB">Look back at the evidence</button></div>`:""}
+    ${sc.step>=4&&!sc.done&&!isTest(L.n0)?`<div class="lookr"><button class="lookb" id="lookB">Look back at the evidence</button></div>`:""}
     <div class="grid"><div class="col">${(sc.L||[]).filter(b=>vis(st,b)).map(b=>blk(st,sc,b)).join("")}</div><div class="col">${(sc.R||[]).filter(b=>vis(st,b)&&!(sc.hero&&b.t==="gut")).map(b=>blk(st,sc,b)).join("")}</div></div>
     <div class="row next"><button class="go xl ${screenDone(st,sc)?"":"notyet"}" id="next">${screenDone(st,sc)?nextLabel(st):"Show me what's left"}</button><span class="timer" id="tmr">${st.step===0&&left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,sc)}</span></div>`;
   }
@@ -1036,13 +1036,13 @@ function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const 
   $("libT").textContent="Library";$("libD").classList.add("show");
   document.querySelectorAll("[data-libid]").forEach(b=>b.onclick=()=>{st.libs--;openLib(b.dataset.libid)});
 }
-// Deep Dive: everything he has read in this lesson, to look back at. It is only for reading: no answers, no questions, and nothing he did changes.
+// Verdict and Deep Dive: everything he has read in this lesson, to look back at. The Verdict leaves out the Deep Dive source. It is only for reading: no answers, no questions, and nothing he did changes.
 function lookList(st,noDive){const paras=t=>String(t).split("\n\n").map(x=>`<p>${x}</p>`).join(""),out=[["The story",storyOf(st).map(p=>sceneHTML(p,false)).join("")]],has=t=>SCR.some(s=>(s.L||[]).concat(s.R||[]).some(b=>b.t===t));
   if(L.source&&has("psrc"))out.push(["Primary source",B.psrc.r(st)]);
   D.forEach((d,i)=>{const docs=SCR.filter(s=>s.step===i+1).flatMap(s=>(s.L||[]).concat(s.R||[])).filter(b=>b.t==="doc"||b.t==="plain"&&b.doc).map(b=>B.doc.r(st,b)).join("");
     out.push([d.name,B.evidence.r(st,{i})+docs+`<h3>What really happened: ${d.ht}</h3>${paras(byG(st,d,"real"))}`])});
   if(noDive)return out;out.push(["Deep Dive source",B.source.r(st)]);if(DV(L.n0)&&(SCR[st.step].rd||0)>=2||SCR[st.step].tr)if(DV(L.n0))out.push(["Two views",B.views.r(st)]);return out}
-function openLook(k){const st=P(),a=lookList(st),i=Math.min(k||0,a.length-1);S.look=i;
+function openLook(k){const st=P(),a=lookList(st,SCR[st.step].step===4);a.splice(1,0,["Words",`<dl class="words">${L.words.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join("")}</dl>`]);const i=Math.min(k||0,a.length-1);S.look=i;
   $("libT").textContent="Look back at the evidence";$("libList").innerHTML=a.map((x,j)=>`<button class="${i===j?"on":""}" data-look="${j}">${x[0]}</button>`).join("");
   $("libBody").innerHTML=`<h2>${a[i][0]}</h2>${a[i][1]}`;$("libBody").scrollTop=0;$("libD").classList.add("show");
   document.querySelectorAll("[data-look]").forEach(b=>b.onclick=()=>openLook(+b.dataset.look))}
@@ -4270,7 +4270,7 @@ D:[
   ch:["Remove them all","Don't remove them","Arrest only those with evidence against them"],hist:0,ht:"Roosevelt ordered them removed",
   rg:[["remove","camp","intern","9066"],["citizen","american","born","rights"],["fbi","danger","evidence","spy"],["fear","prejudice","german","italian","farmer"]],
   hint:"If someone is an American citizen and has done nothing wrong, what rights should they have?",
-  real:"On February 19, 1942, Roosevelt signed Executive Order 9066. About 120,000 Japanese Americans were forced to leave their homes, farms and businesses and were sent to camps surrounded by barbed wire in remote areas. Many lost everything. Meanwhile, about 33,000 Japanese Americans served in the U.S. military, and the all-Japanese American 442nd Regiment became one of the most decorated units in American history. In 1988, Congress formally apologized and paid $20,000 to each surviving internee.",
+  real:"On February 19, 1942, Roosevelt signed Executive Order 9066. About 120,000 Japanese Americans were forced to leave their homes, farms and businesses and were sent to camps surrounded by barbed wire in remote areas. Many lost everything. Meanwhile, about 33,000 Japanese Americans served in the U.S. military, and the all-Japanese American 442nd Regiment became one of the most decorated units in American history. Fred Korematsu refused to leave and took his case to the Supreme Court, but in 1944 the Court ruled against him and allowed the removal. In 1988, Congress formally apologized and paid $20,000 to each surviving internee.",
   rq:{q:"What did Congress do in 1988?",o:["Apologized and paid each surviving internee $20,000","Ordered new camps","Nothing","Deported them"]}},
  {name:"March on Washington?",when:"1941",side:["Threaten the march","Wait until after the war"],decideH:"Your decision",
   setup:"You are A. Philip Randolph, leader of the Brotherhood of Sleeping Car Porters, the first major Black union. War factories are hiring, but many refuse to hire Black workers except as janitors. The government itself discriminates. You could call 100,000 Black Americans to march on Washington unless Roosevelt bans discrimination in defense jobs. Some leaders say a protest during a national emergency looks disloyal and should wait. What do you do?",
