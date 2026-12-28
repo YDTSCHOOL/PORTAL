@@ -2,8 +2,10 @@
 // Step kinds: mc, tap (tap the sentence that starts with t), dial (spelling), code (three numbers), wire (find the sentence with a mistake),
 // keys (match words and meanings), order (first to last), fix (tap the mistake), proof (five [wrong|right] mistakes). s = read, word, or gram.
 window.FOLIO_MIX = {
-  // Two weeks, four missions a week. A number is a regular lesson.
-  plan: ['clock', 'ridge', 66, 'workshop', 'news', 'bell', 69, 'train'],
+  // Six weeks, four missions a week. A number is a regular lesson. Weeks 3 to 6 are in mix2.js and mix3.js.
+  plan: ['clock', 'ridge', 66, 'workshop', 'news', 'bell', 69, 'train',
+    'pumpkin', 'ship', 73, 'medicine', 'balloon', 'canoe', 81, 'fog',
+    'tower', 'camp', 85, 'letters', 'desert', 'loaf', 91, 'moon'],
 
   // ===================== DETECTIVE 1 =====================
   clock: {
@@ -48,9 +50,9 @@ window.FOLIO_MIX = {
   // ===================== CHOOSE YOUR PATH =====================
   ridge: {
     kind: 'path', ch: 1, title: 'The Storm on Copper Ridge',
-    tease: 'There are other trails you did not take. This adventure has twelve ways through it.',
+    tease: 'There are other trails you did not take. This adventure has many ways through it.',
     blurb: 'Your uncle is hurt, a storm is coming, and the ranger station is two miles away. You decide what happens.',
-    start: 'camp',
+    start: 'camp', who: 'The ranger', rep: 'Write the ranger\'s report',
     nodes: {
       camp: { n: 'The campsite', sky: 'gray', p: ['The morning started with pancakes. By noon, Uncle Dan was sitting on a log with a badly twisted ankle, and the sky behind Copper Ridge had turned the color of slate.',
           '“I can\'t walk on this,” he said, “but I\'m dry, and I\'m not in danger. The ranger station is two miles away, beside the lake. You and Ezra can reach it before dark.” He spread the map across his knees. “The ridge trail is short, but it\'s steep and wide open. The river trail is longer, but the trees will shelter you. Stay together, and don\'t run on wet rock.”',
@@ -140,7 +142,7 @@ window.FOLIO_MIX = {
 
   // ===================== EDITOR =====================
   news: {
-    kind: 'editor', ch: 1, title: 'The Maple Street News',
+    kind: 'editor', ch: 1, title: 'The Maple Street News', paper: 'The Maple Street News', day: 'Thursday', price: 'One coin', pic: 'bridge', at: 1,
     tease: 'The paper sold out by nine o\'clock. Somebody framed the front page.',
     brief: ['The editor of the Maple Street News is home with a cold, and the paper prints in one hour. The front page is a mess. You are in charge.', 'Every job you finish goes onto the page. At the end, press Print.'],
     lead: ['A bridge made of nothing but cardboard and glue held up a fully grown teacher on Tuesday.',
@@ -149,14 +151,14 @@ window.FOLIO_MIX = {
       'Next month, the class will try to beat its own record. Two teachers have offered to stand on the bridge together. A third said he would rather watch.'],
     extra: 'Mr. Adler also enjoys fishing.',
     jobs: [
-      { k: 'order', s: 'read', tag: 'Job 1: Build the story', n: 'Put the lead story in order', q: 'The paragraphs came in scrambled. Put them in order.', h: 'Begin with the big news. The first paragraph has to make sense all by itself.', y: 'News stories start with the most important fact. Then they explain it. They often end by looking ahead.' },
-      { k: 'mc', s: 'read', tag: 'Job 2: The headline', n: 'Choose the headline', q: 'Which headline tells the news and fits the facts?', o: ['Cardboard Bridge Holds Up a Teacher', 'Teacher Falls Through Student Bridge', 'Mr. Adler\'s Class Is the Best in Town', 'Something Happened on Tuesday'], h: 'One is false, one is an opinion, and one tells you nothing.', y: 'It is true, clear, and interesting.' },
-      { k: 'cut', s: 'read', tag: 'Job 3: Cut it', n: 'Cut the sentence that doesn\'t belong', q: 'The story is one line too long. Tap the sentence that doesn\'t belong.', h: 'Which sentence has nothing to do with the bridge?', y: 'It may be true, but it isn\'t part of this story.' },
-      { k: 'mc', s: 'read', tag: 'Job 4: The picture', n: 'Write the caption', q: 'Look at the picture on the page. Which caption fits it and the story?', o: ['A teacher tests the cardboard bridge on Tuesday.', 'Two teachers break the record together.', 'Ari Roth stands on a stack of books.', 'Workers repair the bridge on Maple Street.'], h: 'How many people are on the bridge? What happened on Tuesday?', y: 'One teacher, one cardboard bridge, on Tuesday.' },
-      { k: 'proof', s: 'gram', tag: 'Job 5: Proofread', n: 'Fix five mistakes', q: 'Five mistakes are hiding in this story. Tap each one.', head: 'Lost Dog Finds Way Home', ed: 'A brown dog named Biscuit found [it\'s|its] own way home on Sunday after two days in the woods. The Levine family had [went|gone] out searching every evening with flashlights. They had also [recieved|received] calls from neighbors on three different streets. On Sunday morning, Mr. Levine opened the door, and Biscuit was sitting on [there|their] porch. [Him|He] was muddy, tired, and very hungry.' },
-      { k: 'mc', s: 'word', tag: 'Job 6: Stronger words', n: 'Pick a stronger word', q: '“The crowd was very happy when the bridge held.” Which word could replace “very happy”?', o: ['thrilled', 'polite', 'nervous', 'fine'], h: 'You want one strong word with the same meaning.', y: 'Thrilled means extremely happy, and it takes less space.' },
-      { k: 'mc', s: 'word', tag: 'Job 6: Stronger words', n: 'Pick another', q: '“The first bridge fell down suddenly.” Which word means “fell down suddenly”?', o: ['collapsed', 'wandered', 'leaned', 'disappeared'], h: 'The lead story uses this word.', y: 'To collapse is to fall down suddenly.' },
-      { k: 'bins', s: 'read', tag: 'Job 7: News or opinion?', n: 'Sort the letters', q: 'News pages print facts. The letters page prints opinions. Where does each one go?', bins: ['📰 News page', '💬 Letters page'], c: [['The library will close at four on Friday.', 0], ['The library ought to stay open later.', 1], ['Three new trees were planted on Oak Street.', 0], ['Oak Street is the prettiest street in town.', 1], ['Everyone should come to see the bridge.', 1]], h: 'Could you check it, or is it what somebody thinks?', y: 'Words such as ought, should, and prettiest are signs of an opinion.' }],
+      { r: 'order', k: 'order', s: 'read', tag: 'Job 1: Build the story', n: 'Put the lead story in order', q: 'The paragraphs came in scrambled. Put them in order.', h: 'Begin with the big news. The first paragraph has to make sense all by itself.', y: 'News stories start with the most important fact. Then they explain it. They often end by looking ahead.' },
+      { r: 'head', k: 'mc', s: 'read', tag: 'Job 2: The headline', n: 'Choose the headline', q: 'Which headline tells the news and fits the facts?', o: ['Cardboard Bridge Holds Up a Teacher', 'Teacher Falls Through Student Bridge', 'Mr. Adler\'s Class Is the Best in Town', 'Something Happened on Tuesday'], h: 'One is false, one is an opinion, and one tells you nothing.', y: 'It is true, clear, and interesting.' },
+      { r: 'cut', k: 'cut', s: 'read', tag: 'Job 3: Cut it', n: 'Cut the sentence that doesn\'t belong', q: 'The story is one line too long. Tap the sentence that doesn\'t belong.', h: 'Which sentence has nothing to do with the bridge?', y: 'It may be true, but it isn\'t part of this story.' },
+      { r: 'cap', k: 'mc', s: 'read', tag: 'Job 4: The picture', n: 'Write the caption', q: 'Look at the picture on the page. Which caption fits it and the story?', o: ['A teacher tests the cardboard bridge on Tuesday.', 'Two teachers break the record together.', 'Ari Roth stands on a stack of books.', 'Workers repair the bridge on Maple Street.'], h: 'How many people are on the bridge? What happened on Tuesday?', y: 'One teacher, one cardboard bridge, on Tuesday.' },
+      { r: 'proof', k: 'proof', s: 'gram', tag: 'Job 5: Proofread', n: 'Fix five mistakes', q: 'Five mistakes are hiding in this story. Tap each one.', head: 'Lost Dog Finds Way Home', ed: 'A brown dog named Biscuit found [it\'s|its] own way home on Sunday after two days in the woods. The Levine family had [went|gone] out searching every evening with flashlights. They had also [recieved|received] calls from neighbors on three different streets. On Sunday morning, Mr. Levine opened the door, and Biscuit was sitting on [there|their] porch. [Him|He] was muddy, tired, and very hungry.' },
+      { r: 'word', k: 'mc', s: 'word', tag: 'Job 6: Stronger words', n: 'Pick a stronger word', q: '“The crowd was very happy when the bridge held.” Which word could replace “very happy”?', o: ['thrilled', 'polite', 'nervous', 'fine'], h: 'You want one strong word with the same meaning.', y: 'Thrilled means extremely happy, and it takes less space.' },
+      { r: 'word', k: 'mc', s: 'word', tag: 'Job 6: Stronger words', n: 'Pick another', q: '“The first bridge fell down suddenly.” Which word means “fell down suddenly”?', o: ['collapsed', 'wandered', 'leaned', 'disappeared'], h: 'The lead story uses this word.', y: 'To collapse is to fall down suddenly.' },
+      { r: 'bins', k: 'bins', s: 'read', tag: 'Job 7: News or opinion?', n: 'Sort the letters', q: 'News pages print facts. The letters page prints opinions. Where does each one go?', bins: ['📰 News page', '💬 Letters page'], c: [['The library will close at four on Friday.', 0], ['The library ought to stay open later.', 1], ['Three new trees were planted on Oak Street.', 0], ['Oak Street is the prettiest street in town.', 1], ['Everyone should come to see the bridge.', 1]], h: 'Could you check it, or is it what somebody thinks?', y: 'Words such as ought, should, and prettiest are signs of an opinion.' }],
     letters: 'Letters: “The library ought to stay open later.”',
     end: ['The presses rumble, and the first copy lands in your hands, still warm. There it is, in black ink at the top of the page: your name.', 'The telephone rings. It is the real editor. “I just read it,” he croaks. “I only have one question. Do you want my job?”']
   },

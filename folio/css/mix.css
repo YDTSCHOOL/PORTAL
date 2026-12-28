@@ -84,3 +84,8 @@
   .mx-board { justify-content: safe center; gap: 22px; } .mx-face { max-width: 150px; font-size: 56px; } .mx-sus { padding: 14px 10px 16px; font-size: 14.5px; } .mx-sus b { font-size: 21px; }
   .mx-ev { padding: 28px 10px 20px; font-size: 14px; } .mx-ei { font-size: 46px; } .mx-ev b { font-size: 16px; } .mx-board > .mx-two { flex: 1; }
 }
+
+.mx-ciph { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .mx-ciph b { min-width: 42px; height: 46px; padding: 0 6px; border-radius: 6px; display: grid; place-items: center; background: #E9D3A4; color: #2A2119; font: 400 22px var(--sans); } .mx-ciph.out b { background: #1B1408; color: #FFE9B0; } .mx-ciph.out .ok { background: #0F5B4E; } .mx-ciph.out .no { background: #7A1D16; } .mx-cw { width: 52px; font-size: 13.5px; color: var(--muted); }
+.mx-strip { display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px; } .mx-strip span { text-align: center; background: var(--panel-2); border-radius: 4px; font: 400 14px/1.5 var(--sans); padding: 2px 0; min-height: 38px; } .mx-strip i { display: block; font: 400 11.5px/1 var(--sans); color: var(--amber); }
+.np-balloon header h1 { font-family: var(--sans); font-weight: 700; } .np-canoe header h1 { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; }
+@media (max-width: 900px) { .mx-ciph b { min-width: 34px; height: 40px; font-size: 19px; } .mx-cw { width: 100%; } }
