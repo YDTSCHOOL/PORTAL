@@ -26,6 +26,11 @@ window.FOLIO_CONFIG = {
   // After the day's chapter he can play the Word Vault. Change it to false to let him go as fast as he likes.
   SEASONS: { on: false, onePerDay: true },
 
+  // Mixed weeks: a different kind of mission each day for six weeks (detective, choose your path, escape room,
+  // editor, and a regular lesson). Turned ON Dec 28, 2026. They start at the student's next mission.
+  // His regular lessons go on, in order, on the regular days and afterward.
+  MIX: { on: true },
+
   // Daily hard stop. At this time Folio saves everything, shows a
   // "Great work today!" message, and signs him out. He can sign in any
   // other time of day; right after the stop, Folio stays closed for a short while.

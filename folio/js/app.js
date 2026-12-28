@@ -142,6 +142,8 @@
     if (F.seasonsOn() && S.shopOn && !S.shop.s2 && S.current + (S.st ? 1 : 0) + F.S2TOTAL - 1 <= F.TOTAL) { S.shop.s2 = S.current + (S.st ? 1 : 0); S.shop.s2o = [1]; saveShop(); }
     // 2.0 is off: count the chapters he finished, and go on with his regular lessons.
     if (!F.seasonsOn() && S.shopOn && S.shop.s2 && S.shop.s2n == null) { S.shop.s2n = Math.max(0, Math.min(F.S2TOTAL, S.current - S.shop.s2)); saveShop(); }
+    // The mixed weeks (js/mix.js) begin at his next mission.
+    if (S.shopOn && F.mixCheck && F.mixCheck(S.shop, S.current, !!S.st)) saveShop();
     if (S.st && !!S.st.sx !== !!F.s2Spot(S.current, S.shop)) S.st = null;
     if (!S.st) delete document.body.dataset.season;
     applyTheme();

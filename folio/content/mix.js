@@ -2,10 +2,10 @@
 // Step kinds: mc, tap (tap the sentence that starts with t), dial (spelling), code (three numbers), wire (find the sentence with a mistake),
 // keys (match words and meanings), order (first to last), fix (tap the mistake), proof (five [wrong|right] mistakes). s = read, word, or gram.
 window.FOLIO_MIX = {
-  // Six weeks, four missions a week. A number is a regular lesson. Weeks 3 to 6 are in mix2.js and mix3.js.
-  plan: ['clock', 'ridge', 66, 'workshop', 'news', 'bell', 69, 'train',
-    'pumpkin', 'ship', 73, 'medicine', 'balloon', 'canoe', 81, 'fog',
-    'tower', 'camp', 85, 'letters', 'desert', 'loaf', 91, 'moon'],
+  // Six weeks, four missions a week. 0 is his next regular lesson. Weeks 3 to 6 are in mix2.js and mix3.js.
+  plan: ['clock', 'ridge', 0, 'workshop', 'news', 'bell', 0, 'train',
+    'pumpkin', 'ship', 0, 'medicine', 'balloon', 'canoe', 0, 'fog',
+    'tower', 'camp', 0, 'letters', 'desert', 'loaf', 0, 'moon'],
 
   // ===================== DETECTIVE 1 =====================
   clock: {

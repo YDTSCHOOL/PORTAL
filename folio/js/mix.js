@@ -1,8 +1,10 @@
 // Folio Mix: a different kind of mission each day (detective, choose your path, escape room, editor), with regular lessons in between.
-// Loaded only by mix.html for now. It wraps the 2.0 player, so no page that students use is changed. Missions are in content/mix.js.
+// Turned on in js/config.js (MIX). It wraps the 2.0 player. Missions are in content/mix.js, mix2.js, and mix3.js.
+// shop.mx = the lesson number where the mixed weeks began. His regular lessons go on, in order, on the regular days and afterward.
+// shop.mxn = how many days of the plan he finished before the mixed weeks were turned off (left out while they are running).
 (function () {
   'use strict';
-  const F = window.Folio, esc = F.esc, M = window.FOLIO_MIX, FIRST = 63;
+  const F = window.Folio, esc = F.esc, M = window.FOLIO_MIX, CFG = (window.FOLIO_CONFIG || {}).MIX || {};
   const KIND = {
     detective: { s: 5, name: 'Detective', unit: 'Case', icon: '🕵️', does: 'Open the clues and name the culprit' },
     path: { s: 6, name: 'Choose your path', unit: 'Adventure', icon: '🧭', does: 'Your choices change the story' },
@@ -13,17 +15,28 @@
   // hidden from loadContent, which looks for a content file for every season it can list
   Object.values(KIND).forEach(k => { if (k.s) Object.defineProperty(F.SEASONS, k.s, { value: { name: k.name, title: k.name, icon: k.icon, unit: k.unit, n: 9 }, enumerable: false }); });
 
-  const slot = n => (n >= FIRST && n < FIRST + M.plan.length ? M.plan[n - FIRST] : null);
+  const span = shop => (shop.mxn != null ? shop.mxn : M.plan.length);
+  const slot = (n, shop) => (shop && shop.mx && n >= shop.mx && n < shop.mx + span(shop) ? M.plan[n - shop.mx] : null);
+  // the same student without the mixed weeks, for the older code, which calls these functions again
+  const plain = shop => (shop && shop.mx ? Object.assign({}, shop, { mx: 0 }) : shop);
+  // how many mixed missions come before lesson number n: his regular lessons are pushed back by that many
+  const pushed = (n, shop) => (shop && shop.mx && n > shop.mx ? M.plan.slice(0, Math.min(n - shop.mx, span(shop))).filter(x => typeof x === 'string').length : 0);
+  // Called when he signs in. The mixed weeks begin at his next mission; one that he is in the middle of is finished first.
+  F.mixCheck = (shop, current, busy) => {
+    if (CFG.on && !shop.mx && current + (busy ? 1 : 0) + M.plan.length - 1 <= F.TOTAL) { shop.mx = current + (busy ? 1 : 0); return true; }
+    if (CFG.on && shop.mx && shop.mxn != null && shop.mxn === 0) { shop.mx = current + (busy ? 1 : 0); delete shop.mxn; return true; }
+    if (!CFG.on && shop.mx && shop.mxn == null) { shop.mxn = Math.max(0, Math.min(M.plan.length, current - shop.mx)); return true; }
+    return false;
+  };
   const allSteps = m => m.kind === 'detective' ? m.clues.flatMap(c => c.q).concat(m.prove) : m.kind === 'escape' ? m.locks.flatMap(l => l.q) : m.kind === 'editor' ? m.jobs : Object.values(m.nodes).flatMap(n => n.q || []).concat(m.report);
   const oldMission = F.missionFor, oldSpot = F.s2Spot;
   F.missionFor = (n, shop) => {
-    const x = slot(n); if (x == null) return oldMission(n, shop);
-    if (typeof x === 'number') { const L = (window.FOLIO_LESSONS || {})[x]; return L ? Object.assign({}, L, { num: n }) : null; }
+    const x = slot(n, shop); if (typeof x !== 'string') return oldMission(n - pushed(n, shop), plain(shop));
     const m = M[x], words = allSteps(m).filter(q => q.k === 'keys').flatMap(q => q.c.map(([w, d]) => ({ w, d }))).concat(allSteps(m).filter(q => q.k === 'dial').map(q => ({ w: q.w, d: q.q })));
     return { mx: m, s2: KIND[m.kind].s, ch: m.ch, num: n, title: m.title, genre: KIND[m.kind].name, tease: m.tease, recap: '', vocab: words, steps: [], passage: [], questions: [], spelling: { words: [] }, grammar: { items: [] } };
   };
-  F.s2Spot = (n, shop) => { const x = slot(n); return x == null ? oldSpot(n, shop) : typeof x === 'number' ? null : { season: KIND[M[x].kind].s, ch: M[x].ch }; };
-  F.mixPlan = M.plan.map((x, i) => ({ n: FIRST + i, kind: typeof x === 'number' ? 'regular' : M[x].kind, k: KIND[typeof x === 'number' ? 'regular' : M[x].kind], title: typeof x === 'number' ? 'Regular mission' : M[x].title }));
+  F.s2Spot = (n, shop) => { const x = slot(n, shop); return typeof x === 'string' ? { season: KIND[M[x].kind].s, ch: M[x].ch } : oldSpot(n - pushed(n, shop), plain(shop)); };
+  F.mixPlan = M.plan.map(x => ({ k: KIND[typeof x === 'string' ? M[x].kind : 'regular'] }));
 
   const base = window.FolioSeasons;
   window.FolioSeasons = function (X) {
@@ -50,7 +63,7 @@
     // ---------- home ----------
     E.homeHTML = (L, n) => {
       if (!L.mx) return old.homeHTML(L, n);
-      const k = KIND[L.mx.kind], i = n - FIRST, wk = Math.floor(i / 4) * 4;
+      const k = KIND[L.mx.kind], i = n - X.S().shop.mx, wk = Math.floor(i / 4) * 4;
       return `<p class="kicker">${k.icon} Today: ${esc(k.name)}</p><h1 class="m-title">${esc(L.title)}</h1><p class="s2-recap">${esc(L.mx.blurb || L.mx.brief[0])}</p>
         <ol class="mx-week">${F.mixPlan.slice(wk, wk + 4).map((d, j) => `<li class="${wk + j < i ? 'done' : wk + j === i ? 'now' : ''}"><span class="mx-wi">${wk + j < i ? '✔' : d.k.icon}</span><b>${esc(d.k.name)}</b></li>`).join('')}</ol>
         <p class="chal"><span class="chal-i">🎯</span><span><b>Today's challenge:</b> ${esc(X.challenge(L).text)}. <span class="chal-r">+${X.G.CHALLENGE_COINS} 🪙</span></span></p>

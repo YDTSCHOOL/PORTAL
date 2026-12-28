@@ -12,4 +12,10 @@
 
 **Crack the Safe (Dec 28, 2026):** shows the word's story sentence with a blank, its meaning, and the first letter. Never ask for a word from its meaning alone: a student cannot know which word is wanted.
 
-**Mixed weeks (preview only, Dec 28, 2026):** `mix.html` is six weeks (24 days, 18 mixed missions and 6 regular lessons) with a different kind of mission each day: detective, choose your path, escape room, editor, and a regular lesson once a week. Content is in `content/mix.js` (weeks 1-2 and the plan), `mix2.js` and `mix3.js` (weeks 3-6), the player in `js/mix.js` (it wraps the 2.0 player), the look in `css/mix.css`. `index.html` does not load any of it, so students do not see it. Not ready to switch on as is: the lesson numbers are fixed at 63-86 for the preview, and would need to start at the student's own next lesson.
+**Mixed weeks (ON since Dec 28, 2026):** six weeks, 24 days: 18 mixed missions and 6 regular lessons, with a different kind of mission each day (detective, choose your path, escape room, editor). The switch is `MIX: { on: true }` in `js/config.js`. Content: `content/mix.js` (the plan and weeks 1-2), `mix2.js` and `mix3.js` (weeks 3-6). Player: `js/mix.js`, which wraps the 2.0 player. Look: `css/mix.css`.
+
+- They start at the student's next mission (saved in `shop.mx`). A mission he is in the middle of is finished first.
+- His regular lessons go on in order, on the regular days and after the six weeks. They are pushed back by 18, so the last 18 lessons no longer fit in the year's 120.
+- Turning it off: `shop.mxn` keeps how many days he finished, and his regular lessons go on where they were. To turn it on again for him, clear `mx` and `mxn` from his shop data.
+- To add weeks while they run, add to the end of `plan`, before he reaches the end of it.
+- Preview: `mix.html`, a pretend student.
