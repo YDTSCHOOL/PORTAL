@@ -503,10 +503,6 @@ function bind(s){
 const saved=(()=>{try{return sessionStorage.getItem("hist_tp")||""}catch(e){return ""}})();
 if(saved){ST.pass=saved;rpc("t_data",{p_pass:saved,p_grade:ST.grade}).then(d=>{if(d&&d.ok){ST.role=d.role;ST.data=d;draw();ST.timer=setInterval(refresh,3000)}else signOut()}).catch(()=>loginScreen("Could not reach the school server."))}
 else loginScreen();
-}
-</script>
-<script src="writing-review.js"></script>
-<script>
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-ydt-review]");
  if(!b||!ST.pass)return;
@@ -516,6 +512,8 @@ document.addEventListener("click",e=>{
  return rpc("writing_memory",{p_pass:ST.pass,...args});
  });
 });
+}
 </script>
+<script src="writing-review.js"></script>
 </body>
 </html>
