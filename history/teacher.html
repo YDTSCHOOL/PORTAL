@@ -161,7 +161,7 @@ function drawCodes(){
   document.querySelectorAll("[data-cg]").forEach(b=>b.onclick=()=>{CD.q="";openCodes(b.dataset.cg)});
   const i=$("cq");i.oninput=()=>{CD.q=i.value;const p=i.selectionStart;drawCodes();const j=$("cq");j.focus();j.setSelectionRange(p,p)};
 }
-function signOut(m){closeReport();closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
+function signOut(m){document.querySelector("dialog.ydt")?.close();closeReport();closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
 function status(s){
   const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
   if(!fresh||L.status==="off")return "off";
@@ -348,7 +348,7 @@ function draw(soft){
 }
 function studentPanel(s,L){
   const det=ST.detail&&ST.detailFor===s.id?ST.detail:null,st=det&&det.state,ln=L.lesson||(st&&(st.lastDone||(st.done||[]).slice().sort(byOrd).slice(-1)[0])),ov=(det&&det.overrides)||{};
-  const ansOf=ln=>{const les=st&&st.lessons&&st.lessons[ln];return les?(les.grades||[]).map(g=>{const k=ln+":"+g.key,cur=ov[k]||g.g;return `<div class="ans"><b>${esc(g.n)}</b> <span class="g g${cur}">${esc(cur)}</span>${ov[k]?` <span class="note">(changed)</span>`:""}${g.cs!==undefined?` <span class="note">(${g.cs===0?"right the first time":g.cs+" miss"+(g.cs>1?"es":"")})</span>`:g.qk!==undefined?` <span class="note">(quick fact question: ${g.qk?"right":"missed"})</span>`:g.fu!==undefined?` <span class="note">(not clear after two tries, so the program asked him two questions: ${g.fu} of 2 right, ${g.p}%)</span>${g.why?`<p class="note">What it saw: ${esc(g.why)}</p>`:""}`:g.bad?` <span class="note">(copied, reused or off topic)</span>`:g.locked?` <span class="note">(no clear fact from the reading after two tries)</span>`:""}<div class="tx">${esc((les.ans||{})[g.key]||"")}</div>${ST.role!=="principal"?"":`<label class="note">Change to <select data-gr="${esc(g.key)}" data-ln="${ln}" data-lb="${esc(g.n)}"><option value="">keep</option><option>A</option><option>B</option><option>C</option></select></label>`}</div>`}).join(""):""};
+  const ansOf=ln=>{const les=st&&st.lessons&&st.lessons[ln];return les?(les.grades||[]).map(g=>{const k=ln+":"+g.key,cur=ov[k]||g.g;return `<div class="ans"><b>${esc(g.n)}</b> <span class="g g${cur}">${esc(cur)}</span>${ov[k]?` <span class="note">(changed)</span>`:""}${g.cs!==undefined?` <span class="note">(${g.cs===0?"right the first time":g.cs+" miss"+(g.cs>1?"es":"")})</span>`:g.qk!==undefined?` <span class="note">(quick fact question: ${g.qk?"right":"missed"})</span>`:g.fu!==undefined?` <span class="note">(not clear after two tries, so the program asked him two questions: ${g.fu} of 2 right, ${g.p}%)</span>${g.why?`<p class="note">What it saw: ${esc(g.why)}</p>`:""}`:g.bad?` <span class="note">(copied, reused or off topic)</span>`:g.locked?` <span class="note">(no clear fact from the reading after two tries)</span>`:""}<div class="tx">${esc((les.ans||{})[g.key]||"")}</div>${typeof les.ans?.[g.key]==="string"&&les.ans[g.key].trim()?`<button type="button" data-ydt-review="${esc(g.n)}">Writing review</button>`:""}${ST.role!=="principal"?"":`<label class="note">Change to <select data-gr="${esc(g.key)}" data-ln="${ln}" data-lb="${esc(g.n)}"><option value="">keep</option><option>A</option><option>B</option><option>C</option></select></label>`}</div>`}).join(""):""};
   const ans=ansOf(ln),tl=st&&st.lessons?LESSONS.map(x=>x.n).filter(n=>isCp(n)&&st.lessons[n]&&typeof st.lessons[n].test==="number"):[];
   const testP=tl.length?`<div class="panel" id="testP"><h3>Checkpoints</h3>${tl.map(n=>{const p=[...(st.lessons[n].tparts||[])],pts={A:15,B:12,C:8}[ov[n+":te"]],delta=pts!==undefined&&p.length===7?pts-p[6]:0;if(delta)p[6]=pts;return `<p style="margin:0 0 4px"><b>${lnm(n)}, ${esc((LESSONS.find(x=>x.n===n)||{}).t||"")}: ${st.lessons[n].test+delta}%</b></p>${p.length===2?`<p class="note" style="margin:0 0 6px">${p[0]} of ${p[1]} right the first time. ${st.lessons[n].paper?"On paper.":"Then he had to fix the ones he missed."}</p>`:""}${p.length===7?`<p class="note" style="margin:0 0 6px">Questions ${p[0]} of ${p[1]} \u00b7 words ${p[2]} of ${p[3]} \u00b7 order ${p[4]} of ${p[5]} \u00b7 essay ${p[6]} of 15</p>`:""}${+ln===n?"":ansOf(n)}`}).join("")}</div>`:"";
   const ct=st&&st.tests?Object.values(st.tests).filter(r=>r&&r.done).length:0,ctP=ct?`<div class="panel"><h3>Tests</h3><p style="margin:0">He has taken ${ct} test${ct>1?"s":""}. Scores are in the Testmaker.</p></div>`:"";
@@ -503,7 +503,17 @@ function bind(s){
 const saved=(()=>{try{return sessionStorage.getItem("hist_tp")||""}catch(e){return ""}})();
 if(saved){ST.pass=saved;rpc("t_data",{p_pass:saved,p_grade:ST.grade}).then(d=>{if(d&&d.ok){ST.role=d.role;ST.data=d;draw();ST.timer=setInterval(refresh,3000)}else signOut()}).catch(()=>loginScreen("Could not reach the school server."))}
 else loginScreen();
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-ydt-review]");
+ if(!b||!ST.pass)return;
+ const auth=ST.pass;
+ YDTReview(b.previousElementSibling.textContent,b.dataset.ydtReview,"","",args=>{
+ if(!ST.pass||ST.pass!==auth)throw Error("Sign in again");
+ return rpc("writing_memory",{p_pass:ST.pass,...args});
+ });
+});
 }
 </script>
+<script src="writing-review.js"></script>
 </body>
 </html>
