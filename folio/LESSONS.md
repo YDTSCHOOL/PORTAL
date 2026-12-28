@@ -9,3 +9,7 @@
 **Rewards:** `js/extras.js` holds the cards (60), pets (7), Moon Base (15), bosses (10), and new shop items, with their prices. Saved in shop data: `cards`, `pets`, `pet`, `base`, `trophies`, `road` (Choice Chests opened), `x3` (saw the welcome).
 
 **Preview:** `preview.html` (regular missions) and `preview.html?s2` (2.0). Pretend student, saved only in that browser.
+
+**Crack the Safe (Dec 28, 2026):** shows the word's story sentence with a blank, its meaning, and the first letter. Never ask for a word from its meaning alone: a student cannot know which word is wanted.
+
+**Mixed weeks (preview only, Dec 28, 2026):** `mix.html` is two weeks with a different kind of mission each day: detective, choose your path, escape room, editor, and a regular lesson once a week. Content is in `content/mix.js`, the player in `js/mix.js` (it wraps the 2.0 player), the look in `css/mix.css`. `index.html` does not load any of it, so students do not see it. Not ready to switch on as is: the lesson numbers are fixed at 63-70 for the preview, and would need to start at the student's own next lesson.

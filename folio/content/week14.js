@@ -26,7 +26,7 @@ FL(53, {
     ["alarms", "warning signals", "Alarms flashed on the computer."],
     ["boulders", "very large rocks", "Large boulders covered the landing spot."],
     ["smooth", "flat and even", "He searched for a smooth place."],
-    ["fuel", "material burned for power", "The fuel was running low."],
+    ["fuel", "something burned to make power, such as gasoline", "The Eagle had less than a minute of landing fuel left."],
     ["gravity", "the force that pulls things down", "The moon's gravity is weak."],
     ["footprints", "marks made by feet", "They left footprints in the dust."],
     ["audiences", "groups of people watching or listening", "It was one of the largest audiences in history."]

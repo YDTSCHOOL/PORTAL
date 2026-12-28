@@ -8,7 +8,7 @@
   const ROUND = {
     proof: { sec: 'read', name: 'Proof Hunter', icon: '🕵️', how: 'Someone makes a claim. Tap the sentence in the story that proves it!' },
     sort: { sec: 'read', name: 'Sort It Out', icon: '🗂️', how: 'Put each card where it belongs. You get one try for each card.' },
-    safe: { sec: 'word', name: 'Crack the Safe', icon: '🔐', how: 'Guess the letters to spell the secret word. The alarm goes off after 6 wrong letters!' },
+    safe: { sec: 'word', name: 'Crack the Safe', icon: '🔐', how: 'Read the sentence, work out the missing word, and spell it. The alarm goes off after 6 wrong letters!' },
     memory: { sec: 'word', name: 'Memory Flip', icon: '🃏', how: 'Flip two cards. Match each word with its meaning. Remember where the cards are!' },
     bank: { sec: 'word', name: 'Word Bank', icon: '🏦', how: 'Fill every blank from the word bank. Watch out: two words are extras!' },
     edit: { sec: 'gram', name: 'Proofreader', icon: '🖍️', how: 'Someone wrote this too fast. Tap the 5 mistakes to fix them!' },
@@ -78,10 +78,11 @@
     // ---------- Crack the Safe ----------
     E.rounds.safe = (L, rd) => {
       const s = st(), it = s.item, W = X.shuffled(L.spelling.words, 'safe' + L.num).slice(0, 5), n = W.length, w = W[s.idx], word = w.w.toLowerCase();
-      const g = it.guess = it.guess || [], lives = 6 + (it.life || 0), wrong = g.filter(c => !word.includes(c)).length, open = [...word].every(c => g.includes(c)), fail = wrong >= lives;
+      const g = it.guess = it.guess || []; if (!g.includes(word[0])) g.push(word[0]);   // the first letter is a gift, and the story sentence is the clue, so he never has to guess blindly
+      const sent = w.s.replace(new RegExp('\\b' + w.w + '\\b', 'gi'), '_____'), lives = 6 + (it.life || 0), wrong = g.filter(c => !word.includes(c)).length, open = [...word].every(c => g.includes(c)), fail = wrong >= lives;
       const show = [...word].map(c => `<span class="sf-l ${g.includes(c) ? 'on' : fail ? 'lost' : ''}">${g.includes(c) || fail ? esc(c) : ''}</span>`).join('');
       stage().innerHTML = `<div class="solo"><section class="qcard">${meta(`Safe ${s.idx + 1} of ${n}`, 'Spelling')}${X.pips(n, s.idx)}${!it.done && !it.life ? X.puBar(['life']) : ''}
-        <div class="sf-top"><span class="sf-i">${open ? '🔓' : fail ? '🚨' : '🔐'}</span><div><p class="clue">The secret word means:</p><h2 class="q">${esc(w.d)}</h2></div><span class="sf-lives" title="Wrong letters left">${'❤️'.repeat(Math.max(0, lives - wrong))}${'🖤'.repeat(Math.min(wrong, lives))}</span></div>
+        <div class="sf-top"><span class="sf-i">${open ? '🔓' : fail ? '🚨' : '🔐'}</span><div><p class="clue">Fill the blank. The first letter is free.</p><h2 class="q">${esc(it.done ? w.s : sent)}</h2><p class="clue">It means: ${esc(w.d)}</p></div><span class="sf-lives" title="Wrong letters left">${'❤️'.repeat(Math.max(0, lives - wrong))}${'🖤'.repeat(Math.min(wrong, lives))}</span></div>
         <div class="sf-word">${show}</div>
         ${it.done ? '' : `<div class="sf-keys">${'abcdefghijklmnopqrstuvwxyz'.split('').map(c => `<button class="sf-k ${g.includes(c) ? (word.includes(c) ? 'hit' : 'miss') : ''}" data-c="${c}" ${g.includes(c) ? 'disabled' : ''}>${c}</button>`).join('')}</div>`}
         <div class="fb">${it.done ? (it.ok ? `<p class="fb-ok"><b>${wrong <= 3 ? 'The safe is open!' : 'Just in time! The safe is open.'}</b> ${esc(w.s)}</p>` : `<p class="fb-bad"><b>The alarm went off! The word was “${esc(w.w)}.”</b> ${esc(w.s)}</p>`) : '<p class="muted">3 wrong letters or fewer earns the coin.</p>'}</div>${it.done ? nextBtn(s.idx + 1 >= n, 'Next safe') : ''}</section></div>`;
