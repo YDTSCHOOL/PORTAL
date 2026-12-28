@@ -57,6 +57,8 @@ h2{font-family:var(--df,"Fraunces"),serif;font-size:23px;margin:0 0 10px;line-he
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px}
 .opt:hover{border-color:var(--dom)}
+.opt[data-act="csm"]::before{content:"";flex:none;width:22px;height:22px;line-height:22px;border:2px solid currentColor;border-radius:4px;text-align:center;font-weight:700}
+.opt[data-act="csm"][aria-pressed="true"]::before{content:"\2713"}
 .opt.sel{border-color:var(--acc);background:var(--soft)}
 .opt.right{border-color:var(--ok)}
 .opt:disabled{cursor:default}
@@ -815,7 +817,7 @@ B.case={r:(st,b)=>{const p=casePick(st,b),f=st.ans[b.id+"fb"],F=FORMS[b.form],he
   if(!needsMet(st,b)||p===undefined)return `<section class="${cls}">${head}<p class="note">${b.id==="dd"||b.id==="xm"?"Answer the source question first.":b.id==="v"?"Take a side first. Then prove it here.":"Make your choice first. Then back it up here."}</p></section>`;
   const a=caseA(st,b),S1=caseSteps(st,b,a,p),q=S1[a.s];if(!q)return "";
   return `<section class="${cls}">${head}${S1.length>1?`<p class="note">Part ${a.s+1} of ${S1.length}</p>`:""}${S1.slice(0,a.s).map(x=>`<div class="cdone"><b>${CNAME[x.k]}</b>${x.o.filter(y=>y[1]).map(y=>`<p>${y[0]}</p>`).join("")}</div>`).join("")}
-   <div class="q"><p>${q.q}</p><div class="opts">${a.ord[a.s].map(j=>{const cut=(a.cut[a.s]||[]).includes(j);return q.multi?`<button class="opt ${a.sel.includes(j)?"sel":""}" data-act="csm" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" aria-pressed="${a.sel.includes(j)}">${q.o[j][0]}</button>`:`<button class="opt ${cut?"cutx":""}" data-act="csp" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" ${cut?"disabled":""}>${q.o[j][0]}</button>`}).join("")}</div>
+   <div class="q"><p>${q.q}</p><div class="opts">${a.ord[a.s].map(j=>{const cut=(a.cut[a.s]||[]).includes(j);return q.multi?`<button class="opt ${a.sel.includes(j)?"sel":""} ${cut?"cutx":""}" data-act="csm" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" aria-pressed="${a.sel.includes(j)}" ${cut?"disabled":""}>${q.o[j][0]}</button>`:`<button class="opt ${cut?"cutx":""}" data-act="csp" data-id="${b.id}" data-j="${j}" data-o="${q.o[j][1]?0:1}" ${cut?"disabled":""}>${q.o[j][0]}</button>`}).join("")}</div>
    ${a.msg?`<div class="fb C">${a.msg}</div>`:""}${q.multi?`<div class="row"><button class="go" data-act="csc" data-id="${b.id}">Check</button><span class="note">${a.sel.length} of ${q.multi} chosen</span></div>`:""}</div></section>`},
  done:(st,b)=>okd(st.ans[b.id+"fb"])};
 function caseNext(st,b,a,S1){addPts(st,a.m[a.s]?1:S1[a.s].multi?4:2,!a.m[a.s]);a.s++;a.msg="";a.sel=[];if(a.s<S1.length)return;
@@ -841,13 +843,16 @@ document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.a
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t||S.view==="d"||t.disabled||!L)return;const st=P(),act=t.dataset.act;
  if(act==="shc"){const a=st.a.sh,Q=shortQ(st);if(Q.some((_,i)=>!tyN(a.t[i]))){flash("Type an answer for every question first.");return}a.tries++;a.bad=Q.map((_,i)=>i).filter(i=>!tyOk(a.t[i],Q[i][1]));a.ok=!a.bad.length;if(a.ok)addPts(st,a.tries===1?4:1,a.tries===1);else st.streak=0;render();return}
  if(!/^cs[pmc]$/.test(act))return;const b=findBlock(st,t.dataset.id);if(!b||okd(st.ans[b.id+"fb"]))return;const a=caseA(st,b),S1=caseSteps(st,b,a,casePick(st,b)),q=S1[a.s],j=+t.dataset.j;if(!q)return;
- if(act==="csm"){a.sel=a.sel.includes(j)?a.sel.filter(x=>x!==j):a.sel.concat(j).slice(-q.multi);render();return}
+ if(act==="csm"){ // a full list never drops one of his picks by itself: he takes one off first
+  if(!a.sel.includes(j)&&a.sel.length>=q.multi){flash(`You already have ${q.multi} checked. Tap one of them to take it off. Then tap the new one.`,"Take one off first");return}
+  a.sel=a.sel.includes(j)?a.sel.filter(x=>x!==j):a.sel.concat(j);render();return}
  const right=act==="csp"?q.o[j][1]:a.sel.length===q.multi&&a.sel.every(k=>q.o[k][1]);
  if(act==="csc"&&a.sel.length<q.multi){flash(`Choose ${q.multi} first.`);return}
  if(guess(st,right))return;
  if(right){caseNext(st,b,a,S1);st.shownAt=Date.now();render();return}
  a.m[a.s]=(a.m[a.s]||0)+1;st.streak=0;
  if(act==="csp"){(a.cut[a.s]=a.cut[a.s]||[]).push(j);a.msg=q.o[j][2]}else a.msg=q.k==="x"?`${a.sel.filter(k=>q.o[k][1]).length} of the ${q.multi} you tapped are really false. Check each claim against what you read today.`:`${a.sel.filter(k=>q.o[k][1]).length} of your ${q.multi} facts support your side. Ask: who would use this fact in an argument?`;
+ if(act==="csc"){const bad=a.sel.filter(k=>!q.o[k][1]);if(a.m[a.s]>=2){(a.cut[a.s]=a.cut[a.s]||[]).push(...bad);a.sel=a.sel.filter(k=>q.o[k][1]);a.msg=(q.k==="x"?`The crossed-out ${bad.length>1?"claims are":"claim is"} true. `:`The crossed-out ${bad.length>1?"facts don't":"fact doesn't"} support your side. `)+`Pick ${bad.length} more, then press Check.`}else a.msg+=" To change a pick, tap it to take it off, then tap another."}
  render();if(a.m[a.s]>=2)lockout("Timeout!","Two misses. Go back to the evidence while the clock runs.",5)});
 // puts the new work where the writing used to be. The number of pages stays the same, so a boy in the middle of a lesson keeps his place.
 const toCase=b=>b.t==="write"&&b.id!=="te"?Object.assign({},b,{t:"case"}):b;
@@ -5159,7 +5164,8 @@ function pickLesson(){
   const s=LV.state,done=new Set(s.done);
   const avail=openLessons();
   const dv=s.diveOpen,dx=dv&&s.lessons[dv.n],dive=dx&&dv.day===(LV.cls||{}).today&&!dx.over&&!dx.paper&&!!dx.lv===LVL&&done.has(dv.n)?dv.n:0; // back into a Deep Dive he is in the middle of
-  const inProg=dive||avail.find(n=>!done.has(n)&&s.lessons[n]);
+  const back=s.back&&!done.has(s.back)&&avail.includes(s.back)?s.back:0; // the principal undid a paper score that was put in by mistake: he goes back to that lesson first
+  const inProg=back||dive||avail.find(n=>!done.has(n)&&s.lessons[n]);
   let n=inProg||avail.find(n=>!done.has(n));
   if(n&&!inProg&&!isTest(n)&&startedToday())n=null; // he can start one new lesson per class; finishing an older one doesn't use it up
   if(!n){LV.caught=true;LV.lesson=null;return}
@@ -5167,7 +5173,7 @@ function pickLesson(){
   if(LV.lesson===n)return;
   if(!inProg&&!isTest(n))s.startedOn=(LV.cls||{}).today;
   let saved=s.lessons[n];LV.lesson=n;loadLesson(n,!!saved&&!saved.fv);if(!inProg)LV.proj=false;const g=LV.grade;if(saved&&!!saved.lv!==LVL){saved=null;loadLesson(n)} // his reading level was changed in the middle of this lesson: it starts over in the right version, and he keeps his points
-  if(saved&&dive){const up=(s.profile.pts||0)-(saved.pts||0);if(up>0){saved.pts+=up;saved.p0=(saved.p0||0)+up}saved.dives=Math.max(saved.dives||0,s.profile.dives||0);saved.aces=Math.max(saved.aces||0,s.profile.perfect||0)}
+  if(saved&&dive&&n===dive){const up=(s.profile.pts||0)-(saved.pts||0);if(up>0){saved.pts+=up;saved.p0=(saved.p0||0)+up}saved.dives=Math.max(saved.dives||0,s.profile.dives||0);saved.aces=Math.max(saved.aces||0,s.profile.perfect||0)}
   if(saved){ST[g]=Object.assign(ST[g],saved,{shownAt:Date.now(),sceneAt:Date.now(),lastMc:0,readUntil:0,away:false,tlock:false,tr:S.tr});const st=ST[g],sc=SCR[st.step];
     if(sc&&sc.tr&&st.tr!=="ch"&&st.xday!==(LV.cls||{}).today)st.step=SCR.length-1} // class ended during his Extra mission: it doesn't hold up his next lesson
   else{const st=ST[g];st.pts=s.profile.pts||0;st.p0=st.pts;st.dives=s.profile.dives||0;st.aces=s.profile.perfect||0}

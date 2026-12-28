@@ -568,7 +568,8 @@ begin
     -- the questions he already answered on the laptop count together with the ones on paper (part credit, 40%, for the ones he had to fix)
     xs2 := public._hist_n(xl->'ft') + (public._hist_n(xl->'tot') - public._hist_n(xl->'ft')) * 0.4; xt2 := public._hist_n(xl->'tot');
     if coalesce((p_val->>'whole')::boolean, false) then xs2 := 0; xt2 := 0; end if;
-    xl := xl || jsonb_build_object('paper', jsonb_build_object('right',pr,'of',po,'day',to_char(loc,'YYYY-MM-DD')));
+    xl := (xl - 'final') || jsonb_build_object('paper', jsonb_build_object('right',pr,'of',po,'day',to_char(loc,'YYYY-MM-DD'),
+      'was', jsonb_strip_nulls(jsonb_build_object('test',xl->'test','tparts',xl->'tparts')), 'last', st->'lastDone'));
     if pn >= 61 then xl := xl || jsonb_build_object('test', round((pr::numeric / po) * 100), 'tparts', jsonb_build_array(pr,po)); end if;
     xl := xl || jsonb_build_object('final', round(((xs2 + pr) / (xt2 + po)) * 100));
     st := jsonb_set(st, array['lessons',pn::text], xl, true);
@@ -578,6 +579,26 @@ begin
     delete from public.hist_sessions where student_id = p_student; -- so an open laptop can't save old work over this
     insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'paper', nm||' did '||public._hist_ln(pn)||' on paper: '||pr||' of '||po);
     return json_build_object('ok',true,'final',xl->'final');
+  elsif p_action = 'paper_undo' then -- the score was put in for the wrong boy: the lesson opens again where he left off, and nothing else changes
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    begin pn := (p_val->>'lesson')::int; exception when others then pn := null; end;
+    select state into st from public.hist_students where student_id = p_student and grade = p_grade and not demo;
+    xl := st->'lessons'->(pn::text)->'paper';
+    if xl is null or not coalesce(st->'done','[]'::jsonb) @> to_jsonb(pn) then
+      return json_build_object('ok',false,'error','paper','message','There is no paper score to undo for that lesson.'); end if;
+    if st->'lessons'->(pn::text) ? 'step' then
+      st := jsonb_set(st, array['lessons',pn::text], ((st->'lessons'->(pn::text)) - 'paper' - 'final' - 'test' - 'tparts') || coalesce(xl->'was','{}'::jsonb));
+    else st := st #- array['lessons',pn::text]; end if;
+    st := jsonb_set(st, '{done}', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(st->'done') x where x <> to_jsonb(pn)));
+    if st->'lastDone' = to_jsonb(pn) then
+      st := st - 'lastDone' - 'finishedOn';
+      if jsonb_typeof(xl->'last') = 'number' then st := jsonb_set(st, '{lastDone}', xl->'last'); end if;
+    end if;
+    st := jsonb_set(st, '{back}', to_jsonb(pn));
+    update public.hist_students set state = st, live = live || '{"status":"off"}'::jsonb, updated_at = now() where student_id = p_student;
+    delete from public.hist_sessions where student_id = p_student; -- so an open laptop can't put it back
+    insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'paper', 'Took back the paper score for '||nm||' on '||public._hist_ln(pn));
+    return json_build_object('ok',true);
   end if;
   if p_action = 'att_set' then
     begin xd := (p_val->>'day')::date; exception when others then xd := null; end;
