@@ -79,9 +79,9 @@
   };
   F.allMissions = (shop) => { const o = {}; for (let n = 1; n <= F.TOTAL; n++) { const L = F.missionFor(n, shop); if (L) o[n] = L; } return o; };
 
-  // one chapter a day: true when he already finished a 2.0 chapter today
+  // one chapter a day: true when he already finished a 2.0 chapter today. Only while 2.0 is on: the mixed weeks (js/mix.js) have no daily limit
   const dayOf = d => { const x = new Date(d); return x.getFullYear() + '-' + x.getMonth() + '-' + x.getDate(); };
-  F.s2DoneToday = (results, shop) => !!(CFG.onePerDay && shop && shop.s2 && (results || []).some(r => r.lesson_num >= shop.s2 && r.lesson_num < shop.s2 + F.S2TOTAL && r.completed_at && dayOf(r.completed_at) === dayOf(Date.now())));
+  F.s2DoneToday = (results, shop) => !!(CFG.on && CFG.onePerDay && shop && shop.s2 && (results || []).some(r => r.lesson_num >= shop.s2 && r.lesson_num < shop.s2 + F.S2TOTAL && r.completed_at && dayOf(r.completed_at) === dayOf(Date.now())));
 
   // ---------- helpers ----------
   const ABBR = /\b(Mr|Mrs|Dr|St|Capt)\./g;

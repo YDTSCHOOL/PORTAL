@@ -19,3 +19,5 @@
 - Turning it off: `shop.mxn` keeps how many days he finished, and his regular lessons go on where they were. To turn it on again for him, clear `mx` and `mxn` from his shop data.
 - To add weeks while they run, add to the end of `plan`, before he reaches the end of it.
 - Preview: `mix.html`, a pretend student.
+
+**Daily limit fix (Dec 29, 2026):** 2.0's one-a-day rule (`SEASONS.onePerDay`) also locked the mixed weeks for a student who once had 2.0 on (`shop.s2` is set), so he was stopped after one mission a day. `F.s2DoneToday` now applies only while 2.0 is on. Test with a student who has `s2` and `s2n` saved, not only the preview student.
