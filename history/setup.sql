@@ -612,19 +612,28 @@ begin
     for pr in select x from unnest((array[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72]::int[])[1:po-1]) x loop
       if not (st->'done') @> to_jsonb(pr) then
         st := jsonb_set(st, '{done}', (st->'done') || to_jsonb(pr));
-        st := jsonb_set(st, array['lessons',pr::text], case when jsonb_typeof(st->'lessons'->(pr::text)) = 'object' then st->'lessons'->(pr::text) else '{}'::jsonb end || jsonb_build_object('moved',to_char(loc,'YYYY-MM-DD')), true);
+        xl := case when jsonb_typeof(st->'lessons'->(pr::text)) = 'object' then st->'lessons'->(pr::text) else '{}'::jsonb end || jsonb_build_object('moved',to_char(loc,'YYYY-MM-DD'));
+        -- he did most of it: his grade comes from the work he finished, by the same rule as finalOf() in index.html. What he never reached is not counted.
+        xt2 := public._hist_n(xl->'tot');
+        if pr < 61 and xt2 >= 20 and jsonb_typeof(xl->'final') is distinct from 'number' then
+          xs2 := (public._hist_n(xl->'ft') + (xt2 - public._hist_n(xl->'ft')) * 0.4) / xt2 * 100;
+          select xs2 * 0.7 + avg(case when jsonb_typeof(g->'p') = 'number' then (g->>'p')::numeric when g->>'bad' = 'true' then 50 when g->>'g' = 'A' then 100 when g->>'g' = 'B' then 85 else 70 end) * 0.3 into xt2
+            from jsonb_array_elements(case when jsonb_typeof(xl->'grades') = 'array' then xl->'grades' else '[]'::jsonb end) g where g->>'key' <> 'test';
+          xl := xl || jsonb_build_object('final', greatest(0, least(100, round(coalesce(xt2, xs2) - least(15, public._hist_n(xl->'rush') * 5)))));
+        end if;
+        st := jsonb_set(st, array['lessons',pr::text], xl, true);
       end if;
     end loop;
     -- a later lesson he was only moved past, never did, is open to him again
     for pr in select key::int from jsonb_each(st->'lessons') where key ~ '^[0-9]+$' and key::int <> pn and jsonb_typeof(value) = 'object' and value ? 'moved'
         and array_position(array[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72]::int[], key::int) > po loop
       st := jsonb_set(st, '{done}', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(st->'done') x where x <> to_jsonb(pr)));
-      if st->'lessons'->(pr::text) ? 'step' then st := st #- array['lessons',pr::text,'moved']; else st := st #- array['lessons',pr::text]; end if;
+      if st->'lessons'->(pr::text) ? 'step' then st := st #- array['lessons',pr::text,'moved'] #- array['lessons',pr::text,'final']; else st := st #- array['lessons',pr::text]; end if;
     end loop;
     -- the lesson he goes to: where he left off if he never finished it himself, or from the start if he did
     xl := case when jsonb_typeof(st->'lessons'->(pn::text)) = 'object' then st->'lessons'->(pn::text) else '{}'::jsonb end;
     if xl ? 'step' and (xl ? 'paper' or xl ? 'moved' or not (st->'done') @> to_jsonb(pn)) then
-      st := jsonb_set(st, array['lessons',pn::text], case when xl ? 'paper' then (xl - 'paper' - 'moved' - 'final' - 'test' - 'tparts') || coalesce(xl->'paper'->'was','{}'::jsonb) else xl - 'moved' end);
+      st := jsonb_set(st, array['lessons',pn::text], case when xl ? 'paper' then (xl - 'paper' - 'moved' - 'final' - 'test' - 'tparts') || coalesce(xl->'paper'->'was','{}'::jsonb) else xl - 'moved' - 'final' end);
     else st := st #- array['lessons',pn::text]; end if;
     st := jsonb_set(st, '{done}', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(st->'done') x where x <> to_jsonb(pn)));
     st := jsonb_set(st - 'lastDone' - 'finishedOn' - 'startedOn' - 'diveOpen', '{back}', to_jsonb(pn));
