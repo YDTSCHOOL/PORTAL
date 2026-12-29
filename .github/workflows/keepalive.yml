@@ -1,33 +1,54 @@
 name: Supabase keep-alive
 
-# Calls a small "are you awake" function in each Supabase project once a day,
-# so the free plan never sees them as inactive. Reads no student data.
+# Sends a few small requests to each Supabase project every 4 hours, so the free
+# plan sees regular use, including over school breaks. Once a day was not enough:
+# Learning-Hub still got an inactivity warning on Dec 28, 2026.
+# Changes nothing and returns no student data.
 on:
   schedule:
-    - cron: "17 12 * * *"   # every day, around 7am Michigan time
+    - cron: "17 */4 * * *"   # every 4 hours
   workflow_dispatch:         # lets you run it by hand from the Actions tab
+
+permissions: {}
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Ping Learning-Hub
         env:
           KEY: ${{ secrets.LEARNINGHUB_KEY }}
+          BASE: https://gqqspqcebmvzkavjqmxc.supabase.co/rest/v1/rpc
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-            "https://gqqspqcebmvzkavjqmxc.supabase.co/rest/v1/rpc/keepalive" \
-            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
-          echo "Learning-Hub answered: $code"
-          test "$code" = "200"
+          ok=1
+          call() {
+            code=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "$BASE/$1" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d "$2") || true
+            echo "Learning-Hub $1 answered: $code"
+            test "$code" = "200" || ok=0
+          }
+          for i in 1 2 3 4 5; do
+            call keepalive '{}'
+            # A deliberately wrong key: the database looks up its settings table, then
+            # answers "no". A real table read that returns nothing private.
+            call hub_dash '{"p_key":"keep-alive"}'
+            sleep 5
+          done
+          test "$ok" = "1"
 
       - name: Ping SCHOOL
         if: always()
         env:
           KEY: ${{ secrets.SCHOOL_KEY }}
+          BASE: https://belathxxgwayxdmiqvpd.supabase.co/rest/v1/rpc
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
-            "https://belathxxgwayxdmiqvpd.supabase.co/rest/v1/rpc/keepalive" \
-            -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}')
-          echo "SCHOOL answered: $code"
-          test "$code" = "200"
+          ok=1
+          for i in 1 2 3 4 5; do
+            code=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -X POST "$BASE/keepalive" \
+              -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}') || true
+            echo "SCHOOL keepalive answered: $code"
+            test "$code" = "200" || ok=0
+            sleep 5
+          done
+          test "$ok" = "1"
