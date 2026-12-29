@@ -369,7 +369,7 @@ begin
   update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
     returning * into h;
   if not h.demo then begin perform public._hist_arrive(sid, h.grade); exception when others then null; end; end if;
-  update public.hist_students set inbox = inbox - 'fb' - 'unstick' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick');
+  update public.hist_students set inbox = inbox - 'fb' - 'unstick' - 'pass' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick' or inbox ? 'pass');
   return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_cls(h.student_id));
 end $$;
 
@@ -599,6 +599,39 @@ begin
     delete from public.hist_sessions where student_id = p_student; -- so an open laptop can't put it back
     insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'paper', 'Took back the paper score for '||nm||' on '||public._hist_ln(pn));
     return json_build_object('ok',true);
+  elsif p_action = 'move' then -- the principal puts a boy on any lesson. Nothing he earned is taken away, and a lesson he is moved past gets no grade.
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    begin pn := (p_val->>'to')::int; exception when others then pn := null; end;
+    select state into st from public.hist_students where student_id = p_student and grade = p_grade and not demo;
+    po := array_position(array[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72]::int[], pn);
+    if st is null or po is null then return json_build_object('ok',false,'error','move','message','Pick a lesson first.'); end if;
+    st := jsonb_build_object('profile',jsonb_build_object('pts',0,'dives',0)) || st;
+    st := jsonb_set(st, '{lessons}', case when jsonb_typeof(st->'lessons') = 'object' then st->'lessons' else '{}'::jsonb end);
+    st := jsonb_set(st, '{done}', case when jsonb_typeof(st->'done') = 'array' then st->'done' else '[]'::jsonb end);
+    -- every lesson before this one counts as behind him
+    for pr in select x from unnest((array[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72]::int[])[1:po-1]) x loop
+      if not (st->'done') @> to_jsonb(pr) then
+        st := jsonb_set(st, '{done}', (st->'done') || to_jsonb(pr));
+        st := jsonb_set(st, array['lessons',pr::text], case when jsonb_typeof(st->'lessons'->(pr::text)) = 'object' then st->'lessons'->(pr::text) else '{}'::jsonb end || jsonb_build_object('moved',to_char(loc,'YYYY-MM-DD')), true);
+      end if;
+    end loop;
+    -- a later lesson he was only moved past, never did, is open to him again
+    for pr in select key::int from jsonb_each(st->'lessons') where key ~ '^[0-9]+$' and key::int <> pn and jsonb_typeof(value) = 'object' and value ? 'moved'
+        and array_position(array[1,2,3,4,61,5,6,7,36,62,8,9,10,63,11,12,13,64,14,15,37,38,65,16,17,18,66,19,20,21,67,22,23,39,68,24,25,26,69,27,28,29,70,30,31,32,71,33,34,35,72]::int[], key::int) > po loop
+      st := jsonb_set(st, '{done}', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(st->'done') x where x <> to_jsonb(pr)));
+      if st->'lessons'->(pr::text) ? 'step' then st := st #- array['lessons',pr::text,'moved']; else st := st #- array['lessons',pr::text]; end if;
+    end loop;
+    -- the lesson he goes to: where he left off if he never finished it himself, or from the start if he did
+    xl := case when jsonb_typeof(st->'lessons'->(pn::text)) = 'object' then st->'lessons'->(pn::text) else '{}'::jsonb end;
+    if xl ? 'step' and (xl ? 'paper' or xl ? 'moved' or not (st->'done') @> to_jsonb(pn)) then
+      st := jsonb_set(st, array['lessons',pn::text], case when xl ? 'paper' then (xl - 'paper' - 'moved' - 'final' - 'test' - 'tparts') || coalesce(xl->'paper'->'was','{}'::jsonb) else xl - 'moved' end);
+    else st := st #- array['lessons',pn::text]; end if;
+    st := jsonb_set(st, '{done}', (select coalesce(jsonb_agg(x),'[]'::jsonb) from jsonb_array_elements(st->'done') x where x <> to_jsonb(pn)));
+    st := jsonb_set(st - 'lastDone' - 'finishedOn' - 'startedOn' - 'diveOpen', '{back}', to_jsonb(pn));
+    update public.hist_students set state = st, live = live || '{"status":"off"}'::jsonb, updated_at = now() where student_id = p_student;
+    delete from public.hist_sessions where student_id = p_student; -- so an open laptop can't put it back
+    insert into public.hist_tlog(grade, who, kind, detail) values (p_grade, r, 'paper', 'Put '||nm||' on '||public._hist_ln(pn));
+    return json_build_object('ok',true);
   end if;
   if p_action = 'att_set' then
     begin xd := (p_val->>'day')::date; exception when others then xd := null; end;
@@ -637,6 +670,12 @@ begin
   elsif p_action = 'unlock' then
     update public.hist_students set locked = false where student_id = p_student;
     update public.hist_extra set rush_until = null where student_id = p_student; d := 'Unlocked '||nm||'''s screen';
+  elsif p_action = 'pass' then -- the teacher or principal moves him on from the screen he is on. His computer grades what he did, then goes to the next one.
+    begin pn := (p_val->>'lesson')::int; po := (p_val->>'step')::int; exception when others then pn := null; end;
+    if nm is null or pn is null or po is null or coalesce(p_val->>'why','') not in ('stuck','miss') then return json_build_object('ok',false,'error','pass'); end if;
+    update public.hist_students set inbox = inbox || jsonb_build_object('pass', jsonb_build_object('id', gen_random_uuid(), 'lesson', pn, 'step', po, 'why', p_val->>'why'))
+     where student_id = p_student and grade = p_grade;
+    d := 'Moved '||nm||' to the next screen from '||public._hist_ln(pn)||', '||left(coalesce(p_val->>'label','his screen'),80)||case p_val->>'why' when 'stuck' then ' (what was left is not counted)' else ' (what was left counts as missed)' end;
   elsif p_action = 'unstick' then
     update public.hist_students set inbox = inbox || '{"unstick":true}'::jsonb where student_id = p_student; d := 'Unlocked '||nm||' after three tries';
   elsif p_action = 'track' then
