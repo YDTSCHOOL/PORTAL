@@ -28,7 +28,7 @@ FL(85, {
     ["joined", "connected", "They joined the pieces with rivets."],
     ["tallest", "the most tall", "It was the tallest structure in the world."],
     ["useful", "helpful", "The tower was useful for radio."],
-    ["repainted", "painted again", "It is repainted every seven years."],
+    ["painted", "covered with color", "The tower is painted every few years."],
     ["inches", "small units of length", "It grows a few inches in summer."]
   ],
   gt: "Commas in letters",
@@ -76,12 +76,12 @@ FL(86, {
     ["curve", "a bent line", "Some nights it is a thin curve."],
     ["mirror", "glass that reflects images", "Light bounces off it like a mirror."],
     ["month", "about four weeks", "The moon travels around the Earth about once a month."],
-    ["crescent", "a curved shape like a thin moon", "A thin crescent appears."],
+    ["sunlight", "light from the sun", "The moon shines with sunlight."],
     ["quarter", "one fourth", "Half the face is lit at a quarter moon."],
     ["whole", "all of something", "The whole face is lit at full moon."],
-    ["shrinking", "getting smaller", "When it is shrinking, it is waning."],
+    ["bright", "giving off a lot of light", "The full moon looks very bright."],
     ["track", "to follow or keep a record of", "People kept track of time."],
-    ["calendars", "charts showing days and months", "Some calendars use the moon."]
+    ["night", "the dark part of the day", "We see the moon at night."]
   ],
   gt: "Simple, compound, and complex sentences",
   gx: ["A simple sentence has one complete thought: The moon shines.", "A compound sentence joins two complete thoughts with a comma and and, but, or so. A complex sentence joins a complete thought with a part that starts with a word like when, because, or after: When the moon is full, the night is bright."],
@@ -126,14 +126,14 @@ FL(87, {
   s: [
     ["youngest", "the most young", "Roberto was the youngest of seven children."],
     ["bottle", "a container with a narrow neck", "He hit bottle caps."],
-    ["broomstick", "the handle of a broom", "He used a broomstick as a bat."],
+    ["throw", "to send through the air", "He could throw a ball very far."],
     ["rubber", "a stretchy material", "He threw a rubber ball."],
     ["throwing", "sending through the air with the arm", "He had a powerful throwing arm."],
     ["awards", "prizes", "He won many awards."],
     ["helmet", "a hard hat", "He tipped his helmet to the crowd."],
-    ["hospitals", "places where sick people get care", "He visited hospitals."],
+    ["player", "a person on a team", "He was a great player."],
     ["wasting", "using up for no good reason", "Not helping is wasting your time."],
-    ["medicine", "something used to treat sickness", "He gathered food and medicine."]
+    ["helped", "gave a hand to", "He helped people who had very little."]
   ],
   gt: "Personification",
   gx: ["Personification gives human actions or feelings to animals, objects, or ideas.", "Examples: The wind whispered through the trees. The crowd's cheers danced across the stadium. The baseball begged to be hit."],

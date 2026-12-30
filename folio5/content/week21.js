@@ -23,11 +23,11 @@ FL(81, {
     ["narrow", "not wide", "The Channel is a narrow strip of sea."],
     ["weather", "what it is like outside", "In bad weather, boats could not sail."],
     ["tunnel", "a passage under the ground", "People dreamed of a tunnel."],
-    ["nickname", "an extra name", "Chunnel is a nickname."],
+    ["middle", "the center part", "The two teams met in the middle."],
     ["digging", "making a hole", "Workers started digging from both sides."],
     ["spinning", "turning around quickly", "A spinning wheel cut the rock."],
     ["careful", "paying close attention", "Engineers had to be careful."],
-    ["exactly", "with no difference", "The sides had to meet exactly."],
+    ["under", "below", "The train runs under the sea."],
     ["shook", "moved up and down", "The workers shook hands."],
     ["trucks", "large vehicles for carrying loads", "Trains carry cars and trucks."]
   ],
@@ -130,10 +130,10 @@ FL(83, {
     ["medical", "having to do with medicine", "He went to medical school."],
     ["blood", "the red liquid in the body", "Dr. Drew studied blood."],
     ["injured", "hurt", "Blood can save an injured person."],
-    ["emergencies", "sudden dangerous events", "Blood was needed for emergencies."],
+    ["doctor", "a person who helps the sick", "The doctor saved many lives."],
     ["stored", "kept for later", "Plasma could be stored longer."],
     ["collect", "to gather", "They collect blood ahead of time."],
-    ["separate", "apart", "Blood from Black donors was kept separate."]
+    ["bottle", "a jar with a thin neck", "Each bottle was kept cold."]
   ],
   gt: "Clear pronouns",
   gx: ["A pronoun should clearly point to one noun. If readers cannot tell who or what the pronoun means, the sentence is confusing.", "Unclear: Charles told his coach that he was going to be a doctor. (Who is he?) Clear: Charles told his coach, “I am going to be a doctor.”"],
@@ -177,13 +177,13 @@ FL(84, {
   sn: "Bumblebee is bumble + bee. Tongues has a silent ue. Backward ends in -ward.",
   s: [
     ["smallest", "the most small", "Hummingbirds are the smallest birds."],
-    ["bumblebee", "a large furry bee", "It is not much bigger than a bumblebee."],
+    ["flower", "the pretty part of a plant", "The tiny bird drinks from a flower."],
     ["jewels", "precious stones", "They look like flying jewels."],
     ["blur", "something that cannot be seen clearly", "The wings look like a blur."],
     ["backward", "toward the back", "They can fly backward."],
     ["upside", "the top side", "They can fly upside down."],
-    ["tongues", "body parts in the mouth used for tasting", "They lap nectar with long tongues."],
-    ["breathing", "taking air in and out", "Their breathing slows at night."],
+    ["sugar", "a sweet food", "It drinks a lot of sugar water."],
+    ["wings", "the parts of a bird used to fly", "Its wings beat very fast."],
     ["morning", "the early part of the day", "In the morning, they warm up."],
     ["nickel", "a coin worth five cents", "It weighs less than a nickel."]
   ],

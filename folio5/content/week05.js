@@ -20,16 +20,16 @@ FL(17, {
   ],
   sn: "Explore ends in a silent e. Journey has ou. Traveled has one l. Mountains has ai.",
   s: [
-    ["president", "the leader of a country", "The president chose two explorers."],
+    ["leader", "a person who guides others", "A good leader takes care of his team."],
     ["explore", "to travel and learn about a place", "They set out to explore the West."],
     ["rivers", "large streams of water", "They mapped rivers and lakes."],
     ["animals", "living things that are not plants", "They saw animals they had never seen."],
     ["paddled", "moved a boat with oars", "They paddled up the river."],
     ["husband", "a married man", "She joined with her husband."],
     ["horses", "large animals people ride", "The Shoshone gave them horses."],
-    ["journey", "a long trip", "The journey took two years."],
+    ["winter", "the coldest season", "They spent the winter in a fort."],
     ["returned", "came back", "They returned home in 1806."],
-    ["traveled", "went from place to place", "They traveled thousands of miles."]
+    ["paper", "thin sheets used for writing", "They drew maps on paper."]
   ],
   gt: "Irregular past-tense verbs",
   gx: ["Most verbs add -ed to show the past: walk, walked.", "Irregular verbs change in other ways: go becomes went, see becomes saw, find becomes found, write becomes wrote."],
@@ -72,9 +72,9 @@ FL(18, {
   ],
   sn: "Strangest is strange + -est; drop the e. Squeeze has ee. Escape ends in a silent e. Hearts has ear.",
   s: [
-    ["strangest", "the most unusual", "The octopus is one of the strangest animals."],
+    ["smart", "quick to learn", "An octopus is a very smart animal."],
     ["hearts", "organs that pump blood", "An octopus has three hearts."],
-    ["squeeze", "to press through a tight space", "It can squeeze through small holes."],
+    ["ocean", "a very large body of salt water", "The octopus lives in the ocean."],
     ["taste", "to sense the flavor of something", "The cups can even taste things."],
     ["hiding", "staying out of sight", "A crab may be hiding in the rock."],
     ["second", "a very short amount of time", "It changes color in less than a second."],
@@ -124,13 +124,13 @@ FL(19, {
   ],
   sn: "Busiest: change the y in busy to i, add -est. Knuckle has a silent k. Storm has or.",
   s: [
-    ["busiest", "the most busy", "Franklin was one of the busiest people."],
+    ["cloud", "a white or gray shape in the sky", "The kite flew up near a dark cloud."],
     ["printer", "a person who prints books and papers", "Franklin was a printer."],
     ["glass", "a hard, clear material", "Rubbing glass made sparks."],
     ["giant", "very large", "Lightning is a giant spark."],
-    ["handkerchief", "a small square of cloth", "He made a kite from a silk handkerchief."],
+    ["string", "thin cord", "He tied a key to the kite string."],
     ["storm", "bad weather with wind and rain", "He flew the kite during a storm."],
-    ["knuckle", "a joint of a finger", "A spark jumped to his knuckle."],
+    ["finger", "a part of the hand", "He felt a spark on his finger."],
     ["metal", "a hard material like iron", "The lightning rod is a metal pole."],
     ["ground", "the surface of the earth", "The wire runs into the ground."],
     ["ships", "large boats", "Lightning rods appeared on ships."]
@@ -177,7 +177,7 @@ FL(20, {
   sn: "Mountains has ai. Visitors ends in -ors. Protect ends in -ect. Stretches has tch.",
   s: [
     ["largest", "the biggest", "It is one of the largest structures."],
-    ["stretches", "reaches a long way", "The wall stretches across mountains."],
+    ["strong", "hard to break", "They built a strong wall."],
     ["deserts", "dry, sandy places", "The wall crosses deserts."],
     ["protect", "to keep safe", "Rulers built walls to protect their land."],
     ["repaired", "fixed", "Later rulers repaired the old walls."],
@@ -185,7 +185,7 @@ FL(20, {
     ["steep", "rising sharply", "Workers carried stones up steep mountains."],
     ["baskets", "containers made of woven strips", "Workers carried dirt in baskets."],
     ["warning", "a sign of danger", "Smoke sent a warning."],
-    ["visitors", "people who come to see a place", "Millions of visitors walk on the wall."]
+    ["stone", "hard rock", "Parts of the wall are made of stone."]
   ],
   gt: "Plural nouns",
   gx: ["Most nouns add -s to mean more than one: tower, towers.", "Add -es to words ending in s, x, ch, or sh: box, boxes. For words ending in a consonant and y, change y to i and add -es: city, cities."],

@@ -22,7 +22,7 @@ FL(73, {
   s: [
     ["army", "a large group of soldiers", "Washington's army was tired."],
     ["hungry", "wanting food", "The soldiers were cold and hungry."],
-    ["secretly", "without others knowing", "They would secretly cross the river."],
+    ["quiet", "with little or no noise", "The men had to be very quiet."],
     ["storm", "bad weather with wind and snow", "A terrible storm blew in."],
     ["chunks", "thick pieces", "Chunks of ice floated in the river."],
     ["steered", "guided the direction", "Sailors steered the boats."],
@@ -81,7 +81,7 @@ FL(74, {
     ["shady", "out of the sunlight", "The understory is shady."],
     ["snakes", "long animals with no legs", "Snakes live in the understory."],
     ["beetles", "insects with hard wing covers", "Beetles crawl on the forest floor."],
-    ["medicines", "things used to treat illness", "Some plants are used for medicines."]
+    ["plants", "living things that grow in soil", "Many kinds of plants grow there."]
   ],
   gt: "Who, which, and that",
   gx: ["Use who to tell about people: The scientist who studies sloths works in Brazil.", "Use which or that to tell about animals and things: The frog that lives in the understory is bright green."],
@@ -180,10 +180,10 @@ FL(76, {
     ["hunters", "animals that catch other animals", "Sharks are excellent hunters."],
     ["openings", "holes or gaps", "Water flows into two openings."],
     ["amounts", "quantities", "Sharks smell tiny amounts of blood."],
-    ["splashing", "making water fly up", "It senses the splashing of a fish."],
-    ["heartbeat", "the beating of the heart", "A fish cannot hide its heartbeat."],
+    ["ocean", "a very large body of salt water", "This fish swims in the ocean."],
+    ["sharp", "having a thin edge that cuts", "It has rows of sharp teeth."],
     ["scales", "small hard plates on skin", "Its skin has tiny scales."],
-    ["smoothly", "in an even, easy way", "Scales help sharks swim smoothly."],
+    ["teeth", "the hard white parts of the mouth", "It loses many teeth and grows more."],
     ["replaced", "changed for a new one", "Shark teeth are always being replaced."],
     ["whale", "a huge ocean animal", "The whale shark is the biggest shark."]
   ],

@@ -1,6 +1,6 @@
 # Folio 5 — project handoff
 
-*Updated December 17, 2026*
+*Updated December 30, 2026*
 
 ## What Folio 5 is
 
@@ -84,6 +84,14 @@ Before publishing, run a check that every vocabulary word appears in its passage
 ## Status and open items
 
 - **Done:** all 120 lessons written and checked (weeks 25–30 added December 14, 2026). The program is live, Yaakov has been moved over with his progress, the portal and dashboard are updated, and the read-aloud is fixed.
+- **December 30, 2026 (Yaakov's feedback note):**
+  - **Spelling:** 221 of the 1,200 spelling words were swapped for shorter, easier ones, with new recorded clips. Wrong spellings that are real words or rude are never shown.
+  - **Free hint** on every question outside the timed last round. A right answer with a free hint earns a silver coin instead of gold and still gets full points. The Hint Scroll keeps the gold coin.
+  - **Silver coins** (`shop.silver`): 1 for fixing a mistake or answering with a free hint or Fifty-Fifty. 2 silver trade for 1 gold at the end of a mission, or 8 silver buy a pet treat.
+  - **Growing pets** (`shop.pets`, `shop.pet`): 6 pets, 4 stages, 1 step for each mission or treat.
+  - **8 new power-ups:** Lucky Clover, Star Bet, Head Start, Silver Rush, Tile Sweep, Letter Peek, Time Anchor, Pet Snack.
+  - **1,000-coin goal:** 100 extra coins for each of the next 10 missions, for `yaakov` only. Change or end it in `js/config.js` (`GAME.bonusGoal`).
+  - No database change was needed.
 - **Old account:** Yaakov's old Folio account still exists (paused, lesson 3), so he shows up twice on the dashboard. It can be deleted from the Folio teacher page once you're happy with Folio 5.
 - **Possible upgrade:** let the dashboard's Students page create Folio 5 accounts automatically, the way it does for Folio. That needs a new `f5` kind in `dashboard/students-setup.sql`.
 - **Watch the URL:** keep the address as `/folio5/`. Changing it would break the portal tile.

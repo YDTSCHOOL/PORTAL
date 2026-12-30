@@ -24,10 +24,10 @@ FL(69, {
     ["spelling", "putting letters in order to make words", "He wrote a spelling book."],
     ["cover", "the outside of a book", "The book had a blue cover."],
     ["copies", "books exactly like one another", "Millions of copies were sold."],
-    ["confusing", "hard to understand", "English spelling was confusing."],
+    ["simple", "easy to understand", "He wanted spelling to be simple."],
     ["extra", "more than needed", "Words had extra letters."],
     ["simpler", "easier", "He made spelling simpler."],
-    ["languages", "ways people speak and write", "He studied many languages."],
+    ["school", "a place where children learn", "Children used his book at school."],
     ["feather", "one of the light parts covering a bird", "He wrote with a feather pen."],
     ["finally", "at last", "The dictionary was finally finished."]
   ],
@@ -77,9 +77,9 @@ FL(70, {
     ["hatch", "to break out of an egg", "The eggs hatch into tiny fish."],
     ["river", "a large stream of water", "They swim into a river."],
     ["salt", "a white mineral found in sea water", "They learn to live in salt water."],
-    ["remember", "to keep in mind", "Salmon remember the smell of home."],
+    ["jumps", "leaps up into the air", "The strong fish jumps up the falls."],
     ["leap", "to jump", "They leap up rapids."],
-    ["waterfalls", "places where water falls from a height", "They jump over small waterfalls."],
+    ["swims", "moves through water", "The fish swims a very long way."],
     ["bears", "large furry animals", "Bears wait to catch them."],
     ["ladders", "sets of steps", "Fish ladders help salmon."]
   ],
@@ -132,7 +132,7 @@ FL(71, {
     ["snapped", "broke suddenly", "Wires snapped under the snow."],
     ["crawl", "to move on hands and knees", "Some people had to crawl."],
     ["trapped", "unable to get out", "People were trapped in trains."],
-    ["underground", "below the ground", "Wires were moved underground."],
+    ["street", "a road in a city or town", "Snow covered every street."],
     ["subway", "an underground railway", "The first subway opened in 1904."]
   ],
   gt: "Commas after opening clauses",
@@ -180,12 +180,12 @@ FL(72, {
     ["string", "a thin cord", "It looks like an invisible string."],
     ["metals", "hard materials like iron and copper", "Magnets pull certain metals."],
     ["poles", "the two ends of a magnet", "Every magnet has two poles."],
-    ["opposite", "completely different", "Opposite poles attract."],
+    ["paper", "thin sheets used for writing", "The clip held the paper up."],
     ["sprinkle", "to scatter in small bits", "Sprinkle bits of iron near the magnet."],
     ["needle", "a thin pointer", "A compass needle points north."],
     ["sailors", "people who work on ships", "Sailors used compasses."],
     ["wrapped", "wound around", "The wire is wrapped around iron."],
-    ["junkyards", "places where old cars and metal are kept", "Big magnets lift cars in junkyards."]
+    ["metal", "a hard, shiny material", "A big one can lift a metal car."]
   ],
   gt: "Either/or and neither/nor",
   gx: ["Some joining words come in pairs. Use either with or to show a choice: Either the north pole or the south pole will stick.", "Use neither with nor to say not one and not the other: Neither paper nor wood sticks to a magnet."],

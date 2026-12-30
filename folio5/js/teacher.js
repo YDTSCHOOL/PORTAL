@@ -112,9 +112,11 @@
     const owned = sh.own.map(G.byId).filter(Boolean), eq = ['avatar', 'title', 'theme'].map(k => G.byId(sh.equip[k])).filter(Boolean);
     const inv = Object.keys(G.POWER).filter(k => sh.inv[k]).map(k => `${G.POWER[k].icon} ${esc(G.POWER[k].name)} ×${sh.inv[k]}`);
     const tiers = G.tiersTotal(rs, sh);
+    const pet = G.PETS.find(p => p.id === sh.pet), goal = G.bonusGoal(s.username, rs.length, sh);
     const recent = sh.log.slice(-6).reverse().map(l => { const it = G.byId(l.id); return it ? `${it.icon} ${esc(it.name)} (${l.c}${l.g ? ' gems' : ''}) ${fmtD(l.at)}` : ''; }).filter(Boolean);
     return `<div class="panel t-game"><h2 class="sec-h">Shop and game</h2>
       <div class="stats">${F.statHTML('Level', lv.lv, `${lv.need - lv.into} coins to the next level`)}${F.statHTML('Coins to spend', bal.toLocaleString(), `${sh.spent.toLocaleString()} spent so far`)}${F.statHTML('Badge levels', tiers)}${F.statHTML('Challenges won', sh.stats.challenges, `Bosses beaten: ${sh.stats.bosses}`)}${F.statHTML('Gems', G.gemWallet(sh), `${sh.gems} earned, ${sh.gemSpent} spent`)}</div>
+      <p><b>Pet:</b> ${pet ? `${pet.st[G.petStage(sh.pets[pet.id] || 0)]} ${esc(pet.name)} (${G.PET_STAGE[G.petStage(sh.pets[pet.id] || 0)]})` : 'none yet'}. <b>Silver coins:</b> ${sh.silver}.${goal ? ` <b>Bonus goal:</b> ${goal.n} of ${goal.of} missions, ${goal.got} of ${goal.total} coins.` : ''}</p>
       <p><b>Power-ups in his bag:</b> ${inv.length ? inv.join(', ') : 'none'}. He has used ${sh.stats.used} power-up${sh.stats.used === 1 ? '' : 's'} in all.</p>
       <p><b>Using:</b> ${eq.length ? eq.map(i => `${i.icon} ${esc(i.name)}`).join(', ') : 'nothing yet'}. <b>Owns:</b> ${owned.length ? owned.map(i => `${i.icon} ${esc(i.name)}`).join(', ') : 'nothing yet'}.</p>
       ${recent.length ? `<p class="muted">Recent purchases: ${recent.join(' · ')}</p>` : ''}</div>`;

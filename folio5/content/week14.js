@@ -25,10 +25,10 @@ FL(53, {
     ["engine", "a machine that makes power", "The boat had a steam engine."],
     ["mistakes", "things done wrong", "He studied their mistakes."],
     ["narrow", "not wide", "He built a long, narrow boat."],
-    ["laughed", "made sounds that show something is funny", "Many people laughed at the boat."],
+    ["river", "a long, wide stream of water", "The boat went up the river."],
     ["chimney", "a tall pipe for smoke", "Smoke poured from the chimney."],
     ["fixed", "repaired", "Fulton fixed the problem."],
-    ["steadily", "in a smooth, even way", "The boat moved steadily."],
+    ["smoke", "the gray stuff that rises from a fire", "Black smoke came out of the boat."],
     ["faster", "more quickly", "Steamboats made travel faster."]
   ],
   gt: "Sit and set",
@@ -74,7 +74,7 @@ FL(54, {
   s: [
     ["largest", "the biggest", "Elephants are the largest land animals."],
     ["gentle", "kind and soft", "Elephants are gentle."],
-    ["breathe", "to take air in and out", "They breathe through their trunks."],
+    ["family", "parents and children", "An elephant lives with its family."],
     ["single", "only one", "It can pick up a single peanut."],
     ["oldest", "the most old", "The oldest female leads."],
     ["trumpet", "to make a loud call", "Elephants trumpet when excited."],
@@ -130,10 +130,10 @@ FL(55, {
     ["fences", "walls made of posts and rails", "He split rails for fences."],
     ["plow", "to dig up soil for planting", "He helped plow the fields."],
     ["borrow", "to use something and give it back", "He walked miles to borrow a book."],
-    ["neighbor", "a person who lives nearby", "He borrowed a book from a neighbor."],
+    ["candle", "a stick of wax that gives light", "He read by the light of a candle."],
     ["soaked", "made very wet", "Rain soaked the pages."],
     ["honest", "truthful", "He was known as Honest Abe."],
-    ["lawyer", "a person who helps people with the law", "He became a lawyer."]
+    ["reader", "a person who looks at books", "Young Abe was a great reader."]
   ],
   gt: "Writing dialogue",
   gx: ["When you write what someone says, put quotation marks around the spoken words.", "Begin the spoken words with a capital letter, and put the end mark inside the quotation marks: Abe said, “The book got wet.”"],
@@ -178,10 +178,10 @@ FL(56, {
   s: [
     ["deepest", "the most deep", "It is the deepest place in the ocean."],
     ["valley", "a low area of land", "The trench is a valley on the sea floor."],
-    ["mountain", "a very high hill", "The mountain would be underwater."],
+    ["quiet", "with little or no noise", "It was dark and quiet down there."],
     ["crush", "to press until broken", "Pressure could crush a submarine."],
-    ["submarine", "a boat that travels underwater", "An ordinary submarine would be crushed."],
-    ["explorers", "people who travel to learn about places", "Two explorers made the dive."],
+    ["ocean", "a very large body of salt water", "They went to the bottom of the ocean."],
+    ["metal", "a hard, shiny material", "The men sat inside a metal ball."],
     ["sink", "to go down under water", "The craft began to sink."],
     ["window", "an opening of glass", "A window cracked."],
     ["settled", "came to rest", "The craft settled on the bottom."],

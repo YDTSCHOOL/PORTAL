@@ -25,9 +25,9 @@ FL(113, {
     ["unload", "to take things off", "Traders had to unload their canoes."],
     ["canoes", "light, narrow boats moved with paddles", "They carried their canoes along the shore."],
     ["shore", "land along the edge of water", "They walked along the shore."],
-    ["elevator", "a machine that lifts things up and down", "A lock is like a water elevator."],
+    ["gates", "doors that open and close", "The big gates swing shut."],
     ["downhill", "toward lower ground", "Water flows downhill by itself."],
-    ["freighters", "large ships that carry goods", "The locks can hold giant freighters."],
+    ["water", "the wet stuff in lakes and rivers", "The gate lets the water in."],
     ["grain", "seeds of wheat, corn, or rice", "The ships carry grain."],
     ["repair", "to fix", "Workers repair the gates in winter."]
   ],
@@ -76,9 +76,9 @@ FL(114, {
     ["butter", "a yellow food made from cream", "It weighs about as much as a stick of butter."],
     ["chicks", "baby birds", "The parents feed their chicks."],
     ["bottom", "the lowest part", "Antarctica is at the bottom of the world."],
-    ["straight", "not bent or curved", "They do not fly in a straight line."],
+    ["winter", "the coldest season", "The bird leaves before winter."],
     ["winding", "turning and twisting", "They follow winding routes."],
-    ["strength", "the state of being strong", "They eat fish to keep up their strength."],
+    ["flight", "a trip through the air", "It makes a very long flight."],
     ["daylight", "the light of day", "They see more daylight than any other animal."],
     ["lifetime", "the whole time something is alive", "A tern flies far over its lifetime."],
     ["journey", "a long trip", "It is an amazing journey."]
@@ -130,10 +130,10 @@ FL(115, {
     ["popcorn", "corn that puffs up when heated", "He held popcorn kernels near the magnetron."],
     ["moments", "very short amounts of time", "Within moments, the kernels popped."],
     ["nearly", "almost", "The oven was nearly six feet tall."],
-    ["weighed", "had a heaviness of", "It weighed about seven hundred fifty pounds."],
-    ["restaurants", "places where people buy meals", "Restaurants used the first ovens."],
+    ["heavy", "hard to lift", "The first oven was big and heavy."],
+    ["pocket", "a small bag sewn into clothes", "The candy melted in his pocket."],
     ["kitchen", "a room for cooking", "Families had one in the kitchen."],
-    ["leftovers", "food saved from an earlier meal", "People warm up leftovers in seconds."]
+    ["heated", "made hot", "The food heated up very fast."]
   ],
   gt: "Connotation: words with feelings",
   gx: ["Words with almost the same meaning can give different feelings. This feeling is called connotation.", "Curious sounds positive, but nosy sounds negative. Thrifty sounds positive, but cheap sounds negative. Choose the word that gives the feeling you mean."],
@@ -185,7 +185,7 @@ FL(116, {
     ["thirsty", "wanting to drink", "Spines protect it from thirsty animals."],
     ["inches", "small units of length", "After ten years, it may be only two inches tall."],
     ["fruit", "the part of a plant that holds seeds", "Red fruit feeds desert animals."],
-    ["naturally", "by nature, without help from people", "It grows naturally in only one desert."]
+    ["slowly", "not fast", "The plant grows very slowly."]
   ],
   gt: "Semicolons",
   gx: ["A semicolon ( ; ) can join two complete sentences that are closely related, without using and, but, or so.", "Both sides of a semicolon must be complete sentences. Do not use a capital letter after a semicolon unless the word is a name."],

@@ -24,12 +24,12 @@ FL(5, {
     ["letters", "the signs we use to write words", "He made tiny metal letters."],
     ["pieces", "parts of something", "The pieces could be used again."],
     ["metal", "a hard material like iron or gold", "Each letter was a small piece of metal."],
-    ["thousands", "many groups of one thousand", "He made thousands of letters."],
+    ["paper", "thin sheets used for writing", "He pressed the letters onto paper."],
     ["special", "different from the usual", "He mixed a special ink."],
     ["wooden", "made of wood", "He built a wooden press."],
-    ["beautiful", "very pretty", "He printed a beautiful book."],
+    ["reader", "a person who looks at books", "A reader could now buy a book."],
     ["cheaper", "costing less", "Books became cheaper."],
-    ["important", "having great value or meaning", "It was an important invention."]
+    ["printed", "put on a page with ink", "The first books were printed by hand."]
   ],
   gt: "Run-on sentences",
   gx: ["A run-on sentence joins two sentences with nothing between them.", "Fix it by making two sentences with a period, or by adding a comma and a joining word like and, but, or so."],
@@ -77,11 +77,11 @@ FL(6, {
     ["serious", "very important or dangerous", "The damage was serious."],
     ["power", "energy that makes machines work", "The ship was losing power."],
     ["freezing", "very cold", "The cabin became freezing cold."],
-    ["breathed", "took air in and out", "The astronauts breathed out a harmful gas."],
+    ["landed", "came down to the ground", "The crew landed in the ocean."],
     ["shape", "the form of something", "The filters were the wrong shape."],
     ["plastic", "a light material made by people", "They used plastic bags."],
     ["safely", "without harm", "The spaceship splashed down safely."],
-    ["successful", "ending well", "It was a successful failure."]
+    ["happy", "feeling glad", "Everyone was happy when the crew came home."]
   ],
   gt: "Commas after introductions",
   gx: ["Some sentences start with an introduction, such as a time word or a short phrase.", "Put a comma after the introduction, before the main part of the sentence."],
@@ -124,12 +124,12 @@ FL(7, {
   ],
   sn: "Traveling has one l in American spelling. Soldiers has a silent d sound: s-o-l-d-i-e-r-s. Message has a double s.",
   s: [
-    ["traveling", "going from place to place", "Traveling across the country was slow."],
+    ["train", "a line of cars pulled by an engine", "People crossed the land by train."],
     ["wagon", "a cart pulled by horses", "A wagon trip took six months."],
     ["country", "a nation", "The railroad crossed the whole country."],
     ["solid", "hard all the way through", "They cut through solid rock."],
     ["workers", "people who do a job", "Thousands of workers built the railroad."],
-    ["soldiers", "people who serve in an army", "Many had been soldiers."],
+    ["tracks", "metal rails for a train", "Workers put down miles of tracks."],
     ["several", "more than two but not many", "They laid several miles in a day."],
     ["golden", "made of gold or colored like gold", "Leaders hammered in a golden spike."],
     ["message", "words sent to someone", "A message flashed across the country."],
@@ -182,7 +182,7 @@ FL(8, {
     ["heavy", "hard to lift", "The books were huge and heavy."],
     ["visited", "came to see a place or person", "A soldier visited the school."],
     ["simpler", "easier", "Louis wanted to make it simpler."],
-    ["fingertip", "the end of a finger", "The dots fit under one fingertip."],
+    ["finger", "a part of the hand", "He felt each dot with one finger."],
     ["teacher", "a person who teaches", "Louis became a teacher."],
     ["music", "sounds put together in a pleasing way", "He made a dot code for music."],
     ["elevator", "a machine that carries people between floors", "Braille is on elevator buttons."]

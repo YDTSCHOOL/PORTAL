@@ -21,7 +21,7 @@ FL(89, {
   sn: "Lighthouse is light + house. Beehive is bee + hive. Stripes ends in a silent e before s.",
   s: [
     ["sailors", "people who work on ships", "Sailors faced hidden rocks."],
-    ["cliffs", "steep rock walls", "There can be cliffs near the shore."],
+    ["shore", "the land along the water", "The tall light stood on the shore."],
     ["candles", "wax sticks with wicks that burn", "People once used candles."],
     ["beehive", "a home for bees", "The glass rings looked like a beehive."],
     ["beam", "a ray of light", "The lens made a powerful beam."],
@@ -74,7 +74,7 @@ FL(90, {
   s: [
     ["twinkle", "to shine with flickering light", "Stars seem to twinkle."],
     ["clearly", "in a way that is easy to see", "It is hard to see stars clearly."],
-    ["shuttle", "a spacecraft that can be used again", "A space shuttle carried the telescope."],
+    ["rocket", "a ship that flies into space", "A rocket took it into space."],
     ["fuzzy", "blurry", "The first pictures were fuzzy."],
     ["slightly", "a little", "The mirror was slightly wrong."],
     ["human", "a person", "The mistake was thinner than a human hair."],
@@ -177,7 +177,7 @@ FL(92, {
   sn: "Glass has double s. Honey ends in -ey. Ribbon has double b.",
   s: [
     ["windows", "openings with glass in walls", "Glass is used in windows."],
-    ["screens", "flat surfaces that show pictures", "Phone screens are made of glass."],
+    ["melted", "turned from solid to liquid", "The sand melted in the hot fire."],
     ["mixture", "things mixed together", "They heat the mixture in a furnace."],
     ["honey", "a sweet, sticky food made by bees", "The glass looks like orange honey."],
     ["blob", "a small, shapeless lump", "They gather a blob of glass."],

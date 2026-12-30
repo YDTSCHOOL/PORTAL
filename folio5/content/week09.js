@@ -124,13 +124,13 @@ FL(35, {
   ],
   sn: "Luggage has double g. Exciting has xc. Cannons has double n.",
   s: [
-    ["exciting", "full of thrills", "She had an exciting idea."],
+    ["train", "a line of cars pulled by an engine", "She crossed the country by train."],
     ["famous", "known by many people", "A famous book inspired her."],
     ["luggage", "bags for travel", "She took very little luggage."],
     ["single", "only one", "She carried a single bag."],
     ["luck", "good fortune", "He wished her luck."],
     ["storms", "bad weather", "Storms slowed her down."],
-    ["guessed", "made a quick judgment without knowing for sure", "People guessed when she would return."],
+    ["travel", "to go from place to place", "She liked to travel light."],
     ["contest", "a game to see who wins", "Thousands entered a contest."],
     ["cannons", "large guns that fire loud shots", "Cannons boomed for her."],
     ["bands", "groups of musicians", "Bands played music."]
@@ -177,7 +177,7 @@ FL(36, {
   sn: "Coral ends in -al. Pencil ends in -il. Turtles ends in -les.",
   s: [
     ["clear", "easy to see through", "The water is warm and clear."],
-    ["underwater", "below the surface of water", "Reefs are underwater places."],
+    ["ocean", "a very large body of salt water", "The reef is in the warm ocean."],
     ["pencil", "a tool for writing", "A polyp can be as small as a pencil eraser."],
     ["mouth", "the opening for eating", "Tiny arms circle its mouth."],
     ["seawater", "water from the sea", "It uses material from seawater."],

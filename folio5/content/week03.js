@@ -21,7 +21,7 @@ FL(9, {
   sn: "Bicycle has a y in the middle: b-i-c-y-c-l-e. Engine ends in a silent e. Machine sounds like it has sh, but it is spelled with ch.",
   s: [
     ["brothers", "boys or men with the same parents", "The brothers owned a bicycle shop."],
-    ["bicycle", "a vehicle with two wheels and pedals", "They built and fixed bicycle parts."],
+    ["flying", "moving through the air", "The brothers dreamed of flying."],
     ["dreamed", "hoped or imagined", "They dreamed about flying."],
     ["machine", "a tool with moving parts", "They built a flying machine."],
     ["noticed", "saw or paid attention to", "They noticed the biggest problem."],
@@ -72,11 +72,11 @@ FL(10, {
   ],
   sn: "Mosquito ends in -o; the plural is mosquitoes, with -es. Believed has ie: i before e. Healthy has ea.",
   s: [
-    ["dangerous", "able to cause harm", "The long trip was dangerous."],
+    ["jungle", "a hot, wet forest", "Workers dug through the thick jungle."],
     ["narrow", "not wide", "Panama is a narrow strip of land."],
-    ["believed", "thought something was true", "People believed bad air caused disease."],
-    ["surprising", "not expected", "Walter Reed proved something surprising."],
-    ["mosquitoes", "small flying insects that bite", "Mosquitoes spread yellow fever."],
+    ["doctor", "a person who helps the sick", "The doctor had a plan to stop the sickness."],
+    ["clean", "free of dirt", "They kept the streets clean."],
+    ["insect", "a small animal with six legs", "A tiny insect made the workers sick."],
     ["healthy", "well; not sick", "Gorgas kept the workers healthy."],
     ["puddles", "small pools of water", "They drained swamps and puddles."],
     ["barrels", "large round containers", "They covered water barrels."],
@@ -125,8 +125,8 @@ FL(11, {
   sn: "Volcano ends in -o. Earthquake is a compound word: earth + quake. Peaceful ends in -ful, with one l.",
   s: [
     ["volcano", "a mountain that can erupt", "Mount St. Helens is a volcano."],
-    ["peaceful", "calm and quiet", "Its snowy top looked peaceful."],
-    ["earthquake", "a shaking of the ground", "An earthquake shook the mountain."],
+    ["quiet", "with little or no noise", "The mountain had been quiet for years."],
+    ["shaking", "moving quickly back and forth", "People felt the ground shaking."],
     ["steam", "very hot water vapor", "Steam puffed out of the top."],
     ["warned", "told about danger", "Scientists warned people to stay away."],
     ["strange", "unusual", "The scientists noticed something strange."],
@@ -184,8 +184,8 @@ FL(12, {
     ["dashes", "long signals or marks", "The code used dots and dashes."],
     ["example", "something that shows what others are like", "For example, E is one dot."],
     ["poles", "long posts", "The wire was strung on poles."],
-    ["stretched", "reached from one place to another", "Wires stretched across the country."],
-    ["families", "groups of parents and children", "Families could share news faster."]
+    ["letter", "a written message", "It took days for a letter to arrive."],
+    ["button", "a small part that you press", "He tapped a button to send the code."]
   ],
   gt: "Then and than",
   gx: ["Then tells about time. It means “next” or “at that time”: First he painted, then he invented.", "Than is used to compare: The telegraph was faster than a horse."],

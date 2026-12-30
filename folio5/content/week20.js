@@ -23,9 +23,9 @@ FL(77, {
     ["noisy", "making lots of noise", "People thought cars were noisy toys."],
     ["doctor", "a person who treats sick people", "Jackson was a doctor."],
     ["popping", "bursting with a sharp sound", "The tires kept popping on the rocky roads."],
-    ["mechanic", "a person who fixes engines", "He hired a mechanic."],
+    ["repair", "to fix something", "They had to stop and repair the car."],
     ["tires", "rubber rings around wheels", "The tires kept popping."],
-    ["directions", "instructions on how to get somewhere", "A woman gave them wrong directions."],
+    ["muddy", "covered with wet dirt", "The roads were muddy and rough."],
     ["bulldog", "a strong dog with a short face", "Jackson bought a bulldog named Bud."],
     ["goggles", "glasses that protect the eyes", "Bud wore goggles."],
     ["dusty", "covered with dust", "The dusty car reached New York."],
@@ -81,7 +81,7 @@ FL(78, {
     ["youngest", "the most young", "The Big Island is the youngest island."],
     ["measure", "to find the size of", "Measure from the ocean floor."],
     ["future", "the time that is coming", "It may become an island in the future."],
-    ["southeast", "the direction between south and east", "A new volcano is growing southeast of the island."]
+    ["ocean", "a very large body of salt water", "Hot rock poured into the ocean."]
   ],
   gt: "Compound words",
   gx: ["A compound word is made by joining two smaller words to make a new word.", "Examples: under + water = underwater, sun + light = sunlight, sea + shore = seashore. Most compound words are written as one word with no space."],
@@ -128,12 +128,12 @@ FL(79, {
     ["jewelry", "rings and necklaces worn for decoration", "He made beautiful jewelry."],
     ["marks", "small lines or spots", "Settlers made marks on paper."],
     ["laughed", "made sounds showing something is funny", "Some people laughed at him."],
-    ["realized", "came to understand", "He realized there were too many words."],
+    ["written", "put down in words", "Soon many books were written."],
     ["listened", "paid attention to sounds", "He listened to the sounds of the language."],
     ["created", "made something new", "He created a symbol for each syllable."],
-    ["daughter", "a female child", "He taught his daughter first."],
-    ["perfectly", "with no mistakes", "He read the message perfectly."],
-    ["newspaper", "printed pages of news", "The Cherokee printed their own newspaper."]
+    ["leader", "a person who guides others", "A leader read the new signs."],
+    ["letter", "a written message", "They wrote a letter in the new signs."],
+    ["paper", "thin sheets used for writing", "He made marks on paper."]
   ],
   gt: "Plurals and possessives",
   gx: ["A plural means more than one and usually adds -s with no apostrophe: two leaders.", "A possessive shows belonging and uses an apostrophe: the leader's message (one leader), the leaders' message (more than one)."],

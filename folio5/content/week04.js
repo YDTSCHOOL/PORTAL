@@ -26,9 +26,9 @@ FL(13, {
     ["sparks", "tiny bits of burning material", "The wind blew sparks onto roofs."],
     ["buckets", "open containers for carrying water", "People used leather buckets."],
     ["grabbed", "took quickly", "Families grabbed what they could carry."],
-    ["favorite", "liked best", "He buried his favorite cheese."],
+    ["flames", "the hot, bright part of a fire", "The flames spread from house to house."],
     ["garden", "a place where plants are grown", "He buried it in his garden."],
-    ["thousand", "the number 1,000", "More than thirteen thousand houses burned."],
+    ["bridge", "a road built over water", "People ran across the bridge."],
     ["wider", "more wide", "Streets were made wider."]
   ],
   gt: "Capital letters for proper nouns",
@@ -81,7 +81,7 @@ FL(14, {
     ["touches", "puts a hand or body part on", "The trap closes when an insect touches a hair twice."],
     ["energy", "the power to do work", "The plant does not waste energy."],
     ["closed", "shut", "Once the trap is closed, it digests the insect."],
-    ["wonderful", "amazing", "Darwin called it a wonderful plant."]
+    ["hungry", "needing food", "The plant catches bugs when it is hungry."]
   ],
   gt: "Commas in a list",
   gx: ["When you list three or more things, put a comma after each item except the last one.", "Put and or or before the last item: sunlight, water, and soil."],
@@ -133,7 +133,7 @@ FL(15, {
     ["section", "a part of something", "A lock is a section of canal."],
     ["finished", "done; complete", "The canal was finished in 1825."],
     ["success", "a good result", "The canal was a huge success."],
-    ["busiest", "having the most activity", "New York became the busiest port."]
+    ["water", "the wet stuff in lakes and rivers", "They filled the long ditch with water."]
   ],
   gt: "Quotation marks for spoken words",
   gx: ["Put quotation marks around the exact words someone says.", "The comma, question mark, or period goes inside the closing quotation mark: “It will work,” said Clinton."],
@@ -177,13 +177,13 @@ FL(16, {
   sn: "Newspapers is a compound word: news + papers. Promised has one s before -ed. Materials ends in -als.",
   s: [
     ["teenager", "a person from thirteen to nineteen years old", "As a teenager, he sold newspapers."],
-    ["newspapers", "printed papers with the news", "He sold newspapers on trains."],
-    ["promised", "said for sure that something would happen", "Edison promised a new invention every ten days."],
+    ["paper", "thin sheets used for writing", "He wrote his ideas on paper."],
+    ["bright", "giving off a lot of light", "The bulb gave off a bright glow."],
     ["record", "to save sound so it can be played later", "The phonograph could record sound."],
     ["voice", "the sound a person makes when speaking", "The machine played his voice back."],
     ["amazed", "very surprised", "His workers were amazed."],
     ["glass", "a hard, clear material", "The filament glowed inside the glass."],
-    ["materials", "things used to make something", "They tested thousands of materials."],
+    ["cotton", "soft white fibers from a plant", "He tested a thin cotton thread."],
     ["hours", "units of time", "The filament glowed for many hours."],
     ["failure", "something that did not work", "Each failure taught him something."]
   ],

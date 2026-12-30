@@ -21,7 +21,7 @@ FL(37, {
   sn: "Highest has a silent gh. Climbers has a silent b. Photographs has ph twice.",
   s: [
     ["highest", "the most high", "Everest is the highest mountain."],
-    ["climbers", "people who climb", "Many climbers tried to reach the top."],
+    ["frozen", "turned to ice", "The ground was frozen and hard."],
     ["breath", "air taken into the lungs", "Each breath has little oxygen."],
     ["dizzy", "feeling like things are spinning", "Climbers feel dizzy."],
     ["camps", "places to stay outdoors", "The team set up camps."],
@@ -29,7 +29,7 @@ FL(37, {
     ["stove", "a small heater for cooking", "He warmed his boots over a stove."],
     ["rope", "a thick strong cord", "Tenzing held the rope."],
     ["minutes", "units of time", "They stayed fifteen minutes."],
-    ["hospitals", "places where sick people are cared for", "Hillary helped build hospitals."]
+    ["school", "a place where children learn", "He helped build a school for the children."]
   ],
   gt: "Subjects and predicates",
   gx: ["Every sentence has two parts. The subject tells who or what the sentence is about.", "The predicate tells what the subject does or is. Example: [Tenzing] [held the rope]."],
@@ -81,7 +81,7 @@ FL(38, {
     ["steer", "to guide where something goes", "Its tail helps it steer."],
     ["smack", "a loud slap", "The tail hits the water with a smack."],
     ["store", "to keep for later", "They store branches for winter."],
-    ["neighborhood", "the area around a home", "Beavers help their whole neighborhood."]
+    ["sticks", "thin pieces of wood", "They build a dam with sticks and mud."]
   ],
   gt: "Future tense with will",
   gx: ["The future tense tells about something that has not happened yet.", "Use will with the base form of the verb: The beavers will build a dam. Do not add -s or -ed after will."],
@@ -130,7 +130,7 @@ FL(39, {
     ["cracked", "broke with a thin line", "The bell cracked."],
     ["melted", "turned from solid to liquid by heat", "Workers melted it down."],
     ["meetings", "times when people gather", "The bell called lawmakers to meetings."],
-    ["weighs", "has a certain heaviness", "It weighs about two thousand pounds."],
+    ["heavy", "hard to lift", "The big bell is very heavy."],
     ["aloud", "out loud", "The Declaration was read aloud."],
     ["birthday", "the day someone was born", "It rang for Washington's birthday."],
     ["message", "an idea someone shares", "Its message of freedom still speaks."]
@@ -179,7 +179,7 @@ FL(40, {
     ["brothers", "boys with the same parents", "The brothers owned a factory."],
     ["evening", "the time near the end of the day", "One evening, he watched the fire."],
     ["smoke", "the gray cloud from a fire", "Smoke floated upward."],
-    ["ceiling", "the top of a room", "The box rose to the ceiling."],
+    ["flame", "the hot, bright part of a fire", "The warm flame made the bag rise."],
     ["balloon", "a bag that floats when filled with air or gas", "They built a huge balloon."],
     ["crowd", "a large group of people", "A crowd watched the balloon."],
     ["rooster", "a male chicken", "A rooster rode in the basket."],

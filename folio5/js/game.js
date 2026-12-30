@@ -8,6 +8,31 @@
   G.PU_PER_MISSION = CFG.powerupsPerMission != null ? CFG.powerupsPerMission : 3;
   G.CHALLENGE_COINS = CFG.challengeCoins != null ? CFG.challengeCoins : 15;
   G.BOSS_HP = 12;
+  G.SILVER_RATE = Math.max(1, CFG.silverPerGold || 2);
+  G.TREAT_PRICE = 8;   // silver coins for a pet treat
+
+  // Bonus goal: extra coins for each of his next missions. Null when he has no goal or it is finished.
+  // shop.goalFrom = how many lessons he had finished when the goal began.
+  G.bonusGoal = (user, done, shop) => {
+    const b = CFG.bonusGoal; if (!b || shop.goalFrom == null) return null;
+    if (!(b.users || []).map(x => String(x).toLowerCase()).includes(String(user || '').trim().toLowerCase())) return null;
+    const n = Math.max(0, done - shop.goalFrom);
+    return n < b.missions ? { n, of: b.missions, each: b.coinsEach, total: b.missions * b.coinsEach, got: n * b.coinsEach } : null;
+  };
+
+  // ---------- pets: they grow when he finishes missions ----------
+  G.PETS = [
+    { id: 'chick', name: 'Chick', st: ['\u{1F95A}', '\u{1F423}', '\u{1F425}', '\u{1F413}'], price: 80 },
+    { id: 'fly', name: 'Butterfly', st: ['\u{1F95A}', '\u{1F41B}', '\u{1F342}', '\u{1F98B}'], price: 100 },
+    { id: 'pup', name: 'Puppy', st: ['\u{1F9B4}', '\u{1F436}', '\u{1F415}', '\u{1F9AE}'], price: 120 },
+    { id: 'pony', name: 'Pony', st: ['\u{1F9FA}', '\u{1F434}', '\u{1F40E}', '\u{1F3C7}'], price: 150 },
+    { id: 'lion', name: 'Lion', st: ['\u{1F9FA}', '\u{1F431}', '\u{1F408}', '\u{1F981}'], price: 200 },
+    { id: 'dino', name: 'Dinosaur', st: ['\u{1F95A}', '\u{1F98E}', '\u{1F995}', '\u{1F996}'], price: 12, gem: true }
+  ];
+  G.PET_AT = [0, 1, 5, 12];           // growth needed for each stage
+  G.PET_STAGE = ['Just arrived', 'Little', 'Growing', 'Full-grown'];
+  G.petStage = n => { let s = 0; G.PET_AT.forEach((x, i) => { if (n >= x) s = i; }); return s; };
+  G.petEvery = stage => stage >= 3 ? 2 : stage >= 1 ? 4 : 0;   // how often it finds a power-up
 
   // ---------- the shop ----------
   // cat: power (used up when he uses it), avatar, theme, title, town (extra things for his town).
@@ -16,7 +41,7 @@
   // Avatars, themes, titles, and town extras were cut to half price on Dec 23, 2026.
   // gem: true means it is bought with gems in the Gem Vault, not with coins (price is in gems).
   G.POWER = {
-    hint:    { icon: '\u{1F4A1}', name: 'Hint Scroll',       price: 10, desc: 'Shows a hint before you answer. In Letter Lab it places the first letter for you.', where: 'Reading questions, spelling, words, and grammar' },
+    hint:    { icon: '\u{1F4A1}', name: 'Hint Scroll',       price: 10, desc: 'Shows the hint and you still earn a gold coin. (The free hint earns a silver coin.)', where: 'Reading questions, spelling, words, and grammar' },
     fifty:   { icon: '\u2702\uFE0F', name: 'Fifty-Fifty',   price: 12, desc: 'Takes away two wrong answers.', where: 'Questions with 3 or more choices' },
     second:  { icon: '\u{1F504}', name: 'Second Chance',     price: 8,  desc: 'Gives you a second try on a True or False question.', where: 'True or False' },
     shield:  { icon: '\u{1F6E1}\uFE0F', name: 'Streak Shield', price: 10, desc: 'Your next miss will not break your streak.', where: 'Use it at the start of any round' },
@@ -26,6 +51,14 @@
     booster: { icon: '\u{1F4E3}', name: 'Challenge Booster', price: 15, desc: 'Win today\u2019s challenge and it pays 45 coins instead of 15.', where: 'Start of any round' },
     charge:  { icon: '\u{1F50B}', name: 'Overcharge',        price: 12, desc: 'Raises the Lightning Round limit from 15 to 25 coins (Boss Battle: 30 to 50).', where: 'Lightning Round and Boss Battle' },
     map:     { icon: '\u{1F5FA}\uFE0F', name: 'Treasure Map', price: 20, desc: 'Score 90 or more on this mission and you find a treasure chest with 2 power-ups.', where: 'Start of any round' },
+    lucky:   { icon: '\u{1F340}', name: 'Lucky Clover',    price: 15, desc: 'Every 5 in a row pays 6 extra coins instead of 2, until the end of the mission.', where: 'Start of any round with questions' },
+    star:    { icon: '\u2B50', name: 'Star Bet',           price: 6,  desc: 'Get 3 stars on this round and win 15 coins!', where: 'Start of a question round' },
+    head:    { icon: '\u{1F3C1}', name: 'Head Start',      price: 8,  desc: 'Start the Lightning Round with 4 coins, or start the Boss Battle with 3 hits on the Boss Bot.', where: 'Lightning Round and Boss Battle' },
+    silver:  { icon: '\u{1F948}', name: 'Silver Rush',     price: 8,  desc: 'Every silver coin counts twice until the end of the mission.', where: 'Start of any round with questions' },
+    sweep:   { icon: '\u{1F9F9}', name: 'Tile Sweep',      price: 8,  desc: 'Sweeps away the trick tiles for the whole Letter Lab round.', where: 'Start of Letter Lab' },
+    peek:    { icon: '\u{1F440}', name: 'Letter Peek',     price: 8,  desc: 'Puts the first two letters in place, and you still earn a gold coin.', where: 'Letter Lab' },
+    anchor:  { icon: '\u2693', name: 'Time Anchor',        price: 10, desc: 'Puts the first and last events in place for you.', where: 'Timeline' },
+    snack:   { icon: '\u{1F356}', name: 'Pet Snack',       price: 12, desc: 'Your pet grows twice as much from this mission.', where: 'Start of any round, when you have a pet' },
     triple:  { icon: '\u{1F451}', name: 'Triple Coins',      price: 6, gem: true, desc: 'Every coin from this round to the END of the mission counts THREE times.', where: 'Start of any round with questions' },
     mega:    { icon: '\u{1F530}', name: 'Mega Shield',       price: 3, gem: true, desc: 'For one whole round, no miss can break your streak.', where: 'Start of any round with questions' }
   };
@@ -87,6 +120,8 @@
     s.log = Array.isArray(s.log) ? s.log.slice(-40) : [];
     s.gems = Number(s.gems) || 0;            // gems earned, ever
     s.gemSpent = Number(s.gemSpent) || 0;    // gems spent in the Gem Vault
+    s.silver = Math.max(0, Number(s.silver) || 0);   // silver coins he is holding
+    s.pets = Object.assign({}, s.pets || {});        // pet id: how much it has grown
     s.gemLog = Array.isArray(s.gemLog) ? s.gemLog.slice(-30) : [];
     return s;
   };
@@ -135,6 +170,7 @@
     { id: 'boss', icon: '⚔️', name: 'Boss Slayer', unit: 'bosses beaten', steps: [1, 2, 4, 6, 9, 12], step: 4, val: (rs, sh) => sh.stats.bosses },
     { id: 'shop', icon: '\u{1F6D2}', name: 'Big Spender', unit: 'things bought in the shop', steps: [1, 5, 10, 20, 30, 45], step: 15, val: (rs, sh) => sh.stats.bought }
   ];
+  G.TRACKS.push({ id: 'pet', icon: '\u{1F43E}', name: 'Pet Trainer', unit: 'pet growth', steps: [1, 5, 12, 20, 30, 45], step: 15, val: (rs, sh) => Object.values(sh.pets || {}).reduce((t, n) => t + n, 0) });
   G.goalFor = (t, k) => k <= t.steps.length ? t.steps[k - 1] : t.steps[t.steps.length - 1] + t.step * (k - t.steps.length);
   G.trackState = (t, rs, shop) => {
     const v = t.val(rs || [], G.norm(shop));

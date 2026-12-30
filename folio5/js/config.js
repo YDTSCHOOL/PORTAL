@@ -11,7 +11,11 @@ window.FOLIO_CONFIG = {
   // The game: shop, power-ups, and daily challenges.
   GAME: {
     powerupsPerMission: 3,   // how many power-ups he can use in one mission
-    challengeCoins: 15       // coins for winning the daily challenge
+    challengeCoins: 15,      // coins for winning the daily challenge
+    silverPerGold: 2,        // how many silver coins trade for 1 gold coin
+    // Bonus goal: extra coins for finishing each of the next few missions.
+    // Counts from the first sign-in after Dec 30, 2026. users: who has the goal (remove a name to end it).
+    bonusGoal: { users: ["yaakov", "demo"], missions: 10, coinsEach: 100 }
   },
 
   // Daily hard stop. At this time Folio saves everything, shows a

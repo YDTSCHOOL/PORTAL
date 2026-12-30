@@ -138,6 +138,7 @@
     // He now chooses what to build. Everything his coins already built stays, free.
     if (S.shop.voice != null && SAY.setVoice) SAY.setVoice(S.shop.voice);
     if (S.shopOn && !F.townChosen(S.shop)) { S.shop.town = F.townAuto(coinsSaved()); S.shop.townV = 2; saveShop(); }
+    if (S.shopOn && S.shop.goalFrom == null) { S.shop.goalFrom = S.results.length; saveShop(); }
     applyTheme();
     sessionStorage.setItem('folio5_token', p.token);
   }
@@ -229,6 +230,9 @@
   }
 
   // ---------- misspellings for Spot the Speller and Lightning ----------
+  // Real words that the rules below can make by accident. They are never used as a wrong spelling.
+  const REAL_WORDS = new Set('slat pend bach baek bak ballon bam bans barley bars bats beats becket better binds blond boots bots bran braun brian brin canes canons cast cavs cbs chan chap chin chip chopped chow chp clam clan clem clicks clover collage cons cooke coped corps cost crave craved craving crewe crow dessert desserts dirk dishes drm drops entre father feel fel fellow filed firmer flat flopped flops forrest ful gant gloss glosses gods gran grin groin hamer hated hemp hippy hitch hors horus lap lather likes lines litter litters luk meddle messing mon moth mousse muse nosy peddle pele pinter pints piper pips pissed plant plants ple plots pom por prod quit reads realy rearing rein rely renner rift rin rods roster rots run saks salman scrapping searing shire shopped shops shore shrunk silt slid sliver sold spikes spits sprung starred state stats stem step stick stocks stocky stomped stops stored stripped strips strom strung swing theatres thine thon tiers tints tran travelled tres trial tricks tries troy try tubs vice warp wendy were wether while whole wives'.split(' '));
+  const RUDE = /nig|sex|fuc|fuk|shit|piss|cunt|dick|slut|crap|damn|hell$|ass$|tit|bich/;
   function misspell(w, seed) {
     const out = new Set(), add = x => { if (x && x !== w && x.length > 2) out.add(x); };
     const swaps = [['tion', 'sion'], ['sion', 'tion'], ['ance', 'ence'], ['ence', 'ance'], ['able', 'ible'], ['ible', 'able'], ['ie', 'ei'], ['ei', 'ie'], ['ous', 'us'], ['ary', 'ery'], ['ery', 'ary'], ['ph', 'f'], ['ture', 'cher'], ['ce', 'se'], ['er', 'ar'], ['al', 'le'], ['le', 'el'], ['el', 'le'], ['y', 'ey'], ['ck', 'k']];
@@ -237,7 +241,9 @@
     for (let i = 1; i < w.length - 1; i++) if ('lrstnmpc'.includes(w[i]) && w[i] !== w[i - 1] && w[i] !== w[i + 1]) { add(w.slice(0, i) + w[i] + w.slice(i)); }
     for (let i = 1; i < w.length - 1; i++) if ('aeiou'.includes(w[i])) { add(w.slice(0, i) + w.slice(i + 1)); const v = 'aeiou'.replace(w[i], ''); add(w.slice(0, i) + v[i % v.length] + w.slice(i + 1)); }
     for (let i = 1; i < w.length - 2; i++) add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2));
-    return shuffled([...out], seed + w);
+    const good = () => [...out].filter(x => !REAL_WORDS.has(x) && !(RUDE.test(x) && !RUDE.test(w)));
+    if (good().length < 4) [w + 'e', w + w[w.length - 1], w[0] + w, w.replace(/[aeiou]/, 'u$&'), w.replace(/[aeiou]/, '$&h')].forEach(add);
+    return shuffled(good(), seed + w);
   }
   function spellOptions(w, seed, n) {
     const ms = misspell(w, seed);
@@ -294,7 +300,7 @@
     return `<header class="topbar"><span class="brand"><span class="logo-mark sm">F</span>Folio</span>${meChip()}
       ${inLesson ? `<div class="roundbar" id="roundbar"></div>` : ''}
       <div class="top-right">${inLesson ? `<span id="saveStatus" class="save">${esc(saveState)}</span>` : ''}${clockHTML()}
-        ${coinPill(c, ts)}${gemPill()}
+        ${coinPill(c, ts)}${silverPill()}${gemPill()}
         ${SAY.ok && SAY.voices ? '<button class="icon-btn" id="voiceBtn" title="Choose the read-aloud voice">\u{1F5E3}\uFE0F</button>' : ''}
         <button class="icon-btn" id="sound" title="Sound on or off">${soundOn ? '\u{1F50A}' : '\u{1F507}'}</button>
         ${inLesson ? '<button class="btn small ghost" id="exit">Save and exit</button>' : '<button class="btn small ghost" id="signout">Sign out</button>'}</div></header>`;
@@ -304,6 +310,18 @@
     const w = S.shopOn ? walletNow() : c;
     const tip = !ts.next ? 'Your town is complete!' : ts.choose ? (ts.canBuild ? `You can build ${ts.canBuild === 1 ? 'something' : ts.canBuild + ' things'} in your town now!` : `${ts.need} more coins to build the ${esc(ts.next.name)}`) : `${ts.need} more coins to build the ${esc(ts.next.name)}`;
     return `<span class="coin-pill" id="coins" title="${S.shopOn ? 'Coins you can spend in the shop or your town. ' : ''}${tip}">\u{1FA99} <b>${w.toLocaleString()}</b>${ts.next ? `<span class="cp-next"><span class="cp-bar"><span style="width:${ts.pct}%"></span></span>${ts.next.icon}</span>` : ' \u{1F3C6}'}</span>`;
+  }
+  // Silver coins: for fixing a mistake, or for a right answer with help. Traded for gold or spent on pet treats.
+  const silverNow = () => (S.shop.silver || 0) + (S.st && S.view === 'lesson' ? (S.st.silver || 0) : 0);
+  function silverPill() {
+    if (!S.shopOn) return '';
+    return `<span class="gem-pill silver" id="silver" title="Silver coins. You earn them when you fix a mistake or use a hint. Trade ${G.SILVER_RATE} for 1 gold coin at the end of a mission.">\u{1F948} <b>${silverNow().toLocaleString()}</b></span>`;
+  }
+  function addSilver(why) {
+    const st = S.st; if (!S.shopOn) { toast(why, 'info'); return; }
+    const n = st.silverX ? 2 : 1; st.silver = (st.silver || 0) + n;
+    toast(`${why} +${n} \u{1F948}`, 'good');
+    setTimeout(() => { const el = document.getElementById('silver'); if (el) el.outerHTML = silverPill(); }, 0);
   }
   function gemPill() {
     if (!S.shopOn) return '';
@@ -368,16 +386,104 @@
             ? `<div class="goal-bar"><span style="width:${ts.pct}%"></span></div><p class="goal-s">${ts.canBuild ? 'Tap your town to choose what to build.' : `${ts.need} more coins and you can build the ${esc(ts.next.name)}.`} You have built ${ts.built} of ${F.TOWN.length}. You decide how to spend your coins.</p>`
             : `<div class="goal-bar"><span style="width:${ts.pct}%"></span></div><p class="goal-s">${ts.need} more coins earned builds it. You have built ${ts.built} of ${F.TOWN.length}.</p>`}</div>
         <button class="town-btn" id="townBtn" title="See all of your town">${F.townHTML(c, S.shop)}<span class="town-tap">${ts.choose && ts.canBuild ? '\u{1F528} Tap to build' : 'Tap to see your town'}</span></button>
+        ${goalHTML()}
         <div class="hub">
           <button class="hub-b shop-b" id="shopBtn"><span class="hub-i">\u{1F6D2}</span><span><b>Shop</b><span>${S.shopOn ? `${bag} power-up${bag === 1 ? '' : 's'} in your bag · \u{1F48E} ${G.gemWallet(S.shop)} gem${G.gemWallet(S.shop) === 1 ? '' : 's'}` : 'Opening soon'}</span></span></button>
           <button class="hub-b" id="badgeBtn"><span class="hub-i">${near ? G.medalHTML(near, true) : '\u{1F3C5}'}</span><span><b>Badges</b><span>${tiers} earned${near ? ` · ${esc(near.t.name)} ${near.pct}%` : ''}</span></span></button>
+          ${S.shopOn ? petHub() : ''}
         </div>
         <div><div class="shelf-head"><h2>Lessons this year</h2><p>${S.results.length} of ${F.TOTAL} done${av ? ` · average ${av.avg}%` : ''}</p></div>${F.shelfHTML(S.results, n)}</div>
       </section></main>`;
-    wireTop(); bind('#start', startLesson); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges);
+    wireTop(); bind('#start', startLesson); bind('#townBtn', renderTown); bind('#shopBtn', () => renderShop()); bind('#badgeBtn', renderBadges); bind('#petBtn', renderPets);
     if (rw.first) showWelcome(gemNew ? showGemIntro : null);
     else if (gemNew) showGemIntro(rw.got.length ? () => showRewards(rw.got) : null);
+    else if (S.shopOn && !S.shop.newV) showNew(rw.got.length ? () => showRewards(rw.got) : null);
     else if (rw.got.length) showRewards(rw.got);
+  }
+  const goalNow = () => S.shopOn ? G.bonusGoal(S.username, S.results.length, S.shop) : null;
+  function goalHTML() {
+    const g = goalNow(); if (!g || S.current > F.TOTAL) return '';
+    return `<div class="bgoal"><span class="bg-i">\u{1F3AF}</span><div><b>${g.total.toLocaleString()}-coin goal: ${g.got.toLocaleString()} so far</b>
+      <span class="bg-dots">${Array.from({ length: g.of }, (_, i) => `<i class="${i < g.n ? 'on' : ''}"></i>`).join('')}</span>
+      <span class="muted">Finish a mission and get ${g.each} extra coins. ${g.of - g.n} to go!</span></div></div>`;
+  }
+  // Shown once: what is new, from his own list of ideas.
+  function showNew(onClose) {
+    S.shop.newV = 1; saveShop(); beep('star'); setTimeout(confetti, 50);
+    const g = goalNow();
+    modal(`<div class="intro-i">\u{1F4EC}</div><h1>New in Folio!</h1>
+      <ul class="new-list">
+      <li>\u{1F43E} <b>Pets that grow.</b> Adopt one and it grows each time you finish a mission.</li>
+      <li>\u{1F948} <b>Silver coins.</b> Fix a mistake and earn one. Trade ${G.SILVER_RATE} for a gold coin, or buy your pet a treat.</li>
+      <li>\u26A1 <b>8 new power-ups</b> in the shop.</li>
+      <li>\u{1F4A1} <b>Free hints</b> on every question, and easier spelling words.</li>
+      ${g ? `<li>\u{1F3AF} <b>A ${g.total.toLocaleString()}-coin goal.</b> Each of your next ${g.of} missions pays ${g.each} extra coins.</li>` : ''}</ul>`, onClose);
+  }
+
+  // ---------- pets ----------
+  function petNow() {
+    const p = G.PETS.find(x => x.id === S.shop.pet); if (!p) return null;
+    const n = S.shop.pets[p.id] || 0, g = G.petStage(n); return { p, n, g, icon: p.st[g] };
+  }
+  function petHub() {
+    const me = petNow();
+    return `<button class="hub-b" id="petBtn"><span class="hub-i">${me ? me.icon : '\u{1F43E}'}</span><span><b>${me ? esc(me.p.name) : 'Pets'}</b><span>${me ? G.PET_STAGE[me.g] : 'Pick your pet'}</span></span></button>`;
+  }
+  // The pet grows by n. Returns lines to show him.
+  function growPet(n) {
+    const me = petNow(), out = []; if (!me) return out;
+    const was = me.g;
+    for (let i = 0; i < n; i++) {
+      const k = S.shop.pets[me.p.id] = (S.shop.pets[me.p.id] || 0) + 1, ev = G.petEvery(G.petStage(k));
+      if (ev && k % ev === 0) { const pu = G.randomPower(); grantPower(pu); out.push(`Your pet found ${G.POWER[pu].icon} ${G.POWER[pu].name}!`); }
+    }
+    const now = petNow(); if (now.g > was) out.unshift(`${now.icon} Your ${me.p.name.toLowerCase()} grew!`);
+    return out;
+  }
+  function renderPets() {
+    S.view = 'pets';
+    const me = petNow(), nextAt = me && G.PET_AT[me.g + 1], base = me && G.PET_AT[me.g], sv = S.shop.silver;
+    app.innerHTML = topbar(false) + `<main class="main shop">
+      <div class="sh-head"><div><h1>\u{1F43E} My Pets</h1><p class="muted">Your pet grows each time you finish a mission. It finds a free power-up every 4 steps, and a full-grown pet finds one every 2.</p></div><button class="btn" id="back">\u2190 Back</button></div>
+      ${me ? `<section class="pt-me"><span class="pt-big s${me.g}">${me.icon}</span><div class="pt-t"><h2>${esc(me.p.name)} \u00B7 ${G.PET_STAGE[me.g]}</h2>
+        ${nextAt ? `<div class="goal-bar"><span style="width:${Math.round(100 * (me.n - base) / (nextAt - base))}%"></span></div><p class="muted">${nextAt - me.n} more step${nextAt - me.n === 1 ? '' : 's'} until it grows. A mission or a treat is 1 step.</p>` : '<p class="muted">Full-grown! It finds a power-up every 2 steps.</p>'}</div>
+        <button class="btn small primary" id="treat" ${sv < G.TREAT_PRICE ? 'disabled' : ''}>Give a treat \u{1F948} ${G.TREAT_PRICE}</button></section>` : '<p class="sh-note">You have no pet yet. Pick one to raise!</p>'}
+      <div class="sh-grid">${G.PETS.map(p => {
+        const own = p.id in S.shop.pets, on = S.shop.pet === p.id, cant = p.gem ? G.gemWallet(S.shop) < p.price : walletNow() < p.price;
+        return `<div class="sh-card ${on ? 'on' : ''} ${p.gem ? 'gemc' : ''}"><span class="sh-i">${own ? p.st[G.petStage(S.shop.pets[p.id])] : p.st[1]}</span><div class="sh-txt"><b>${esc(p.name)}</b><span class="pt-st">${p.st.join(' \u2192 ')}</span></div>${on ? '<span class="sh-own">\u2714 With you now</span>'
+          : own ? `<button class="btn small pick" data-id="${p.id}">Raise this one</button>`
+          : `<button class="btn small primary buy ${p.gem ? 'gem' : ''} adopt" data-id="${p.id}" ${cant ? 'disabled' : ''}>Adopt ${p.gem ? '\u{1F48E}' : '\u{1FA99}'} ${p.price}</button>`}</div>`;
+      }).join('')}</div></main>`;
+    wireTop(); bind('#back', renderHome);
+    bind('#treat', async () => {
+      document.getElementById('treat').disabled = true;
+      const before = JSON.parse(JSON.stringify(S.shop));
+      S.shop.silver -= G.TREAT_PRICE; const got = growPet(1), r = await saveShop();
+      if (!r || r.ok === false) { S.shop = G.norm(before); toast('Could not save. Check the internet.', 'info'); }
+      else { beep('star'); toast(got[0] || 'Yum! Your pet loved it.', 'good'); if (got.length) confetti(); checkRewards(); }
+      renderPets();
+    });
+    document.querySelectorAll('.pick').forEach(b => b.addEventListener('click', () => { S.shop.pet = b.dataset.id; saveShop(); beep('good'); renderPets(); }));
+    document.querySelectorAll('.adopt').forEach(b => b.addEventListener('click', () => {
+      const p = G.PETS.find(x => x.id === b.dataset.id), cur = p.gem ? '\u{1F48E}' : '\u{1FA99}', have = p.gem ? G.gemWallet(S.shop) : walletNow();
+      if (have < p.price) return;
+      const o = document.createElement('div'); o.className = 'overlay';
+      o.innerHTML = `<div class="intro-card modal-card"><div class="intro-i">${p.st[1]}</div><h1>Adopt the ${esc(p.name.toLowerCase())}?</h1><p>It costs <b>${cur} ${p.price}</b>. You will have ${cur} ${(have - p.price).toLocaleString()} left.</p>
+        <div class="actions"><button class="btn big" id="no">Not now</button><button class="btn primary big" id="yes">Yes!</button></div></div>`;
+      document.body.appendChild(o);
+      o.querySelector('#no').addEventListener('click', () => o.remove());
+      o.querySelector('#yes').addEventListener('click', async e => {
+        e.target.disabled = true; const before = JSON.parse(JSON.stringify(S.shop));
+        if (p.gem) S.shop.gemSpent += p.price; else S.shop.spent += p.price;
+        S.shop.stats.bought++; S.shop.pets[p.id] = 0; S.shop.pet = p.id;
+        S.shop.log = S.shop.log.concat(Object.assign({ id: 'pet-' + p.id, c: p.price, at: new Date().toISOString() }, p.gem ? { g: 1 } : {})).slice(-40);
+        const r = await saveShop(); o.remove();
+        if (!r || r.ok === false) { if (!(r && r.shop)) S.shop = G.norm(before); toast((r && r.error) || 'Could not save. Check the internet.', 'info'); }
+        else { beep('star'); setTimeout(confetti, 50); checkRewards(); }
+        renderPets();
+      });
+      o.querySelector('#yes').focus();
+    }));
   }
 
   // ---------- shop saving ----------
@@ -490,7 +596,7 @@
       <div class="sh-head"><div><h1>${shopTab === 'gem' ? '\u{1F48E} The Gem Vault' : '\u{1F6D2} The Shop'}</h1><p class="muted">${off ? 'The shop is almost ready. Ask your teacher to finish setting it up.' : shopTab === 'gem' ? `You have <b class="gemc-t">\u{1F48E} ${gw.toLocaleString()} gem${gw === 1 ? '' : 's'}</b>. Gems buy special things that coins can't.` : `You have <b class="amber">\u{1FA99} ${w.toLocaleString()}</b> to spend. You are level ${lv}; new things unlock as you level up.`}</p></div>
         <button class="btn" id="back">← Back</button></div>
       <div class="sh-tabs">${G.CATS.map(([k, l]) => `<button class="sh-tab ${k === shopTab ? 'on' : ''} ${k === 'gem' ? 'gem' : ''}" data-k="${k}">${l}</button>`).join('')}</div>
-      ${shopTab === 'power' ? `<p class="sh-note">Use up to ${G.PU_PER_MISSION} power-ups in each mission. A question you answer with a Hint Scroll or Fifty-Fifty still counts for your score, but it does not earn a coin.</p>` : ''}
+      ${shopTab === 'power' ? `<p class="sh-note">Use up to ${G.PU_PER_MISSION} power-ups in each mission. A question you answer with a free hint or Fifty-Fifty still counts for your score, and it earns a silver coin instead of gold.</p>` : ''}
       ${shopTab === 'gem' ? `<p class="sh-note gem-how"><b>How to earn gems:</b> ${G.GEM_RULES.map(([i, t, n]) => `${i} ${esc(t)} (+${n})`).join(' · ')}</p>` : ''}
       <div class="sh-grid">${cards}</div></main>`;
     wireTop(); bind('#back', renderHome);
@@ -708,6 +814,12 @@
     if (rd.type === 'lightning' && st.charge !== st.r) ids.push('charge');
     if (!st.booster) ids.push('booster');
     if (!st.map) ids.push('map');
+    if (streaky && !st.lucky) ids.push('lucky');
+    if (streaky && st.star !== st.r) ids.push('star');
+    if (streaky && !st.silverX) ids.push('silver');
+    if (rd.type === 'letters' && st.sweep !== st.r) ids.push('sweep');
+    if (rd.type === 'lightning' && st.head !== st.r) ids.push('head');
+    if (!st.snack && petNow()) ids.push('snack');
     const on = [];
     if (m > 1) on.push(`${m === 3 ? G.POWER.triple.icon + ' Triple' : G.POWER.double.icon + ' Double'} Coins is ON until the end of the mission!`);
     if (st.shield && q) on.push(`${G.POWER.shield.icon} Streak Shield is ready.`);
@@ -715,6 +827,12 @@
     if (st.magnet === st.r) on.push(`${G.POWER.magnet.icon} Coin Magnet is ON for this round.`);
     if (st.charge === st.r) on.push(`${G.POWER.charge.icon} Overcharge is ON: up to ${rd.boss ? 50 : 25} coins!`);
     if (st.booster) on.push(`${G.POWER.booster.icon} Challenge Booster: win the challenge for ${G.CHALLENGE_COINS * 3} coins.`);
+    if (st.lucky && q) on.push(`${G.POWER.lucky.icon} Lucky Clover: 5 in a row pays 6 extra coins.`);
+    if (st.star === st.r) on.push(`${G.POWER.star.icon} Star Bet: get 3 stars on this round to win 15 coins.`);
+    if (st.silverX && q) on.push(`${G.POWER.silver.icon} Silver Rush: silver coins count twice.`);
+    if (st.sweep === st.r) on.push(`${G.POWER.sweep.icon} Tile Sweep: no trick tiles this round.`);
+    if (st.head === st.r) on.push(`${G.POWER.head.icon} Head Start is ready.`);
+    if (st.snack) on.push(`${G.POWER.snack.icon} Pet Snack: your pet will grow twice.`);
     if (st.map) on.push(`${G.POWER.map.icon} Treasure Map: score 90+ to find a chest.`);
     stage().innerHTML = `<div class="intro"><div class="intro-card ${rd.type === 'lightning' ? 'bolt' : ''}">
       <span class="intro-n">Round ${n} of ${total}</span><div class="intro-i">${rd.icon}</div><h1>${esc(rd.name)}</h1><p>${esc(rd.how)}</p>
@@ -722,7 +840,8 @@
       <p class="chal sm"><span class="chal-i">\u{1F3AF}</span><span>Challenge: ${esc(ch.text)}</span></p>
       <button class="btn primary big" id="go">${rd.type === 'lightning' ? 'Ready? Go!' : "Let's go"}</button></div></div>`;
     wirePU({ double: () => { st.mult = { from: st.r, x: 2 }; }, triple: () => { st.mult = { from: st.r, x: 3 }; }, shield: () => { st.shield = true; },
-      mega: () => { st.mega = st.r; }, magnet: () => { st.magnet = st.r; }, charge: () => { st.charge = st.r; }, booster: () => { st.booster = true; }, map: () => { st.map = true; } });
+      mega: () => { st.mega = st.r; }, magnet: () => { st.magnet = st.r; }, charge: () => { st.charge = st.r; }, booster: () => { st.booster = true; }, map: () => { st.map = true; },
+      lucky: () => { st.lucky = true; }, star: () => { st.star = st.r; }, silver: () => { st.silverX = true; }, sweep: () => { st.sweep = st.r; }, head: () => { st.head = st.r; }, snack: () => { st.snack = true; } });
     bind('#go', () => { S.st.phase = 'play'; S.st.idx = 0; S.st.item = newItem(); S.st.rp = [0, 0]; save(); renderLesson(); });
     document.getElementById('go').focus();
   }
@@ -733,17 +852,17 @@
     st.rp[0] += pts; st.rp[1] += 2;
     if (ok && tries === 0) {
       st.streak++; st.best = Math.max(st.best, st.streak); beep('good');
-      if (st.item && st.item.pu) toast('Correct! (power-up used, so no coin)', 'info');
+      if (st.item && st.item.pu) addSilver('Correct!');
       else {
         let got = addCoins(1);
-        if (st.streak % 5 === 0) { got += addCoins(2); toast(`\u{1F525} ${st.streak} in a row! +${got} \u{1FA99}`, 'hot'); }
+        if (st.streak % 5 === 0) { got += addCoins(st.lucky ? 6 : 2); toast(`\u{1F525} ${st.streak} in a row! +${got} \u{1FA99}`, 'hot'); }
         else toast(`+${got} \u{1FA99}`, 'good');
       }
       setTimeout(refreshCoins, 0);
     } else if (ok) {
       breakStreak(); beep('good');
       if (st.magnet === st.r && !(st.item && st.item.pu)) { const got = addCoins(1); toast(`\u{1F9F2} Fixed it! +${got} \u{1FA99}`, 'good'); setTimeout(refreshCoins, 0); }
-      else toast('Got it! Coins are for first tries.', 'info');
+      else addSilver('You fixed it!');
     }
     else { breakStreak(); beep('bad'); }
     return pts;
@@ -758,6 +877,8 @@
     const st = S.st, rd = curRound();
     if (rd.sec !== 'bonus' && rd.type !== 'read') { st.pts[rd.sec][0] += st.rp[0]; st.pts[rd.sec][1] += st.rp[1]; }
     st.log.push({ name: rd.name, e: st.rp[0], p: st.rp[1] });
+    st.starWon = st.star === st.r && starsFor(st.rp[0], st.rp[1]) === 3;
+    if (st.starWon) st.coins = (st.coins || 0) + 15;
     st.phase = 'done'; save(); renderLesson();
   }
   function starsFor(e, p) { if (!p) return 3; const r = e / p; return r >= 0.9 ? 3 : r >= 0.7 ? 2 : 1; }
@@ -774,10 +895,14 @@
       const s = starsFor(last.e, last.p);
       body = `<div class="stars">${[1, 2, 3].map(i => `<span class="${i <= s ? 'on' : ''}">\u2605</span>`).join('')}</div>
         <p class="re-big">${last.e} of ${last.p} points</p><p class="muted">${s === 3 ? 'Outstanding!' : s === 2 ? 'Nice work!' : 'Keep going. Every round makes you sharper.'}</p>`;
+      if (st.star === st.r) body += st.starWon ? '<p class="boss-won">\u2B50 You won your Star Bet! +15 \u{1FA99}</p>' : '<p class="muted">\u2B50 No 3 stars this time, so the Star Bet did not pay.</p>';
       if (s === 3) { setTimeout(confetti, 50); beep('star'); }
     }
+    const sil = isLast && S.shopOn ? silverNow() : 0, gold = Math.floor(sil / G.SILVER_RATE);
+    if (sil) body += `<div class="silver-box"><p>\u{1F948} You have <b>${sil} silver coin${sil === 1 ? '' : 's'}</b>.</p>${gold ? `<button class="btn small" id="trade">Trade ${gold * G.SILVER_RATE} silver for \u{1FA99} ${gold}</button><p class="muted">Or keep them for pet treats (${G.TREAT_PRICE} silver each).</p>` : '<p class="muted">Keep them for next time.</p>'}</div>`;
     stage().innerHTML = `<div class="intro"><div class="intro-card"><span class="intro-n">${esc(rd.name)}</span>${body}
       <button class="btn primary big" id="next">${isLast ? 'See my results' : 'Next round \u2192'}</button></div></div>`;
+    bind('#trade', () => { st.silver = (st.silver || 0) - gold * G.SILVER_RATE; st.coins = (st.coins || 0) + gold; beep('star'); toast(`+${gold} \u{1FA99}`, 'good'); save(true); renderLesson(); });
     bind('#next', () => { if (isLast) completeLesson(L); else { st.r++; st.phase = 'intro'; st.idx = 0; st.item = newItem(); save(); renderLesson(); } });
     document.getElementById('next').focus();
   }
@@ -820,19 +945,41 @@
     bind('#prev', () => { clearInterval(iv); st.page = Math.max(0, pg - 1); renderLesson(); });
   }
 
+  // ---------- free hints ----------
+  // The paragraph that shares the most (and the rarest) words with a line of text.
+  function bestPara(L, text) {
+    const ws = t => new Set(String(t).toLowerCase().match(/[a-z0-9]{3,}/g) || []), P = L.passage.map(ws);
+    let best = 0, top = -1;
+    P.forEach((p, i) => { let n = 0; ws(text).forEach(w => { if (p.has(w)) n += 1 / P.filter(x => x.has(w)).length; }); if (n > top) { top = n; best = i; } });
+    return best;
+  }
+  function paraFromHint(L, q) {
+    const m = /paragraphs? (\d+)/i.exec(q.hint || ''), i = m ? +m[1] - 1 : -1;
+    return L.passage[i] ? i : null;
+  }
+  const hintBtn = show => show ? `<button class="btn small free-hint" id="freeHint" title="A right answer with a free hint earns a silver coin instead of gold">\u{1F4A1} Free hint</button>` : '';
+  // The free hint is always there. It earns silver; a Hint Scroll shows the same hint and keeps the gold.
+  function wireHint(it, show) { bind('#freeHint', () => { it.hintShown = true; it.pu = it.pu || 'free'; if (show) show(); save(); renderLesson(); }); }
+  function showStory(L) {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<div class="intro-card modal-card story-card"><article class="paper">${passageHTML(L)}</article><button class="btn primary big" id="stOk">Back to the round</button></div>`;
+    document.body.appendChild(o); wireVocab(o);
+    o.querySelector('#stOk').addEventListener('click', () => o.remove());
+  }
+
   // ---------- multiple-choice rounds ----------
   function mcItem(L, rd, i) {
-    if (rd.type === 'trail') { const q = L.questions[i]; return { prompt: q.q, tag: q.skill, opts: q.o, a: q.a, hint: q.hint, why: q.why, tries: 2, side: true, count: L.questions.length }; }
-    if (rd.type === 'tf') { const s = L.tf[i]; return { prompt: s.s, tag: 'True or false?', opts: ['True', 'False'], a: s.t ? 0 : 1, why: s.why, tries: 1, fixed: true, side: true, tf: true, count: L.tf.length }; }
+    if (rd.type === 'trail') { const q = L.questions[i]; return { prompt: q.q, tag: q.skill, opts: q.o, a: q.a, hint: q.hint, para: paraFromHint(L, q), why: q.why, tries: 2, side: true, count: L.questions.length }; }
+    if (rd.type === 'tf') { const s = L.tf[i]; return { prompt: s.s, tag: 'True or false?', opts: ['True', 'False'], a: s.t ? 0 : 1, hint: `Read paragraph ${bestPara(L, s.s) + 1} again. It is lit up in the story.`, para: bestPara(L, s.s), why: s.why, tries: 1, fixed: true, side: true, tf: true, count: L.tf.length }; }
     if (rd.type === 'spot') {
       const w = L.spelling.words[i], opts = spellOptions(w.w, L.num, 3);
-      return { prompt: blankOut(w.s, w.w), tag: 'Pick the correct spelling', sub: 'Meaning: ' + w.d, opts, a: opts.indexOf(w.w), hint: 'Say the word slowly in your head. Check the double letters and the ending.', why: '', tries: 2, fixed: true, speak: w, count: L.spelling.words.length, big: true };
+      return { prompt: blankOut(w.s, w.w), tag: 'Pick the correct spelling', sub: 'Meaning: ' + w.d, opts, a: opts.indexOf(w.w), hint: `The right spelling ends with \u201C${w.w.slice(-3)}\u201D. Tap \u201CHear the word\u201D and listen for each sound.`, why: '', tries: 2, fixed: true, speak: w, count: L.spelling.words.length, big: true };
     }
     if (rd.type === 'context') {
       const V = L.vocab.filter(v => sentencesWith(L, v.w)), v = V[i];
       const sent = sentencesWith(L, v.w).trim();
       const opts = shuffled(L.vocab.map(x => x.w), L.num + 'c' + i);
-      return { prompt: blankOut(sent, v.w), tag: 'Which word fits?', opts, a: opts.indexOf(v.w), hint: 'Read the whole sentence. Which meaning makes sense here?', why: `\u201C${v.w}\u201D means ${v.d}.`, tries: 2, fixed: true, count: V.length };
+      return { prompt: blankOut(sent, v.w), tag: 'Which word fits?', opts, a: opts.indexOf(v.w), hint: `Look for the word that means \u201C${v.d}.\u201D`, why: `\u201C${v.w}\u201D means ${v.d}.`, tries: 2, fixed: true, count: V.length };
     }
     return null;
   }
@@ -865,7 +1012,7 @@
   }
   function mcHandlers(q, it, seed) {
     return {
-      hint: () => { it.hintShown = true; it.pu = 'hint'; },
+      hint: () => { it.hintShown = true; },
       fifty: () => { it.removed = shuffled(q.opts.map((_, i) => i).filter(i => i !== q.a && !it.picks.includes(i)), 'ff' + seed).slice(0, q.opts.length >= 4 ? 2 : 1); it.pu = 'fifty'; },
       second: () => { it.extra = 1; }
     };
@@ -876,7 +1023,7 @@
     const sayKey = 'q' + L.num + rd.type + st.idx;
     const card = `<section class="qcard">
       <div class="qmeta"><span>${st.idx + 1} of ${q.count}</span><span class="skill">${esc(q.tag)}</span>${streakHTML()}${q.speak ? SAY.button(sayKey, 'Hear the word', 'qm-say') : SAY.button(sayKey, 'Read it to me', 'qm-say')}</div>${pips(q.count, st.idx)}
-      ${puBar(mcPU(q, it))}${it.extra && !it.done ? `<p class="pu-on">${G.POWER.second.icon} Second Chance is on: you get two tries.</p>` : ''}
+      <div class="help-row">${hintBtn(q.hint && !it.done && !it.tries && !it.hintShown)}${puBar(mcPU(q, it))}</div>${it.extra && !it.done ? `<p class="pu-on">${G.POWER.second.icon} Second Chance is on: you get two tries.</p>` : ''}
       <h2 class="q ${q.big ? 'q-sent' : ''}">${q.big || rd.type === 'context' ? q.prompt : esc(q.prompt)}</h2>${q.sub ? `<p class="clue">${esc(q.sub)}</p>` : ''}
       ${b.opts}<div class="fb">${b.fb}</div>
       ${it.done ? `<div class="actions"><button class="btn primary" id="next">${st.idx + 1 < q.count ? 'Next \u2192' : 'Finish round'}</button></div>` : ''}</section>`;
@@ -884,6 +1031,10 @@
       ? `<div class="split"><article class="paper" id="paper">${passageHTML(L)}</article>${card}</div>`
       : `<div class="solo">${card}</div>`;
     const p = document.getElementById('paper'); if (p && st.paperTop) p.scrollTop = st.paperTop;
+    if (p && q.para != null && !it.done && (it.hintShown || it.tries)) {
+      const el = p.querySelectorAll('p')[q.para];
+      if (el) { el.classList.add('hint-para'); if (it.hintAt !== st.idx) { it.hintAt = st.idx; st.paperTop = p.scrollTop = Math.max(0, el.offsetTop - p.offsetTop - 20); } }
+    }
     if (p) { p.addEventListener('scroll', () => { st.paperTop = p.scrollTop; }, { passive: true }); wireVocab(p); }
     document.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
       if (it.done) return;
@@ -896,7 +1047,7 @@
       }
       save(); renderLesson();
     }));
-    wirePU(mcHandlers(q, it, L.num + rd.type + st.idx));
+    wirePU(mcHandlers(q, it, L.num + rd.type + st.idx)); wireHint(it);
     SAY.wire(sayKey, () => q.speak ? wordParts(q.speak) : questionParts(stripTags(q.prompt), q.tf ? [] : optOrder(q, L.num + rd.type + st.idx).map(i => q.opts[i]), q.tf ? 'True or false?' : ''));
     bind('#next', () => nextItem(q.count));
     const nx = document.getElementById('next'); if (nx) nx.focus();
@@ -917,7 +1068,8 @@
   function renderLetters(L, rd) {
     const st = S.st, words = L.spelling.words, w = words[st.idx], it = st.item, word = w.w.toLowerCase();
     const decoys = shuffled('aeioulnrst'.split('').filter(c => !word.includes(c)).concat(['e', 'i', 'a']), L.num + word).slice(0, 2);
-    const tiles = shuffled([...word, ...decoys], 'tiles' + L.num + word);
+    const noTricks = st.sweep === st.r;
+    const tiles = shuffled([...word, ...(noTricks ? [] : decoys)], 'tiles' + L.num + word);
     const slots = [...word].map((_, i) => {
       const ti = it.placed[i], ch = ti != null ? tiles[ti] : '';
       return `<button class="slot ${ch ? 'full' : ''} ${it.wrongPos.includes(i) ? 'wrongpos' : ''}" data-s="${i}" ${it.done && !it.copy ? 'disabled' : ''}>${esc(ch)}</button>`;
@@ -928,11 +1080,11 @@
     else if (it.done && it.ok) fb = `<p class="fb-ok"><b>${it.tries ? 'Got it on the second try!' : 'Perfect spelling!'}</b></p>`;
     else if (it.done) fb = `<p class="fb-ok"><b>Locked in!</b> This word goes on your practice list.</p>`;
     else if (it.tries) fb = `<p class="fb-bad"><b>Almost!</b> The red boxes have the wrong letter. Tap them to send the letters back, then fix them.</p>`;
-    else if (it.hintShown) fb = `<p class="fb-hint">\u{1F4A1} The word starts with \u201C${esc(word[0])}\u201D. It's in the first box.</p>`;
+    else if (it.hintShown) fb = `<p class="fb-hint">\u{1F4A1} The word starts with \u201C${esc(word.slice(0, it.peek ? 2 : 1))}\u201D. ${it.peek ? 'Those letters are' : "It's"} in place for you.</p>`;
     const full = it.placed.filter(x => x != null).length === word.length;
     stage().innerHTML = `<div class="solo"><section class="qcard lab">
       <div class="qmeta"><span>Word ${st.idx + 1} of ${words.length}</span><span class="skill">Spelling</span>${streakHTML()}</div>${pips(words.length, st.idx)}
-      ${!it.done && !it.tries && !it.hintShown ? puBar(['hint']) : ''}
+      ${!it.done && !it.tries && !it.hintShown ? `<div class="help-row">${hintBtn(true)}${puBar(['hint', 'peek'])}</div>` : ''}
       <div class="lab-top">${SAY.button('lab' + L.num + '-' + st.idx, 'Hear it')}<p class="q-sent">${blankOut(w.s, w.w)}</p></div>
       <p class="clue">Meaning: ${esc(w.d)}</p>
       <div class="slots">${slots}</div><div class="tiles">${tileHTML}</div><div class="fb">${fb}</div>
@@ -945,10 +1097,12 @@
     }));
     document.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => { const i = +s.dataset.s; if (it.placed[i] == null) return; it.placed[i] = null; it.wrongPos = it.wrongPos.filter(x => x !== i); renderLesson(); }));
     bind('#clear', () => { it.placed = []; it.wrongPos = []; renderLesson(); });
-    wirePU({ hint: () => {
-      it.hintShown = true; it.pu = 'hint'; it.placed = []; it.wrongPos = [];
-      const ti = tiles.findIndex(c => c === word[0]); if (ti >= 0) it.placed[0] = ti;
-    } });
+    const place = n => {
+      it.hintShown = true; it.peek = n > 1; it.placed = []; it.wrongPos = [];
+      for (let i = 0; i < n; i++) { const ti = tiles.findIndex((c, k) => c === word[i] && !it.placed.includes(k)); if (ti >= 0) it.placed[i] = ti; }
+    };
+    wirePU({ hint: () => place(1), peek: () => place(2) });
+    wireHint(it, () => place(1));
     SAY.wire('lab' + L.num + '-' + st.idx, () => wordParts(w));
     bind('#next', () => nextItem(words.length));
     bind('#check', () => {
@@ -981,12 +1135,14 @@
     if (it.done) fb = it.ok ? `<p class="fb-ok"><b>${it.tries ? 'Fixed it!' : 'Perfect order!'}</b></p>` : `<p class="fb-bad"><b>Here is the correct order.</b> Green events were in the right place.</p>`;
     else if (it.tries) fb = `<p class="fb-bad"><b>Close!</b> The red events are in the wrong place. Tap them to take them out and try again.</p>`;
     const full = it.placed.filter(x => x != null).length === n;
-    stage().innerHTML = `<div class="timeline"><section class="tl-pool"><h2>Events</h2>${pool}</section>
+    stage().innerHTML = `<div class="timeline"><section class="tl-pool"><h2>Events</h2>${it.done ? '' : `<div class="help-row"><button class="btn small free-hint" id="story">\u{1F4A1} Free hint: look back at the story</button>${!it.tries && !it.anchor ? puBar(['anchor']) : ''}</div>`}${pool}</section>
       <section class="tl-slots"><h2>What happened first?</h2>${it.done && !it.ok ? ev.map((e, i) => `<div class="tslot rightpos"><span class="tnum">${i + 1}</span><span>${esc(e)}</span></div>`).join('') : slots}
       <div class="fb">${fb}</div><div class="actions">${it.done ? '<button class="btn primary" id="next">Finish round</button>' : `<button class="btn ghost" id="clear">Clear</button><button class="btn primary" id="check" ${full ? '' : 'disabled'}>Check order</button>`}</div></section></div>`;
     document.querySelectorAll('.tcard').forEach(c => c.addEventListener('click', () => { const s = ev.findIndex((_, i) => it.placed[i] == null); if (s < 0) return; it.placed[s] = +c.dataset.e; it.wrongPos = it.wrongPos.filter(x => x !== s); beep('tick'); renderLesson(); }));
     document.querySelectorAll('.tslot[data-s]').forEach(s => s.addEventListener('click', () => { const i = +s.dataset.s; if (it.placed[i] == null) return; it.placed[i] = null; it.wrongPos = it.wrongPos.filter(x => x !== i); renderLesson(); }));
     bind('#clear', () => { it.placed = []; it.wrongPos = []; renderLesson(); });
+    bind('#story', () => showStory(L));
+    wirePU({ anchor: () => { it.anchor = true; it.placed = []; it.wrongPos = []; it.placed[0] = 0; it.placed[n - 1] = n - 1; } });
     bind('#next', () => nextItem(1));
     bind('#check', () => {
       const right = ev.map((_, i) => it.placed[i] === i);
@@ -1011,10 +1167,12 @@
     const left = shuffled(pairs.map((_, i) => i), 'ml' + L.num), right = shuffled(pairs.map((_, i) => i), 'mr' + L.num);
     if (!it.t0) it.t0 = Date.now();
     const done = it.matched.length === pairs.length;
+    const dim = i => !!(it.half && it.half.w === it.sel && !it.half.keep.includes(i) && !it.matched.includes(i));
     stage().innerHTML = `<div class="solo wide"><section class="qcard">
       <div class="qmeta"><span>${it.matched.length} of ${pairs.length} matched</span><span class="skill">Tap a word, then its meaning</span>${streakHTML()}</div>
+      ${done ? '' : `<div class="help-row">${it.sel != null && !(it.half && it.half.w === it.sel) ? hintBtn(true) : `<span class="muted">${it.half && it.half.w === it.sel ? '\u{1F4A1} It is one of the two bright meanings.' : 'Need help? Tap a word, then tap the free hint.'}</span>`}</div>`}
       <div class="match"><div class="mcol">${left.map(i => `<button class="mw ${it.matched.includes(i) ? 'locked' : ''} ${it.sel === i ? 'sel' : ''}" data-w="${i}" ${it.matched.includes(i) ? 'disabled' : ''}>${esc(pairs[i].w)}</button>`).join('')}</div>
-        <div class="mcol defs">${right.map(i => `<button class="md ${it.matched.includes(i) ? 'locked' : ''}" data-d="${i}" ${it.matched.includes(i) ? 'disabled' : ''}>${esc(pairs[i].d)}</button>`).join('')}</div></div>
+        <div class="mcol defs">${right.map(i => `<button class="md ${it.matched.includes(i) ? 'locked' : ''} ${dim(i) ? 'dim' : ''}" data-d="${i}" ${it.matched.includes(i) || dim(i) ? 'disabled' : ''}>${esc(pairs[i].d)}</button>`).join('')}</div></div>
       ${done ? `<div class="fb"><p class="fb-ok"><b>All matched in ${Math.round((it.t1 - it.t0) / 1000)} seconds!</b></p></div><div class="actions"><button class="btn primary" id="next">Finish round</button></div>` : ''}
       </section></div>`;
     document.querySelectorAll('.mw').forEach(b => b.addEventListener('click', () => { it.sel = +b.dataset.w; renderLesson(); }));
@@ -1023,7 +1181,7 @@
       const d = +b.dataset.d;
       if (d === it.sel) {
         const tries = it.missed.includes(d) ? 1 : 0;
-        it.matched.push(d); score(true, tries); if (tries) miss(rd, pairs[d].w, ['wrong meaning picked first'], pairs[d].d);
+        it.matched.push(d); it.pu = (it.helped || []).includes(d) ? 'free' : null; score(true, tries); if (tries) miss(rd, pairs[d].w, ['wrong meaning picked first'], pairs[d].d);
         it.sel = null;
         if (it.matched.length === pairs.length) it.t1 = Date.now();
         save(); renderLesson();
@@ -1033,6 +1191,10 @@
         b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 400);
       }
     }));
+    bind('#freeHint', () => {
+      const w = it.sel, other = shuffled(pairs.map((_, i) => i).filter(i => i !== w && !it.matched.includes(i)), 'mh' + w)[0];
+      it.half = { w, keep: other == null ? [w] : [w, other] }; (it.helped = it.helped || []).push(w); save(); renderLesson();
+    });
     bind('#next', () => nextItem(1));
   }
 
@@ -1072,7 +1234,7 @@
     const gq = item.type === 'mc' ? { opts: item.o, a: item.a, hint: item.hint } : null;
     const gIds = item.type === 'mc' ? mcPU(gq, it) : (!it.done && !it.tries && !it.hintShown && item.hint ? ['hint'] : []);
     stage().innerHTML = `<div class="split gram"><aside class="rule-side">${rule}</aside><section class="qcard">
-      <div class="qmeta"><span>${st.idx + 1} of ${n}</span><span class="skill">${item.type === 'mc' ? 'Choose' : 'Rebuild the sentence'}</span>${streakHTML()}${SAY.button('g' + L.num + '-' + st.idx, 'Read it to me', 'qm-say')}</div>${pips(n, st.idx)}${puBar(gIds)}
+      <div class="qmeta"><span>${st.idx + 1} of ${n}</span><span class="skill">${item.type === 'mc' ? 'Choose' : 'Rebuild the sentence'}</span>${streakHTML()}${SAY.button('g' + L.num + '-' + st.idx, 'Read it to me', 'qm-say')}</div>${pips(n, st.idx)}<div class="help-row">${hintBtn(item.hint && !it.done && !it.tries && !it.hintShown)}${puBar(gIds)}</div>
       <h2 class="q">${esc(item.q)}</h2>${body}<div class="fb">${fb}</div><div class="actions">${actions}</div></section></div>`;
     SAY.wire('g' + L.num + '-' + st.idx, () => item.type === 'mc'
       ? questionParts(item.q, optOrder({ opts: item.o }, L.num + 'g' + st.idx).map(i => item.o[i]))
@@ -1086,7 +1248,8 @@
     document.querySelectorAll('.wtile').forEach(t => t.addEventListener('click', () => { const s = st._g.ans.findIndex((_, i) => it.placed[i] == null); if (s < 0) return; it.placed[s] = +t.dataset.t; it.wrongPos = it.wrongPos.filter(x => x !== s); beep('tick'); renderLesson(); }));
     document.querySelectorAll('.wslot').forEach(s => s.addEventListener('click', () => { const i = +s.dataset.s; if (it.placed[i] == null) return; it.placed[i] = null; it.wrongPos = it.wrongPos.filter(x => x !== i); renderLesson(); }));
     bind('#clear', () => { it.placed = []; it.wrongPos = []; renderLesson(); });
-    wirePU(item.type === 'mc' ? mcHandlers(gq, it, L.num + 'g' + st.idx) : { hint: () => { it.hintShown = true; it.pu = 'hint'; } });
+    wirePU(item.type === 'mc' ? mcHandlers(gq, it, L.num + 'g' + st.idx) : { hint: () => { it.hintShown = true; } });
+    wireHint(it);
     bind('#next', () => nextItem(n));
     bind('#gcheck', () => {
       const { ans, tiles } = st._g, built = ans.map((_, i) => tiles[it.placed[i]]);
@@ -1117,22 +1280,22 @@
   function renderLightning(L, rd) {
     const st = S.st;
     if (!lightning) {
-      lightning = { pool: lightningPool(L, rd.boss), i: 0, right: 0, xp: 0, streak: 0, best: 0, left: rd.boss ? 90 : 60, lock: false };
+      lightning = { pool: lightningPool(L, rd.boss), i: 0, right: 0, head: rd.boss && st.head === st.r ? 3 : 0, xp: !rd.boss && st.head === st.r ? 4 : 0, streak: 0, best: 0, left: rd.boss ? 90 : 60, lock: false };
       lightning.timer = setInterval(() => {
         lightning.left--;
         const el = document.getElementById('ltime'); if (el) { el.textContent = lightning.left; el.parentElement.classList.toggle('hurry', lightning.left <= 10); }
         const bar = document.getElementById('lbar'); if (bar) bar.style.width = Math.min(100, 100 * lightning.left / (rd.boss ? 90 : 60)) + '%';
         if (lightning.left <= 0) {
           clearInterval(lightning.timer);
-          const xp = Math.min(lightning.xp, capFor(rd)), right = lightning.right; st.lbest = lightning.best; lightning = null;
+          const xp = Math.min(lightning.xp, capFor(rd)), right = lightning.right, head = lightning.head; st.lbest = lightning.best; lightning = null;
           const got = addCoins(xp); st.rp = [got, right];
-          if (rd.boss) st.bossWon = right >= G.BOSS_HP;
+          if (rd.boss) st.bossWon = right + head >= G.BOSS_HP;
           endRound();
         }
       }, 1000);
     }
     const lt = lightning, q = lt.pool[lt.i % lt.pool.length];
-    const hp = Math.max(0, G.BOSS_HP - lt.right), dbl = multNow(), cap = capFor(rd);
+    const hp = Math.max(0, G.BOSS_HP - lt.right - lt.head), dbl = multNow(), cap = capFor(rd);
     const boss = rd.boss ? `<div class="boss ${hp === 0 ? 'beaten' : ''}"><span class="boss-i">${hp === 0 ? '\u{1F4A5}' : '\u{1F916}'}</span><span class="boss-t"><b>${hp === 0 ? 'Boss Bot beaten!' : 'Boss Bot'}</b><span class="boss-hp"><span style="width:${100 * hp / G.BOSS_HP}%"></span></span></span><span class="boss-n">${hp} / ${G.BOSS_HP}</span></div>` : '';
     stage().innerHTML = `<div class="solo"><section class="qcard bolt">
       <div class="lhead"><span class="ltimer"><span id="ltime">${lt.left}</span>s</span><span class="lscore">\u{1FA99} +${Math.min(lt.xp, cap) * dbl}</span>${lt.streak >= 2 ? `<span class="streak">\u{1F525} ${lt.streak}</span>` : ''}${!lt.frozen ? puBar(['freeze']) : ''}</div>
@@ -1146,7 +1309,7 @@
       const ok = +b.dataset.i === q.a;
       b.classList.add(ok ? 'right' : 'wrong');
       if (!ok) { const r = document.querySelector(`.lopts .opt[data-i="${q.a}"]`); if (r) r.classList.add('right'); }
-      if (ok) { lt.right++; lt.streak++; lt.best = Math.max(lt.best, lt.streak); lt.xp += rd.boss ? 2 : 1; beep('good'); if (rd.boss && lt.right === G.BOSS_HP) { toast('\u{1F4A5} You beat the Boss Bot!', 'hot'); beep('star'); } }
+      if (ok) { lt.right++; lt.streak++; lt.best = Math.max(lt.best, lt.streak); lt.xp += rd.boss ? 2 : 1; beep('good'); if (rd.boss && lt.right + lt.head === G.BOSS_HP) { toast('\u{1F4A5} You beat the Boss Bot!', 'hot'); beep('star'); } }
       else { lt.streak = 0; beep('bad'); }
       setTimeout(() => { if (!lightning) return; lt.i++; lt.lock = false; renderLightning(L, rd); }, ok ? 350 : 900);
     }));
@@ -1161,18 +1324,18 @@
   async function completeLesson(L) {
     const st = S.st, sc = sectionScores(st), total = Math.min(100, sc.read + sc.word + sc.gram);
     const ch = G.challengeFor(st.lesson), chalOK = !!ch.test(st, total), chalCoins = chalOK ? G.CHALLENGE_COINS * (st.booster ? 3 : 1) : 0;
-    const before = S.results.slice(), coinsBefore = coinsSaved(), perfect = total === 100 ? 10 : 0, earned = (st.coins || 0) + perfect + chalCoins;
+    const before = S.results.slice(), coinsBefore = coinsSaved(), perfect = total === 100 ? 10 : 0, goal = goalNow(), goalCoins = goal ? goal.each : 0, earned = (st.coins || 0) + perfect + chalCoins + goalCoins;
     const used = (st.pu && st.pu.used) || [], bossWon = !!st.bossWon;
     stage().innerHTML = '<div class="intro"><div class="intro-card"><p class="muted">Saving your mission…</p></div></div>';
     clearTimeout(saveTimer);
     try {
       const p = await call('f5_complete_lesson', { p_token: S.token, p_lesson: st.lesson, p_score: total, p_comp: sc.read, p_spell: sc.word, p_gram: sc.gram,
         p_writ: earned, p_details: { v: 2, misses: st.misses, rounds: st.log, coins: earned, perfectBonus: perfect, bestStreak: st.best,
-          challenge: { id: ch.id, text: ch.text, ok: chalOK, coins: chalCoins }, powerups: used, bossWon }, p_writing: '', p_minutes: Math.round((st.activeMs || 0) / 60000) });
+          challenge: { id: ch.id, text: ch.text, ok: chalOK, coins: chalCoins }, powerups: used, bossWon, goalCoins }, p_writing: '', p_minutes: Math.round((st.activeMs || 0) / 60000) });
       const misses = st.misses;
       applyPayload(p);
       // treasure chests and shop stats
-      const chests = [], gems = [];
+      const chests = [], gems = []; let petNews = [];
       if (S.shopOn) {
         if (perfect) chests.push({ why: 'Perfect 100', pu: G.randomPower() });
         if (bossWon) chests.push({ why: 'Boss Bot beaten', pu: G.randomPower() });
@@ -1183,13 +1346,15 @@
         if (bossWon) gems.push({ n: G.GEMS.boss, why: 'Boss Bot beaten' });
         if ((st.best || 0) >= 10) gems.push({ n: G.GEMS.streak10, why: `${st.best} in a row` });
         gems.forEach(g => addGems(g.n, g.why));
+        S.shop.silver = Math.max(0, (S.shop.silver || 0) + (st.silver || 0));
+        petNews = growPet(st.snack ? 2 : 1);
         S.shop.stats.chests += chests.length;
         if (chalOK) S.shop.stats.challenges++;
         if (bossWon) S.shop.stats.bosses++;
         saveShop();
       }
       const newTiers = checkRewards(true);
-      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems });
+      renderSummary(L, sc, total, misses, before, coinsBefore, perfect, { ch, chalOK, chalCoins, chests, newTiers, gems, goal, petNews });
     } catch (e) {
       if (/SESSION_ENDED/.test(e.message)) return;
       stage().innerHTML = `<div class="intro"><div class="intro-card"><p class="fb-bad">${esc(e.message)}</p><button class="btn primary" id="retry">Try saving again</button></div></div>`;
@@ -1209,6 +1374,8 @@
     const unlocked = lvA > lvB ? G.CATALOG.filter(i => i.lvl > lvB && i.lvl <= lvA) : [];
     const chips = [];
     if (x.ch) chips.push(x.chalOK ? `<span class="chip win">\u{1F3AF} Challenge won! +${x.chalCoins} \u{1FA99}</span>` : `<span class="chip">\u{1F3AF} Challenge missed: ${esc(x.ch.text)}</span>`);
+    if (x.goal) chips.push(`<span class="chip win">\u{1F3AF} Goal bonus: +${x.goal.each} \u{1FA99} (${x.goal.n + 1} of ${x.goal.of})</span>`);
+    (x.petNews || []).forEach(t => chips.push(`<span class="chip win">${esc(t)}</span>`));
     (x.gems || []).forEach(g => chips.push(`<span class="chip gem">\u{1F48E} +${g.n} gem${g.n === 1 ? '' : 's'}: ${esc(g.why)}</span>`));
     if (x.newTiers.length) chips.push(`<span class="chip gem">\u{1F48E} +${x.newTiers.length * G.GEMS.badge}: new badge level${x.newTiers.length === 1 ? '' : 's'}</span>`);
     x.chests.forEach(k => chips.push(`<span class="chip win">\u{1F381} ${esc(k.why)}: ${G.POWER[k.pu].icon} ${esc(G.POWER[k.pu].name)}</span>`));

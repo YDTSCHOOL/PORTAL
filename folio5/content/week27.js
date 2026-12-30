@@ -20,13 +20,13 @@ FL(105, {
   ],
   sn: "Expensive ends in -sive. Fancier changes y to i before -er. Muddy doubles the d. Factory ends in -ory.",
   s: [
-    ["expensive", "costing a lot of money", "Most early cars were expensive."],
-    ["families", "groups of parents and children", "Ford wanted families to buy cars."],
+    ["worker", "a person who does a job", "Each worker did one small job."],
+    ["engine", "the part that makes a machine go", "The next man put in the engine."],
     ["simple", "easy; not fancy", "The Model T was simple."],
     ["muddy", "covered with mud", "It could drive on muddy roads."],
     ["fancier", "more fancy", "Muddy roads stopped fancier cars."],
     ["factory", "a building where things are made", "The factory was in Michigan."],
-    ["tightening", "making something tighter", "One worker kept tightening a bolt."],
+    ["wheels", "round parts that turn", "One man put on the wheels."],
     ["quickly", "fast", "Cars were made quickly."],
     ["doubled", "made twice as much", "Ford doubled his workers' pay."],
     ["million", "one thousand thousands", "More than fifteen million were built."]
@@ -74,14 +74,14 @@ FL(106, {
   s: [
     ["hidden", "out of sight", "There are hidden rooms of stone."],
     ["closet", "a small room for storing things", "Some caves are as small as a closet."],
-    ["limestone", "a soft rock", "Most caves form in limestone."],
+    ["water", "the wet stuff in lakes and rivers", "Drops of water shape the cave."],
     ["cracks", "narrow openings", "Water seeps into cracks."],
     ["ceiling", "the top of a room", "Water drips from the ceiling."],
     ["icicle", "a hanging stick of ice", "It looks like a stone icicle."],
     ["upward", "toward a higher place", "A stalagmite grows upward."],
-    ["column", "a tall pillar", "The two meet and form a column."],
+    ["slowly", "not fast", "A cave grows very slowly."],
     ["darkness", "the state of being dark", "Some fish live in total darkness."],
-    ["explorers", "people who travel to learn about places", "Explorers mapped the cave."]
+    ["drips", "falls in drops", "Water drips from the top of the cave."]
   ],
   gt: "Coordinating conjunctions",
   gx: ["Coordinating conjunctions join words or sentences. Remember them as FANBOYS: for, and, nor, but, or, yet, so.", "Choose the one that fits. And adds, but and yet show a difference, or gives a choice, and so shows a result. Put a comma before it when it joins two sentences."],
@@ -126,13 +126,13 @@ FL(107, {
   s: [
     ["twelve", "the number after eleven", "He left home when he was twelve."],
     ["cabin", "a small room on a ship", "He worked as a cabin boy."],
-    ["captain", "the leader of a ship", "The captain taught him to read."],
+    ["leader", "a person who guides others", "The leader asked him to join the trip."],
     ["steer", "to guide the direction of", "He learned to steer a ship."],
     ["partner", "a person who works with another", "Matthew became his partner."],
     ["frozen", "turned to ice", "They traveled to the frozen north."],
-    ["language", "the words people speak", "He learned the Inuit language."],
+    ["sleds", "flat rides that slide on snow", "Dogs pulled the heavy sleds."],
     ["clothing", "things people wear", "They made warm fur clothing."],
-    ["forgotten", "not remembered", "Matthew was mostly forgotten."],
+    ["winter", "the coldest season", "They worked through the long winter."],
     ["honors", "awards and praise", "Later he began to receive honors."]
   ],
   gt: "Breath and breathe, advice and advise",
@@ -176,16 +176,16 @@ FL(108, {
   ],
   sn: "Suddenly doubles the d. Crouches adds -es after ch. Surprisingly starts with sur-.",
   s: [
-    ["grasslands", "wide lands covered with grass", "Cheetahs live on the grasslands."],
+    ["grassy", "covered with green blades", "It runs on the wide, grassy plains."],
     ["crouches", "bends down low", "The cheetah crouches in the grass."],
     ["suddenly", "quickly and without warning", "Suddenly, it bursts forward."],
     ["highway", "a big, fast road", "It runs as fast as a car on a highway."],
-    ["nostrils", "the openings of the nose", "Large nostrils take in air."],
+    ["runner", "a person or animal that moves fast on foot", "It is the fastest runner on land."],
     ["claws", "sharp nails on an animal's feet", "Its claws grip the ground."],
     ["balanced", "steady and not falling", "Its tail keeps it balanced."],
     ["glare", "strong, bright light", "The lines cut down the glare."],
     ["sneaks", "moves quietly so as not to be seen", "It sneaks close to its prey."],
-    ["surprisingly", "in a way that surprises", "Its sounds are surprisingly like a bird's."]
+    ["spots", "small round marks", "Its yellow fur has black spots."]
   ],
   gt: "Greek roots: tele, graph, photo, phon",
   gx: ["Many English words are built from Greek roots. Tele means far, graph means write or draw, photo means light, and phon means sound.", "Put the roots together to figure out a word: telephone means sound from far away, and photograph means a picture made with light."],

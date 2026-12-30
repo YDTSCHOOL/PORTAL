@@ -20,10 +20,10 @@ FL(97, {
   ],
   sn: "Peninsula ends in -ula. Ferry has a double r. Engineer ends with -eer. Finally has a double l.",
   s: [
-    ["peninsula", "land with water on almost every side", "Michigan has an Upper Peninsula."],
+    ["bridge", "a road built over water", "The bridge is five miles long."],
     ["ferry", "a boat that carries cars across water", "Families waited for the ferry."],
     ["stretch", "to spread out over a distance", "The line of cars could stretch for miles."],
-    ["engineer", "a person who designs bridges and machines", "An engineer designed the bridge."],
+    ["water", "the wet stuff in lakes and rivers", "Cars used to cross the water by boat."],
     ["designed", "planned how something would be built", "Steinman designed a suspension bridge."],
     ["cables", "thick, strong ropes made of wire", "The bridge hangs from steel cables."],
     ["towers", "tall, narrow structures", "The towers rise above the lake."],
@@ -72,9 +72,9 @@ FL(98, {
   ],
   sn: "Lightning (the flash) has no e: light + ning. Electricity ends in -icity. Zigzag has two z's.",
   s: [
-    ["lightning", "a flash of electricity in the sky", "Lightning lit up the sky."],
+    ["flash", "a quick burst of light", "We saw the flash before the boom."],
     ["thunder", "the loud sound after lightning", "We heard the thunder."],
-    ["electricity", "a kind of energy", "Lightning is a spark of electricity."],
+    ["cloud", "a white or gray shape in the sky", "A flash jumped out of the cloud."],
     ["charge", "a buildup of electricity", "The cloud builds up a charge."],
     ["zigzag", "a line with sharp turns", "Some bolts zigzag to the ground."],
     ["surface", "the outside or top layer", "It is hotter than the surface of the sun."],
@@ -125,12 +125,12 @@ FL(99, {
   sn: "Borrowed has a double r. Telescope starts with tele-. Curious ends in -ious. Weather has ea.",
   s: [
     ["borrowed", "used something that belongs to someone else", "He borrowed a pocket watch."],
-    ["carefully", "with great care", "He took the watch apart carefully."],
+    ["pocket", "a small bag sewn into clothes", "He kept a watch in his pocket."],
     ["carved", "cut into a shape", "He carved the gears out of wood."],
     ["wooden", "made of wood", "His wooden clock kept good time."],
-    ["telescope", "a tool for seeing faraway things", "A neighbor lent him a telescope."],
+    ["farmer", "a person who grows food", "He was a farmer who loved math."],
     ["planets", "large objects that circle the sun", "He studied the stars and planets."],
-    ["measuring", "finding the size or length", "He helped by measuring the land."],
+    ["number", "a word or sign that tells how many", "He checked each number twice."],
     ["weather", "rain, sun, wind, and snow", "His almanac gave weather predictions."],
     ["sailors", "people who work on ships", "Farmers and sailors used his almanacs."],
     ["curious", "eager to learn", "He had a curious mind."]
@@ -183,9 +183,9 @@ FL(100, {
     ["beach", "sandy land by the water", "She returns to the same beach."],
     ["crawls", "moves slowly on hands and knees or flippers", "The mother crawls up the sand."],
     ["months", "parts of a year", "The eggs hatch about two months later."],
-    ["brightest", "giving the most light", "They head toward the brightest light."],
+    ["turtle", "a slow animal with a shell", "The turtle digs a hole in the sand."],
     ["confuse", "to mix up", "Street lights can confuse them."],
-    ["volunteers", "people who help without being paid", "Volunteers mark the nests."]
+    ["sandy", "full of tiny bits of rock", "She crawls up the sandy shore."]
   ],
   gt: "Prefixes dis- and non-",
   gx: ["The prefix dis- usually means not or the opposite of: disagree, dislike, disappear.", "The prefix non- means not or without: nonstop, nonfiction, nonliving."],

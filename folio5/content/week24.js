@@ -26,7 +26,7 @@ FL(93, {
     ["bumpy", "full of bumps", "The roads were bumpy."],
     ["rough", "not smooth", "The ride was rough."],
     ["huge", "very big", "It had a huge front wheel."],
-    ["headfirst", "with the head going first", "Riders could fall headfirst."],
+    ["wheels", "round parts that turn", "The first bikes had wooden wheels."],
     ["rubber", "a stretchy material", "Rubber tires made the ride smooth."],
     ["cheap", "costing little money", "Bicycles were a cheap way to travel."],
     ["basic", "simple and main", "It is still the basic shape of bicycles."]
@@ -74,14 +74,14 @@ FL(94, {
   s: [
     ["spider", "a small animal with eight legs", "A spider spins a web."],
     ["thread", "a thin strand", "The web is made of thread."],
-    ["thickness", "how thick something is", "Silk is stronger than steel of the same thickness."],
+    ["strong", "hard to break", "The thin thread is very strong."],
     ["liquid", "something that flows", "Silk comes out as a liquid."],
     ["sticky", "able to stick to things", "Some silk is sticky."],
     ["wrap", "to cover by winding around", "Spiders wrap their eggs."],
     ["spokes", "bars that connect the center of a wheel to its edge", "The threads are like spokes."],
     ["entire", "whole", "A spider builds an entire web in an hour."],
     ["kite", "a light frame that flies in the wind", "It floats away like a kite."],
-    ["bandages", "strips used to cover wounds", "Spider silk ideas might make better bandages."]
+    ["insect", "a small animal with six legs", "An insect gets stuck in the web."]
   ],
   gt: "There, their, and they're review",
   gx: ["There tells a place or starts a sentence: The web is over there. There are eight legs.", "Their shows belonging: their webs. They're means “they are”: They're spinning silk."],
@@ -131,9 +131,9 @@ FL(95, {
     ["copied", "did the same as", "Helen copied the finger shapes."],
     ["pump", "a machine that brings up water", "They went to the water pump."],
     ["suddenly", "all at once", "Suddenly, Helen understood."],
-    ["excitement", "a feeling of great happiness and energy", "Helen was filled with excitement."],
-    ["graduated", "finished school", "She graduated from college."],
-    ["traveled", "went on trips", "She traveled all over the world."]
+    ["water", "the wet stuff in lakes and rivers", "Cool water ran over her hand."],
+    ["finger", "a part of the hand", "She spelled words with one finger."],
+    ["learned", "came to know", "She learned many words that day."]
   ],
   gt: "Quotation marks review",
   gx: ["Put quotation marks around a speaker's exact words. Start the quote with a capital letter.", "Commas, periods, question marks, and exclamation points go inside the closing quotation mark: Anne said, “This is water.”"],
@@ -177,7 +177,7 @@ FL(96, {
   sn: "Snowflakes is snow + flakes. Feather has ea. Patience ends in -ence.",
   s: [
     ["snowy", "full of snow", "Winters in Vermont are snowy."],
-    ["snowflakes", "single flakes of snow", "He studied snowflakes."],
+    ["winter", "the coldest season", "He took pictures all winter."],
     ["melted", "turned to water", "They melted before he could finish."],
     ["camera", "a tool for taking pictures", "His parents bought him a camera."],
     ["breath", "air from the lungs", "Even warm breath melts a snowflake."],
@@ -185,7 +185,7 @@ FL(96, {
     ["tray", "a flat board for carrying things", "He caught flakes on a tray."],
     ["feather", "one of the soft parts covering a bird", "He moved flakes with a feather."],
     ["points", "sharp ends", "Each flake had six points."],
-    ["patience", "the ability to wait calmly", "Because of his patience, we can see snowflakes."]
+    ["farmer", "a person who grows food", "He was a farmer in a snowy town."]
   ],
   gt: "Complete sentences review",
   gx: ["A complete sentence has a subject and a verb and expresses a complete thought. It begins with a capital letter and ends with an end mark.", "Watch out for fragments (missing parts) and run-ons (two sentences joined with nothing between them)."],

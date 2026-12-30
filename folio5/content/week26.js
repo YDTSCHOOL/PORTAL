@@ -20,16 +20,16 @@ FL(101, {
   ],
   sn: "Received follows the rule i before e, except after c. Ripping doubles the p before -ing. Prickly ends in -ckly.",
   s: [
-    ["mountains", "very high hills", "George walked in the mountains."],
+    ["jacket", "a short coat", "The burrs stuck to his jacket."],
     ["noticed", "saw or paid attention to", "George noticed the burrs."],
     ["prickly", "covered with sharp points", "Burrs are prickly seed pods."],
     ["tightly", "in a firm, close way", "The burrs clung tightly."],
     ["threads", "thin strings used for sewing", "The hooks caught on threads."],
     ["ripping", "tearing with a sharp sound", "The strips opened with a ripping sound."],
-    ["material", "what something is made of", "He tested material after material."],
-    ["received", "got or was given", "He received a patent in 1955."],
+    ["hooks", "small bent pieces that grab", "Tiny hooks grab the loops."],
+    ["sticky", "holding on like glue", "The little burrs were sticky."],
     ["strange", "odd or unusual", "Some people thought it looked strange."],
-    ["astronauts", "people who travel into space", "Astronauts used it in space."]
+    ["pocket", "a small bag sewn into clothes", "It keeps a pocket closed."]
   ],
   gt: "Affect and effect",
   gx: ["Affect is usually a verb. It means to change or act on something: Cold weather can affect our plans.", "Effect is usually a noun. It means a result: Velcro had a big effect on shoes. Tip: Affect is the Action, and Effect is the End result."],
@@ -77,11 +77,11 @@ FL(102, {
     ["breeze", "a light wind", "The curtains blew in a breeze."],
     ["purple", "a color made of red and blue", "Some streaks are purple."],
     ["stream", "a steady flow", "The sun sends out a stream of particles."],
-    ["surrounded", "with something on every side", "Earth is surrounded by a magnetic field."],
+    ["green", "the color of grass", "The lights glow green in the sky."],
     ["oxygen", "a gas in the air we breathe", "Oxygen gives off green light."],
     ["active", "busy and full of energy", "Sometimes the sun is very active."],
     ["similar", "almost the same", "There is a similar show in the south."],
-    ["patient", "able to wait calmly", "Look north, and be patient."]
+    ["night", "the dark part of the day", "Look up on a cold, clear night."]
   ],
   gt: "Prepositional phrases",
   gx: ["A prepositional phrase begins with a preposition, like in, on, above, across, through, or near, and ends with a noun or pronoun.", "Prepositional phrases tell where, when, or how: across the sky, after dark, near the North Pole."],
@@ -125,15 +125,15 @@ FL(103, {
   sn: "Harbor ends in -or. Lawyer has aw. Museum has eu. Battle has a double t.",
   s: [
     ["warships", "ships built for war", "British warships sailed toward Baltimore."],
-    ["important", "having great value", "Baltimore was an important city."],
+    ["letter", "a written message", "He carried a letter to the ship."],
     ["harbor", "a safe place for ships", "The fort guarded the harbor."],
-    ["lawyer", "a person who helps people with the law", "Francis Scott Key was a lawyer."],
+    ["morning", "the early part of the day", "In the morning the flag still flew."],
     ["agreed", "said yes", "The British agreed to free his friend."],
     ["battle", "a fight between armies", "They had to wait until the battle was over."],
     ["rockets", "objects shot into the sky", "Rockets lit the sky."],
     ["pocket", "a small pouch sewn into clothes", "He wrote on a letter from his pocket."],
     ["printed", "put on paper by a machine", "The poem was printed in newspapers."],
-    ["museum", "a building where special things are shown", "The flag is kept in a museum."]
+    ["stripe", "a thin band of color", "Each red stripe on the flag was wide."]
   ],
   gt: "Hyperbole",
   gx: ["Hyperbole is a huge exaggeration that is not meant to be taken as true. Writers use it to make a point stronger or to be funny.", "Example: “I have told you a million times!” No one has really said something a million times. It just means many times."],
@@ -182,8 +182,8 @@ FL(104, {
     ["listens", "pays attention to sounds", "The bird taps and listens."],
     ["hollow", "empty inside", "It finds a hollow spot."],
     ["sticky", "able to stick to things", "Its tongue is sticky."],
-    ["squirrels", "small animals with bushy tails", "Squirrels move into the holes."],
-    ["muscles", "body parts that help you move", "Strong neck muscles help."],
+    ["forest", "a place with many trees", "We heard tapping in the forest."],
+    ["insect", "a small animal with six legs", "It pulls an insect out of the tree."],
     ["climbing", "moving up something", "Its body is built for climbing."],
     ["steady", "not shaking or moving", "The tail holds the bird steady."]
   ],

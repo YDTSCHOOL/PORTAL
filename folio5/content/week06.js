@@ -21,12 +21,12 @@ FL(21, {
   sn: "Statue ends in -ue. Pennies: change the y to i, add -es. Friendship is friend + ship.",
   s: [
     ["statue", "a figure carved or shaped from stone or metal", "The statue stands in the harbor."],
-    ["welcomed", "greeted gladly", "She has welcomed ships for years."],
+    ["harbor", "a safe place for ships", "Ships sail past her in the harbor."],
     ["artist", "a person who makes art", "A French artist designed it."],
     ["freedom", "being free", "The statue celebrates freedom."],
-    ["friendship", "being friends", "It honors the friendship of two countries."],
+    ["friend", "a person you like and trust", "The statue was a gift from a friend."],
     ["pennies", "coins worth one cent", "Children sent pennies."],
-    ["hammered", "hit again and again with a hammer", "Workers hammered the copper."],
+    ["torch", "a light held in the hand", "She holds a torch up high."],
     ["shipped", "sent by ship", "The pieces were shipped across the ocean."],
     ["readers", "people who read", "Pulitzer asked his readers for help."],
     ["coating", "a thin layer covering something", "The green coating protects the metal."]
@@ -77,11 +77,11 @@ FL(22, {
     ["tallest", "the most tall", "They are the tallest penguins."],
     ["swimmers", "people or animals that swim", "Penguins are excellent swimmers."],
     ["mother", "a female parent", "The mother lays one egg."],
-    ["carefully", "with great care", "She carefully passes the egg."],
+    ["gentle", "soft and kind", "The father is gentle with the egg."],
     ["father", "a male parent", "The father keeps the egg warm."],
     ["dark", "without light", "He stands in the dark and cold."],
     ["middle", "the center", "They move toward the warm middle."],
-    ["stomach", "the body part that holds food", "She brings food in her stomach."]
+    ["winter", "the coldest season", "The birds stay on the ice all winter."]
   ],
   gt: "Your and you're",
   gx: ["Your shows that something belongs to you: your coat, your egg.", "You're is a short way to write “you are.” Try saying “you are.” If it makes sense, use you're."],
@@ -181,9 +181,9 @@ FL(24, {
     ["shrink", "to get smaller", "The river could shrink in summer."],
     ["giant", "very large", "They built a giant dam."],
     ["tunnels", "passages through rock", "Workers blasted four tunnels."],
-    ["temperature", "how hot or cold something is", "The temperature reached over one hundred degrees."],
+    ["cement", "a gray powder used to build", "Trucks poured the wet cement."],
     ["ropes", "thick strong cords", "Workers hung from ropes."],
-    ["mixture", "different things mixed together", "Concrete is a mixture of sand and gravel."],
+    ["river", "a long, wide stream of water", "They had to move the wild river."],
     ["pipes", "long tubes for liquid", "Pipes carried icy water."],
     ["early", "before the expected time", "The dam was finished early."]
   ],

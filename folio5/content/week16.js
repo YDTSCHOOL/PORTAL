@@ -27,7 +27,7 @@ FL(61, {
     ["softer", "less hard", "Heating makes the blanks softer."],
     ["stamped", "pressed with a design", "Designs are stamped on the coin."],
     ["minute", "sixty seconds", "A press makes hundreds of coins a minute."],
-    ["quarters", "coins worth twenty-five cents", "Quarters have ridges on the edges."],
+    ["dollar", "one hundred cents", "Four of these coins make a dollar."],
     ["silver", "a shiny gray metal", "Coins were once made of silver."],
     ["pocket", "a small pouch in clothes", "Check the coins in your pocket."]
   ],
@@ -130,10 +130,10 @@ FL(63, {
     ["smooth", "flat and even", "He searched for a smooth spot."],
     ["fuel", "something burned for power", "Fuel was running low."],
     ["ladder", "steps for climbing", "He climbed down a ladder."],
-    ["television", "a machine that shows pictures and sound", "Millions watched on television."],
+    ["planet", "a large, round body in space", "Earth is our home planet."],
     ["dusty", "covered with dust", "The ground was gray and dusty."],
     ["bounce", "to spring up and down", "The astronauts could bounce."],
-    ["footprints", "marks left by feet", "Their footprints are still there."]
+    ["walked", "moved on foot", "Two men walked on the moon."]
   ],
   gt: "Past, present, and future tense",
   gx: ["Past tense tells what already happened: The astronauts landed.", "Present tense tells what is happening now or happens often: The moon circles the Earth. Future tense tells what will happen: People will return to the moon."],
@@ -179,12 +179,12 @@ FL(64, {
     ["seeds", "parts of plants that grow into new plants", "Seeds can travel far."],
     ["fluffy", "soft and light", "A dandelion seed is fluffy."],
     ["float", "to rest on top of water or air", "Some seeds float through the air."],
-    ["helicopters", "aircraft with spinning blades on top", "Maple seeds spin like helicopters."],
+    ["breeze", "a light wind", "The seeds spin in the breeze."],
     ["coconut", "a large seed of a palm tree", "A coconut can float across the ocean."],
     ["sprout", "to begin to grow", "A new tree may sprout."],
     ["hooks", "curved pieces that catch things", "Burrs have tiny hooks."],
     ["jackets", "short coats", "Fasteners close many jackets."],
-    ["squirrels", "small animals with bushy tails", "Squirrels bury acorns."],
+    ["animal", "a living thing that can move", "A seed can stick to an animal."],
     ["burst", "to break open suddenly", "Some pods burst open with a pop."]
   ],
   gt: "Suffixes -ful and -less",

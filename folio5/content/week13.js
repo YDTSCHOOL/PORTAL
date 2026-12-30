@@ -23,7 +23,7 @@ FL(49, {
     ["farmers", "people who grow crops", "Farmers shipped their crops."],
     ["roads", "paths for travel", "There were few roads over the mountains."],
     ["offer", "a price someone is willing to pay", "He sent two men with an offer."],
-    ["surprised", "caught off guard", "Napoleon surprised them."],
+    ["river", "a long, wide stream of water", "Farmers sent their goods down the river."],
     ["huge", "very big", "The territory was huge."],
     ["chance", "a risk", "They decided to take the chance."],
     ["agreed", "said yes", "They agreed to pay fifteen million dollars."],
@@ -80,7 +80,7 @@ FL(50, {
     ["squeaks", "short, high sounds", "The bat makes high squeaks."],
     ["bounces", "springs back", "The sound bounces back."],
     ["listens", "pays attention to sound", "The bat listens to the echoes."],
-    ["mosquitoes", "small biting insects", "A bat eats hundreds of mosquitoes."],
+    ["insects", "small animals with six legs", "Most bats eat insects at night."],
     ["flowers", "the colorful parts of plants", "Some bats drink from flowers."]
   ],
   gt: "Comparing with more and most",
@@ -130,10 +130,10 @@ FL(51, {
     ["divers", "people who work underwater", "Divers worked in the cold water."],
     ["wires", "thin metal threads", "The cables were made of wires."],
     ["circus", "a show with acrobats and animals", "The net was like a circus net."],
-    ["caught", "grabbed something moving", "The net caught nineteen workers."],
+    ["water", "the wet stuff in lakes and rivers", "The cold water moved very fast."],
     ["painted", "covered with paint", "The bridge was painted orange."],
-    ["beautiful", "very pretty", "It looks beautiful against the sky."],
-    ["thousand", "the number 1,000", "Two hundred thousand people walked across."]
+    ["orange", "a color between red and yellow", "The bridge is painted a bright orange."],
+    ["steel", "a strong metal", "The tall towers are made of steel."]
   ],
   gt: "Hyphens in number words",
   gx: ["When you write the numbers from twenty-one to ninety-nine as words, put a hyphen between the two parts.", "Examples: twenty-seven, forty-five, ninety-nine. Numbers like twenty, thirty, and one hundred do not need a hyphen."],
@@ -178,7 +178,7 @@ FL(52, {
   s: [
     ["powerful", "very strong", "A tornado is a powerful storm."],
     ["spinning", "turning around and around", "It is a spinning column of air."],
-    ["thunderstorm", "a storm with thunder and lightning", "Tornadoes form from a thunderstorm."],
+    ["cloud", "a white or gray shape in the sky", "A dark cloud began to spin."],
     ["roofs", "the tops of buildings", "Winds can tear roofs off houses."],
     ["darker", "less light", "The tornado turns darker."],
     ["roaring", "making a loud, deep sound", "It sounds like a roaring train."],
