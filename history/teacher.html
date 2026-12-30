@@ -88,7 +88,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <div id="cmodal"></div>
-<script src="help.js?v=1"></script>
+<script src="help.js?v=2"></script>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -326,10 +326,10 @@ function draw(soft){
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
-  <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button>${c.study?"":`<button id="ssOpen" style="font-weight:700">Study session</button>`}<button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
+  <div class="ctl"><button class="freeze ${c.freeze?"on":""}" id="frz">${c.freeze?"Unfreeze all screens":"Freeze all screens"}</button>${c.study?"":`<button id="ssOpen" style="font-weight:700">Study session</button>`}${ST.role==="teacher"&&(d.texts||{}).on?`<button id="txB" style="font-weight:700">Text the principal</button>`:""}<button id="nudall">Tell every idle boy: \u201cGet back to work\u201d</button>
   <label class="note" style="font-size:14px">Lessons <select id="lsn">${lessonOpts}</select></label></div>
   ${ST.role==="teacher"?`<p class="note" style="margin:0 0 14px">The principal can see this page and everything you send.</p>`:`<p class="note" style="margin:0 0 14px">Each boy moves to his next lesson when he finishes, and starts one new lesson per class at most. To hold the class back, pick a lesson to stop at.</p>`}
-  ${c.study?`<div class="panel" id="ssP" style="margin-bottom:14px;border:2px solid var(--ok)"><h3>Study session is on</h3><p style="margin:0">About <b>${Math.max(1,Math.ceil(c.study.left/60))} minutes</b> left. The boys are studying ${Array.isArray(c.study.les)?"the lessons you picked":"every lesson they have finished"}. When it ends, each boy goes back to where he was.</p><div class="pbtn"><button class="warn" id="ssOff">End it now</button></div></div>`:""}${memoBar(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect),last=(Lx.grades||[]).slice(-1)[0];
+  ${c.study?`<div class="panel" id="ssP" style="margin-bottom:14px;border:2px solid var(--ok)"><h3>Study session is on</h3><p style="margin:0">About <b>${Math.max(1,Math.ceil(c.study.left/60))} minutes</b> left. The boys are studying ${Array.isArray(c.study.les)?"the lessons you picked":"every lesson they have finished"}. When it ends, each boy goes back to where he was.</p><div class="pbtn"><button class="warn" id="ssOff">End it now</button></div></div>`:""}${memoBar(d)}${txSent(d)}<div class="dbody"><div class="wall">${list.length?list.map(x=>{const st=status(x),Lx=x.live||{},t=tierOf(((x.profile||{}).dives)||0,(x.profile||{}).perfect),last=(Lx.grades||[]).slice(-1)[0];
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?(lnm(Lx.lesson)+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
     <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
@@ -340,6 +340,7 @@ function draw(soft){
    <div class="pbtn"><button id="ctO">${c.open?"Lock the class now":"Open the class now"}</button><button id="ctX" ${c.open?"":"disabled"}>Add 10 minutes</button></div>
    ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${esc(ST.cf?ST.cf.d:(c.days||[]).join(","))}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" type="time" value="${esc(ST.cf?ST.cf.s:c.start)}" aria-label="Start" style="flex:0 1 130px"><input id="ctE" type="time" value="${esc(ST.cf?ST.cf.e:c.end)}" aria-label="End" style="flex:0 1 130px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday). Check AM and PM. The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}
    ${extraPart(c)}</div>
+  ${ST.role==="principal"?textPanel(d):""}
   ${ST.role==="principal"?activityPanel(d):""}
   ${ST.role==="principal"?rosterPanel(d):""}
   <div class="panel"><h3>Flags</h3>${flags.length?flags.map(f=>`<div class="flag">${f}</div>`).join(""):"<p class='note' style='margin:0'>Nothing to check.</p>"}</div>
@@ -397,6 +398,31 @@ function openMemo(s){
   $("mTx").focus();$("mC").onclick=()=>{$("cmodal").innerHTML=""};
   $("mS").onclick=async()=>{const t=$("mTx").value.trim();if(t.length<2){$("mE").textContent="Write your memo first.";return}$("mS").disabled=true;
     if(await act("memo",s.id,{text:t},"Memo sent to the principal"))$("cmodal").innerHTML="";else if($("mS"))$("mS").disabled=false}}
+/* ---------- texts from the teacher to the principal's phone (sent by the school server) ---------- */
+const TXS={wait:"Sending\u2026",sending:"Sending\u2026",sent:"Sent",delivered:"Delivered",failed:"Not sent"};
+const txRow=x=>`<div class="flag" style="border-left:4px solid ${x.status==="failed"?"var(--bad)":x.status==="wait"||x.status==="sending"?"var(--line)":"var(--ok)"};padding-left:8px"><b>${TXS[x.status]||""}</b> <span class="note">${mWhen(x.at)}</span><br>${esc(x.body)}${x.status==="failed"?`<br><span class="note">${esc(x.info||"It didn't go out.")}${ST.role==="teacher"?" Please call the principal or the office.":""}</span>`:""}</div>`;
+// the teacher sees what happened to the texts he sent in the last hour
+function txSent(d){if(ST.role!=="teacher")return"";const l=((d.texts||{}).list||[]).filter(x=>Date.now()-new Date(x.at)<36e5).slice(0,3);
+  return l.length?`<div class="panel" id="txP" style="margin-bottom:14px"><h3>Your texts to the principal</h3>${l.map(txRow).join("")}</div>`:""}
+function openText(){
+  const live=((ST.data||{}).texts||{}).live;
+  $("cmodal").innerHTML=`<div class="cmodal"><div class="cbox" role="dialog" aria-modal="true" aria-label="Text the principal" style="max-width:560px"><h2>Text the principal</h2>
+   ${live?`<p class="note" style="margin:0">This goes to the principal's phone as a text message. He can't answer you on this page. In an emergency, call.</p>
+   <textarea id="txT" maxlength="280" aria-label="Your text" placeholder="What does the principal need to know?" style="width:100%;min-height:110px;margin-top:10px;padding:10px;font-family:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px"></textarea><p class="note" id="txN" style="margin:2px 0 0">280 letters left</p>`:`<p style="margin:8px 0"><b>Texting isn't working right now.</b> Please call the principal or the office.</p>`}
+   <p class="err" id="txE" role="alert"></p><div class="pbtn">${live?`<button class="good" id="txS">Send the text</button>`:""}<button id="txC">${live?"Cancel":"Close"}</button></div></div></div>`;
+  $("txC").onclick=()=>{$("cmodal").innerHTML=""};if(!live)return;
+  $("txT").focus();$("txT").oninput=()=>{$("txN").textContent=280-$("txT").value.length+" letters left"};
+  $("txS").onclick=async()=>{const t=$("txT").value.trim();if(t.length<2){$("txE").textContent="Write your text first.";return}$("txS").disabled=true;$("txE").textContent="";
+    let d=null;try{d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:"text",p_student:null,p_val:{text:t}})}catch(e){}
+    if(d&&d.ok){$("cmodal").innerHTML="";toast("Sending your text");await refresh();draw();return}
+    if($("txS")){$("txS").disabled=false;$("txE").textContent=d?d.message||"That didn't work. Nothing was sent.":"Could not reach the school server. Look under \u201cYour texts to the principal\u201d before you send it again."}}}
+function textPanel(d){const x=d.texts;if(!x)return"";const p=x.phone,l=(x.list||[]).slice(0,ST.txAll?10:3);
+  const say=!x.installed?"Not set up yet. IT has to turn on texting on the school server once. You can save your number now.":!p?"Type your cell number to turn this on. Until then the teacher doesn't see the button.":!x.live?"<b>Not working right now.</b> The sender on the school server has stopped. Ask IT to check it.":x.problem?`<b>There is a problem:</b> ${esc(x.problem)}`:"On. The teacher has a \u201cText the principal\u201d button.";
+  return `<div class="panel" id="txPP"${p&&x.installed&&(!x.live||x.problem)?` style="border:2px solid var(--bad)"`:""}><h3>Texts to your phone</h3><p class="note" style="margin-top:0">${say}${x.left!=null?` ${x.left} text${x.left===1?"":"s"} left to use.`:""}</p>
+  ${p?`<p style="margin:0">Your number: <b>(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}</b></p>`:""}
+  <div class="pbtn"><input id="txPh" type="tel" autocomplete="off" aria-label="Your cell number" placeholder="${p?"New cell number":"Your cell number"}" value="${esc(ST.txPh||"")}"><button id="txSave">Save</button></div>
+  ${p?`<div class="pbtn">${x.installed?`<button id="txTest">Send me a test text</button>`:""}<button id="txOff">Turn off texts</button></div>`:""}
+  ${l.length?`<div style="margin-top:10px">${l.map(txRow).join("")}</div>${x.list.length>3?`<button class="plink" id="txAll">${ST.txAll?"Show fewer":"Show more"}</button>`:""}`:""}<p class="note">Only you can see your number. The teacher can't.</p></div>`}
 /* ---------- attendance: a boy who signs in starts as on time; only the teacher or principal marks late, absent or left early ---------- */
 const AL={on:"On time",late_e:"Late, excused",late_u:"Late, unexcused",absent:"Absent"},tm=x=>x?new Date(x).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"\u2014";
 function openAtt(){ST.view="att";ST.att=null;ST.attErr="";ST.ph="";draw();loadAtt();window.scrollTo(0,0)}
@@ -495,6 +521,12 @@ function bind(s){
     document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>rosterAct("add_boy",null,{name:b.dataset.back}))}
   if($("rmBoy"))$("rmBoy").onclick=async()=>{if(ST.rmArm!==s.id){ST.rmArm=s.id;draw();clearTimeout(ST.rmT);ST.rmT=setTimeout(()=>{ST.rmArm=null;draw(true)},6000);return}
     ST.rmArm=null;if(await rosterAct("remove_boy",s.id,null)){ST.sel=null;ST.detail=null;ST.detailFor=null;draw()}};
+  if($("txB"))$("txB").onclick=openText;
+  if($("txPh")){$("txPh").oninput=e=>{ST.txPh=e.target.value};
+    $("txSave").onclick=async()=>{const v=(ST.txPh||"").trim();if(!v){toast("Type your cell number first.");return}if(await act("text_to",null,{phone:v},"Number saved")){ST.txPh="";draw()}};
+    if($("txTest"))$("txTest").onclick=()=>act("text_test",null,null,"Sending a test text");
+    if($("txOff"))$("txOff").onclick=()=>act("text_to",null,{phone:""},"Texts are off").then(()=>draw());
+    if($("txAll"))$("txAll").onclick=()=>{ST.txAll=!ST.txAll;draw()}}
   if($("tunS"))$("tunS").onclick=async()=>{const v=$("tun").value.trim();if(!v)return;if(await act("teacher_user",null,{user:v},"Teacher username saved"))$("tun").value=""};
   if($("tpwS"))$("tpwS").onclick=async()=>{const v=$("tpw").value.trim();if(await act("teacher_pw",null,{pw:v},"Teacher password saved"))$("tpw").value=""};
   if(!s)return;

@@ -79,6 +79,15 @@ create table if not exists public.hist_tests(
 alter table public.hist_tests enable row level security;
 revoke all on public.hist_tests from anon, authenticated;
 
+-- added Dec 30, 2026: texts from the teacher to the principal's phone. The page puts a text in this list; a small sender on the school
+-- server (ydt-text-principal.sh, installed once by IT) sends it. The principal's number is in hist_settings, never in this file.
+-- status: wait, sending, sent (the texting company took it), delivered, failed. A text older than 15 minutes is never sent.
+create table if not exists public.hist_texts(
+  id bigserial primary key, at timestamptz not null default now(), grade text, who text not null, body text not null,
+  status text not null default 'wait', info text, ref text, done_at timestamptz);
+alter table public.hist_texts enable row level security;
+revoke all on public.hist_texts from anon, authenticated;
+
 -- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
 insert into public.hist_settings(key, val) values
   ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
@@ -463,6 +472,41 @@ begin
   return json_build_object('ok',false,'error','pin');
 end $$;
 
+-- is texting ready? on = a number is saved and the sender has been installed; live = the sender checked in during the last 2 minutes
+create or replace function public._hist_text_state(r text) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object('on', t.val->>'phone' is not null and b.val is not null, 'live', coalesce((b.val->>'at')::timestamptz > now() - interval '2 minutes', false),
+      'problem', b.val->>'problem', 'installed', b.val is not null)
+    || case when r = 'principal' then jsonb_build_object('phone', t.val->>'phone', 'left', b.val->'left') else '{}'::jsonb end
+    || jsonb_build_object('list', (select coalesce(jsonb_agg(to_jsonb(q) order by q.id desc), '[]'::jsonb) from (
+         select id, at, grade, who, body, info, case when status in ('wait','sending') and at < now() - interval '15 minutes' then 'failed' else status end as status
+           from public.hist_texts where r = 'principal' or who = 'teacher' order by id desc limit 10) q))
+  from (select 1) o left join public.hist_settings t on t.key = 'text_to' left join public.hist_settings b on b.key = 'text_beat' $$;
+revoke all on function public._hist_text_state(text) from public, anon, authenticated;
+
+-- the sender on the school server uses these two. Nobody can call them from the website.
+-- next: checks in, and hands over the oldest waiting text once (never twice), plus sent texts whose delivery is still unknown
+create or replace function public._hist_text_next(p_left int, p_problem text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare t public.hist_texts%rowtype; ph text;
+begin
+  insert into public.hist_settings(key, val) values ('text_beat', jsonb_build_object('at', now(), 'left', p_left, 'problem', p_problem))
+    on conflict (key) do update set val = excluded.val;
+  update public.hist_texts set status = 'failed', info = 'It waited too long, so it was not sent.', done_at = now() where status = 'wait' and at < now() - interval '15 minutes';
+  update public.hist_texts set status = 'failed', info = 'The server stopped while sending. It may not have gone out.', done_at = now() where status = 'sending' and at < now() - interval '15 minutes';
+  select val->>'phone' into ph from public.hist_settings where key = 'text_to';
+  if ph is not null then
+    update public.hist_texts set status = 'sending' where id = (select id from public.hist_texts where status = 'wait' order by id limit 1 for update skip locked) returning * into t;
+  end if;
+  return jsonb_build_object('send', case when t.id is not null then jsonb_build_object('id', t.id, 'to', ph,
+      'body', case when t.who = 'teacher' then 'History teacher'||case when t.grade in ('7','8') then ' ('||t.grade||'th grade)' else '' end||': '||t.body else t.body end) end,
+    'check', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'ref', ref)), '[]'::jsonb) from public.hist_texts where status = 'sent' and ref is not null and done_at > now() - interval '10 minutes'));
+end $$;
+create or replace function public._hist_text_done(p_id bigint, p_status text, p_info text, p_ref text) returns void
+language sql security definer set search_path = public, extensions as $$
+  update public.hist_texts set status = p_status, info = left(p_info,200), ref = coalesce(p_ref, ref), done_at = coalesce(case when status = 'sent' then done_at end, now()) where id = p_id $$;
+revoke all on function public._hist_text_next(int,text), public._hist_text_done(bigint,text,text,text) from public, anon, authenticated;
+
 create or replace function public.hist_t_data(p_pass text, p_grade text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare r text := public.hist_role(p_pass);
@@ -471,6 +515,7 @@ begin
   return json_build_object('ok',true,'role',r,'class',public.hist_class(p_grade),
     'teacherSet', exists(select 1 from public.hist_settings where key = 'teacher_pw'),
     'teacherUser', case when r = 'principal' then (select val->>'user' from public.hist_settings where key = 'teacher_user') else null end,
+    'texts', public._hist_text_state(r),
     'students', (select coalesce(json_agg(x order by x.name),'[]'::json) from (
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
@@ -719,6 +764,31 @@ begin
     if nm is null or length(trim(coalesce(p_val->>'text',''))) < 2 then return json_build_object('ok',false,'error','memo'); end if;
     insert into public.hist_memo(student_id, body) values (p_student, left(trim(p_val->>'text'),1000));
     d := 'Sent you a memo about '||nm;
+  elsif p_action = 'text' then -- a text to the principal's phone
+    msg := trim(regexp_replace(coalesce(p_val->>'text',''), '\s+', ' ', 'g'));
+    if length(msg) < 2 or length(msg) > 280 then return json_build_object('ok',false,'error','text','message','Write a text of up to 280 letters.'); end if;
+    res := public._hist_text_state(r);
+    if not (res->>'on')::boolean or not (res->>'live')::boolean then return json_build_object('ok',false,'error','text','message','Texting is not working right now, so nothing was sent. Please call the principal or the office.'); end if;
+    perform pg_advisory_xact_lock(74201);
+    if (select count(*) from public.hist_texts where who = 'teacher' and at > now() - interval '1 hour') >= 10
+       or (select count(*) from public.hist_texts where who = 'teacher' and at > now() - interval '24 hours') >= 25 then
+      return json_build_object('ok',false,'error','text','message','That is a lot of texts for now, so this one was not sent. Please call the principal or the office.'); end if;
+    if exists (select 1 from public.hist_texts where who = r and body = msg and at > now() - interval '1 minute') then return json_build_object('ok',false,'error','text','message','You just sent that same text.'); end if;
+    insert into public.hist_texts(grade, who, body) values (p_grade, r, msg);
+    d := 'Texted your phone: "'||msg||'"'; msg := null;
+  elsif p_action in ('text_to','text_test') then -- the principal's own number, and a test text to it
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if p_action = 'text_to' then
+      nm := regexp_replace(regexp_replace(coalesce(p_val->>'phone',''), '\D', '', 'g'), '^1(\d{10})$', '\1');
+      if nm = '' then delete from public.hist_settings where key = 'text_to';
+        update public.hist_texts set status = 'failed', info = 'Texting was turned off.', done_at = now() where status = 'wait'; d := 'Principal turned off texts to his phone';
+      elsif nm !~ '^[2-9]\d{9}$' then return json_build_object('ok',false,'error','phone','message','Type a 10-digit cell number.');
+      else insert into public.hist_settings(key, val) values ('text_to', jsonb_build_object('phone', nm)) on conflict (key) do update set val = excluded.val;
+        d := 'Principal saved the number for texts'; end if;
+    else
+      if not (public._hist_text_state(r)->>'on')::boolean then return json_build_object('ok',false,'error','text','message','Save your number first. IT also has to set up texting on the server.'); end if;
+      insert into public.hist_texts(grade, who, body) values (p_grade, r, 'Test from the American History dashboard. Texting works.'); d := 'Principal sent himself a test text';
+    end if;
   elsif p_action = 'up' then
     update public.hist_students set inbox = inbox || '{"fb":"up"}'::jsonb where student_id = p_student; d := 'Good work: '||nm;
   elsif p_action = 'nudge' then
