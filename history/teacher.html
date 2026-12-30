@@ -25,6 +25,8 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
 .ctl button,.ctl select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 14px;min-height:44px;font-weight:700}
 .ctl .freeze{background:var(--bad);color:#fff;border-color:var(--bad)}.ctl .freeze.on{background:var(--ok);border-color:var(--ok)}
+.addr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;background:#fff8e1;border:2px solid var(--gold);border-radius:12px;padding:10px 16px;margin:0 0 14px}
+.addr span{font-size:16px;font-weight:700}.addr b{font:700 24px/1.3 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;user-select:all}
 .note{font-size:13px;color:var(--mute)}
 .dbody{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px}
 @media(max-width:1050px){.dbody{grid-template-columns:minmax(0,1fr)}}
@@ -88,7 +90,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <div id="cmodal"></div>
-<script src="help.js?v=3"></script>
+<script src="help.js?v=4"></script>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -100,6 +102,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const TIERS=[[1,"Elite Member"],[5,"All-Star"],[12,"Captain"],[20,"Legend"]];
 const TOP=[10,"Hall of Fame"],tierOf=(n,p)=>{if((p||0)>=TOP[0])return TOP;let t=null;for(const x of TIERS)if(n>=x[0])t=x;return t};
+// the address the boys type when a laptop has no desktop shortcut (the school server)
+const BOYS_ADDR="studentweb.ydtstudent.local";
 const TRN={core:"Average",boost:"Support",ch:"Advanced"};
 const ST={pass:"",role:"",grade:"7",data:null,sel:null,detail:null,detailFor:null,busy:false,timer:0,rf:{name:"",username:"",pin:""},rmArm:null,rosterMsg:"",xf:{date:"",start:"",end:""},xMsg:""};
 async function rpc(fn,args){
@@ -323,6 +327,7 @@ function draw(soft){
   const gcount=k=>list.filter(x=>x.track===k).length;
   $("root").innerHTML=`<div class="wrap"><div class="dhead"><div><p class="kicker">${c.open?"Live \u00b7 class is open":"Class is closed"} \u00b7 ${ST.role==="principal"?"Principal view":"Teacher view"}</p><h1>${ST.grade}th grade history</h1></div>
   <div class="tabs"><button class="tab ${ST.grade==="7"?"on":""}" data-g="7">7th grade</button><button class="tab ${ST.grade==="8"?"on":""}" data-g="8">8th grade</button><button class="tab" id="pvOpen" style="background:#1f3b73;color:#fff;border-color:#1f3b73;font-weight:700">Class progress</button><button class="tab" id="atOpen" style="background:#0f5132;color:#fff;border-color:#0f5132;font-weight:700">Attendance</button><button class="tab" id="tmOpen" style="background:#7a1f2b;color:#fff;border-color:#7a1f2b;font-weight:700">Testmaker</button><button class="tab" id="teOpen" style="background:#1b1408;color:#f3dc9a;border-color:#1b1408;font-weight:700">Teacher's Edition</button><button class="tab" id="codes">Sign-in codes</button><button class="tab" id="out">Sign out</button></div></div>
+  <div class="addr" id="addr"><span>No shortcut on his desktop? Open Chrome and type this at the top:</span><b>${BOYS_ADDR}</b></div>
   <div class="kpis"><div class="kpi"><b>${on}/${list.length}</b><span>signed in</span></div><div class="kpi"><b style="color:var(--ok)">${cnt("work")}</b><span>working now</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("idle")}</b><span>idle over 60 seconds</span></div><div class="kpi"><b style="color:var(--bad)">${cnt("away")}</b><span>left the program</span></div>
   <div class="kpi"><b style="color:var(--bad)">${cnt("help")}</b><span>waiting for the teacher</span></div><div class="kpi"><b>${cnt("done")+cnt("caught")}</b><span>finished the lesson</span></div><div class="kpi"><b>${flags.length}</b><span>flags to check</span></div></div>
