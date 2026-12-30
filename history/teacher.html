@@ -88,6 +88,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <div id="cmodal"></div>
+<script src="help.js?v=1"></script>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -113,6 +114,7 @@ const finL=p=>p>=90?"A":p>=80?"B":p>=70?"C":"\u00b7 needs work";
 const DN=["","Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
 function loginScreen(msg){
+  if(window.HELPBAR)HELPBAR.hide();
   $("root").innerHTML=`<div class="login"><p class="kicker">YDT \u00b7 American History</p><h1>Teacher page</h1>
   <form id="lf"><label for="pw" style="display:block;margin-top:14px;font-weight:700">Password</label><input id="pw" type="password" autocomplete="current-password">
   <button>Open the class</button><p class="err" id="le">${msg||""}</p></form>
@@ -309,9 +311,9 @@ function drawProg(){
   progBind();
 }
 function draw(soft){
-  const d=ST.data;if(!d)return;
+  const d=ST.data;if(!d)return;if(window.HELPBAR)HELPBAR.show(ST.role); // the "How do I...?" box (help.js)
   const pv=ST.view==="prog",av=ST.view==="att";document.body.classList.toggle("pvon",pv||av);if(pv){drawProg();return}if(av){drawAtt(soft);return}
-  const a=document.activeElement;if(soft&&a&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))return;
+  const a=document.activeElement;if(soft&&a&&a.id!=="helpq"&&(a.tagName==="INPUT"||a.tagName==="SELECT"||a.tagName==="TEXTAREA"))return;
   const c=d.class||{},list=d.students||[],cnt=k=>list.filter(s=>status(s)===k).length,on=list.filter(s=>status(s)!=="off").length;
   if(!ST.sel&&list.length)ST.sel=list[0].id;
   const s=list.find(x=>x.id===ST.sel)||list[0]||null;const flags=flagsOf(list,c);
