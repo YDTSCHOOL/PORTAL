@@ -73,6 +73,66 @@ const HELP=[
  {id:"roster",g:"Principal and parents",p:1,q:"How do I add or remove a boy?",k:"new student class list missing from the list roster delete take out add back enroll join",at:"rfN",a:["Pick the grade, then find <b>Add or remove a boy</b> on the right side.","To add him, type his name, username and a 4-digit code, then press <b>Add</b>.","To take a boy out, press his box, then <b>Take him out of American History</b>. His work is kept."],t:"Only the principal can add or remove a boy. Tell the principal if someone is missing from your list."},
  {id:"sees",g:"Principal and parents",q:"What can the principal see?",k:"does the principal know watch me log activity private record my actions",a:"The principal sees this whole page, plus what you send and change: messages, locks, attendance, memos and tests.",pa:"You see everything the teacher sees. <b>Teacher activity</b>, on the right side, also lists what he sent and changed, with times."}
 ];
+// other ways he might ask the same question. They are never shown; add more here when a question misses.
+const SAY={
+ start:"what do i do first|class is starting now what|what is my job during class|what am i supposed to do|how does this work|how do i begin the lesson|how do i run the class|i am a substitute what do i do|what is my role|what do i do now",
+ open:"boys see history is closed right now|it says closed|let the boys in|the class did not open|how do i let them start|open class early|class is locked how do i unlock it|start class at a different time",
+ close:"how do i finish class|stop the class|end the period|class is over what do i press|close the program for everyone|shut it down for today|how do i dismiss the class|the bell rang",
+ extend:"they need more time|give them extra minutes|class is ending and they are not done|keep the class open longer|make class longer|time is running out|stay open after the bell",
+ freeze:"stop everyone at once|get everyone's attention|pause all the computers|i need them to listen to me|make all the screens stop|lock everybody|turn off all the screens|how do i unfreeze the screens|i want to talk to the class|i froze the screens and can't undo it|the screens are still frozen|put everybody on hold",
+ study:"review for a test|let them study|go over old lessons with the class|have the class review|practice what they learned|study time for everyone|end the study session",
+ hold:"keep everyone on the same lesson|do not let them go ahead|they are going too far ahead|set the lesson for today|stop at a lesson|choose what lesson they do|slow the class down|how do i set it back to automatic|they are getting ahead|make the lesson shorter",
+ switch:"see the other class|go to 8th grade|go to 7th grade|wrong class is showing|change to the other grade|i see the wrong boys",
+ schedule:"change when class meets|class is at a different time now|move class to tuesday|set the regular class time|new schedule|change the period|there is no class today",
+ extra:"schedule a class for next week|add a makeup class|set up a class on another day|plan a class for thursday|have an extra history class|cancel an extra class|we have class on friday this week",
+ pick:"see a boy's screen|look at what he is working on|what is this boy up to|check on one boy|open a boy|watch him work|see one student's work|what lesson is he on|how do i know if a boy is working",
+ idle:"he is not working|a boy is just sitting there|he is daydreaming|boys are fooling around|he refuses to work|make him work|he is wasting time|how do i get him back on task|tell all the lazy boys to work|a boy won't listen|he is talking to his friend|staring at the wall|looking out the window|not doing anything|doing nothing|he is driving me crazy|he put his head down on the desk|he is sleeping|he is on the same page for ten minutes",
+ lock:"stop one boy from working|block his computer|turn off his screen|he is misbehaving lock him|how do i unlock him|punish a boy|take away his screen|open his screen again",
+ locked:"his screen says locked|the program locked him out|screen locked by itself|why did it lock|he says his screen is locked|what does it mean your screen is locked",
+ message:"write to a boy|type something to him|send him a note|tell him something on the computer|talk to a boy on his screen|say something without going over|put words on his screen|send a quick note to a boy",
+ good:"tell him nice job|give him a thumbs up|compliment a boy|encourage a boy|praise him|he is working well how do i tell him|reward a boy",
+ stuck:"he cannot go to the next page|the next button is not working|it won't let him continue|he can't move on|skip a page|a question is broken|he keeps getting it wrong and can't go on|the program is not letting him finish|move him to the next screen|he put the right answer and it says wrong|he answered everything and it won't go|he did everything and nothing happens",
+ understand:"he has a question about the lesson|he asks me what the answer is|he does not get it|the question is confusing him|i don't know how to help him|he needs help with the work|he doesn't know what to do|explain the question to him|what do i tell him when he asks for help",
+ guess:"he is just clicking|he is going too fast|he is not reading|he is picking any answer|he is rushing through|quick wrong answers|how do i know if he is cheating|slow him down|he got a slow down warning|how do i catch cheaters|he is copying",
+ left:"he went to a different website|he is on another page|he keeps leaving the lesson|a boy closed the program|he is looking at something else|what is left 2x|he is playing a game on the laptop|he walked away from the lesson|he is on youtube|he is on google",
+ early:"he is done what should he do|he finished and has nothing to do|he is bored|give him more work|a boy finished the lesson|can he start the next lesson|what is the deep dive|extra work for fast boys|he finished what now|does he get points for finishing",
+ different:"why does he have different questions|his work is easier than mine|boys ask why it is not the same|two boys have different work|why is his lesson longer|what do i tell a boy who asks why his is different",
+ group:"make the work easier for a boy|the work is too hard for him|the work is too easy for him|put him in a higher level|change his level|he can't read this|give him easier reading|he needs harder work|he wants harder questions",
+ move:"he is on the wrong lesson|send him back a lesson|let him redo a lesson|skip him to the next lesson|he was absent and is behind move him up|he already did this lesson|put him back|start the lesson over",
+ code:"what is his password|he forgot his pin|look up a username|find his login|he doesn't remember his code|where are the codes|print the codes|what does he type to sign in|username",
+ cantin:"he can't log in|it says wrong code|it won't take his password|sign in is not working|he is locked out|username isn't on the list|too many wrong tries|he can't get into the program|it says that code isn't right",
+ kicked:"it logged him out|he was signed out in the middle|he lost his work|his work disappeared|it says you were signed out|he switched computers|did his work get saved|he is on two laptops|he got signed out by himself|he got kicked out",
+ laptop:"the computer froze|his laptop died|the wifi is out|the page is blank|the computer is slow|the laptop won't turn on|the program won't load|need a different laptop|no internet|his screen went white|the screen is black",
+ mypass:"i forgot my password|change my login|i can't get into my account|i want a new password|what is my username|teacher can't sign in|i can't remember my own password",
+ out:"how do i leave|log off|close my account|exit the dashboard|get out of here|i am finished how do i log out|get out of this",
+ dash:"my page is stuck|the dashboard froze|it is not showing the boys|the numbers are not changing|this page is old|could not reach the school server|the teacher page is not working|nothing is loading on my screen|my screen isn't changing",
+ att:"who is here|who is missing today|mark a boy absent|take roll|mark who came|he is not here today|check who came to class|which boys didn't come|two boys are out today|a boy is out sick",
+ late:"he came in late|he walked in after class started|mark tardy|he had a note for being late|late with an excuse|late without an excuse|is he marked late automatically",
+ leftearly:"he went home|his mother picked him up|he left in the middle of class|he had to go to the dentist|he was sent out of class|he got sick and left|leaving before the end|he has an appointment|he has a doctor appointment|he walked out of the room",
+ attfix:"i marked the wrong boy absent|change yesterday's attendance|i forgot to take attendance|how many days did he miss|how many times was he late|see attendance for the year|print the attendance|undo a mark|i put absent by accident|i pressed the wrong attendance button",
+ grades:"what did he get|how did he do on the lesson|show me his marks|what is his average|see everyone's scores|where are the report card grades|how is he doing in history|his lesson grade|what grade does he have|he wants to know what he got",
+ progress:"who is falling behind|who needs help|how is the class doing|who did no work|what did they do last week|how far is everyone|which boys are ahead|did he do his work yesterday|see how the week went|who didn't finish|who is the furthest back|who is last",
+ grading:"do i need to mark papers|does the program grade it|how is the grade figured out|what is the grade based on|do i check their answers|who grades the work|what does a b mean|how does he get an a|how much is the lesson worth|how many points is it worth",
+ chgrade:"his grade is wrong|can i raise his grade|fix a grade|he deserves a better grade|he says his grade isn't fair|lower his grade|take off points|give him extra credit",
+ printprog:"print the grades|get a paper copy of the grades|print a report|print how everyone is doing|make a printout for the principal|print the list of grades",
+ checkpoint:"what is this test that popped up|it says checkpoint|did i give them this test|why are they taking a test|when is the next checkpoint|can he retake the checkpoint|how many tries on a checkpoint|a quiz came up by itself",
+ elite:"what is the gold star|how does a boy get into the elite|what is hall of fame|what does captain mean|who is in the elite|what is all-star|how do they earn a title|what is the star next to his name",
+ flags:"what does flags to check mean|why is there a flag|where are the flags|what do i do with a flag|a boy has a flag|what are the warnings|what does this warning mean",
+ colors:"what does red mean|what does yellow mean|why is his box red|what is the green dot|what is the blue dot|why is his box faded|what do the dots mean|why is it gray|why is his box pink|what does idle mean",
+ mktest:"give a quiz|set up a test|i want to test them|create an exam|write my own test|add questions to a test|make a test on two lessons|assign a test for next week|make the test harder|make the test easier|how long should the test be",
+ testday:"how do i start the test|give out the test|the test didn't come up|when does the test open|how do they get to the test|begin the test on the laptops|test is today what do i do",
+ printtest:"get paper copies of the test|print the answer key for the test|give the test on paper|print a quiz|make copies of the test|different versions of the test|he lost his test paper",
+ testscore:"how did they do on the test|put in the test marks|enter scores|see the quiz results|type in paper test grades|who failed the test|what did he get on the test",
+ missed:"he wasn't here for the test|makeup test|he needs to take the test he missed|absent on test day|he doesn't have to take the test|excuse him from the test|take the test another day",
+ chtest:"push off the test|move the test to another day|cancel the test|get rid of a test|change a question on the test|fix a test i made|stop the test|erase a test|the test is on the wrong day",
+ te:"what is the right answer|where is the answer key|show me the answers|what is the lesson about|open the teacher's guide|i need the teacher's edition|look up an answer|what is today's lesson|see the reading the boys have|is there an answer sheet|answers to the questions",
+ prep:"get ready for tomorrow|how do i prepare|try the lesson myself|print a page to hold in class|do the lesson like a student|learn the lesson before class|what should i carry around the room|print the sheet",
+ follow:"what page is everyone on|where is most of the class|what part are they up to|follow along with the class|keep up with the class|which part are most boys doing|what section is the class up to",
+ paper:"he can't use a laptop|give him the lesson on paper|he is staying in from recess and needs work|print his work|make a worksheet for him|he needs to finish at home|print the lesson",
+ memo:"tell the principal something|report a boy|i have a problem with a boy|write to the office|let the principal know|send a note to the principal|contact the principal|a boy was chutzpadik|ask the principal for help|who do i tell if there is a fight|he is fighting|he was rude to me",
+ parents:"call his mother|write to his father|let his parents know|send a letter home|tell his parents he did well|tell his parents he is not working|contact home|email home|send home a note about his behavior",
+ roster:"a new boy joined the class|a boy is not on my list|his name is missing|take a boy off the list|a boy left the school|put a new student in|he is not in the class list|spell his name right",
+ sees:"is the principal watching|does he know what i do|who can see this page|does the principal see my messages|is this private|can the principal see me|can the boss see this"};
 const POP=["start","stuck","cantin","idle","freeze","att"];
 
 /* ---------- finding the answer ---------- */
@@ -88,21 +148,33 @@ const DULL=new Set(["boy","class","today","screen","page"].map(stem)); // in nea
 let ROLE="teacher",IDX=null,DF=null,ALLW=null;
 const ansOf=h=>ROLE==="principal"?(h.pa||h.a):(h.p?h.t:h.a);
 const atOf=h=>ROLE==="principal"?(h.pa?"":h.at):(h.p?h.tat||"":h.at);
-function build(){DF={};IDX=HELP.map(h=>{const a=ansOf(h),o={h,q:new Set(words(h.q)),k:new Set(words(h.k)),a:new Set(words(Array.isArray(a)?a.join(" "):a))};new Set([...o.q,...o.k]).forEach(w=>DF[w]=(DF[w]||0)+1);return o});ALLW=new Set();IDX.forEach(o=>[o.q,o.k,o.a].forEach(s=>s.forEach(w=>ALLW.add(w))))}
+const every=t=>norm(t).split(/\s+/).filter(Boolean).map(stem).map(w=>MAP[w]||w); // small words too, for comparing whole questions
+let PDF={},PALL=new Set(),PN=1;
+function build(){DF={};PDF={};PALL=new Set();PN=0;
+  IDX=HELP.map(h=>{const a=ansOf(h),ways=[h.q].concat((SAY[h.id]||"").split("|")).filter(Boolean),o={h,q:new Set(words(h.q)),k:new Set(words(h.k+" "+ways.join(" "))),a:new Set(words(Array.isArray(a)?a.join(" "):a))};
+    o.w=ways.map(t=>({s:new Set(every(t)),t:0}));o.w.forEach(x=>{PN++;x.s.forEach(w=>{PDF[w]=(PDF[w]||0)+1;PALL.add(w)})});
+    new Set([...o.q,...o.k]).forEach(w=>DF[w]=(DF[w]||0)+1);return o});
+  IDX.forEach(o=>o.w.forEach(x=>x.s.forEach(w=>x.t+=Math.log(1+PN/PDF[w]))));
+  ALLW=new Set();IDX.forEach(o=>[o.q,o.k,o.a].forEach(s=>s.forEach(w=>ALLW.add(w))))}
 // "why is..." and "do I have to..." are different questions from "how do I..."
 const kind=t=>{t=norm(t).trim();return /\bwhy\b|how come/.test(t)?"why":/^(do|must|should) i\b/.test(t)?"must":/\bmeans?\b/.test(t)?"mean":""};
 function search(text,typing){
-  const kd=kind(text)||"-";
-  if(!IDX)build();
-  let ws=[...new Set(words(text))];if(!ws.length)return [];
-  const lastRaw=typing&&/[a-z0-9]$/i.test(text)?ws[ws.length-1]:"";let known=0;
-  // each word he typed, matched to the words the answers use
-  const opts=ws.map(w=>{if(ALLW.has(w))return [[w,1]];const o=[];ALLW.forEach(x=>{if(w===lastRaw&&w.length>=3&&x.startsWith(w))o.push([x,.8]);else if(near(w,x))o.push([x,.7])});return o});
-  opts.forEach(o=>{if(o.length)known++});if(!known)return [];
-  const all=IDX.map(o=>{let s=0,hit=0;opts.forEach(op=>{let b=0;op.forEach(([w,m])=>{const rare=Math.log(1+HELP.length/(DF[w]||HELP.length/3))*(DULL.has(w)?.55:1);const v=(o.q.has(w)?3:o.k.has(w)?2:o.a.has(w)?.7:0)*rare*m;if(v>b)b=v});if(b){s+=b;hit++}});
-    s*=.55+.45*hit/ws.length;s+=s*.12*([...o.q].filter(w=>opts.some(op=>op.some(x=>x[0]===w))).length/Math.max(1,o.q.size));if(s&&kind(o.h.q)===kd)s*=1.25;return {h:o.h,s,hit}}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
-  if(!all.length||all[0].s<1.5)return [];
-  return all.filter(x=>x.s>=all[0].s*.45).slice(0,5).map(x=>x.h);
+  const kd=kind(text)||"-";if(!IDX)build();
+  const ws=[...new Set(words(text))],all=[...new Set(every(text))];if(!all.length)return [];
+  const last=typing&&/[a-z0-9]$/i.test(text)?all[all.length-1]:"";
+  // each word he typed, matched to the words we know: the same, one letter off, or the start of the word he is typing now
+  const fit=(w,known)=>{if(known.has(w))return [[w,1]];const o=[];known.forEach(x=>{if(w===last&&w.length>=3&&x.startsWith(w))o.push([x,.8]);else if(near(w,x))o.push([x,.7])});return o};
+  const opts=ws.map(w=>fit(w,ALLW)),pw=all.map(w=>fit(w,PALL)),lost=opts.filter(o=>!o.length).length;
+  const wt=w=>Math.log(1+PN/(PDF[w]||1)),mine=pw.reduce((a,o)=>a+(o.length?Math.max(...o.map(x=>wt(x[0]))):wt("")),0);
+  const res=IDX.map(o=>{let s=0,hit=0,best=0;
+    // 1. the words themselves
+    opts.forEach(op=>{let b=0;op.forEach(([w,m])=>{const rare=Math.log(1+HELP.length/(DF[w]||HELP.length/3))*(DULL.has(w)?.55:1);b=Math.max(b,(o.q.has(w)?3:o.k.has(w)?2:o.a.has(w)?.7:0)*rare*m)});if(b){s+=b;hit++}});
+    if(ws.length)s*=.55+.45*hit/ws.length;
+    // 2. how close his whole question is to one of the ways it can be asked
+    o.w.forEach(ph=>{let c=0;pw.forEach(op=>{let b=0;op.forEach(([w,m])=>{if(ph.s.has(w))b=Math.max(b,wt(w)*m)});c+=b});best=Math.max(best,2*c/(mine+ph.t||1))});
+    s=s*(.6+best)+best*best*18;if(kind(o.h.q)===kd)s*=1.2;return {h:o.h,s,best}}).sort((a,b)=>b.s-a.s);
+  const top=res[0],ok=top.best>=.6||(ws.length>lost&&top.s>=3&&(lost*2<ws.length||top.best>=.45));
+  return ok?res.filter(x=>x.s>=top.s*.4).slice(0,5).map(x=>x.h):[];
 }
 
 /* ---------- the box on the page ---------- */
