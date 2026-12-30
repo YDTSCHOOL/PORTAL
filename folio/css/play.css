@@ -65,3 +65,11 @@ body[data-theme="lava"] { --bg: #1C0B08; --panel: #30140E; --panel-2: #451E15; -
 @media (max-width: 900px) { .sf-keys { grid-template-columns: repeat(7, 1fr); } .mm { grid-template-columns: repeat(3, 1fr); } .home .hub { grid-template-columns: 1fr 1fr; } .sf-l { width: 30px; height: 40px; } }
 .modal-card:has(.cc-row) { width: min(700px, 100%); padding-block: 16px; gap: 8px; } .modal-card:has(.cc-row) .intro-i { display: none; } .modal-card:has(.cc-row) p { max-width: none; } .modal-card:has(.cc-row) .new-list { width: 100%; }
 @media (max-height: 700px) { .home .shelf { height: 56px; } }
+/* Scrolling: any page taller than the screen scrolls, so nothing is ever cut off on a Chromebook */
+.main { overflow-y: auto; }
+.cd-sets { flex: 1 1 auto; min-height: 200px; overflow-y: auto; align-content: start; padding: 2px 6px 10px 2px; }
+.sh-grid, .bt-grid { min-height: 180px; }
+.home > .mission, .home > .records { min-height: auto; }
+.townpage > .tp-list { min-height: 330px; } .townpage .tp-items { min-height: 120px; }
+.main::-webkit-scrollbar, .cd-sets::-webkit-scrollbar, .sh-grid::-webkit-scrollbar, .bt-grid::-webkit-scrollbar, .tp-items::-webkit-scrollbar { width: 12px; }
+.main::-webkit-scrollbar-thumb, .cd-sets::-webkit-scrollbar-thumb, .sh-grid::-webkit-scrollbar-thumb, .bt-grid::-webkit-scrollbar-thumb, .tp-items::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 6px; border: 2px solid var(--bg); }
