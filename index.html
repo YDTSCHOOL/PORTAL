@@ -314,7 +314,28 @@ function resetIdle(){
 }
 ["click","keydown","mousemove","touchstart"].forEach(function(ev){ document.addEventListener(ev, resetIdle, {passive:true}); });
 
+/* One sign-in for Apex Karts: the portal signs the student in to the game and leaves a one-time
+   pass in this tab. The code is never stored, and it is forgotten after one use, so pressing Back
+   and clicking again asks for the code. If anything fails, the game shows its own sign-in. */
+var signedIn = null;
+function isApex(u){
+  try { var x = new URL(u, location.href); return x.origin === location.origin && /\/encore\/?(index\.html)?$/i.test(x.pathname); }
+  catch (e) { return false; }
+}
+async function openProgram(url){
+  var who = signedIn; signedIn = null;
+  if (who && isApex(url)) {
+    try {
+      var r = await Promise.race([ rpc("stage_login", { p_name: who.name, p_pin: who.pin }),
+                                   new Promise(function(ok){ setTimeout(ok, 6000); }) ]);
+      if (r && r.ok) sessionStorage.setItem("apex-pass", JSON.stringify({ at: Date.now(), r: r }));
+    } catch (e) {}
+  }
+  location.href = url;
+}
+
 function signOut(){
+  signedIn = null;
   clearTimeout(idleTimer);
   $("tiles").innerHTML = "";
   $("sName").value = ""; $("sPin").value = ""; $("signinMsg").textContent = "";
@@ -342,6 +363,7 @@ $("signinForm").addEventListener("submit", async function(e){
       $("sPin").value = ""; $("sPin").focus();
       return;
     }
+    signedIn = { name: res.name, pin: pin };
     openFor(res);
   } catch (err) {
     msg.textContent = err.message;
@@ -362,7 +384,7 @@ function openFor(res){
     $("goingTitle").textContent = "Opening " + p.name;
     $("goingSub").textContent = "Hi " + res.name + ". One moment.";
     show("sGoing");
-    setTimeout(function(){ location.href = fixUrl(p.url); }, 900);
+    setTimeout(function(){ openProgram(fixUrl(p.url)); }, 900);
     return;
   }
   $("chooseTitle").textContent = "Hi, " + res.name + ".";
@@ -372,7 +394,7 @@ function openFor(res){
   }).join("");
   if (!$("tiles").lpGo) {
     $("tiles").lpGo = true;
-    var goTile = function (e) { var t = e.target.closest && e.target.closest(".tile[data-go]"); if (t) { e.preventDefault(); location.href = t.getAttribute("data-go"); } };
+    var goTile = function (e) { var t = e.target.closest && e.target.closest(".tile[data-go]"); if (t) { e.preventDefault(); if (t.dataset.busy) return; t.dataset.busy = "1"; setTimeout(function(){ delete t.dataset.busy; }, 7000); openProgram(t.getAttribute("data-go")); } };
     $("tiles").addEventListener("click", goTile);
     $("tiles").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") goTile(e); });
   }

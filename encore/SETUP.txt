@@ -1,3 +1,13 @@
+APEX KARTS 4.14 - HE HAS TO STEER, AND ONE SIGN-IN
+
+   Steering: the kart no longer drifts back to the middle or pulls itself back onto the road. Turns carry it
+   to the outside unless he steers, and grass slows it more. Every turn can still be held.
+   Sign-in: signing in at the portal and clicking Apex Karts opens his garage directly. Opening the game
+   by itself, refreshing, or being signed out still asks for his name and PIN.
+
+NO SETUP NEEDED. Nothing to run in Supabase.
+
+----- earlier -----
 APEX KARTS 4.13.2 - WHY THE RACE ISN'T FULL SCREEN
 
    The sign-in note now opens with a page telling him why the race stays in the smaller frame.

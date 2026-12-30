@@ -787,6 +787,9 @@ setInterval(checkClock, 10000); setInterval(fetchLock, 60000);
 
 /* ----- sign in / out ----- */
 function showGate(){ document.body.dataset.mode = 'out'; $('#tview').innerHTML = ''; $('#gStage').innerHTML = garageSVG({look:{col:'#d23b2f', num:7, exhaust:true, wing:true, slicks:true}, team:'Apex Karts'}); closeModal(); setClosedView(); if (!isClosed()) setTimeout(() => $('#inName').focus(), 50); }
+async function enter(r){ TOKEN = r.token; NAME = r.name; $('#inPin').value = ''; poke(); await fetchCfg(); startGame(r.state); INBOX = {on:null, unread:0, msgs:[]}; setBadge(0); setTimeout(() => checkInbox(true), 1500); }
+// The school portal signs him in and leaves a one-time pass in this tab. It is erased as soon as it's read and is only good for a minute.
+const PORTAL_PASS = (() => { try{ const k = 'apex-pass', v = sessionStorage.getItem(k); sessionStorage.removeItem(k); const p = v && JSON.parse(v); return p && p.r && p.r.ok && p.r.token && Date.now() - p.at < 60000 ? p.r : null; }catch(e){ return null; } })();
 async function signIn(){
   if (isClosed()) return setClosedView();
   const n = $('#inName').value.trim(), p = $('#inPin').value.trim(); $('#inErr').textContent = '';
@@ -794,7 +797,7 @@ async function signIn(){
   $('#inGo').disabled = true; $('#inGo').textContent = 'Signing in…';
   try{
     const r = await rpc('stage_login', {p_name:n, p_pin:p});
-    if (r.ok){ TOKEN = r.token; NAME = r.name; $('#inPin').value = ''; poke(); await fetchCfg(); startGame(r.state); INBOX = {on:null, unread:0, msgs:[]}; setBadge(0); setTimeout(() => checkInbox(true), 1500); }
+    if (r.ok) await enter(r);
     else if (r.error === 'closed'){ await fetchLock(); LOCK.on = true; setClosedView(); }
     else $('#inErr').textContent = {name:'That name isn’t on the school list. Check the spelling.', pin:'That PIN doesn’t match. Try again.', locked:'Too many wrong PINs. Wait 5 minutes, then try again.', access:'This program isn’t turned on for you. Ask your teacher.'}[r.error] || 'Sign-in didn’t work. Ask your teacher.';
   }catch(e){ $('#inErr').textContent = 'Can’t reach the school server. Check the Wi-Fi and try again.'; }
@@ -3309,17 +3312,15 @@ const KART = (() => {
       if (P.wheT > .6 && !P.wheScored){ addStunt(P.wheT >= 3 ? 'MAX WHEELIE' : 'WHEELIE', 10 + P.wheT*10); P.wheScored = true; }
       P.wheelie = Math.max(0, P.wheelie - dt*5); if (P.wheelie === 0){ P.wheT = 0; P.wheScored = false; }
     }
-    // steering tuned to match Lock & Launch: quick even at low speed, a gentle pull in the curves
-    // (always weaker than the steering, so every turn can be held), and the kart eases back toward
-    // the middle of the road when he lets go of the arrows
+    // he does the steering: quick even at low speed, and every curve carries the kart toward the outside
+    // (always weaker than the steering, so every turn can be held). Nothing steers the kart for him.
     const dx = dt*2.2*Math.min(1, sp + .25)*Math.sqrt(grip);
-    const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .24 : .32)*Math.min(1.5, T.slip || 1)/Math.sqrt(grip);
+    const ps = segAt(wrap(P.dist)), pullRaw = dt*sp*ps.curve*(assist ? .3 : .34)*Math.min(1.5, T.slip || 1)/Math.sqrt(grip);
     const pull = Math.sign(pullRaw)*Math.min(Math.abs(pullRaw)/Math.min(1, T.grip || 1), dx*(assist ? .55 : .7)*((T.grip || 1) < 1 ? 1.3 : 1));   // even the sharpest bend can be held
     const xBefore = P.x;
     if (drifting){ P.x += (steer*.72 + P.drift*.3)*dx; P.x -= pull*.75; }
     else {
       P.x += steer*dx; P.x -= pull;
-      if (!steer) P.x -= P.x*dt*.45*Math.pow(Math.min(1, (T.grip || 1)*vehK('grip')), 3);
     }
     // slippery roads: the kart keeps sliding the way it was going (ice is the slipperiest)
     { const g = gripNow()*vehK('grip'), lat = (P.x - xBefore)/Math.max(dt, 1e-4);
@@ -3340,7 +3341,7 @@ const KART = (() => {
     if (allowGas && keys.nitro && P.nitro > 0 && P.boost <= 0){ P.nitro--; P.boost = 1.8; P.nitroOn = true; keys.nitro = false; shake = .6; SND.nitro(); }
     P.boost = Math.max(0, P.boost - dt); if (P.boost <= 0) P.nitroOn = false;
     const off = Math.abs(P.x) > 1;
-    let want = gas ? top : 0; if (off) want = Math.min(want, top*Math.min(.9, (assist ? .6 : .48)*vehK('off'))); if (P.boost > 0) want = top*1.38;
+    let want = gas ? top : 0; if (off) want = Math.min(want, top*Math.min(.88, (assist ? .56 : .47)*vehK('off'))); if (P.boost > 0) want = top*1.38;
     if (P.slowT > 0 && !safe()) want = Math.min(want, top*P.slowK);
     if (P.pow && P.pow.k === 'star') want = Math.max(want, top*1.3);
     const rate = want > P.speed ? (P.boost > 0 || (P.pow && P.pow.k === 'star') ? top*1.2 : top/2.1*(T.icy ? .72 : 1)) : brake ? top*1.1*Math.max(.55, gripNow()) : drifting ? top/9 : P.slowT > 0 ? top*1.4 : top/3.2;
@@ -3349,7 +3350,6 @@ const KART = (() => {
     // barriers
     const lim = 1.3;
     if (Math.abs(P.x) > lim){ P.x = Math.sign(P.x)*lim; P.drift = 0; P.vx = 0; if (P.speed > top*.3){ P.speed *= .9; shake = .5; spark(P.x > 0 ? W*.62 : W*.38, H*.85, 6, '#ffd36a', 'spark'); SND.bump(); } }
-    if (assist && !keys.left && !keys.right && off) P.x -= Math.sign(P.x)*dt*.5;
     P.dist += P.speed*dt;
     // ramps and the loop he drives over
     const seg1 = Math.floor(P.dist/SEG);
@@ -5693,7 +5693,11 @@ function stopSpeak(){ speakQ = []; try{ speechSynthesis.cancel(); }catch(e){} }
 /* ===== modals and menus ===== */
 function showModal(html){ $('#sheet').classList.remove('wide'); $('#sheet').innerHTML = html; $('#modal').classList.add('on'); }
 function closeModal(){ if (msgHold){ msgHold = false; KART.hold(false); } $('#modal').classList.remove('on'); vStop(); if (crunOn){ crunOn = false; KART.stop(); } $('#sheet').innerHTML = ''; $('#sheet').classList.remove('wide'); }
-const APEX_VER = '4.13.2';
+const APEX_VER = '4.14';
+const UPD_414 = [
+  {ic:'play', h:'Now you really drive', p:'You said your kart was driving itself, and you were right. Not anymore: every turn pushes your kart to the outside, so steer into it with <b>◀ ▶</b>. If you go off the road, nobody steers you back, and the <b>grass slows you down more</b>.'},
+  {ic:'play', h:'Sign in just once', p:'You asked for it: sign in at the portal, click <b>Apex Karts</b>, and you go straight to your garage. If you refresh the page or get signed out, you’ll sign in here like before.'}
+];
 const UPD_FS = {ic:'play', h:'Why the race isn’t full screen', p:'You asked for a <b>full-screen race</b>. We built it and tried it out. But a bigger picture is a lot more work for a Chromebook, and it could make your race <b>slow and choppy</b>. So we kept the smaller screen to keep your kart <b>fast and smooth</b>. Your other ideas are in the game. Keep them coming!'};
 const UPD_413 = [
   {ic:'play', h:'Big drifts', p:'Hold <b>▼</b> and steer: the back of your kart swings out, the tires smoke and leave marks on the road. Hold it longer for a bigger turbo: <b>mini</b>, <b>super</b>, then <b>mega</b>. Let go of <b>▼</b> to fire it. The other karts slide through the sharp turns too.'},
@@ -5767,7 +5771,7 @@ function helpScreen(){
     <div class="acts"><button class="btn line" id="bTut">Show the race tutorial</button><button class="btn line" id="bNew">Start a new team</button><button class="btn" id="bX">Back to the game</button></div>`);
   $('#bX').onclick = closeModal;
   $('#bTut').onclick = () => raceTutorial(0);
-  $('#bHelpNew').onclick = () => { UPD_TUT = [UPD_FS, ...UPD_413, UPD_412, UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
+  $('#bHelpNew').onclick = () => { UPD_TUT = [...UPD_414, UPD_FS, ...UPD_413, UPD_412, UPD_411, UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; whatsNew(0); };
   if ($('#vSel')){ $('#vSel').onchange = () => { S.voice = $('#vSel').value; pickVoice(); save(); };
     $('#vTest').onclick = () => { const d = document.createElement('p'); d.textContent = `Pit radio check. 84 fans in 3 grandstands is 28 in each one, and the race pays $12.75.`; speakEls([d]); }; }
   $('#bNew').onclick = () => { showModal(`<h2 class="disp">Start over?</h2><p>This erases ${esc(S.company)} and all its progress. You’ll start again from the beginning.</p><div class="acts"><button class="btn line" id="bK">Keep playing</button><button class="btn" id="bWipe">Start a new team</button></div>`); $('#bK').onclick = closeModal; $('#bWipe').onclick = welcome; };
@@ -5980,7 +5984,7 @@ function startGame(state){
     header(); renderHub(); save();
     if (S.bestLaps && !S.loopLap) for (const k in S.bestLaps) S.bestLaps[k] = r2(S.bestLaps[k] + 2.4);   // the loop is now real extra road, so old best laps get the time it takes
     S.loopLap = 1;
-    if (S.kart && !S.seen.v4132) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [UPD_FS, ...(S.seen.v413 ? [] : UPD_413), ...(S.seen.v412 ? [] : [UPD_412]), ...(S.seen.v411 ? [] : [UPD_411]), ...UPD_TUT]; S.seen.v4132 = true; S.seen.v413 = true; S.seen.v412 = true; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
+    if (S.kart && !S.seen.v414) setTimeout(() => { if ($('#modal').classList.contains('on')) return; UPD_TUT = S.seen.v410 ? [] : S.seen.v48 ? [UPD_410] : S.seen.v47 ? [UPD_410, UPD_48] : S.seen.v46 ? [UPD_410, UPD_48, UPD_47] : S.seen.v45 ? [UPD_410, UPD_48, UPD_47, UPD_46] : [UPD_410, UPD_48, UPD_47, UPD_46, ...UPD_45]; UPD_TUT = [...UPD_414, ...(S.seen.v4132 ? [] : [UPD_FS]), ...(S.seen.v413 ? [] : UPD_413), ...(S.seen.v412 ? [] : [UPD_412]), ...(S.seen.v411 ? [] : [UPD_411]), ...UPD_TUT]; S.seen.v414 = true; S.seen.v4132 = true; S.seen.v413 = true; S.seen.v412 = true; S.seen.v411 = true; S.seen.v410 = true; S.seen.v48 = true; S.seen.v47 = true; S.seen.v46 = true; S.seen.v4 = true; S.seen.v42 = true; S.seen.v43 = true; S.seen.v44 = true; S.seen.v45 = true; save(); whatsNew(0); report('fix', {msg:'saw the Apex Karts ' + APEX_VER + ' what’s-new tutorial'}); }, 500);
   } else { $('#view').innerHTML = `<div class="stage">${garageSVG({look:{col:'#d23b2f', num:7}, team:''})}</div>`; welcome(); }
 }
 FX.init();
@@ -5988,6 +5992,7 @@ FX.init();
   await Promise.race([fetchLock(), new Promise(r => setTimeout(r, 3000))]);
   if (DEMO){ NAME = 'Demo'; startGame(null); toast('Demo mode: nothing is saved.'); return; }
   showGate();
+  if (PORTAL_PASS && !GO_MSGS && !isClosed()){ try{ await enter(PORTAL_PASS); }catch(e){ TOKEN = null; S = null; showGate(); } }
 })();
 
 </script>
