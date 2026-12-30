@@ -15,7 +15,7 @@ window.FOLIO_CONFIG = {
     silverPerGold: 2,        // how many silver coins trade for 1 gold coin
     // Bonus goal: extra coins for finishing each of the next few missions.
     // Counts from the first sign-in after Dec 30, 2026. users: who has the goal (remove a name to end it).
-    bonusGoal: { users: ["yaakov", "demo"], missions: 10, coinsEach: 100 }
+    bonusGoal: { users: ["yaakov", "demo"], missions: 10, coinsEach: 30 }
   },
 
   // Daily hard stop. At this time Folio saves everything, shows a

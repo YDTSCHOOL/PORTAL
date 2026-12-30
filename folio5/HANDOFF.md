@@ -90,7 +90,7 @@ Before publishing, run a check that every vocabulary word appears in its passage
   - **Silver coins** (`shop.silver`): 1 for fixing a mistake or answering with a free hint or Fifty-Fifty. 2 silver trade for 1 gold at the end of a mission, or 8 silver buy a pet treat.
   - **Growing pets** (`shop.pets`, `shop.pet`): 6 pets, 4 stages, 1 step for each mission or treat.
   - **8 new power-ups:** Lucky Clover, Star Bet, Head Start, Silver Rush, Tile Sweep, Letter Peek, Time Anchor, Pet Snack.
-  - **1,000-coin goal:** 100 extra coins for each of the next 10 missions, for `yaakov` only. Change or end it in `js/config.js` (`GAME.bonusGoal`).
+  - **300-coin goal:** 30 extra coins for each of the next 10 missions, for `yaakov` only. Change or end it in `js/config.js` (`GAME.bonusGoal`).
   - No database change was needed.
 - **Old account:** Yaakov's old Folio account still exists (paused, lesson 3), so he shows up twice on the dashboard. It can be deleted from the Folio teacher page once you're happy with Folio 5.
 - **Possible upgrade:** let the dashboard's Students page create Folio 5 accounts automatically, the way it does for Folio. That needs a new `f5` kind in `dashboard/students-setup.sql`.
