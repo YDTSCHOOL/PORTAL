@@ -336,7 +336,7 @@ function draw(soft){
   <div class="panel"><h3>Class time \u00b7 ${ST.grade}th grade</h3><p style="margin:0"><b>${(c.days||[]).map(x=>DN[x]).join(" and ")}, ${t12(c.start)} to ${t12(c.end)}</b></p>
    <p class="note" style="margin-top:4px">${c.open?`Open now${c.until?". Locks automatically at "+new Date(c.until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}.`:"Locked. The boys see \u201cHistory is closed right now.\u201d"}</p>
    <div class="pbtn"><button id="ctO">${c.open?"Lock the class now":"Open the class now"}</button><button id="ctX" ${c.open?"":"disabled"}>Add 10 minutes</button></div>
-   ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${(c.days||[]).join(",")}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" value="${esc(c.start)}" aria-label="Start" style="flex:0 1 80px"><input id="ctE" value="${esc(c.end)}" aria-label="End" style="flex:0 1 80px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday), times as 24-hour (15:10). The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}
+   ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${esc(ST.cf?ST.cf.d:(c.days||[]).join(","))}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" type="time" value="${esc(ST.cf?ST.cf.s:c.start)}" aria-label="Start" style="flex:0 1 130px"><input id="ctE" type="time" value="${esc(ST.cf?ST.cf.e:c.end)}" aria-label="End" style="flex:0 1 130px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday). Check AM and PM. The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}
    ${extraPart(c)}</div>
   ${ST.role==="principal"?activityPanel(d):""}
   ${ST.role==="principal"?rosterPanel(d):""}
@@ -457,7 +457,7 @@ function activityPanel(d){
   <div class="pbtn"><input id="tun" type="text" placeholder="Teacher username (letters and numbers)" autocomplete="off" autocapitalize="none" spellcheck="false"><button id="tunS">Save</button></div></div>`;
 }
 function bind(s){
-  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.rosterMsg="";ST.xMsg="";ST.rmArm=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{ST.grade=b.dataset.g;ST.cf=null;ST.ctArm=null;ST.rosterMsg="";ST.xMsg="";ST.rmArm=null;ST.sel=null;ST.detail=null;ST.detailFor=null;refresh()});
   document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{ST.sel=b.dataset.s;ST.detail=null;ST.detailFor=null;draw();loadDetail()});
   $("out").onclick=()=>signOut("Signed out.");
   if($("pvOpen"))$("pvOpen").onclick=()=>{ST.view="prog";draw();window.scrollTo(0,0)};
@@ -480,8 +480,10 @@ function bind(s){
   $("lsn").onchange=e=>act("lesson",null,{lesson:+e.target.value},"Lesson setting changed");
   $("ctO").onclick=()=>act(ST.data.class.open?"close":"open",null,null,ST.data.class.open?"Class locked":"Class opened");
   $("ctX").onclick=()=>act("extend",null,null,"Added 10 minutes");
-  if($("ctSave"))$("ctSave").onclick=()=>{const days=$("ctD").value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=7),st=$("ctS").value.trim(),en=$("ctE").value.trim();
-    if(!days.length||!/^\d{1,2}:\d{2}$/.test(st)||!/^\d{1,2}:\d{2}$/.test(en)){toast("Check the days and times.");return}act("schedule",null,{days,start:st.padStart(5,"0"),end:en.padStart(5,"0")},"Schedule saved")};
+  if($("ctSave"))["ctD","ctS","ctE"].forEach(i=>$(i).oninput=()=>{ST.cf={d:$("ctD").value,s:$("ctS").value,e:$("ctE").value};ST.ctArm=null}); // what he typed stays while the page refreshes
+  if($("ctSave"))$("ctSave").onclick=async()=>{const days=$("ctD").value.split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=7),st=$("ctS").value.trim(),en=$("ctE").value.trim();
+    if(!days.length||!/^\d{2}:\d{2}$/.test(st)||!/^\d{2}:\d{2}$/.test(en)){toast("Check the days and times.");return}if(en<=st){toast("The end time has to be after the start time. Check AM and PM.");return}
+    if((st<"07:00"||en>"21:00")&&ST.ctArm!==st+en){ST.ctArm=st+en;toast(`That is ${t12(st)} to ${t12(en)}. If that is right, press Save schedule again.`);return}ST.ctArm=null;if(await act("schedule",null,{days,start:st,end:en},`Saved: ${days.map(x=>DN[x]).join(" and ")}, ${t12(st)} to ${t12(en)}`)){ST.cf=null;draw()}};
   if($("xfAdd")){[["xfD","date"],["xfS","start"],["xfE","end"]].forEach(([i,k])=>$(i).oninput=e=>{ST.xf[k]=e.target.value});
     $("xfAdd").onclick=()=>{const f={...ST.xf};if(!f.date||!f.start||!f.end){ST.xMsg="Pick a date, a start time and an end time.";draw();return}extraAct("extra_add",f,"Class planned")};
     document.querySelectorAll("[data-xd]").forEach(b=>{const e=(ST.data.class.extra||[])[+b.dataset.xd];b.onclick=()=>extraAct("extra_del",e,"Taken off")})}

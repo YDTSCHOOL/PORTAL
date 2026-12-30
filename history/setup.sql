@@ -95,7 +95,10 @@ begin
   select val->g into sc from public.hist_settings where key = 'schedule';
   select val->g into cl from public.hist_settings where key = 'class';
   d := extract(isodow from loc)::int; t := to_char(loc, 'HH24:MI');
-  op := (sc->'days') @> to_jsonb(d) and t >= (sc->>'start') and t < (sc->>'end');
+  -- a schedule with a time that isn't real counts as closed. It must never stop the staff pages from opening.
+  if coalesce(sc->>'start','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or coalesce(sc->>'end','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' then
+    sc := jsonb_build_object('days', '[]'::jsonb, 'start', '00:00', 'end', '00:00'); end if;
+  op := coalesce((sc->'days') @> to_jsonb(d), false) and t >= (sc->>'start') and t < (sc->>'end');
   if op then until := ((loc::date + (sc->>'end')::time) at time zone 'America/Detroit'); end if;
   -- extra classes the principal planned ahead: each one opens and locks by itself on its own date
   select coalesce(jsonb_agg(x order by x->>'date', x->>'start'), '[]'::jsonb) into ex
@@ -154,6 +157,38 @@ create or replace function public._hist_tot(s jsonb) returns jsonb language sql 
     'done',case when jsonb_typeof(s->'done') = 'array' then s->'done' else '[]'::jsonb end,
     'cards',(select coalesce(sum(jsonb_array_length(p->'cards')),0) from jsonb_array_elements(case when jsonb_typeof(s#>'{project,list}') = 'array' then s#>'{project,list}' else '[]'::jsonb end) p where jsonb_typeof(p->'cards') = 'array'))
   from (select value v from jsonb_each(case when jsonb_typeof(s->'lessons') = 'object' then s->'lessons' else '{}'::jsonb end) where jsonb_typeof(value) = 'object') q $$;
+
+-- the lesson grade, by the same rule as finalOf() in index.html: 70% questions and activities (40% credit for fixing a miss), 30% the letters, minus 5 for each slow-down warning.
+-- The Deep Dive and Extra mission can raise it, never lower it.
+create or replace function public._hist_final(l jsonb) returns int language plpgsql immutable set search_path = public, extensions as $$
+declare t numeric := _hist_n(l->'tot'); f numeric := _hist_n(l->'ft'); k numeric := _hist_n(l->'sk'); t2 numeric; f2 numeric; k2 numeric; q numeric; al numeric; co numeric; w numeric;
+begin
+  t2 := t - _hist_n(l->'xt'); f2 := f - _hist_n(l->'xf'); k2 := k - _hist_n(l->'xk');
+  q := greatest(case when t > 0 then (f + (t - f - k) * 0.4) / t * 100 else 0 end, case when t2 > 0 then (f2 + (t2 - f2 - k2) * 0.4) / t2 * 100 else 0 end);
+  select avg(p), avg(p) filter (where key not in ('xm','dd','d2','d3')) into al, co from (
+    select g->>'key' as key, case when jsonb_typeof(g->'p') = 'number' and not coalesce((g->>'changed')::boolean,false) then (g->>'p')::numeric
+      when coalesce((g->>'bad')::boolean,false) and not coalesce((g->>'changed')::boolean,false) then 50
+      when g->>'g' = 'A' then 100 when g->>'g' = 'B' then 85 else 70 end as p
+      from jsonb_array_elements(case when jsonb_typeof(l->'grades') = 'array' then l->'grades' else '[]'::jsonb end) g where g->>'key' <> 'test') z;
+  w := case when co is null then al else greatest(co, al) end;
+  return greatest(0, least(100, floor(round(case when al is null then q else q * 0.7 + w * 0.3 end - least(15, _hist_n(l->'rush') * 5), 6) + 0.5)))::int;
+end $$;
+
+-- puts the letters the principal changed into the finished lessons and works those lesson grades out again. Runs when he changes one, and at every save, so a boy's laptop can't bring the old grade back.
+create or replace function public._hist_regrade(s jsonb, ov jsonb) returns jsonb language plpgsql immutable set search_path = public, extensions as $$
+declare n text; l jsonb;
+begin
+  if ov is null or ov = '{}'::jsonb or jsonb_typeof(s->'lessons') is distinct from 'object' then return s; end if;
+  for n in select distinct split_part(key,':',1) from jsonb_each(ov) loop
+    l := s->'lessons'->n;
+    if n !~ '^[0-9]+$' or n::int >= 61 or jsonb_typeof(l) is distinct from 'object' or jsonb_typeof(l->'grades') is distinct from 'array' then continue; end if;
+    l := jsonb_set(l, '{grades}', (select coalesce(jsonb_agg(case when ov ? (n||':'||(g->>'key')) then g || jsonb_build_object('g', ov->(n||':'||(g->>'key')), 'changed', true) else g end order by i), '[]'::jsonb)
+      from jsonb_array_elements(l->'grades') with ordinality q(g,i)));
+    if jsonb_typeof(l->'final') = 'number' and not l ? 'paper' then l := jsonb_set(l, '{final}', to_jsonb(public._hist_final(l))); end if;
+    s := jsonb_set(s, array['lessons',n], l);
+  end loop;
+  return s;
+end $$;
 
 -- the number a boy sees for a lesson: its place in the year. Lessons 36 to 39 were added later, and 61 to 79 are the checkpoints.
 create or replace function public._hist_ln(n int) returns text language sql immutable as $$
@@ -252,6 +287,8 @@ begin
     if s.pin_hash is not null and s.pin_hash = crypt(p_pin, s.pin_hash) then
       update public.portal_students set fails = 0, locked_until = null where id = s.id;
       delete from public.hist_sessions where last_seen < now() - interval '2 days';
+      -- one laptop at a time: signing in here signs him out everywhere else, so older work can't be saved over newer work (not for the staff trial account)
+      delete from public.hist_sessions x using public.hist_students y where x.student_id = s.id::text and y.student_id = x.student_id and not y.demo;
       insert into public.hist_sessions(student_id) values (s.id::text) returning token into tok;
       begin perform public._hist_autogroup(s.id::text); exception when others then null; end;
       select * into h from public.hist_students where student_id = s.id::text;
@@ -297,6 +334,10 @@ begin
         nw := jsonb_set(nw, '{profile,pts}', old#>'{profile,pts}', true); end if;
       if coalesce((old#>>'{profile,dives}')::numeric,0) > coalesce((nw#>>'{profile,dives}')::numeric,0) then
         nw := jsonb_set(nw, '{profile,dives}', old#>'{profile,dives}', true); end if;
+      -- a lesson never goes back to an earlier page (an old save that arrives late). A lesson that restarted in his other reading version is let through.
+      nw := (select jsonb_set(nw, '{lessons}', coalesce(nw->'lessons','{}'::jsonb) || coalesce(jsonb_object_agg(key, value) filter (where jsonb_typeof(value) = 'object'
+                 and public._hist_n(value->'step') > public._hist_n(nw#>array['lessons',key,'step']) and (nw#>array['lessons',key,'lv']) is not distinct from (value->'lv')), '{}'::jsonb))
+               from jsonb_each(case when jsonb_typeof(old->'lessons') = 'object' then old->'lessons' else '{}'::jsonb end));
       -- a lesson marked "done on paper" stays that way
       nw := (select jsonb_set(nw, '{lessons}', coalesce(nw->'lessons','{}'::jsonb) || coalesce(jsonb_object_agg(key, value) filter (where jsonb_typeof(value) = 'object' and value ? 'paper'), '{}'::jsonb))
                from jsonb_each(case when jsonb_typeof(old->'lessons') = 'object' then old->'lessons' else '{}'::jsonb end));
@@ -304,6 +345,7 @@ begin
       nw := (select jsonb_set(nw, '{tests}', coalesce(nw->'tests','{}'::jsonb) || coalesce(jsonb_object_agg(key, value) filter (where jsonb_typeof(value) = 'object' and value ? 'done'), '{}'::jsonb))
                from jsonb_each(case when jsonb_typeof(old->'tests') = 'object' then old->'tests' else '{}'::jsonb end));
     end if;
+    begin select public._hist_regrade(nw, overrides) into nw from public.hist_students where student_id = sid; exception when others then null; end;
     update public.hist_students set state = nw, updated_at = now() where student_id = sid;
     -- records for reports and groups. If anything here ever fails, his work is still saved.
     begin
@@ -490,7 +532,7 @@ end $$;
 create or replace function public.hist_t_act(p_pass text, p_grade text, p_action text, p_student text default null, p_val jsonb default null) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare r text := public.hist_role(p_pass); nm text; cl jsonb; d text; loc timestamp := (now() at time zone 'America/Detroit'); res jsonb; msg text; xl jsonb; xd date; xs time; xn time; xt timestamptz;
-        tid bigint; tr record; st jsonb; pn int; pr int; po int; xs2 numeric; xt2 numeric;
+        tid bigint; tr record; st jsonb; pn int; pr int; po int; xs2 numeric; xt2 numeric; dr int; dn int; lk numeric; ln int; ls numeric; pen numeric; pf numeric;
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
   if p_student is not null then select name into nm from public.portal_students where id::text = p_student; end if;
@@ -557,21 +599,36 @@ begin
     return json_build_object('ok',true,'id',tid);
   elsif p_action = 'paper_done' then -- a boy who was kept in did the lesson on paper: the principal puts in the score, and he moves on
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
-    begin pn := (p_val->>'lesson')::int; pr := (p_val->>'right')::int; po := (p_val->>'of')::int; exception when others then pn := null; end;
+    begin pn := (p_val->>'lesson')::int; pr := (p_val->>'right')::int; po := (p_val->>'of')::int; dr := (p_val->>'dright')::int; dn := (p_val->>'dof')::int; exception when others then pn := null; end;
     select state into st from public.hist_students where student_id = p_student and grade = p_grade and not demo;
-    if st is null or pn is null or pn < 1 or pn > 79 or pr is null or po is null or po < 1 or pr < 0 or pr > po then
+    if st is null or pn is null or pn < 1 or pn > 79 or pr is null or po is null or po < 1 or pr < 0 or pr > po or (dr is not null and (coalesce(dn,0) < 1 or dr < 0 or dr > dn)) then
       return json_build_object('ok',false,'error','paper','message','Check the score: how many right, out of how many.'); end if;
     if coalesce(st->'done','[]'::jsonb) @> to_jsonb(pn) then return json_build_object('ok',false,'error','paper','message',nm||' has already finished '||public._hist_ln(pn)||'.'); end if;
     st := jsonb_build_object('profile',jsonb_build_object('pts',0,'dives',0)) || st;
     st := jsonb_set(st, '{lessons}', case when jsonb_typeof(st->'lessons') = 'object' then st->'lessons' else '{}'::jsonb end);
     xl := case when jsonb_typeof(st->'lessons'->(pn::text)) = 'object' then st->'lessons'->(pn::text) else '{}'::jsonb end;
-    -- the questions he already answered on the laptop count together with the ones on paper (part credit, 40%, for the ones he had to fix)
-    xs2 := public._hist_n(xl->'ft') + (public._hist_n(xl->'tot') - public._hist_n(xl->'ft')) * 0.4; xt2 := public._hist_n(xl->'tot');
-    if coalesce((p_val->>'whole')::boolean, false) then xs2 := 0; xt2 := 0; end if;
+    -- his grade comes from the same rule as on the laptop. On paper he can't fix a miss or be graded on each letter, so a miss gets the same 40% credit
+    -- and the letters are worked out from how many he got right: 70 when none are right, 100 when all are. Work he already did on the laptop counts too.
+    xs2 := public._hist_n(xl->'ft'); xt2 := public._hist_n(xl->'tot'); lk := greatest(0, least(xt2 - xs2, public._hist_n(xl->'sk')));
+    select count(*), coalesce(sum(case when jsonb_typeof(g->'p') = 'number' and not coalesce((g->>'changed')::boolean,false) then (g->>'p')::numeric when g->>'bad' = 'true' and not coalesce((g->>'changed')::boolean,false) then 50
+        when g->>'g' = 'A' then 100 when g->>'g' = 'B' then 85 else 70 end), 0) into ln, ls
+      from jsonb_array_elements(case when jsonb_typeof(xl->'grades') = 'array' then xl->'grades' else '[]'::jsonb end) g where g->>'key' in ('r0','r1','r2','v');
+    pen := least(15, public._hist_n(xl->'rush') * 5);
+    if coalesce((p_val->>'whole')::boolean, false) then xs2 := 0; xt2 := 0; lk := 0; ln := 0; ls := 0; pen := 0; end if;
+    ln := least(ln, 4);
+    pf := case when xt2 + pr = 0 then 0 else ((xs2 + pr + (xt2 + po - xs2 - pr - lk) * 0.4) / (xt2 + po) * 100) * 0.7 + (ls + (4 - ln) * (70 + 30 * pr::numeric / po)) / 4 * 0.3 - pen end;
+    -- the Deep Dive on paper can raise his grade, never lower it
+    if dr is not null and dn > 0 then
+      pf := greatest(pf, case when pf = 0 then 0 else ((xs2 + pr + dr + (xt2 + po + dn - xs2 - pr - dr - lk) * 0.4) / (xt2 + po + dn) * 100) * 0.7 + (ls + (4 - ln) * (70 + 30 * pr::numeric / po) + 3 * (70 + 30 * dr::numeric / dn)) / 7 * 0.3 - pen end); end if;
     xl := (xl - 'final') || jsonb_build_object('paper', jsonb_build_object('right',pr,'of',po,'day',to_char(loc,'YYYY-MM-DD'),
       'was', jsonb_strip_nulls(jsonb_build_object('test',xl->'test','tparts',xl->'tparts')), 'last', st->'lastDone'));
-    if pn >= 61 then xl := xl || jsonb_build_object('test', round((pr::numeric / po) * 100), 'tparts', jsonb_build_array(pr,po)); end if;
-    xl := xl || jsonb_build_object('final', round(((xs2 + pr) / (xt2 + po)) * 100));
+    if dr is not null then xl := jsonb_set(jsonb_set(xl, '{paper,dright}', to_jsonb(dr)), '{paper,dof}', to_jsonb(dn)); end if;
+    if pn >= 61 then -- a checkpoint is a plain percent: the ones he answered on the laptop and the ones on paper
+      if not coalesce((p_val->>'whole')::boolean, false) and jsonb_typeof(xl#>'{a,tst,p}') = 'object' then
+        select pr + count(*) filter (where value = '0'::jsonb), po + count(*) into pr, po from jsonb_each(xl#>'{a,tst,p}'); end if;
+      pf := pr::numeric / po * 100;
+      xl := xl || jsonb_build_object('test', round(pf), 'tparts', jsonb_build_array(pr,po)); end if;
+    xl := xl || jsonb_build_object('final', greatest(0, least(100, round(pf))));
     st := jsonb_set(st, array['lessons',pn::text], xl, true);
     st := jsonb_set(jsonb_set(st, '{done}', coalesce(st->'done','[]'::jsonb) || to_jsonb(pn)), '{lastDone}', to_jsonb(pn));
     st := jsonb_set(st, '{finishedOn}', to_jsonb(to_char(loc,'YYYY-MM-DD')));
@@ -713,6 +770,7 @@ begin
     if p_val->>'g' not in ('A','B','C') then return json_build_object('ok',false,'error','grade'); end if;
     update public.hist_students set overrides = overrides || jsonb_build_object((p_val->>'lesson')||':'||(p_val->>'key'), p_val->>'g')
      where student_id = p_student;
+    update public.hist_students set state = public._hist_regrade(state, overrides) where student_id = p_student;
     d := 'Changed '||nm||'''s grade on '||coalesce(p_val->>'label',p_val->>'key')||' ('||public._hist_ln((p_val->>'lesson')::int)||') to '||(p_val->>'g');
   elsif p_action in ('freeze','unfreeze','open','close','extend','lesson','study_on','study_off') then
     select val into cl from public.hist_settings where key = 'class';
@@ -755,6 +813,10 @@ begin
     update public.hist_settings set val = cl where key = 'class';
   elsif p_action = 'schedule' then
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if p_grade is null or p_grade not in ('7','8') then return json_build_object('ok',false,'error','grade'); end if;
+    if coalesce(p_val->>'start','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or coalesce(p_val->>'end','') !~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' or p_val->>'end' <= p_val->>'start'
+       or jsonb_typeof(p_val->'days') is distinct from 'array' or not (p_val->'days') <@ '[1,2,3,4,5,6,7]'::jsonb or jsonb_array_length(p_val->'days') = 0 then
+      return json_build_object('ok',false,'error','schedule','message','Check the days and times. The end time has to be after the start time.'); end if;
     update public.hist_settings set val = jsonb_set(val, array[p_grade], jsonb_build_object('days', p_val->'days', 'start', p_val->>'start', 'end', p_val->>'end'))
      where key = 'schedule';
     d := 'Principal set the schedule';

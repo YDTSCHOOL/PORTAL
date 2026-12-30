@@ -419,6 +419,11 @@ const RANKS=["Recruit","Correspondent","Field Historian","Senior Historian","Chi
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Picks that a printed copy has to match (which questions he gets) come from his name and the lesson, not from chance: the laptop and the paper then agree.
+// S.seed is his name on the real site and on a printed lesson; without it (Dean Trial, Teacher's Edition) picks are random as before.
+function seeded(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
+const rnd=k=>S.seed?seeded(S.seed+"|"+k):Math.random;
+const shuffleR=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const libById=id=>LIB.find(x=>x.id===id);
 
 /* ---------- the free answer checker ---------- */
@@ -586,7 +591,7 @@ const SCHED={"7":{days:"Monday and Wednesday",start:"3:10",end:"3:55"},"8":{days
 function fresh(g,tr){
   const st={fv:LEG?0:2,g,tr:tr||"core",dives:g==="7"||window.HIST_TE?0:4,aces:0,fellowNew:false,step:0,ans:{},a:{},grades:[],tries:{},pts:0,streak:0,best:0,leaves:0,fast:0,hints:0,libs:0,start:Date.now(),readUntil:Date.now(),shownAt:Date.now(),lastMc:0,mc:{},needTeacher:false,away:false};
   const n=LVL?2:st.tr==="ch"?6:g==="8"?5:4;if(LVL)st.lv=1;
-  D.forEach((d,i)=>{const pool=shuffle(d.mc.map((_,j)=>j));st.mc[i]={slots:pool.slice(0,n),unused:pool.slice(n),done:Array(n).fill(false),wrong:Array(n).fill(0),order:{}}});
+  D.forEach((d,i)=>{const pool=shuffleR(d.mc.map((_,j)=>j),rnd(L.n0+"|mc"+i));st.mc[i]={slots:pool.slice(0,n),unused:pool.slice(n),done:Array(n).fill(false),wrong:Array(n).fill(0),order:{}}});
   return st;
 }
 const ST={};
@@ -797,7 +802,7 @@ Object.assign(B,{
  predict:{r:(st,b)=>{const d=D[b.d],v=st.ans["pr"+b.d];return `<section class="card poll">${station("Predict","f-cond")}<p class="opq">Forget what you would do. What do you think <b>really</b> happened?</p><div class="opts">${d.ch.map((c,i)=>`<button class="opt dec ${v===i?"sel":""}" data-act="choose" data-id="pr${b.d}" data-v="${i}">${c}</button>`).join("")}</div><p class="note">${v===undefined?"Tap one. You find out on the next page.":"Locked in. Turn the page to find out."}</p></section>`},done:(st,b)=>st.ans["pr"+b.d]!==undefined},
  rank:{r:(st,b)=>{const d=D[b.d],a=A(st,"rk"+b.d,()=>({r:[]}));return `<section class="card">${station("Rank the facts","f-cause")}<p class="note">Which fact matters most for this decision? Tap them from strongest to weakest. There's no answer key: be ready to say why.</p><div class="opts">${d.ev.map((e,i)=>{const k=a.r.indexOf(i);return `<button class="opt rk ${k>=0?"sel":""}" data-act="rank" data-id="rk${b.d}" data-k="${i}"><b>${k>=0?k+1:"\u00b7"}</b><span>${e}</span></button>`}).join("")}</div>${a.r.length===d.ev.length?`<div class="fb A">Your strongest fact is number 1. <button class="ilib" data-act="rankre" data-id="rk${b.d}">Start over</button></div>`:""}</section>`},done:(st,b)=>A(st,"rk"+b.d,()=>({r:[]})).r.length===D[b.d].ev.length},
  exh:{r:(st,b)=>{const a=A(st,"exh",()=>({r:[]}));return `<section class="card">${station(FMT===3?"Your exhibits":"Your exhibit","f-quote")}<p class="note">${FM[FMT].exh||"Choose three facts."} ${a.r.length} of 3 chosen.</p>${D.map((d,i)=>`<p class="exd">${d.name}</p><div class="opts">${d.ev.map((e,j)=>{const k=i*10+j,on=a.r.includes(k);return `<button class="opt exb ${on?"sel":""}" data-act="exh" data-k="${k}" ${!on&&a.r.length>=3?"disabled":""}>${e}</button>`}).join("")}</div>`).join("")}</section>`},done:st=>A(st,"exh",()=>({r:[]})).r.length===3},
- fix:{r:(st,b)=>{const d=D[b.d],a=A(st,"fx"+b.d,()=>{const p=shuffle(d.mc.map((_,i)=>i)).slice(0,4),w=shuffle(p.map((_,i)=>i)).slice(0,p.length<4?1:2);return {it:p.map((q,i)=>[q,w.includes(i)?1+Math.floor(Math.random()*(d.mc[q].o.length-1)):0]),x:[],bad:[]}});
+ fix:{r:(st,b)=>{const d=D[b.d],a=A(st,"fx"+b.d,()=>{const R=rnd(L.n0+"|fx"+b.d),p=shuffleR(d.mc.map((_,i)=>i),R).slice(0,4),w=shuffleR(p.map((_,i)=>i),R).slice(0,p.length<4?1:2);return {it:p.map((q,i)=>[q,w.includes(i)?1+Math.floor(R()*(d.mc[q].o.length-1)):0]),x:[],bad:[]}});
   return `<section class="card nb">${station("Find the mistakes","f-tel")}<p class="note">Somebody took these notes about \u201c${d.name}\u201d. <b>${a.it.length<4?"One of them is wrong.</b> Tap the wrong one":"Two of the four are wrong.</b> Tap the two wrong ones"}, then press Check.</p>${a.it.map((x,i)=>`<button class="opt nt ${a.x.includes(i)?"sel":""} ${a.ok&&x[1]?"was":""}" data-act="fixp" data-id="fx${b.d}" data-k="${i}" data-o="${x[1]?0:1}" ${a.ok?"disabled":""}><span><i>${d.mc[x[0]].q}</i><br><b>${d.mc[x[0]].o[x[1]]}</b>${a.ok&&x[1]?`<br><em>Should be: ${d.mc[x[0]].o[0]}</em>`:""}</span></button>`).join("")}${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>Fixed${a.tries===1?". +4":""}</div>`:a.tries?`<div class="fb C">Not right yet. Check each note against the evidence.</div>`:""}${a.ok?"":`<div class="row"><button class="go" data-act="fixchk" data-id="fx${b.d}">Check</button></div>`}</section>`},done:(st,b)=>A(st,"fx"+b.d,()=>({})).ok},
  cloze:{r:st=>{const a=A(st,"clz",()=>{const it=clozeItems(st.g);return {it,op:shuffle(it.map(x=>x[1])),pick:{},bad:[]}});if(!a.it.length){a.ok=1;return ""}
   return `<section class="card">${station("Fill the gaps","f-tel")}<p class="note">From what really happened today. Use each answer once.</p>${a.it.map((x,i)=>`<p class="cz ${a.bad.includes(i)?"bad":""}">${esc(x[0])}<select data-act="matchpick" data-id="clz" data-i="${i}" aria-label="Missing words" ${a.ok?"disabled":""}><option value="">____</option>${a.op.map(o=>`<option ${a.pick[i]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>${esc(x[2])}</p>`).join("")}${a.ok?`<div class="fb A"><span class="gr gA">\u2713</span>All filled${a.tries===1?". +4":""}</div>`:a.tries?`<div class="fb C">${a.bad.length} wrong (marked in red).</div>`:""}${a.ok?"":`<div class="row"><button class="go" data-act="clzchk">Check</button></div>`}</section>`},done:st=>!!A(st,"clz",()=>({})).ok},
@@ -828,7 +833,7 @@ function caseDef(st,b,p,other){const C=CS(L.n0),S1=[],hard=!LVL&&(st.g==="8"||st
  else if(b.id==="d3"){const V=DV(L.n0),n=LVL?2:3;S1.push({k:"x",multi:n,q:`${n===2?"Two":"Three"} of these ${n*2} claims are <b>false</b>. Tap the false ones.`,o:V.f.slice(0,n).map(t=>[t,true,""]).concat(V.t.slice(0,n).map(t=>[t,false,""]))});V.p.forEach(q=>pl("s",q[0],q.slice(1,LVL?4:5),0,()=>"Work it out on scrap paper, one step at a time."))}
  else if(b.id==="xm")pl("s",C.x[0],C.x.slice(1,LVL?4:5),0,()=>"Read the source again.");
  return S1}
-function caseSteps(st,b,a,p){if(a.p!==p){const c=/^r\d$/.test(b.id)?D[+b.id[1]].ch.map((_,i)=>i).filter(i=>i!==p):[];Object.assign(a,{p,x:c.length?shuffle(c)[0]:undefined,s:0,ord:[],m:[],cut:{},sel:[],msg:""})}
+function caseSteps(st,b,a,p){if(a.p!==p){const c=/^r\d$/.test(b.id)?D[+b.id[1]].ch.map((_,i)=>i).filter(i=>i!==p):[];Object.assign(a,{p,x:c.length?shuffleR(c,rnd(L.n0+b.id+"|o"+p))[0]:undefined,s:0,ord:[],m:[],cut:{},sel:[],msg:""})}
  const S1=caseDef(st,b,p,a.x);S1.forEach((q,i)=>{if((a.ord[i]||[]).length!==q.o.length)a.ord[i]=shuffle(q.o.map((_,j)=>j))});return S1}
 const caseText=(st,b,S1,a)=>{const R=k=>{const q=S1.find((x,i)=>x.k===k&&i<a.s);return q?q.o.filter(x=>x[1]).map(x=>x[0]).join(" "):""};
  return /^r\d$/.test(b.id)?[`My choice: ${kwTxt(D[+b.id[1]].ch[a.p])}.`,R("r"),R("p")&&"The proof: "+R("p"),R("o")&&"The other side says: \u201c"+R("o")+"\u201d"].filter(Boolean).join(" "):b.id==="v"?[`My side: ${L.verdict.sides[a.p]}.`,R("f"),R("j")].filter(Boolean).join(" "):b.id==="d3"?"The false claims: "+R("x"):R("s")||R("j")};
@@ -880,7 +885,7 @@ const toCase=b=>b.t==="write"&&b.id!=="te"?Object.assign({},b,{t:"case"}):b;
 const caseScreens=scr=>scr.map(s=>{const f=x=>(x||[]).filter(b=>!(b.t==="write"&&/^a\d$/.test(b.id))).map(toCase),o=Object.assign({},s,{L:f(s.L),R:f(s.R)});if(o.R.some(b=>b.t==="case"&&b.id==="v"))o.R=[{t:"short",id:"sh",name:"Short answers"}].concat(o.R);return o}).flatMap(s=>s.deep&&DV(L.n0)?[Object.assign(s,{kick:()=>"Deep Dive \u00b7 Round 1 of 3"}),{step:5,deep:true,rd:2,kick:()=>"Deep Dive \u00b7 Round 2 of 3",h:"Two sides",L:[{t:"views"}],R:[{t:"case",id:"d2",name:"Deep Dive, round 2"}]},{step:5,deep:true,rd:3,kick:()=>"Deep Dive \u00b7 Round 3 of 3",h:"Crack the case",L:[{t:"dgoal"}],R:[{t:"case",id:"d3",name:"Deep Dive, round 3"}]}]:[s]);
 
 // two questions from lessons he already had: one from the last lesson, one from further back
-function backPick(){const i=REALN.indexOf(L.n0),r=n=>Math.floor(Math.random()*n),out=[];if(i<1)return out;const f=k=>[REALN[k],r(3),r(6)];out.push(f(i-1));if(i>1)out.push(f(Math.max(0,i-2-r(Math.min(6,i-1)))));return out}
+function backPick(){const R=rnd(L.n0+"|bk"),i=REALN.indexOf(L.n0),r=n=>Math.floor(R()*n),out=[];if(i<1)return out;const f=k=>[REALN[k],r(3),r(6)];out.push(f(i-1));if(i>1)out.push(f(Math.max(0,i-2-r(Math.min(6,i-1)))));return out}
 function backQ(x){const M=LESSONS.find(m=>m.n===x[0]);if(!M||!M.L.D[x[1]])return null;const q=M.L.D[x[1]].mc[x[2]];return q&&!/\b(he|she|they|this|that|it|your?)\b/i.test(q.q)?q:Object.assign({},M.L.D[x[1]].rq,{q:M.L.D[x[1]].name+" "+M.L.D[x[1]].rq.q})}
 // sentences with a number or a name taken out, from What really happened
 function clozeItems(g){const out=[],used=new Set();D.forEach(d=>{let n=0;for(const s of kwSents([byG({g},d,"real")])){if(n>=(g==="8"?2:1)||s.length>230)continue;const m=/(?:about |more than |almost |nearly )?(?:\$\d[\d,.]*\d(?: (?:million|billion))?|\d[\d,]*\d(?: (?:million|billion|percent|years|workers|men|people|miles|companies))|\d+ (?:million|billion|percent|workers|men|people|miles|companies))/i.exec(s)||/\s((?:[A-Z][a-z]+ ){1,2}[A-Z][a-z]+)\b/.exec(s);if(!m)continue;const w=(m[1]||m[0]).trim(),i=s.indexOf(w);if(i<8||used.has(w)||[...used].some(u=>u.includes(w)||w.includes(u)))continue;used.add(w);out.push([s.slice(0,i),w,s.slice(i+w.length)]);n++}});return out.length>2?out:[]}
@@ -997,7 +1002,7 @@ function partBar(n){const p=partOf(n);if(!p)return "";const k=dn(isTest(n)?UNITS
 function finalOf(st){const qq=(t,f,s)=>t?(f+(t-f-s)*.4)/t*100:0,T0=st.tot||0,F0=st.ft||0,K0=st.sk||0,q=Math.max(qq(T0,F0,K0),qq(T0-(st.xt||0),F0-(st.xf||0),K0-(st.xk||0))),av=a=>a.reduce((x,y)=>x+y,0)/a.length,
  W=st.grades.filter(x=>x.key!=="test").map(x=>[x.key,x.p!==undefined&&!x.changed?x.p:x.bad&&!x.changed?50:{A:100,B:85,C:70}[x.g]||70]);
  const all=W.map(x=>x[1]),core=W.filter(x=>!/^(xm|dd|d2|d3)$/.test(x[0])).map(x=>x[1]),w=core.length?Math.max(av(core),av(all)):all.length?av(all):0; // the Deep Dive and the Extra mission can raise his grade, never lower it
- return Math.max(0,Math.min(100,Math.round((all.length?q*.7+w*.3:q)-Math.min(15,(st.rush||0)*5))))}
+ return Math.max(0,Math.min(100,Math.round(+((all.length?q*.7+w*.3:q)-Math.min(15,(st.rush||0)*5)).toFixed(6))))}
 const finalL=p=>p>=90?"A":p>=80?"B":p>=70?"C":"Needs work";
 function report(st){const fin=finalOf(st);const ft=st.tot?Math.round((st.ft||0)/st.tot*100):0,cs=st.grades.filter(g=>g.g==="C"&&!g.locked).length;
  const r=(st.rush||0)>=2||st.fast>=5?["Slow down: several quick answers were wrong","#b91c1c"]:ft>=80&&!cs&&!st.leaves&&!st.rush?["Excellent work","var(--ok)"]:ft>=60&&st.leaves<2?["Solid work","#3b6fd8"]:["Keep at it: go back over what you missed","#b45309"];
@@ -1042,7 +1047,7 @@ function setGrade(st,name,res,key){
 }
 function flash(t,h){$("sheet").querySelector("h3").textContent=h||"One more thing";$("hintTx").innerHTML=t;$("hintN").style.display=h==="Hint"?"":"none";$("sheet").classList.add("show")}
 let lockT,locking=false;
-function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();p0.lk=(p0.lk||0)+1}locking=true;$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;if(!S.freeze&&!P().tlock){$("ovT").textContent=t;$("ovP").textContent=`${p} (${n})`;$("ovB").style.display="none"}if(n<=0){clearInterval(lockT);locking=false;$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0;q.refAt=Date.now();render()}},1000)}
+function lockout(t,p,sec){if(window.HIST_TE)return;if(S.view!=="d"){const p0=P();if(!locking)p0.lk=(p0.lk||0)+1}locking=true;$("ovT").textContent=t;$("ovB").style.display="none";$("over").classList.add("show");let n=sec;$("ovP").textContent=`${p} (${n})`;clearInterval(lockT);lockT=setInterval(()=>{n--;if(!S.freeze&&!P().tlock){$("ovT").textContent=t;$("ovP").textContent=`${p} (${n})`;$("ovB").style.display="none"}if(n<=0){clearInterval(lockT);locking=false;$("over").classList.remove("show");$("ovB").style.display="";const q=P();q.lastMc=0;q.shownAt=0;q.refAt=Date.now();render()}},1000)}
 // Guessing guard: counts answers given faster than anyone can read AND wrong. A fast boy who gets them right is never stopped.
 function rushCheck(st,right){const nw=Date.now(),ref=Math.max(st.shownAt||0,st.lastMc||0,st.refAt||0),need=(st.refAt||0)>=ref?4000:(st.shownAt||0)>=(st.lastMc||0)?7000:5000,r=ref<=nw&&nw-ref<need;
   const w=st.rw=(st.rw||[]).concat([[r?1:0,right?1:0]]).slice(-5);
@@ -1055,7 +1060,8 @@ function rushCheck(st,right){const nw=Date.now(),ref=Math.max(st.shownAt||0,st.l
   return true}
 function guess(st,right){if(window.HIST_TE)return false;const nw=Date.now();
   if(st.holdUntil>nw&&st.holdUntil<nw+60000){flash(`Read this page first. Your questions open in ${Math.ceil((st.holdUntil-nw)/1000)} seconds.`,"Read first");return true}
-  if(window.HIST_LIVE&&rushCheck(st,right))return true;if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true}lockout("Slow down","Read the question and the answers before you tap.",5);return true}
+  if(window.HIST_LIVE&&rushCheck(st,right))return true;if(st.shownAt>nw)st.shownAt=0;if(st.lastMc>nw)st.lastMc=0;const quick=Date.now()-Math.max(st.shownAt,st.lastMc)<2000;st.lastMc=Date.now();if(!quick||right)return false;st.fast++;if(st.fast===1){toast("TOO FAST. READ THE QUESTION FIRST","combo");return true} // the first one in a lesson is only a warning
+  lockout("Slow down","Read the question and the answers before you tap.",5);return false} // after that it counts as a miss like any other, and he waits
 function openLib(id){const st=P();st.libs++;const sel=libById(id)||LIB[0];const past=i=>st.step>SCR.findIndex(s=>s.reveal===i);
   $("libList").innerHTML=LIB.map(e=>`<button class="${e.id===sel.id?"on":""}" data-libid="${e.id}">${e.t}</button>`).join("");
   $("libBody").innerHTML=`<h2>${sel.t}</h2><p>${sel.b}</p>${sel.after?(past(sel.afterD)?`<p class="after"><b>What came next.</b> ${sel.after}</p>`:`<p class="locked">More on this unlocks after Decision ${sel.afterD+1}.</p>`):""}`;
@@ -4990,7 +4996,7 @@ Object.assign(B,{
 Object.assign(LEFTN,{tq:"answer every question",tfix:"fix every question you missed"});
 const tqR=(T,k)=>[Math.ceil(T.q.length*k/4),Math.ceil(T.q.length*(k+1)/4)];
 function tst(st){if(st.a.tst&&typeof (st.a.tst.q||[])[0]==="string")return st.a.tst;const U=UNITS[L.n0-61],four=U.les.length>3,h=LVL?0:st.g==="8"?(four?5:6):four?4:5,m=LVL?(four?3:4):four?1:2;
- const Q=shuffle(U.les.flatMap(n=>hardRefs(n).slice(0,h).concat(shuffle(stdRefs(n)).slice(0,m))));
+ const Q=shuffle(U.les.flatMap(n=>hardRefs(n).slice(0,h).concat(shuffleR(stdRefs(n),rnd(L.n0+"|cp"+n)).slice(0,m))));
  return st.a.tst={q:Q,o:Q.map(r=>shuffle(qOf(r).o.map((_,j)=>j)).filter(j=>!LVL||j!==3)),p:{}}}
 function scoreTest(st){if(st.test!==undefined)return;const T=tst(st),miss={},sk=T.sk||[],all=T.q.length-sk.length;let r=0;if(!all)return;T.q.forEach((x,s)=>{if(sk.includes(s))return;st.tot=(st.tot||0)+1;if(T.p[s]===0){r++;st.ft=(st.ft||0)+1}else{const n=x.split(".")[0];miss[n]=(miss[n]||0)+1}});
  st.test=Math.round(r/all*100);st.tparts=[r,all];st.tmiss=Object.keys(miss).map(Number).sort((a,b)=>miss[b]-miss[a]||ordOf(a)-ordOf(b)).slice(0,3);
@@ -5105,7 +5111,7 @@ function signInScreen(msg){
 }
 function start(j){
   LVL=!!j.lvl;if(LVL&&!window.HIST_56)throw new Error("grade 5-6 lessons did not load"); // never open the wrong version of his work
-  LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
+  LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.seed=j.class&&j.class.demo?"":j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
   LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
   applyClass(j.class);LV.started=true;pickLesson();
   LV.recap=j.recap||null;LV.welcome=wantWelcome();
@@ -5277,8 +5283,8 @@ async function saveNow(keep){
 }
 async function signOut(expired){
   clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;LVL=false;document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
-  $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. Sign in again to keep going.":"You're signed out.");
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;LVL=false;S.seed="";document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
+  $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. If you signed in on another laptop, use that one. If not, sign in again.":"You're signed out.");
 }
 // a teacher's message or a new answer redraws the page: keep his cursor in the box he is typing in, and his place in a long list
 function holdPlace(){const a=document.activeElement,tx=a&&a.tagName==="TEXTAREA"&&(a.dataset.w?`[data-w="${a.dataset.w}"]`:a.dataset.pt?`[data-pt="${a.dataset.pt}"]`:""),s=tx?[a.selectionStart,a.selectionEnd,a.scrollTop]:null,l=document.querySelector(".pf"),y=l?l.scrollTop:0;
@@ -5322,7 +5328,8 @@ const studyFor=()=>{const d=(LV.cls||{}).today;return TS().filter(t=>t.study&&d&
 const studyMust=()=>{const d=(LV.cls||{}).today;return TS().find(t=>t.study&&t.study.day===d&&!tDone(t)&&t.date>=d&&!tGet(t.id).sOk&&!(t.date===d&&t.how==="laptop"&&tGet(t.id).go))};
 // his own copy of the questions. On the grade 5-6 reading version he gets fewer, in his own words, with three choices.
 function tItems(t){if(!LVL)return t.items.slice();const seen=new Set(),out=[],want=Math.max(8,Math.ceil(t.items.length*.6));t.items.forEach((r,i)=>{const [n,k,a]=r.split("."),M=lessonOf(+n);if(!M)return;const d=k==="k"?+a%3:+a,m=M.L.D[d].mc.length;for(let x=0;x<m;x++){const y=`${n}.m.${d}.${(i+x)%m}`;if(!seen.has(y)){seen.add(y);out.push(y);break}}});return out.slice(0,want)}
-function tStart(t){const r=tRec(t.id);if(r.q)return r;r.q=shuffle(tItems(t));r.o=r.q.map(x=>{const q=qOf(x);return shuffle((q?q.o:[]).map((_,j)=>j))});r.ty=shuffle((t.ty||[]).slice()).slice(0,LVL?3:99);r.p={};r.t={};r.w={};r.pg=0;r.leaves=0;r.at=Date.now();LV.events.push({e:"started a test",d:t.title});return r}
+const tTy=t=>(t.ty||[]).slice(0,LVL?3:99);
+function tStart(t){const r=tRec(t.id);if(r.q)return r;r.q=shuffle(tItems(t));r.o=r.q.map(x=>{const q=qOf(x);return shuffle((q?q.o:[]).map((_,j)=>j))});r.ty=shuffle(tTy(t));r.p={};r.t={};r.w={};r.pg=0;r.leaves=0;r.at=Date.now();LV.events.push({e:"started a test",d:t.title});return r}
 const tPages=(t,r)=>{const P1=[];for(let i=0;i<r.q.length;i+=5)P1.push({k:"q",a:i,z:Math.min(i+5,r.q.length)});if(r.ty.length)P1.push({k:"t"});if((t.wr||[]).length)P1.push({k:"w"});return P1};
 const tyQ=x=>{const [n,i]=x.split(".");return CS(+n).t[+i]};
 const tLeft=(t,r)=>r.q.filter((_,i)=>r.p[i]===undefined).length+r.ty.filter((_,i)=>!tyN(r.t[i])).length+(t.wr||[]).filter((_,i)=>words(r.w[i]||"").length<3).length;
@@ -5391,7 +5398,7 @@ const PNEED=12,PLES=4,PMAX=4; // 12 facts, from at least 4 lessons, no more than
 const PW={claim:[25,"My answer","Write your answer to the big question. Use at least two of your facts."],ctr:[25,"The other side","What is the strongest argument against your answer? How do you reply to it?"],con:[30,"Why it matters","What should people today learn from this?"]};
 function pbox(){const s=LV.state;s.project=s.project&&typeof s.project==="object"?s.project:{};s.project.list=s.project.list||[];s.project.draft=s.project.draft||{};return s.project}
 const pcur=()=>pbox().list.find(p=>!p.done);
-const pdone=()=>LV.trial?LESSONS.map(m=>m.n).filter(n=>n<=(LV.lesson||1)):LV.state.done.slice().sort((a,b)=>b-a);
+const pdone=()=>(LV.trial?LESSONS.map(m=>m.n).filter(n=>ordOf(n)<=ordOf(LV.lesson||1)):LV.state.done.slice()).filter(n=>!isTest(n)).sort((a,b)=>ordOf(b)-ordOf(a));
 function pfacts(n){const M=lessonOf(n);if(!M)return [];const out=[];M.L.D.forEach((d,i)=>d.ev.concat(LV.grade==="8"&&d.ev8||[]).forEach((t,k)=>out.push({n,i,k,t,h:d.name})));return out}
 const openDives=()=>window.HIST_LIVE&&LV.started&&!LV.trial&&!window.HIST_TE?LV.state.done.filter(n=>{const x=LV.state.lessons[n];return x&&!isTest(n)&&x.dv5&&!x.over&&!x.paper&&n!==LV.lesson&&!!x.lv===LVL}).sort((a,b)=>ordOf(b)-ordOf(a)):[];
 const diveBtn=()=>{const n=openDives()[0];return n?`<div class="card pinv"><h2>Finish your Deep Dive</h2><p>You ran out of time on ${lname(n)}, \u201c${esc(lessonOf(n).L.title)}\u201d Your place is saved.</p><button class="go xl" id="diveGo" data-n="${n}">Go back to my Deep Dive</button></div>`:""};
@@ -5406,7 +5413,7 @@ function projScreen(){
     const fs=d.n?pfacts(d.n).filter(f=>!p.cards.some(c=>c.n===f.n&&c.i===f.i&&c.k===f.k)):[];
     const wr=k=>`<section class="card"><h2>${PW[k][1]}</h2><p>${PW[k][2]}</p>${p[k]?`<div class="fb A"><span class="gr gA">\u2713</span>Saved. You can keep improving it.</div>`:""}<textarea data-pt="${k}" placeholder="Write in full sentences. At least ${PW[k][0]} words.">${esc(d[k]!==undefined?d[k]:p[k]||"")}</textarea><p class="fbmsg">${esc(d.e===k?d.m:"")}</p><button class="go" data-pj="w" data-k="${k}">Save</button></section>`;
     body=`<h1>${Q[0]}</h1><div class="dayp" style="padding:0;border:0;background:none"><span>Facts</span><span class="dbar"><i style="width:${Math.min(100,p.cards.length/PNEED*100)}%"></i></span><b>${p.cards.length} of ${PNEED}</b></div><p class="note">You need ${PNEED} facts from at least ${PLES} different lessons, no more than ${PMAX} from each. You have used ${nl} lesson${nl===1?"":"s"}.</p>
-    <div class="grid"><div class="col"><section class="card"><h2>Add a fact</h2>${fs.length?`<label class="note">Lesson <select data-pj="les">${open.map(n=>`<option value="${n}" ${n===d.n?"selected":""}>${n}: ${esc(LESSONS.find(m=>m.n===n).L.title)}</option>`).join("")}</select></label>
+    <div class="grid"><div class="col"><section class="card"><h2>Add a fact</h2>${fs.length?`<label class="note">Lesson <select data-pj="les">${open.map(n=>`<option value="${n}" ${n===d.n?"selected":""}>${dn(n)}: ${esc(LESSONS.find(m=>m.n===n).L.title)}</option>`).join("")}</select></label>
      <p><b>1. Pick a fact that helps answer the question.</b></p><div class="opts pf">${fs.map(f=>`<button class="opt ${d.f===f.i+":"+f.k?"sel":""}" data-pj="f" data-v="${f.i}:${f.k}">${f.t}</button>`).join("")}</div>
      <p><b>2. Which side does it help?</b></p><div class="opts">${Q[1].map((x,i)=>`<button class="opt ${d.sd===i?"sel":""}" data-pj="sd" data-v="${i}">${x}</button>`).join("")}</div>
      <p><b>3. How does this fact help prove it?</b></p><textarea data-pt="w" placeholder="This fact shows... because... At least 12 words.">${esc(d.w||"")}</textarea><p class="fbmsg">${esc(d.e==="w"?d.m:"")}</p><button class="go" data-pj="add">Add this fact</button>`:`<p>You have used ${PMAX} facts from every lesson you finished. More open when you finish your next lesson.</p><p>Until then, improve your answer, or swap a weak fact for a stronger one.</p>`}</section></div>
@@ -5468,11 +5475,11 @@ function winBack(){clearTimeout(blurT);if(!winAway)return;winAway=false;if(windo
 window.addEventListener("focus",winBack);["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
-window.HIST_API={dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,shortQ,byG,storyOf,kwTxt,kwSents,easyOn:()=>LVL,hasX,B,blocks,cut,clozeItems,nextIn:done=>ORDER.find(n=>!done.includes(n)),dn0:dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
+window.HIST_API={tst,caseOther:(st,b,p)=>{const c=D[+b.id[1]].ch.map((_,i)=>i).filter(i=>i!==p);return c.length?shuffleR(c,rnd(L.n0+b.id+"|o"+p))[0]:undefined},tItems,tTy,backQ,dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,shortQ,byG,storyOf,kwTxt,kwSents,easyOn:()=>LVL,hasX,B,blocks,cut,clozeItems,nextIn:done=>ORDER.find(n=>!done.includes(n)),dn0:dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};
 }
 
 </script>
-<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=3"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=9"><\/script>')</script>
+<script>if(window.HIST_TE)document.write(/[?&](tm|pl)(=|&|$)/.test(location.search)?'<script src="desk.js?v=4"><\/script>':'<script src="te-notes.js?v=3"><\/script><script src="te.js?v=9"><\/script>')</script>
 <script src="../app.js"></script>
 </body>
 </html>
