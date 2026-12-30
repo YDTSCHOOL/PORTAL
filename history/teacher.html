@@ -88,7 +88,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <div id="cmodal"></div>
-<script src="help.js?v=2"></script>
+<script src="help.js?v=3"></script>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -407,8 +407,8 @@ function txSent(d){if(ST.role!=="teacher")return"";const l=((d.texts||{}).list||
 function openText(){
   const live=((ST.data||{}).texts||{}).live;
   $("cmodal").innerHTML=`<div class="cmodal"><div class="cbox" role="dialog" aria-modal="true" aria-label="Text the principal" style="max-width:560px"><h2>Text the principal</h2>
-   ${live?`<p class="note" style="margin:0">This goes to the principal's phone as a text message. He can't answer you on this page. In an emergency, call.</p>
-   <textarea id="txT" maxlength="280" aria-label="Your text" placeholder="What does the principal need to know?" style="width:100%;min-height:110px;margin-top:10px;padding:10px;font-family:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px"></textarea><p class="note" id="txN" style="margin:2px 0 0">280 letters left</p>`:`<p style="margin:8px 0"><b>Texting isn't working right now.</b> Please call the principal or the office.</p>`}
+   ${live?`<p class="note" style="margin:0">This pops up on the principal's phone. He can't answer you on this page. In an emergency, call.</p>
+   <textarea id="txT" maxlength="280" aria-label="Your text" placeholder="What does the principal need to know?" style="width:100%;min-height:110px;margin-top:10px;padding:10px;font-family:inherit;font-size:16px;line-height:1.5;border:1px solid var(--line);border-radius:8px"></textarea><p class="note" id="txN" style="margin:2px 0 0">280 letters left</p>`:`<p style="margin:8px 0"><b>This isn't working right now.</b> Please call the principal or the office.</p>`}
    <p class="err" id="txE" role="alert"></p><div class="pbtn">${live?`<button class="good" id="txS">Send the text</button>`:""}<button id="txC">${live?"Cancel":"Close"}</button></div></div></div>`;
   $("txC").onclick=()=>{$("cmodal").innerHTML=""};if(!live)return;
   $("txT").focus();$("txT").oninput=()=>{$("txN").textContent=280-$("txT").value.length+" letters left"};
@@ -416,13 +416,12 @@ function openText(){
     let d=null;try{d=await rpc("t_act",{p_pass:ST.pass,p_grade:ST.grade,p_action:"text",p_student:null,p_val:{text:t}})}catch(e){}
     if(d&&d.ok){$("cmodal").innerHTML="";toast("Sending your text");await refresh();draw();return}
     if($("txS")){$("txS").disabled=false;$("txE").textContent=d?d.message||"That didn't work. Nothing was sent.":"Could not reach the school server. Look under \u201cYour texts to the principal\u201d before you send it again."}}}
-function textPanel(d){const x=d.texts;if(!x)return"";const p=x.phone,l=(x.list||[]).slice(0,ST.txAll?10:3);
-  const say=!x.installed?"Not set up yet. IT has to turn on texting on the school server once. You can save your number now.":!p?"Type your cell number to turn this on. Until then the teacher doesn't see the button.":!x.live?"<b>Not working right now.</b> The sender on the school server has stopped. Ask IT to check it.":x.problem?`<b>There is a problem:</b> ${esc(x.problem)}`:"On. The teacher has a \u201cText the principal\u201d button.";
-  return `<div class="panel" id="txPP"${p&&x.installed&&(!x.live||x.problem)?` style="border:2px solid var(--bad)"`:""}><h3>Texts to your phone</h3><p class="note" style="margin-top:0">${say}${x.left!=null?` ${x.left} text${x.left===1?"":"s"} left to use.`:""}</p>
-  ${p?`<p style="margin:0">Your number: <b>(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}</b></p>`:""}
-  <div class="pbtn"><input id="txPh" type="tel" autocomplete="off" aria-label="Your cell number" placeholder="${p?"New cell number":"Your cell number"}" value="${esc(ST.txPh||"")}"><button id="txSave">Save</button></div>
-  ${p?`<div class="pbtn">${x.installed?`<button id="txTest">Send me a test text</button>`:""}<button id="txOff">Turn off texts</button></div>`:""}
-  ${l.length?`<div style="margin-top:10px">${l.map(txRow).join("")}</div>${x.list.length>3?`<button class="plink" id="txAll">${ST.txAll?"Show fewer":"Show more"}</button>`:""}`:""}<p class="note">Only you can see your number. The teacher can't.</p></div>`}
+function textPanel(d){const x=d.texts;if(!x)return"";const p=x.code,l=(x.list||[]).slice(0,ST.txAll?10:3);
+  const say=!x.installed?"Not set up yet. The setup has to be run on the school server once.":!p?"Off. Turn it on to get the teacher's messages on your phone. Until then he doesn't see the button.":!x.live?"<b>Not working right now.</b> The sender on the school server has stopped. Ask IT to check it.":x.problem?`<b>There is a problem:</b> ${esc(x.problem)}`:"On. The teacher has a \u201cText the principal\u201d button.";
+  return `<div class="panel" id="txPP"${p&&x.installed&&(!x.live||x.problem)?` style="border:2px solid var(--bad)"`:""}><h3>Messages on your phone</h3><p class="note" style="margin-top:0">${say}</p>
+  ${p&&x.installed?`<p style="margin:0">Your private code:</p><p id="txCode" style="margin:4px 0 8px;font:700 20px/1.3 ui-monospace,Consolas,monospace;user-select:all">${esc(p)}</p><p class="note" style="margin:0">On your phone, install the free app <b>ntfy</b>, press <b>+</b>, type this code as the topic name and subscribe. Allow notifications. Keep the code private: anyone who has it can read the messages.</p>`:""}
+  ${x.installed?`<div class="pbtn">${p?`<button class="good" id="txTest">Send me a test</button><button id="txNew" class="${ST.txArm?"warn":""}">${ST.txArm?"Tap again: the old code stops working":"Get a new code"}</button><button id="txOff">Turn off</button>`:`<button class="good" id="txOn">Turn on</button>`}</div>`:""}
+  ${l.length?`<div style="margin-top:10px">${l.map(txRow).join("")}</div>${x.list.length>3?`<button class="plink" id="txAll">${ST.txAll?"Show fewer":"Show more"}</button>`:""}`:""}</div>`}
 /* ---------- attendance: a boy who signs in starts as on time; only the teacher or principal marks late, absent or left early ---------- */
 const AL={on:"On time",late_e:"Late, excused",late_u:"Late, unexcused",absent:"Absent"},tm=x=>x?new Date(x).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"\u2014";
 function openAtt(){ST.view="att";ST.att=null;ST.attErr="";ST.ph="";draw();loadAtt();window.scrollTo(0,0)}
@@ -522,11 +521,11 @@ function bind(s){
   if($("rmBoy"))$("rmBoy").onclick=async()=>{if(ST.rmArm!==s.id){ST.rmArm=s.id;draw();clearTimeout(ST.rmT);ST.rmT=setTimeout(()=>{ST.rmArm=null;draw(true)},6000);return}
     ST.rmArm=null;if(await rosterAct("remove_boy",s.id,null)){ST.sel=null;ST.detail=null;ST.detailFor=null;draw()}};
   if($("txB"))$("txB").onclick=openText;
-  if($("txPh")){$("txPh").oninput=e=>{ST.txPh=e.target.value};
-    $("txSave").onclick=async()=>{const v=(ST.txPh||"").trim();if(!v){toast("Type your cell number first.");return}if(await act("text_to",null,{phone:v},"Number saved")){ST.txPh="";draw()}};
-    if($("txTest"))$("txTest").onclick=()=>act("text_test",null,null,"Sending a test text");
-    if($("txOff"))$("txOff").onclick=()=>act("text_to",null,{phone:""},"Texts are off").then(()=>draw());
-    if($("txAll"))$("txAll").onclick=()=>{ST.txAll=!ST.txAll;draw()}}
+  if($("txOn"))$("txOn").onclick=()=>act("text_to",null,{on:"yes"},"Turned on").then(()=>draw());
+  if($("txTest"))$("txTest").onclick=()=>act("text_test",null,null,"Sending a test");
+  if($("txNew"))$("txNew").onclick=async()=>{if(!ST.txArm){ST.txArm=true;draw();setTimeout(()=>{if(ST.txArm){ST.txArm=false;draw(true)}},6000);return}ST.txArm=false;await act("text_to",null,{on:"yes"},"New code. Subscribe to it on your phone.");draw()};
+  if($("txOff"))$("txOff").onclick=()=>act("text_to",null,{on:"no"},"Turned off").then(()=>draw());
+  if($("txAll"))$("txAll").onclick=()=>{ST.txAll=!ST.txAll;draw()};
   if($("tunS"))$("tunS").onclick=async()=>{const v=$("tun").value.trim();if(!v)return;if(await act("teacher_user",null,{user:v},"Teacher username saved"))$("tun").value=""};
   if($("tpwS"))$("tpwS").onclick=async()=>{const v=$("tpw").value.trim();if(await act("teacher_pw",null,{pw:v},"Teacher password saved"))$("tpw").value=""};
   if(!s)return;
