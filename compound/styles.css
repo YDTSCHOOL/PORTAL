@@ -506,3 +506,18 @@ h4.mini .muted{font-weight:400}
 .wread h4{margin:4px 0}
 .wread .wans{white-space:pre-wrap;font-size:15px}
 .writing textarea:focus-visible{outline-offset:-2px}
+
+/* 4.7.1: on short Chromebook screens every page scrolls instead of cutting off what doesn't fit */
+@media (min-width:861px){
+  #course,#trophies,#league{grid-template-rows:minmax(0,1fr)}
+  #course>.card,#trophies>.card,#league>.card,#league>div,#trophies>div{overflow-y:auto;min-height:0}
+  #course>.card>*{flex-shrink:0}
+  #course>.card>.units{flex-shrink:1}
+  .screen{overflow-y:auto}
+  .lgside{grid-template-rows:max-content max-content;align-content:start}
+  #side{overflow-y:auto}
+}
+@media (min-width:861px) and (max-height:580px){
+  #dash{grid-template-rows:max-content max-content}
+  .dash-grid{grid-template-rows:max-content max-content}
+}

@@ -1,3 +1,8 @@
+COMPOUND 4.7.1 - WHAT CHANGED
+  - Fixed: on short Chromebook screens the Course page cut off the last lessons of the week, and the Day complete page
+    cut off the Continue button. Every page now scrolls. Only styles.css changed. No database changes. His progress is kept.
+
+
 COMPOUND 4.7 - WHAT CHANGED
   - Writing is now only in the midterm (Week 35: an essay) and the final (Week 45: the project). Lesson days and other
     weekly quizzes have none. To bring it back: WRITE_DAILY and WRITE_WEEKS in core.js.
