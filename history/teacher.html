@@ -168,7 +168,7 @@ function drawCodes(){
   const i=$("cq");i.oninput=()=>{CD.q=i.value;const p=i.selectionStart;drawCodes();const j=$("cq");j.focus();j.setSelectionRange(p,p)};
 }
 function signOut(m){closeReport();closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
-const awayT=a=>!a||!a.n?"":`left ${a.n}\u00d7, away ${a.sec<60?a.sec+" sec":Math.round(a.sec/60)+" min"}`; // leaving the lesson today: if the lock is on, the program locks him for 2 minutes each time by itself
+const awayT=a=>!a||!a.n?"":`left ${a.n}\u00d7, away ${a.sec<60?a.sec+" sec":Math.round(a.sec/60)+" min"}${a.now?", still away":""}`; // leaving the lesson today: if the lock is on, the program locks him for 2 minutes each time by itself
 function status(s){
   const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
   if(!fresh||L.status==="off")return "off";

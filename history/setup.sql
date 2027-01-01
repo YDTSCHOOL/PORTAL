@@ -93,6 +93,8 @@ revoke all on public.hist_texts from anon, authenticated;
 create table if not exists public.hist_leave(
   student_id text not null, day date not null, n int not null default 0, away_sec int not null default 0, left_at timestamptz, closed_at timestamptz,
   until timestamptz, primary key(student_id, day));
+-- ends_at: when the class he left ends. A boy who never comes back is counted as away until then.
+alter table public.hist_leave add column if not exists ends_at timestamptz;
 alter table public.hist_leave enable row level security;
 revoke all on public.hist_leave from anon, authenticated;
 
@@ -301,6 +303,7 @@ begin
     c := public.hist_class(h.grade);
     if not (c->>'open')::boolean or (c->>'freeze')::boolean then return; end if;
     insert into public.hist_leave(student_id, day) values (sid, d) on conflict do nothing;
+    update public.hist_leave set ends_at = (c->>'until')::timestamptz where student_id = sid and day = d;
   end if;
   select * into l from public.hist_leave where student_id = sid and day = d for update;
   if l.student_id is null then return; end if;
@@ -319,14 +322,24 @@ begin
     l.left_at := t;
   end if;
   if (what in ('back','open') or t < now()) and l.left_at is not null then
-    l.away_sec := l.away_sec + greatest(0, least(3600, extract(epoch from now() - l.left_at)))::int;
+    l.away_sec := l.away_sec + greatest(0, least(3600, extract(epoch from least(now(), coalesce(l.ends_at, now())) - l.left_at)))::int;
     l.left_at := null;
     l.until := case when public._hist_leave_on(h.grade) then now() + interval '2 minutes' end;
   end if;
   update public.hist_leave set n = l.n, left_at = l.left_at, away_sec = l.away_sec, until = l.until where student_id = sid and day = d;
 end $$;
 
-revoke all on function public._hist_leave_on(text), public._hist_leave_state(text), public._hist_leave_ev(text,text) from public, anon, authenticated;
+-- what the dashboard shows for today: times, seconds away (still counting while he is gone, until class ends), and whether he is gone now.
+-- A boy who closed the page or signed out before finishing counts too, unless it was in the last 3 minutes of class.
+create or replace function public._hist_away(sid text) returns jsonb language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object('n', q.n + case when q.shut then 1 else 0 end, 'now', q.gone is not null and now() < q.fin,
+      'sec', q.away_sec + case when q.gone is null then 0 else greatest(0, least(7200, extract(epoch from least(now(), q.fin) - q.gone)))::int end)
+    from (select x.*, case when x.left_at is not null then x.left_at when x.shut then x.closed_at end as gone from (
+      select l.*, coalesce(l.ends_at, now()) as fin, l.left_at is null and l.closed_at is not null and l.closed_at < now() - interval '15 seconds'
+           and (l.ends_at is null or l.closed_at < l.ends_at - interval '3 minutes') as shut
+        from public.hist_leave l where l.student_id = sid and l.day = (now() at time zone 'America/Detroit')::date) x) q
+   where q.n > 0 or q.shut $$;
+revoke all on function public._hist_away(text), public._hist_leave_on(text), public._hist_leave_state(text), public._hist_leave_ev(text,text) from public, anon, authenticated;
 
 create or replace function public.hist_login(p_name text, p_pin text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
@@ -580,7 +593,7 @@ begin
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
               public._hist_tot(hs.state) as tot,
-              (select json_build_object('n', lv.n, 'sec', lv.away_sec) from public.hist_leave lv where lv.student_id = hs.student_id and lv.day = (now() at time zone 'America/Detroit')::date and lv.n > 0) as away,
+              public._hist_away(hs.student_id) as away,
               -- what he did on each of the last three weeks' class days (daily and weekly progress)
               (select coalesce(json_agg(json_build_object('day',w.day,
                   'ft',greatest(0,_hist_n(w.cur->'ft')-_hist_n(w.base->'ft')),'tot',greatest(0,_hist_n(w.cur->'tot')-_hist_n(w.base->'tot')),
@@ -952,6 +965,10 @@ begin
       end if;
     end if;
     update public.hist_settings set val = cl where key = 'class';
+    -- boys who are away right now: the class they left now ends earlier or later
+    xl := public.hist_class(p_grade);
+    update public.hist_leave l set ends_at = case when (xl->>'open')::boolean then coalesce((xl->>'until')::timestamptz, l.ends_at) else now() end
+      from public.hist_students x where x.student_id = l.student_id and x.grade = p_grade and l.day = loc::date and l.ends_at > now();
   elsif p_action = 'schedule' then
     if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
     if p_grade is null or p_grade not in ('7','8') then return json_build_object('ok',false,'error','grade'); end if;
