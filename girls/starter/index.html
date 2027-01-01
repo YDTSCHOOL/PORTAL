@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--card:#fff;--ink:#1d2b2a;--accent:#1d6b62;--soft:#dcecea}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 "Atkinson Hyperlegible Next",Verdana,serif;display:flex;flex-direction:column}
+header{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--soft)}
+header b{flex:1}#saveState{font-size:16px}
+.bar{height:10px;background:var(--soft);border-radius:9px;width:160px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;width:min(760px,92vw);margin:0 auto;padding:16px 0}
+h1,h2{margin:0;line-height:1.2}main p{margin:0}
+button,input{font:inherit}button{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:12px 20px;cursor:pointer}
+button.ch{background:var(--card);color:var(--ink);border:2px solid var(--soft);text-align:left}button.ch:hover{border-color:var(--accent)}button.ch:disabled{opacity:.6;cursor:default}
+button.q{background:none;color:var(--ink);text-decoration:underline;padding:4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.teach{background:var(--soft);border-radius:14px;padding:16px}.teach p{margin:6px 0 12px}
+#schoolGate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center}#schoolGate form{background:var(--card);padding:28px;border-radius:18px;width:min(400px,92vw)}
+#schoolGate label{display:block;margin:14px 0}#schoolGate input{display:block;width:100%;padding:10px;border:2px solid var(--soft);border-radius:10px}#schoolGate p{min-height:1.5em;color:#a33;margin:8px 0}
+:focus-visible{outline:3px solid #e0a83a;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><b id="ttl"></b><div class="bar"><i id="bar"></i></div><span id="lv"></span><span id="saveState" aria-live="polite"></span><button class="q" id="out">Sign out</button></header>
+<main id="main"></main>
+<script src="school.js"></script>
+<script>
+/* ===== 1. SETTINGS: change these two lines for each new program ===== */
+const PROGRAM_KEY = "starter-program";     // the program key from the dashboard's Programs tab
+const TITLE = "Starter Program";
+
+/* ===== 2. CONTENT: one entry per level. Give each level more questions than it takes to pass, so a second try is different.
+   q: question, a: right answer, w: wrong answers, teach: a lesson with a DIFFERENT example (never the answer itself). ===== */
+const LEVELS = [
+  { name: "Equal parts", pass: 3, items: [
+    { q: "A pan of brownies is cut into 4 equal pieces. What fraction is one piece?", a: "1/4", w: ["4/1", "1/2", "3/4"], teach: "Count all the equal pieces. That number goes on the bottom. Example: a pie cut into 6 equal pieces. One piece is 1/6." },
+    { q: "A ribbon is cut into 3 equal parts. She uses 2 of them. What fraction did she use?", a: "2/3", w: ["3/2", "1/3", "2/5"], teach: "The top number tells how many parts are used. Example: 5 equal parts, 4 used, is 4/5." },
+    { q: "A tray has 8 equal squares. 3 are iced. What fraction is iced?", a: "3/8", w: ["8/3", "3/5", "5/8"], teach: "All the squares go on the bottom, the iced ones on top. Example: 10 squares, 7 iced, is 7/10." },
+    { q: "A cake is cut into 5 equal slices. 1 is eaten. What fraction is left?", a: "4/5", w: ["1/5", "4/1", "5/4"], teach: "First find how many are left. Example: 9 slices, 2 eaten, so 7 are left. That is 7/9." } ] },
+  { name: "Same amount, different name", pass: 3, items: [
+    { q: "Which is the same amount as 1/2 cup?", a: "2/4 cup", w: ["1/4 cup", "2/3 cup", "3/4 cup"], teach: "Multiply the top and bottom by the same number. Example: 1/3 is the same as 2/6." },
+    { q: "Which is the same amount as 3/4 cup?", a: "6/8 cup", w: ["3/8 cup", "4/8 cup", "6/4 cup"], teach: "Multiply the top and bottom by the same number. Example: 2/5 is the same as 4/10." },
+    { q: "Which is the same amount as 2/6 cup?", a: "1/3 cup", w: ["2/3 cup", "1/6 cup", "1/2 cup"], teach: "Divide the top and bottom by the same number. Example: 4/8 is the same as 1/2." },
+    { q: "Which is the same amount as 4/10 cup?", a: "2/5 cup", w: ["1/4 cup", "4/5 cup", "2/10 cup"], teach: "Divide the top and bottom by the same number. Example: 6/9 is the same as 2/3." } ] }
+];
+
+/* ===== 3. THE PROGRAM ===== */
+const $ = s => document.querySelector(s), shuffle = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+let S = null, name = "", bag = [];
+document.title = TITLE;
+const line = () => S.level >= LEVELS.length ? "Finished" : "Level " + (S.level + 1) + " of " + LEVELS.length;
+function head() { $("#ttl").textContent = TITLE; $("#lv").textContent = line(); $("#bar").style.width = 100 * S.level / LEVELS.length + "%"; }
+function ask() {
+  head(); const L = LEVELS[S.level];
+  if (!L) { $("#main").innerHTML = "<h1></h1><p>You finished every level.</p>"; $("#main h1").textContent = "Well done, " + name + "!"; return; }
+  if (!bag.length) bag = shuffle(L.items.slice());
+  const it = bag.pop();
+  $("#main").innerHTML = '<p></p><h2></h2><div class="grid"></div><div id="t"></div>';
+  $("#main p").textContent = L.name + ": " + S.right + " of " + L.pass + " right";
+  $("#main h2").textContent = it.q;
+  shuffle([it.a].concat(it.w)).forEach(c => { const b = document.createElement("button"); b.className = "ch"; b.textContent = c; b.onclick = () => answer(it, c === it.a); $(".grid").appendChild(b); });
+}
+function answer(it, ok) {
+  S.asked++; document.querySelectorAll(".ch").forEach(b => b.disabled = true);
+  if (ok) {
+    S.correct++; S.right++;
+    if (S.right >= LEVELS[S.level].pass) { const done = LEVELS[S.level].name; S.level++; S.right = 0; bag = []; SCHOOL.save(S, line(), "level", done); }
+    else SCHOOL.save(S, line());
+    return ask();
+  }
+  SCHOOL.save(S, line(), "missed one", it.q);
+  const t = $("#t"); t.className = "teach"; t.innerHTML = '<b>Let’s look at one like it.</b><p></p><button>Try another</button>';
+  t.querySelector("p").textContent = it.teach; t.querySelector("button").onclick = ask; t.querySelector("button").focus();
+}
+$("#out").onclick = () => SCHOOL.signOut();
+SCHOOL.start({ key: PROGRAM_KEY, title: TITLE, onReady: st => { name = st.name; S = Object.assign({ level: 0, right: 0, asked: 0, correct: 0 }, st.data); bag = []; ask(); } });
+</script>
+</body>
+</html>

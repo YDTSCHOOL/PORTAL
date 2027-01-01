@@ -683,7 +683,7 @@ function sendReport(d, date) {
 let ADMIN = null, AD = null;
 const sheetInput = 'width:100%;font-size:1.1em;padding:.6em;border:2px solid var(--line);border-radius:10px;margin:.4vh 0 1.2vh';
 function adminGate() {
-  overlay(`<div class="sheet" style="width:min(92vw,26em)"><h2>Teacher page</h2><p>Enter the teacher password. It is the same password as the portal’s Teacher page.</p>
+  overlay(`<div class="sheet" style="width:min(92vw,26em)"><h2>Teacher page</h2><p>Enter the teacher password. It is the same password as the portal’s Teacher page. Mrs. Sendler: use your dashboard password.</p>
     <form id="af"><input id="ap" type="password" style="${sheetInput}" aria-label="Teacher password"><p class="err" id="aerr" style="color:var(--magenta);min-height:1.4em"></p>
     <div class="btns"><button type="button" class="btn alt" id="ac">Cancel</button><button class="btn" id="ao">Open</button></div></form></div>`);
   $('#ap').focus(); $('#ac').onclick = closeOverlay;
@@ -707,12 +707,13 @@ async function adminList() {
   $('#addS').onclick = addStudent;
   try { AD = await rpc('sketch_admin_list', { p_pass: ADMIN }); } catch (e) { $('#alist').innerHTML = `<p style="padding:1em">Couldn’t load students: ${esc(e.message)}</p>`; return; }
   const rows = AD.students.filter(hasSketch), others = AD.students.length - rows.length;
-  const note = others ? `<p style="padding:.6em 1em;margin:0">${others} other portal student${others > 1 ? 's' : ''} can’t open Sketchbook. To let them in, tick Sketchbook for them on the portal’s Teacher page.</p>` : '';
+  const note = others && !AD.staff ? `<p style="padding:.6em 1em;margin:0">${others} other portal student${others > 1 ? 's' : ''} can’t open Sketchbook. To let them in, tick Sketchbook for them on the portal’s Teacher page.</p>` : '';
   if (!rows.length) { $('#alist').innerHTML = '<p style="padding:1em">No students can open Sketchbook yet. Press “Add a student”.</p>' + note; return; }
+  if (AD.staff) { $('#addS').style.display = 'none'; const t = document.querySelector('.admin .tip'); if (t) t.textContent = 'These are the students on your list. Add students and set codes on your dashboard.'; }
   const wk = Date.now() - 7 * 864e5;
   $('#alist').innerHTML = `<table><thead><tr><th>Student</th><th>Current unit</th><th>Mastered</th><th>Fluent facts</th><th>Last active</th><th>Minutes this week</th><th></th></tr></thead><tbody>${rows.map((r, i) => {
     const lock = r.locked ? ' <small style="color:var(--magenta)">(locked)</small>' : '';
-    const acts = `<td style="white-space:nowrap"><button class="btn alt" style="font-size:.8em;padding:.4em .8em" data-code="${i}">Set a new code</button> <button class="btn alt" style="font-size:.8em;padding:.4em .8em" data-rm="${i}">Remove student</button></td>`;
+    const acts = AD.staff ? '<td></td>' : `<td style="white-space:nowrap"><button class="btn alt" style="font-size:.8em;padding:.4em .8em" data-code="${i}">Set a new code</button> <button class="btn alt" style="font-size:.8em;padding:.4em .8em" data-rm="${i}">Remove student</button></td>`;
     if (!r.data) return `<tr class="click" data-i="${i}"><td><b>${esc(r.name)}</b>${lock}</td><td colspan="5" style="color:var(--muted,#777)">Not started yet</td>${acts}</tr>`;
     const d = r.data, m = Object.values(d.asg || {}).filter(x => x.done).length;
     let fl = 0; for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) { const f = (d.facts || {})[a + 'x' + b]; if (f && f.s >= 2) fl++; }
@@ -773,6 +774,7 @@ function adminDetail(row) {
     <div class="cols2"><div class="tbl"><table><thead><tr><th>Unit</th><th>Fact Lab</th><th>Learn 1</th><th>Learn 2</th><th>Real life</th><th>Review</th></tr></thead><tbody>${grid}</tbody></table></div>
     <div class="tbl"><table><thead><tr><th>Day</th><th>Time</th><th>Questions</th><th>Correct</th><th>Mastered</th></tr></thead><tbody>${ses.map(x => `<tr><td>${niceDate(x.date)}</td><td>${nice(x.start)}–${nice(x.end)}</td><td>${x.q}</td><td>${Math.round(x.c / x.q * 100)}%</td><td style="white-space:normal">${esc(x.done.join('; ') || '–')}</td></tr>`).join('') || '<tr><td colspan="5">No sessions yet.</td></tr>'}</tbody></table></div></div>
     <pre style="white-space:pre-wrap;font-family:var(--sans);font-size:.85em;background:var(--page);border-radius:10px;padding:1em">${esc(buildReport(d, today()))}</pre></section>`;
+  if (AD && AD.staff) $('#pin').style.display = $('#rm').style.display = 'none';
   $('#back').onclick = adminList;
   $('#unl').onclick = async () => {
     if (d.unit >= LAST) return toast('All units are already open.');

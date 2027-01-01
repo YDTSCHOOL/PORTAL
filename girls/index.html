@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Girls' Programs Dashboard</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f3f6;--card:#fff;--ink:#221f2b;--muted:#6a6575;--line:#e4e1ea;--accent:#5b3f8c;--soft:#ece6f6;--bar:#7d5fb5;--empty:#ebe8f0;--warn:#a8480a;--warnbg:#fdeedd;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#141219;--card:#1e1b25;--ink:#ece9f2;--muted:#a39db0;--line:#322d3d;--accent:#b79cf0;--soft:#332a49;--bar:#9a7ddb;--empty:#2b2735;--warn:#f5b070;--warnbg:#3c2a18;--bad:#ff8f86}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Public Sans",Verdana,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:1.35rem;margin:0;flex:1 1 auto}
+h2{font-size:1.1rem;margin:0 0 8px}h3{font-size:1rem;margin:0}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block;color:var(--ink)}
+.btn:hover{border-color:var(--accent)}.btn.main{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+nav{display:flex;gap:4px;margin-bottom:14px;border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{border:0;background:none;padding:10px 14px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.gh{display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.gh h2{margin:0;font-size:1.25rem}.gh .sp{flex:1}
+.pr{display:grid;grid-template-columns:minmax(170px,1.3fr) minmax(150px,2fr) 120px auto;gap:6px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.pr b{display:block}.small{font-size:.875rem;color:var(--muted)}
+.bar{height:8px;background:var(--empty);border-radius:9px;overflow:hidden;margin-top:5px}.bar i{display:block;height:100%;background:var(--bar)}
+.days{display:flex;gap:3px;align-items:flex-end;height:34px}.days i{width:9px;border-radius:2px;background:var(--bar);min-height:3px}.days i.z{background:var(--empty)}
+.tag{display:inline-block;background:var(--warnbg);color:var(--warn);border-radius:99px;padding:1px 10px;font-size:.85rem;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:block;margin:0 0 12px;font-weight:600}label.f input{display:block;width:100%;max-width:420px;margin-top:4px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-weight:400}
+label.c{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}label.c input{width:20px;height:20px;accent-color:var(--accent)}
+.bad{color:var(--bad);min-height:1.5em;margin:6px 0}.ok{background:var(--soft);border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.ev{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.gate{max-width:440px;margin:8vh auto}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(94vw,500px)}dialog::backdrop{background:#0008}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:.9rem/1.5 ui-monospace,Menlo,Consolas,monospace;margin:8px 0}
+.help p,.help li{max-width:70ch;overflow-wrap:break-word}.help ol,.help ul{padding-left:1.3em}.help li{margin-bottom:6px}
+select{padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--bg);max-width:100%}
+@media (max-width:760px){.pr{grid-template-columns:1fr auto}.pr .mid{grid-column:1/-1;order:3}.pr .act{grid-column:1/-1;order:4}.ev{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+"use strict";
+const API="https://belathxxgwayxdmiqvpd.supabase.co/rest/v1/rpc/", KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
+const $=s=>document.querySelector(s), esc=t=>String(t==null?"":t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let T=null, D=null, tab="girls", note="";
+try{T=sessionStorage.getItem("gs")}catch(e){}
+async function rpc(fn,a){
+  let r,d=null;
+  try{r=await fetch(API+fn,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify(a||{})})}
+  catch(e){throw new Error("Can’t reach the school’s database. Check the internet and try again.")}
+  try{d=JSON.parse(await r.text())}catch(e){}
+  if(!r.ok){const m=(d&&d.message)||"Server error "+r.status;
+    if(/sign in again/i.test(m)){T=null;try{sessionStorage.removeItem("gs")}catch(e){} gate("You were signed out. Please sign in again.")}
+    throw new Error(/schema cache|could not find/i.test(m)?"The dashboard’s database step hasn’t been run yet.":m)}
+  return d;
+}
+const hers=(fn,a)=>rpc(fn,Object.assign({p_token:T},a));
+const ago=t=>{if(!t)return"not yet";const d=new Date(t),m=(Date.now()-d)/6e4;if(m<3)return"now";if(m<60)return Math.round(m)+" min ago";
+  const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),n=Math.round((day(new Date())-day(d))/864e5),h=d.toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  return n===0?"today, "+h:n===1?"yesterday, "+h:d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})};
+const P=k=>D.programs.find(p=>p.key===k)||{};
+const teacherUrl=p=>p.kind==="ms"?p.url.replace(/\/?(index\.html)?$/,"/admin.html"):p.kind==="read"?p.url.split("#")[0]+"#teacher":p.url;
+
+function gate(msg){
+  $("#app").innerHTML=`<form class="card gate" id="gf"><h1 style="margin-bottom:10px">Girls’ Programs</h1><p class="small">Mrs. Sendler’s dashboard</p>
+   <label class="f">Your password<input type="password" id="gp" autocomplete="current-password" required></label>
+   <p class="bad" id="ge" role="alert">${esc(msg||"")}</p><div class="row"><button class="btn main">Sign in</button><button type="button" class="btn" id="ps">Principal setup</button></div></form>`;
+  $("#gp").focus(); $("#ps").onclick=setup;
+  $("#gf").onsubmit=async e=>{e.preventDefault();$("#ge").textContent="Checking…";
+    try{const r=await rpc("gs_login",{p_pass:$("#gp").value}); if(!r.ok)return $("#ge").textContent=r.error; T=r.token; try{sessionStorage.setItem("gs",T)}catch(e){} load()}
+    catch(x){if($("#ge"))$("#ge").textContent=x.message}};
+}
+async function load(){ if(!D)$("#app").innerHTML='<p class="small">Loading…</p>';
+  try{D=await hers("gs_home");draw()}catch(e){if(T)$("#app").innerHTML=`<div class="card"><p>${esc(e.message)}</p><button class="btn" onclick="load()">Try again</button></div>`}}
+
+function girlCard(g){
+  const mx=Math.max(20,...g.days);
+  return `<section class="card"><div class="gh"><h2>${esc(g.name)}</h2>${g.locked?'<span class="tag">Locked out: set a new code</span>':""}<span class="sp"></span>
+    <div><div class="days" role="img" aria-label="Minutes each day for the last 14 days: ${g.days.join(", ")}">${g.days.map(m=>`<i class="${m>0?"":"z"}" style="height:${m>0?Math.max(5,m/mx*34):3}px" title="${m} min"></i>`).join("")}</div><div class="small">last 14 days</div></div>
+    <button class="btn" data-prog="${g.id}">Programs</button><button class="btn" data-code="${g.id}">New code</button></div>
+  ${g.programs.length?g.programs.map(x=>{const p=P(x.key);return `<div class="pr"><div><b>${esc(p.icon)} ${esc(p.label)}</b><span class="small">${x.on?"Last on: "+esc(ago(x.last)):"Turned off. Her work is saved."}</span></div>
+    <div class="mid">${x.started?`${esc(x.progress)} ${x.review?`<span class="tag">${x.review} to read</span>`:""}${x.total?`<div class="bar"><i style="width:${Math.min(100,x.done/x.total*100)}%"></i></div>`:""}<span class="small">${esc(x.note||"")}</span>`:'<span class="small">Not started yet</span>'}</div>
+    <div>${x.today} min<div class="small">today · ${x.week} this week</div></div>
+    <div class="act">${p.url&&p.kind!=="new"&&x.started?`<a class="btn" href="${esc(teacherUrl(p))}" target="_blank" rel="noopener">See her work</a>`:""}</div></div>`}).join(""):'<p class="small">No programs yet. Press Programs to choose some.</p>'}</section>`;
+}
+function draw(){
+  const tabs=[["girls","Students"],["act","Activity"],["progs","Programs"],["help","How it works"]];
+  let b="";
+  if(tab==="girls") b=(D.girls.length?D.girls.map(girlCard).join(""):'<div class="card">No students on your list yet. Add one, or ask the principal to choose them in Principal setup.</div>')+'<button class="btn main" id="add">Add a student</button>';
+  if(tab==="act"){const W={in:"signed in",out:"signed out",level:"finished a level",retry:"tried a level again",teacher:"changed by a teacher",worked:"worked",saved:"saved work"};
+    b='<section class="card"><h2>What they did lately</h2>'+(D.feed.map(f=>`<div class="ev"><span class="small">${esc(ago(f.at))}</span><span><b>${esc(f.g)}</b> ${esc(W[f.e]||f.e)} in ${esc(f.p)}${f.d?`<span class="small"> · ${esc(f.d)}</span>`:""}</span></div>`).join("")||'<p class="small">Nothing yet.</p>')+'</section>'}
+  if(tab==="progs") b='<section class="card"><h2>Your programs</h2>'+D.programs.map(p=>`<div class="pr"><div><b>${esc(p.icon)} ${esc(p.label)}</b><span class="small">${p.kind==="new"?"Added by you. Program key: "+esc(p.key):"One of the original programs"}</span></div><div class="mid small" style="overflow-wrap:anywhere">${esc(p.button?p.url:"No button on the portal")}</div><div></div>
+     <div class="act row">${p.button?`<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a><button class="btn" data-url="${esc(p.key)}">Change address</button>`:""}${p.kind==="new"?`<button class="btn" data-del="${esc(p.key)}">Remove</button>`:""}</div></div>`).join("")+`</section>
+     <div class="row"><button class="btn main" id="newp">Add a program</button><a class="btn" href="girls-programs.zip" download>Download the programs and starter kit</a></div>`;
+  if(tab==="help") b=HELP;
+  $("#app").innerHTML=`<header><h1>Girls’ Programs</h1><button class="btn" id="rf">Refresh</button><button class="btn" id="cp">Change password</button><button class="btn" id="so">Sign out</button></header>
+   <nav role="tablist">${tabs.map(t=>`<button role="tab" aria-selected="${t[0]===tab}" data-tab="${t[0]}">${t[1]}</button>`).join("")}</nav>${note?`<div class="ok" role="status">${esc(note)}</div>`:""}${b}`;
+  note="";
+  const on=(s,f)=>document.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
+  on("[data-tab]",x=>{tab=x.dataset.tab;draw()}); on("#rf",load); on("#cp",changePass); on("#add",addGirl); on("#newp",()=>program());
+  on("#so",async()=>{const t=T;T=null;D=null;try{sessionStorage.removeItem("gs")}catch(e){} gate(); try{await rpc("gs_logout",{p_token:t})}catch(e){}});
+  on("[data-code]",x=>newCode(D.girls.find(g=>g.id===x.dataset.code))); on("[data-prog]",x=>choose(D.girls.find(g=>g.id===x.dataset.prog)));
+  on("[data-url]",x=>program(P(x.dataset.url)));
+  on("[data-del]",x=>{const p=P(x.dataset.del);ask("Remove "+p.label+"?",'<p>The button disappears from the portal for every student. Their saved work stays in the database.</p>',"Remove",()=>hers("gs_program_remove",{p_key:p.key}),p.label+" is removed.")});
+}
+function ask(title,body,go,fn,done){
+  const d=$("#dlg"); d.innerHTML=`<form id="df"><h2>${esc(title)}</h2>${body}<p class="bad" id="de" role="alert"></p><div class="row"><button class="btn main" id="dg">${esc(go)}</button><button type="button" class="btn" id="dc">Cancel</button></div></form>`;
+  d.showModal(); $("#dc").onclick=()=>d.close();
+  $("#df").onsubmit=async e=>{e.preventDefault();$("#dg").disabled=true;$("#de").textContent="";
+    try{const r=await fn(); note=typeof done==="function"?done(r):done; d.close(); await load()}catch(x){if($("#de")){$("#de").textContent=x.message;$("#dg").disabled=false}}};
+}
+const ticks=sel=>'<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:600">Programs she can open</legend>'+D.programs.filter(p=>p.button).map(p=>`<label class="c"><input type="checkbox" name="k" value="${esc(p.key)}" ${sel.includes(p.key)?"checked":""}> ${esc(p.icon)} ${esc(p.label)}</label>`).join("")+"</fieldset>";
+const picked=()=>[...document.querySelectorAll("#dlg [name=k]:checked")].map(x=>x.value);
+const PIN='<label class="f">4-number code<input id="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" required></label>';
+const msg=(u)=>u?` In Math Studio she signs in as “${u}” with the same code.`:"";
+function newCode(g){ask("New code for "+g.name,PIN+'<p class="small">This also unlocks her after too many wrong tries.</p>',"Save",()=>hers("gs_set_code",{p_girl:g.id,p_pin:$("#pin").value}),()=>`New code saved for ${g.name}.`+msg(g.msUser))}
+function choose(g){ask("Programs for "+g.name,ticks(g.programs.filter(p=>p.on).map(p=>p.key))+'<p class="small">Turning a program off keeps her work. Turn it on again and she continues where she stopped.</p>',"Save",()=>hers("gs_set_programs",{p_girl:g.id,p_keys:picked()}),r=>`Saved for ${g.name}.`+msg(r.msUser))}
+function addGirl(){let pin;ask("Add a student",'<label class="f">Her name<input id="nm" maxlength="60" autocomplete="off" required></label>'+PIN+ticks([]),"Add",()=>{pin=$("#pin").value;return hers("gs_add_girl",{p_name:$("#nm").value,p_pin:pin,p_keys:picked()})},r=>`${r.name} is added. She signs in with her name and the code ${pin}.`+msg(r.msUser))}
+function program(p){const e=!!p;ask(e?"Change the address of "+p.label:"Add a program",(e?"":'<label class="f">Program name<input id="pl" maxlength="40" required></label>')+`<label class="f">Web address<input id="pu" type="url" value="${esc(e?p.url:"https://")}" required></label><label class="f">Picture (one emoji)<input id="pi" maxlength="8" value="${esc(e?p.icon:"📘")}"></label>`+(e?'<p class="small">Students go to the new address from the portal. Their saved work stays.</p>':'<p class="small">It gets a button on the portal. Then press Programs next to a student to turn it on for her.</p>'),
+  e?"Save":"Add",()=>hers("gs_program_save",{p_key:e?p.key:"",p_label:e?p.label:$("#pl").value,p_url:$("#pu").value.trim(),p_icon:$("#pi").value}),r=>e?"Address saved.":`Added. Its program key is “${r.key}”. Your Claude needs that key in the program’s settings.`)}
+function changePass(){ask("Change your password",'<label class="f">Current password<input id="o" type="password" autocomplete="current-password" required></label><label class="f">New password (8 letters or more)<input id="n" type="password" minlength="8" autocomplete="new-password" required></label>',"Save",()=>hers("gs_change_pass",{p_old:$("#o").value,p_new:$("#n").value}),"Your password is changed.")}
+
+/* ---------- principal's setup ---------- */
+function setup(){
+  $("#app").innerHTML=`<form class="card gate" id="sf"><h1 style="margin-bottom:10px">Principal setup</h1><label class="f">Your teacher password (the portal’s)<input type="password" id="tp" autocomplete="off" required></label><p class="bad" id="se" role="alert"></p><div class="row"><button class="btn main">Next</button><button type="button" class="btn" id="bk">Back</button></div></form>`;
+  $("#tp").focus(); $("#bk").onclick=()=>gate();
+  $("#sf").onsubmit=async e=>{e.preventDefault();const tp=$("#tp").value;$("#se").textContent="Checking…";try{setup2(tp,await rpc("gs_setup_list",{p_teacher:tp}))}catch(x){$("#se").textContent=x.message}};
+}
+function setup2(tp,d){
+  const first=!d.students.some(s=>s.on)&&!d.ms.some(m=>m.alone), like=s=>/^(chavi|zee?s|ziss)/i.test(s.name), near=s=>{const n=s.name.toLowerCase().replace(/[^a-z]/g,"");const m=d.ms.find(x=>x.name.toLowerCase().replace(/[^a-z]/g,"")===n);return m?m.user:""};
+  $("#app").innerHTML=`<form class="card" id="s2"><h1>Principal setup</h1><h2 style="margin-top:16px">1. Which students are on her list?</h2><p class="small">She sees only the students you tick.${first?" I ticked names that look like the girls’. Please check them.":""} Math Studio keeps its own list, so match each girl to her Math Studio account if she has one.</p>
+   <label class="f">Find a name<input id="q" autocomplete="off"></label><div id="ls">${d.students.map(s=>{const on=first?like(s):s.on,ms=first?near(s):s.ms||"";return `<div class="row st" data-n="${esc(s.name.toLowerCase())}" data-id="${esc(s.id)}" style="border-top:1px solid var(--line)"><label class="c" style="flex:1 1 220px"><input type="checkbox" ${on?"checked":""}> <span>${esc(s.name)} <span class="small">${esc(s.programs.join(", "))}</span></span></label>
+     <label class="small msl" ${on?"":"hidden"}>Math Studio: <select><option value="">none</option>${d.ms.map(m=>`<option value="${esc(m.user)}" ${m.user===ms?"selected":""}>${esc(m.name)}</option>`).join("")}</select></label></div>`}).join("")}</div>
+   ${d.ms.length?`<h3 style="margin-top:16px">Only in Math Studio, not on the list above</h3>${d.ms.map(m=>`<label class="c"><input type="checkbox" name="alone" value="${esc(m.user)}" ${m.alone?"checked":""}> ${esc(m.name)}</label>`).join("")}`:""}
+   <h2 style="margin-top:18px">2. Her password</h2><label class="f">${d.hasPass?"New password for her (leave empty to keep the one she has)":"Choose a password for her (8 letters or more, not your own)"}<input id="np" type="text" minlength="8" autocomplete="off" ${d.hasPass?"":"required"}></label>
+   <p class="bad" id="se" role="alert"></p><div class="row"><button class="btn main">Save</button><button type="button" class="btn" id="bk">Back</button></div></form>`;
+  $("#bk").onclick=()=>gate();
+  $("#q").oninput=e=>document.querySelectorAll(".st").forEach(r=>r.style.display=r.dataset.n.includes(e.target.value.toLowerCase())?"":"none");
+  document.querySelectorAll(".st input").forEach(c=>c.onchange=()=>c.closest(".st").querySelector(".msl").hidden=!c.checked);
+  $("#s2").onsubmit=async e=>{e.preventDefault();
+    const rows=[...document.querySelectorAll(".st")].filter(r=>r.querySelector("input").checked).map(r=>({portal:r.dataset.id,ms:r.querySelector("select").value||null})), used=rows.map(r=>r.ms).filter(Boolean);
+    if(new Set(used).size<used.length)return $("#se").textContent="Two students are matched to the same Math Studio account.";
+    document.querySelectorAll("[name=alone]:checked").forEach(x=>{if(!used.includes(x.value))rows.push({portal:null,ms:x.value})});
+    if(!rows.length)return $("#se").textContent="Tick at least one student.";
+    try{const r=await rpc("gs_setup_save",{p_teacher:tp,p_girls:rows,p_pass:$("#np").value});
+      $("#app").innerHTML=`<div class="card gate"><h1>Saved</h1><p>${r.girls} student${r.girls===1?" is":"s are"} on her list. She signs in on this page with the password you chose. Give it to her in person or by phone, not in the same email as the link.</p><button class="btn main" id="bk">Go to her sign-in</button></div>`; $("#bk").onclick=()=>gate()}
+    catch(x){$("#se").textContent=x.message}};
+}
+const HELP=`<section class="card help"><h2>How students sign in</h2><p>Each girl opens the school portal, <b>ydtschool.github.io/PORTAL</b> (PORTAL in capital letters), and signs in with her name and 4-number code. She sees only the programs you turned on. Math Studio asks again, with its own sign-in name and the same code.</p>
+<h2>See her work</h2><p>“See her work” opens the program’s own Teacher view. Use <b>your dashboard password</b> there. You see only your students. Inside you can read written answers, move a student to another level, or start her over. In Sketchbook, press “Teacher page” at the bottom of the sign-in screen.</p><p>“To read” counts written answers in Barn Raising Days that you haven’t marked reviewed. The note you write shows up for her the next time she signs in.</p>
+<h2>About the minutes</h2><p>Math Studio and Sketchbook time the work themselves. In the reading programs, minutes are worked out from how often her work is saved, so treat them as close, not exact.</p></section>
+<section class="card help"><h2>Change a program or make a new one with your Claude</h2><p>The programs are web pages. Your Claude edits the files, and a free GitHub page puts them online.</p>
+<h3>Once, to set up</h3><ol><li>Make a free account at github.com. Then make a new <b>public</b> repository called <b>girls-programs</b>.</li><li>In your Claude, open <b>Code</b> and connect GitHub when it asks. Choose girls-programs.</li><li>Paste this:</li></ol>
+<pre>Download https://github.com/YDTSCHOOL/PORTAL/raw/main/girls/girls-programs.zip and put everything inside it in this repository. Read CLAUDE.md first. Then tell me, step by step, how to turn on GitHub Pages for this repository, and give me the web address of each program.</pre>
+<h3>Change a program</h3><p>Tell Claude what you want, for example: “In Winter Trail, make the vocabulary questions in levels 1 to 5 easier. Test it, then publish.” Your copy has its own address. When you are happy with it, go to <b>Programs</b>, press <b>Change address</b> and paste it. From then on your students use your copy, with all their saved work.</p>
+<h3>Make a new program</h3><ol><li>In <b>Programs</b>, press <b>Add a program</b>. Use the address https://YOUR-GITHUB-NAME.github.io/girls-programs/NEW-NAME/. Note the program key it gives you.</li><li>Tell your Claude:</li></ol>
+<pre>Make a new program from the starter folder, in a folder called NEW-NAME. The program key is KEY.
+It is for one student in grade __. She likes __. She needs to work on __.
+Make __ levels that get harder as she succeeds. She cannot go back. When she misses a question, teach it with a different example and don't give away the answer.
+Ask me questions first. Test it, then publish.</pre><ol start="3"><li>In <b>Students</b>, press <b>Programs</b> and turn it on for her. It shows on this dashboard by itself.</li></ol>
+<p>Your GitHub pages are public. Never put a student’s full name, a code or a password in a program.</p></section>`;
+T?load():gate();
+</script>
+</body>
+</html>
