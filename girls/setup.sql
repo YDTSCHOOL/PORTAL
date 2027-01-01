@@ -23,7 +23,7 @@ begin
   end if;
   foreach p in array array['kirsten','winter','schoolhouse','birthday'] loop
     foreach c in array array['progress.student_id','progress.level','progress.stars','progress.answers','progress.attempts','progress.updated_at',
-                             'sessions.student_id','log.student_id','log.student_name','log.at','log.event','log.detail'] loop
+                             'log.student_id','log.student_name','log.at','log.event','log.detail'] loop
       if not exists (select 1 from pg_attribute a where a.attrelid = to_regclass('public.' || p || '_' || split_part(c,'.',1))
                        and a.attname = split_part(c,'.',2) and not a.attisdropped) then
         raise exception 'Expected %_% in the database and did not find it. Nothing was changed.', p, c;
@@ -426,7 +426,9 @@ declare s record; pr public.gs_programs; tk uuid; d record;
 begin
   select * into pr from public.gs_programs where key = p_program and kind = 'new';
   if not found then return jsonb_build_object('ok', false, 'error', 'This program is not on the dashboard yet.'); end if;
-  select * into s from public.portal_students where public._gs_norm(name) = public._gs_norm(p_name) limit 1;
+  select * into s from public.portal_students ps where public._gs_norm(ps.name) = public._gs_norm(p_name)
+      or lower(trim(coalesce(to_jsonb(ps)->>'username', ''))) = lower(trim(coalesce(nullif(trim(p_name), ''), '?')))
+    order by (public._gs_norm(ps.name) = public._gs_norm(p_name)) desc limit 1;
   if not found then return jsonb_build_object('ok', false, 'error', 'That name was not found. Check the spelling.'); end if;
   if s.locked_until > now() then return jsonb_build_object('ok', false, 'error', 'Too many wrong tries. Wait 5 minutes and try again.'); end if;
   if s.pin_hash is null or s.pin_hash <> crypt(coalesce(p_pin, ''), s.pin_hash) then
@@ -471,6 +473,17 @@ create or replace function public._gs_mine(p_student text) returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin if not exists (select 1 from public.gs_roster where portal_id::text = p_student) then raise exception 'That student is not on your list.'; end if; end $$;
 
+-- close her open page, so it can't save over the change
+create or replace function public._gs_read_signout(p text, p_student text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if to_regclass('public.' || p || '_sessions') is not null then
+    execute format('delete from public.%I where student_id::text = $1', p || '_sessions') using p_student;
+  elsif exists (select 1 from pg_attribute where attrelid = to_regclass('public.' || p || '_progress') and attname = 'token' and not attnotnull and not attisdropped) then
+    execute format('update public.%I set token = null where student_id::text = $1', p || '_progress') using p_student;
+  end if;
+end $$;
+
 create or replace function public._gs_read_data(p text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare st jsonb; lg jsonb;
@@ -492,7 +505,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare t int := (select total from public.gs_programs where prefix = p and kind = 'read');
 begin
   perform public._gs_mine(p_student);
-  execute format('delete from public.%I where student_id::text = $1', p || '_sessions') using p_student;
+  perform public._gs_read_signout(p, p_student);
   execute format('update public.%I set level = greatest(0, least($2, $3)), updated_at = now() where student_id::text = $1', p || '_progress') using p_student, t, p_level;
   execute format('insert into public.%I(student_id, student_name, event, detail) select s.id, s.name, ''teacher'', $2 from public.portal_students s where s.id::text = $1', p || '_log')
     using p_student, 'Moved to level ' || (greatest(0, least(t - 1, p_level)) + 1);
@@ -503,7 +516,7 @@ create or replace function public._gs_read_reset(p text, p_student text) returns
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform public._gs_mine(p_student);
-  execute format('delete from public.%I where student_id::text = $1', p || '_sessions') using p_student;
+  perform public._gs_read_signout(p, p_student);
   if p = 'birthday' then delete from public.birthday_reviews where student_id::text = p_student; end if;
   execute format('update public.%I set level = 0, stars = ''[]'', answers = ''{}'', attempts = ''{}'', updated_at = now() where student_id::text = $1', p || '_progress') using p_student;
   execute format('insert into public.%I(student_id, student_name, event, detail) select s.id, s.name, ''teacher'', ''Started over at level 1'' from public.portal_students s where s.id::text = $1', p || '_log') using p_student;
@@ -598,7 +611,7 @@ begin
         if public._gs_pass_ok(p_pass) then %s end if;
         %s
       end $b$ $f$, w.fn, args, ret,
-      case when ret = 'void' then 'perform ' || w.hers || '; return;' when ret = 'boolean' then 'return true;' else format('return (%s)::%s;', w.hers, ret) end,
+      case when ret = 'void' then 'perform ' || w.hers || '; return;' when ret = 'boolean' then 'perform ' || w.hers || '; return true;' else format('return (%s)::%s;', w.hers, ret) end,
       case when ret = 'void' then format('perform public.%I(%s);', own, names) else format('return public.%I(%s);', own, names) end);
     execute format('grant execute on function public.%I to anon, authenticated', w.fn);
   end loop;
