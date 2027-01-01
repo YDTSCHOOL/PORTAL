@@ -369,6 +369,10 @@ body.live.trial #vd{display:none}
 :root{--edge:#6b7483}
 .opt,.mbtn,textarea,.vrow select,.tw input,.cz select,.olist .arr button,.signin input,.stabs button,.sbtn,.gap,.libd header button{border-color:var(--edge)}
 .fmt>.kicker,.fmt .ilib{color:var(--dom)}.gap{color:var(--ink)}
+
+#lvg{position:fixed;inset:0;z-index:99999;background:#14213d;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;overflow:auto}
+#lvg>div{max-width:720px}#lvg h1{font-size:clamp(30px,5vw,48px);line-height:1.15;margin:0 0 16px;color:#fff}#lvg p{font-size:21px;line-height:1.5;margin:0 0 14px;color:#fff}#lvg .lvc{font-size:88px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}#lvg .go{margin-top:12px;background:#fff;color:#14213d;border:0}
+.lvr{margin:0 0 18px;font-size:17px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -596,7 +600,7 @@ function fresh(g,tr){
 }
 const ST={};
 const P=()=>ST[S.view];
-let winAway=false; // another window or program is in front while the lesson is still on the screen
+var winAway=false; // another window or program is in front while the lesson is still on the screen
 const RANKPTS=[0,60,600,1800,4000];const rankOf=p=>{let r=0;RANKPTS.forEach((x,i)=>{if(p>=x)r=i});return RANKS[r]};const rankPct=p=>{const i=RANKPTS.filter(x=>p>=x).length-1;const nx=RANKPTS[i+1];return nx?((p-RANKPTS[i])/(nx-RANKPTS[i])*100):100};
 function toast(t,c){const e=document.createElement("div");e.className="toast "+(c||"");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
 function addPts(st,n,first){st.pts+=n;st.tot=(st.tot||0)+1;if(first)st.ft=(st.ft||0)+1;if(SCR[st.step]&&SCR[st.step].step===5&&!isTest(L.n0)){st.xt=(st.xt||0)+1;if(first)st.xf=(st.xf||0)+1}if(first){st.streak++;st.best=Math.max(st.best,st.streak)}else st.streak=0;
@@ -5097,7 +5101,7 @@ function signInScreen(msg){
   $("root").innerHTML=`<div class="app" data-g="7"><header class="top"><div class="brand">American History<span>YDT \u00b7 Grades 7 and 8</span></div></header>
   <main class="stage"><div class="card signin"><h1>Sign in</h1><p class="note" style="margin-top:-6px">Use the same username and 4-digit code as the school portal.</p>
   <form id="sf" autocomplete="off"><label>Your username<input id="sn" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-  <label>Your 4-digit code<input id="sp" type="password" inputmode="numeric" maxlength="40" autocomplete="off" required></label>
+  <label>Your 4-digit code<input id="sp" type="text" style="-webkit-text-security:disc" inputmode="numeric" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
   <button class="go xl" type="submit" id="sb">Sign in</button><p class="fbmsg" id="sm">${msg||""}</p></form></div><p class="note pnote">Your teacher sees how you work, and reports may be emailed to your parents.</p></main></div>`;
   $("sn").focus();
   $("sf").onsubmit=async e=>{e.preventDefault();const nm=$("sn").value.trim().replace(/\s+/g," "),pin=$("sp").value.trim(),m=$("sm");
@@ -5114,8 +5118,8 @@ function start(j){
   LV.name=j.name;LV.grade=j.grade;S.name=j.name;S.seed=j.class&&j.class.demo?"":j.name;S.view=j.grade;S.tr=j.track||"core";LV.state=normState(j.state);LV.ov=j.overrides||{};LV.msgid=+j.msgid||0;
   LV.trial=!!(j.class&&j.class.demo);if(LV.trial)trialBar();
   applyClass(j.class);LV.started=true;pickLesson();
-  LV.recap=j.recap||null;LV.welcome=wantWelcome();
-  claimTab();render();
+  LV.recap=j.recap||null;LV.welcome=wantWelcome();lvReset(j.leave);
+  claimTab();render();fullOn();
   clearInterval(LV.polling);LV.polling=setInterval(poll,4000);setTimeout(poll,500);
 }
 /* ---------- Welcome screen: once a day, before his lesson. How his last class went, where he is, and today's goal.
@@ -5151,6 +5155,7 @@ function welcomeScreen(){
   $("root").innerHTML=`<div class="app" data-g="${LV.grade}"><div class="banner ${S.msg?"show":""}">Message from your teacher: ${esc(S.msg)}</div><header class="top"><div class="brand">${LV.grade==="7"?"Turning Points":"The Verdict"}<span>American History \u00b7 Grade ${LV.grade}</span></div><div class="who"><button class="lib" id="so">Sign out</button></div></header>
   <main class="stage welc" data-k="${m.k}"><h1>${s.done.length||going||(r&&r.day)?"Welcome back":"Welcome"}, ${esc(firstName(LV.name))}.</h1>
   ${news?"":goal}
+  ${lv.on?`<p class="lvr"><b>Stay in history until class is over.</b> Every time you leave, it goes on your record, and your lesson locks for 2 minutes.</p>`:""}
   <div class="wgrid"><section class="card"><h2>${worked?dayName(r.day):"Your last class"}</h2>${m.tag?`<span class="rating" style="background:${m.c}">${m.tag}</span>`:""}<p>${m.t}</p>
   ${worked&&r.tot?`<table class="wr">${row("Questions done",r.tot)}${r.tot>=8?row("Right on the first try",Math.round(r.ft/r.tot*100)+"%"):""}${r.pts>0?row("Points earned",r.pts):""}</table>`:""}</section>
   <section class="card"><h2>Where you are</h2>${going&&pg?bar(lname(n),Math.round((pg-1)/vsc.length*100),`${Math.round((pg-1)/vsc.length*100)}% done`):""}${pt&&(k||!going)?bar(pt[2],Math.round(k/of*100),`${k} of ${of} lessons done`):""}${bar(rankOf(pts),rankPct(pts),ri<RANKPTS.length?`${RANKPTS[ri]-pts} points to ${RANKS[ri]}`:`${pts} points`)}${tt?`<p class="wel">\u2605 ${tt[1]}</p>`:""}</section></div>
@@ -5162,7 +5167,7 @@ document.addEventListener("click",e=>{if(!LV.welcome||!e.target.closest||!e.targ
 // one tab per boy: the newest one works, and an older one steps aside so it can't save old work over new
 function claimTab(){if(LV.trial)return;try{localStorage.setItem("hist_tab",LV.tok)}catch(e){}}
 window.addEventListener("storage",e=>{if(e.key!=="hist_tab"||!e.newValue||!LV.tok||!LV.started||LV.trial||e.newValue===LV.tok)return;
-  clearInterval(LV.polling);clearTimeout(LV.saveT);LV.tok="";LV.started=false;LV.lesson=null;try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(x){}
+  clearInterval(LV.polling);clearTimeout(LV.saveT);LV.tok="";LV.started=false;LV.lesson=null;lvReset(null);try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(x){}
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen("American History is open in another tab. Use that tab, and close this one.")});
 // a page that can't be drawn restarts only its own activities; everything else he did is kept
 function repairPage(st){blocks(st,SCR[st.step]).forEach(b=>{if(b.id)delete st.a[b.id];if(b.t==="rq")delete st.a["rq"+b.d];if(b.t==="quick")delete st.a.qk;if(b.t==="xmc")delete st.a.xm0;if(b.t==="dmc")Object.keys(st.a).filter(k=>/^dm\d/.test(k)).forEach(k=>delete st.a[k]);if(b.t==="mc")st.mc[b.d]=fresh(st.g,st.tr).mc[b.d]})}
@@ -5230,7 +5235,7 @@ function snipOf(st,sc){
 }
 function livePayload(){
   if(!LV.started)return {};
-  const away=document.hidden||winAway;
+  const away=winAway;
   const dv=deskView();if(dv){const r=tGet(dv[1].id),base={status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>90000?"idle":"work",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0,leaves:r.leaves||0};return Object.assign(base,dv[0]==="sess"?{label:"Study session",snip:`Reading ${lname(stu.les)}. Practice: ${stu.right} of ${stu.done} right`}:dv[0]==="study"?{label:"Studying: "+dv[1].title,snip:`Practice: ${stu.right} of ${stu.done} right`}:{label:"Test: "+dv[1].title,snip:dv[0]==="over"?`Finished: ${r.pts} of ${r.of}`:r.q?`${r.q.length+r.ty.length+(dv[1].wr||[]).length-tLeft(dv[1],r)} answered so far`:"Has not started yet"})}
   if(LV.proj){const d=pbox().draft,p=pcur();return {status:LV.locked?"locked":away?"away":Date.now()-LV.lastInput>60000?"idle":"work",label:"Historian's Project"+(p?` (${p.cards.length} of ${PNEED} facts)`:""),snip:String(d.w||d.claim||(p&&p.claim)||"").slice(0,260),lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0}}
   if(LV.caught||!LV.lesson)return {status:away?"away":"caught",label:"All caught up",snip:"",lesson:null,pts:LV.state.profile.pts||0,dives:LV.state.profile.dives||0};
@@ -5243,10 +5248,10 @@ function livePayload(){
 function sig(){const st=LV.lesson?P():{};const dv=deskView();return JSON.stringify([dv&&[dv[0],dv[1].id,LV.locked],LV.proj&&LV.locked,S.open[LV.grade],S.freeze,st.tlock,st.fb,S.msg,S.tr,LV.caught,LV.lesson,st.needTeacher,(st.grades||[]).map(x=>x.g)])}
 async function poll(){
   if(!LV.tok||LV.busy)return;
-  const tk=LV.tok;LV.busy=true;let j;try{j=await hrpc("poll",{p_token:tk,p_live:livePayload()})}catch(e){return}finally{LV.busy=false}
+  const tk=LV.tok,lseq=lvSeq(),lpend=lvPending();LV.busy=true;let j;try{j=await hrpc("poll",{p_token:tk,p_live:livePayload()})}catch(e){return}finally{LV.busy=false}
   if(tk!==LV.tok||!LV.started)return; // he signed out or changed accounts while this was on its way
   if(!j||!j.ok){if(j&&j.error==="session")signOut(true);return}
-  const before=sig(),g=LV.grade;applyClass(j.class);LV.locked=!!j.locked;
+  const before=sig(),g=LV.grade;applyClass(j.class);LV.locked=!!j.locked;if(!lpend&&!lvPending()&&lseq===lvSeq())lvTake(j.leave);lvGate();
   if(!LV.trial&&j.track&&j.track!==S.tr){S.tr=j.track;if(LV.lesson&&!SCR[P().step].done&&SCR[P().step].step!==5)P().tr=j.track}
   LV.ov=j.overrides||{};
   if(LV.lesson){const st=P();st.tlock=!!j.locked||Date.now()<(LV.lockHold||0);if(!st.tlock)st.rl=false;const ib=j.inbox||{};
@@ -5282,8 +5287,8 @@ async function saveNow(keep){
   try{const j=await hrpc("save",{p_token:tk,p_state:s,p_events:ev.length?ev:null},{keepalive:!!keep&&small});if(j&&j.error==="session"&&tk===LV.tok)signOut(true);else if(j&&j.track&&tk===LV.tok&&(!LV.lesson||SCR[P().step].done))S.tr=j.track}catch(e){LV.events.unshift(...ev);if(!keep&&tk===LV.tok){clearTimeout(LV.saveT);LV.saveT=setTimeout(save,5000)}}
 }
 async function signOut(expired){
-  clearInterval(LV.polling);if(LV.tok&&!expired){await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
-  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;LVL=false;S.seed="";document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
+  clearInterval(LV.polling);fullOff();if(LV.tok&&!expired){if(lvCounts()&&!LV.trial){try{await hrpc("poll",{p_token:LV.tok,p_live:Object.assign(livePayload(),{closing:1})})}catch(e){}}await save(true);try{await hrpc("signout",{p_token:LV.tok})}catch(e){}}
+  LV.tok="";LV.started=false;LV.lesson=null;LV.trial=false;LV.proj=false;LV.locked=false;LVL=false;S.seed="";lvReset(null);document.body.classList.remove("trial");try{sessionStorage.removeItem("hist_tok");sessionStorage.removeItem("hist_bk")}catch(e){}
   $("over").classList.remove("show");$("sheet").classList.remove("show");signInScreen(expired?"You were signed out. If you signed in on another laptop, use that one. If not, sign in again.":"You're signed out.");
 }
 // a teacher's message or a new answer redraws the page: keep his cursor in the box he is typing in, and his place in a long list
@@ -5305,8 +5310,8 @@ function liveStart(){
   };
   ["mousedown","keydown","input","touchstart","wheel"].forEach(ev=>document.addEventListener(ev,()=>{LV.lastInput=Date.now()},{passive:true}));
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nextLes")){goNext();return}if(e.target.closest&&e.target.closest("#so")){e.preventDefault();signOut(false)}});
-  document.addEventListener("visibilitychange",()=>{if(!LV.started)return;LV.events.push({e:document.hidden?"left the lesson":"came back",d:LV.lesson?where(P().step):""});if(document.hidden)save(true);setTimeout(poll,200)});
-  window.addEventListener("pagehide",()=>{if(LV.tok)save(true)});
+  document.addEventListener("visibilitychange",()=>{if(!LV.started)return;if(document.hidden)save(true);setTimeout(poll,200)});
+  window.addEventListener("pagehide",()=>{if(!LV.tok)return;if(LV.started&&!LV.trial&&lvCounts())hrpc("poll",{p_token:LV.tok,p_live:Object.assign(livePayload(),{closing:1})},{keepalive:true}).catch(()=>{});save(true)});
   const tok=(()=>{try{return sessionStorage.getItem("hist_tok")||""}catch(e){return ""}})();
   if(!tok){signInScreen();return}
   signInScreen("Opening your lesson...");$("sb").disabled=true;
@@ -5463,16 +5468,53 @@ const setTr=(v,e)=>{const was=LVL;S.tr=v;LVL=!!e;if(was!==LVL)loadLesson(S.lesso
 $("tcore").onclick=()=>setTr("core");$("tboost").onclick=()=>setTr("boost");$("tch").onclick=()=>setTr("ch");
 $("v7").onclick=()=>{S.view="7";render()};$("v8").onclick=()=>{S.view="8";render()};$("vd").onclick=()=>{S.view="d";$("over").classList.remove("show");render()};
 }
-// he left: the tab is hidden, or another window or program has been in front for 3 seconds, even side by side
-const canLeave=()=>S.view!=="d"&&!S.freeze&&!window.HIST_TE&&!(window.HIST_LIVE&&(!LV.started||deskView()||LV.proj||LV.caught||LV.welcome||!LV.lesson||!S.open[S.view]));
-function leftNow(){const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show")}
-let blurT;
-document.addEventListener("visibilitychange",()=>{clearTimeout(blurT);if(document.hidden){if(canLeave()&&!winAway)leftNow();winAway=false}});
-window.addEventListener("blur",()=>{clearTimeout(blurT);blurT=setTimeout(()=>{
-  if(document.hidden||document.hasFocus()||winAway||!canLeave()||P().away||SCR[P().step].done)return;
-  winAway=true;leftNow();if(window.HIST_LIVE){LV.events.push({e:"left the lesson",d:where(P().step)+" (another window)"});save();setTimeout(poll,200)}},3000)});
-function winBack(){clearTimeout(blurT);if(!winAway)return;winAway=false;if(window.HIST_LIVE&&LV.started){LV.events.push({e:"came back",d:LV.lesson?where(P().step):""});setTimeout(poll,200)}}
-window.addEventListener("focus",winBack);["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
+/* ---------- leaving the lesson (Jan 1, 2027) ----------
+   He is gone when the tab is hidden, or another window or program has been in front, for 3 seconds. A refresh or a quick flick never counts.
+   On the real site the server keeps the count. Leaving is always recorded. If the principal has turned the lock on for
+   his grade, he is also locked for 2 minutes once he is back. It starts turned on. Dean Trial always shows the lock. Tests keep their own count. */
+const lv={on:false,n:0,until:0,ack:true,seq:0,at:0,sec:0};
+const lvTime=n=>n<60?`${n} second${n===1?"":"s"}`:`${Math.round(n/60)} minute${Math.round(n/60)===1?"":"s"}`;
+const lvSeq=()=>lv.seq,lvPending=()=>LV.events.some(e=>e.c)||!!LV.saving;
+function lvReset(x){clearTimeout(goneT);goneT=0;winAway=false;Object.assign(lv,{on:!!LV.trial,n:0,until:0,ack:true,at:0,sec:0});if(x)lvTake(x);lvGate()}
+function lvTake(x){if(!x||LV.trial)return;if(+x.n<lv.n||x.on===false&&lv.on)lv.ack=true;lv.on=!!x.on;lv.n=+x.n||0;const u=+x.left>0?performance.now()+x.left*1000:0;if(!u||!lv.until||Math.abs(u-lv.until)>2500)lv.until=u}
+// is he somewhere he should stay? Not on the welcome or finish screens, in a paused or closed class, or in a test.
+function lvCounts(){if(!window.HIST_LIVE||!LV.started||!S.open[LV.grade]||S.freeze||LV.welcome)return false;const v=deskView();if(v)return v[0]!=="test"&&v[0]!=="over";if(LV.proj)return true;return !LV.caught&&!!LV.lesson&&!SCR[P().step].done}
+const gone=()=>document.hidden||!document.hasFocus();
+let goneT=0;
+function goneCheck(){clearTimeout(goneT);goneT=0;if(winAway||!gone())return;goneT=setTimeout(()=>{goneT=0;if(!winAway&&gone())leftNow()},3000)}
+function leftNow(){
+  if(!window.HIST_LIVE){if(S.view==="d"||S.freeze||window.HIST_TE||P().away||SCR[P().step].done)return;const p=P();p.leaves++;p.away=true;if(!p.tlock&&!locking)awayText(p);$("over").classList.add("show");return}
+  if(!lvCounts())return;
+  winAway=true;lv.at=performance.now()-3000;lv.seq++;const les=!deskView()&&!LV.proj&&LV.lesson;if(les)P().leaves++;
+  if(lv.on){if(!(lv.until>performance.now()))lv.n++;lv.until=0;lv.ack=true}else lv.ack=false;
+  if(!LV.trial){LV.events.push({e:"left the lesson",d:les?where(P().step):"",c:1});save();setTimeout(poll,300)}
+  lvGate()}
+function winBack(){clearTimeout(goneT);goneT=0;if(!winAway||document.hidden)return;winAway=false;if(!LV.started)return;lv.seq++;
+  lv.sec=Math.max(3,Math.round((performance.now()-lv.at)/1000));if(lv.on)lv.until=performance.now()+120000;
+  if(!LV.trial){LV.events.push({e:"came back",d:LV.lesson?where(P().step):"",c:1});save();setTimeout(poll,300)}
+  lvGate()}
+// the screen that covers the lesson: come back, or the 2-minute lock (only a reminder if the lock is turned off)
+function lvGate(){
+  let g=$("lvg");const open=window.HIST_LIVE&&LV.started&&S.open[LV.grade]&&!LV.welcome,left=Math.max(0,Math.ceil((lv.until-performance.now())/1000)),test=open&&(deskView()||[])[0];
+  const k=!open||test==="test"||test==="over"?"":winAway?"away":left?"lock":lv.ack?"":"warn";
+  if(!k){if(g)g.remove();$("root").inert=false;return}
+  if(!g){g=document.createElement("div");g.id="lvg";g.setAttribute("role","alertdialog");g.setAttribute("aria-modal","true");document.body.appendChild(g)}
+  $("root").inert=true;
+  if(g.dataset.k!==k+lv.n){g.dataset.k=k+lv.n;
+    g.innerHTML=`<div>${k==="away"?`<h1>Come back to your lesson.</h1><p>Click here to go back.</p>`
+      :k==="lock"?`<h1>You left history${lv.sec?" for "+lvTime(lv.sec):""}.</h1><p><b>This is on your record.</b></p><p class="lvc" id="lvC"></p><p>Your lesson is locked. It opens again by itself. Every time you leave, it locks for 2 minutes.</p>`
+      :`<h1>You left your lesson.</h1><p>This is on your record. Stay in your lesson until class is over.</p><button class="go xl" id="lvB">Back to work</button>`}</div>`;
+    const b=$("lvB");if(b)b.focus()}
+  const c=$("lvC");if(c){const t=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;if(c.textContent!==t)c.textContent=t}}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#lvB");if(t){lv.ack=true;lvGate()}});
+document.addEventListener("visibilitychange",()=>{if(gone())goneCheck();else winBack()});
+window.addEventListener("blur",goneCheck);window.addEventListener("focus",winBack);
+["mousedown","touchstart","keydown"].forEach(e=>document.addEventListener(e,winBack,{passive:true,capture:true}));
+setInterval(()=>{if(window.HIST_LIVE&&($("lvg")||lv.until||!lv.ack))lvGate();if(lv.until&&lv.until<performance.now()){lv.until=0;lv.ack=true;lvGate()}},400);
+// full screen (only when the lock is on): the lesson fills the screen, and his next click brings it back if he presses Esc
+function fullOn(){if(!window.HIST_LIVE||!lv.on||!LV.started||!S.open[LV.grade]||document.fullscreenElement||innerHeight>=screen.height-8||!document.documentElement.requestFullscreen)return;try{const r=document.documentElement.requestFullscreen({navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function fullOff(){if(document.fullscreenElement)try{document.exitFullscreen().catch(()=>{})}catch(e){}}
+document.addEventListener("click",e=>{if(e.isTrusted&&!(e.target.closest&&e.target.closest("#so")))fullOn()},true);
 setInterval(()=>{const st=S.view!=="d"?P():null;if(st&&st.step===0){const k=$("kr");if(k){k.textContent=krLabel(st);k.classList.toggle("wait",krLeft(st)>0)}const left=Math.max(0,Math.ceil((st.readUntil-Date.now())/1000));const t=$("tmr");if(t)t.textContent=left?`Read the story carefully. You can go on in ${left} seconds.`:leftText(st,SCR[0])}},1000);
 if(!window.HIST_LIVE&&!window.HIST_TE){setInterval(simTick,2500);render()}
 window.HIST_API={tst,caseOther:(st,b,p)=>{const c=D[+b.id[1]].ch.map((_,i)=>i).filter(i=>i!==p);return c.length?shuffleR(c,rnd(L.n0+b.id+"|o"+p))[0]:undefined},tItems,tTy,backQ,dn,qOf,CS,stdRefs,hardRefs,tyOk,tyShow,tyQ,lessonOf,caseDef,shortQ,byG,storyOf,kwTxt,kwSents,easyOn:()=>LVL,hasX,B,blocks,cut,clozeItems,nextIn:done=>ORDER.find(n=>!done.includes(n)),dn0:dn,review:reviewedGrade,factCtx,finalOf,lname,isTest,FM,fmOf,ORDER,FORMS,UNITS,grade,fits,LESSONS,STEPN,where,S,ST,P,fresh,load:n=>loadLesson(n),lvl:v=>{if(v!==undefined){LVL=!!v;if(LVL)S.tr="boost"}return LVL},get:()=>({L,D,X,QUICK,EXTRA,LIB,SCR}),render:()=>render()};

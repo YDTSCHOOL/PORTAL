@@ -88,6 +88,14 @@ create table if not exists public.hist_texts(
 alter table public.hist_texts enable row level security;
 revoke all on public.hist_texts from anon, authenticated;
 
+-- added Jan 1, 2027: a boy who leaves his lesson is locked for 2 minutes when he comes back, every time, and it is recorded. The lock starts turned on for both grades; only the principal can turn it off, for each grade. One row for each boy and day.
+-- left_at: he is away right now. closed_at: he closed the page or signed out before finishing.
+create table if not exists public.hist_leave(
+  student_id text not null, day date not null, n int not null default 0, away_sec int not null default 0, left_at timestamptz, closed_at timestamptz,
+  until timestamptz, primary key(student_id, day));
+alter table public.hist_leave enable row level security;
+revoke all on public.hist_leave from anon, authenticated;
+
 -- class times (Detroit time) and today's lesson for each grade. Days: 1 = Monday ... 7 = Sunday.
 insert into public.hist_settings(key, val) values
   ('schedule', '{"7":{"days":[1,3],"start":"15:10","end":"15:55"},"8":{"days":[1,3],"start":"16:25","end":"17:10"}}'::jsonb),
@@ -274,6 +282,52 @@ revoke all on function public._hist_recap(text) from public, anon, authenticated
 
 -- sign in with the portal name and code. Accepts small differences in how the name is typed,
 -- and first + last name when that matches only one history student.
+-- what his screen needs to know: how many times he left today, and seconds left on his lock
+drop function if exists public._hist_leave_on();
+create or replace function public._hist_leave_on(g text) returns boolean language sql stable security definer set search_path = public, extensions as $$
+  select coalesce((select (val->>g)::boolean from public.hist_settings where key = 'leave_rules'), true) $$;
+create or replace function public._hist_leave_state(sid text) returns jsonb language sql stable security definer set search_path = public, extensions as $$
+  select jsonb_build_object('on', public._hist_leave_on((select grade from public.hist_students where student_id = sid)), 'n', coalesce(l.n,0), 'left', greatest(0, ceil(extract(epoch from l.until - now())))::int)
+    from (select 1) o left join public.hist_leave l on l.student_id = sid and l.day = (now() at time zone 'America/Detroit')::date $$;
+
+-- what: left (gone 3 seconds or more), back, closing (the page is closing or he signed out), open (he signed in or the page opened again)
+create or replace function public._hist_leave_ev(sid text, what text) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+declare h record; l public.hist_leave%rowtype; d date := (now() at time zone 'America/Detroit')::date; c jsonb; t timestamptz := now();
+begin
+  select grade, demo into h from public.hist_students where student_id = sid;
+  if h.grade is null or h.demo then return; end if;
+  if what in ('left','closing') then
+    c := public.hist_class(h.grade);
+    if not (c->>'open')::boolean or (c->>'freeze')::boolean then return; end if;
+    insert into public.hist_leave(student_id, day) values (sid, d) on conflict do nothing;
+  end if;
+  select * into l from public.hist_leave where student_id = sid and day = d for update;
+  if l.student_id is null then return; end if;
+  if what = 'closing' then
+    update public.hist_leave set closed_at = t where student_id = sid and day = d;
+    return;
+  end if;
+  if what = 'open' and l.closed_at is not null then
+    -- a refresh takes a few seconds and never counts. Closing it and opening it again later is the same as leaving.
+    if l.left_at is null and l.closed_at < now() - interval '15 seconds' and (public.hist_class(h.grade)->>'open')::boolean then
+      what := 'left'; t := l.closed_at; end if;
+    update public.hist_leave set closed_at = null where student_id = sid and day = d;
+  end if;
+  if what = 'left' and l.left_at is null then
+    if l.until is null or l.until <= t then l.n := l.n + 1; end if; -- leaving while he is locked only starts the minute over
+    l.left_at := t;
+  end if;
+  if (what in ('back','open') or t < now()) and l.left_at is not null then
+    l.away_sec := l.away_sec + greatest(0, least(3600, extract(epoch from now() - l.left_at)))::int;
+    l.left_at := null;
+    l.until := case when public._hist_leave_on(h.grade) then now() + interval '2 minutes' end;
+  end if;
+  update public.hist_leave set n = l.n, left_at = l.left_at, away_sec = l.away_sec, until = l.until where student_id = sid and day = d;
+end $$;
+
+revoke all on function public._hist_leave_on(text), public._hist_leave_state(text), public._hist_leave_ev(text,text) from public, anon, authenticated;
+
 create or replace function public.hist_login(p_name text, p_pin text) returns json
 language plpgsql security definer set search_path = public, extensions as $$
 declare s record; h record; tok uuid; n text := public.hist_norm(p_name); cnt int := 0; tried boolean := false; lk boolean := false; uid text;
@@ -302,8 +356,9 @@ begin
       begin perform public._hist_autogroup(s.id::text); exception when others then null; end;
       select * into h from public.hist_students where student_id = s.id::text;
       insert into public.hist_log(student_id, event) values (s.id::text, 'sign in');
+      begin perform public._hist_leave_ev(s.id::text, 'open'); exception when others then null; end;
       return json_build_object('ok',true,'token',tok,'name',s.name,'grade',h.grade,'track',h.track,'state',h.state,
-        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
+        'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'leave',public._hist_leave_state(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
     end if;
     update public.portal_students set
       fails = case when coalesce(fails,0)+1 >= 5 then 0 else coalesce(fails,0)+1 end,
@@ -322,7 +377,8 @@ begin
   if sid is null then return json_build_object('ok',false,'error','session'); end if;
   select * into h from public.hist_students where student_id = sid;
   select name into nm from public.portal_students where id::text = sid;
-  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
+  begin perform public._hist_leave_ev(sid, 'open'); exception when others then null; end;
+  return json_build_object('ok',true,'name',nm,'grade',h.grade,'track',h.track,'state',h.state,'overrides',h.overrides,'msgid',h.inbox->'msgid','class',public.hist_cls(h.student_id),'leave',public._hist_leave_state(h.student_id),'recap',public._hist_recap(h.student_id),'lvl',(select grp = 'r56' from public.hist_extra where student_id = h.student_id));
 end $$;
 
 -- saves his work. Finished lessons and points never go backwards from his computer.
@@ -367,6 +423,9 @@ begin
   if p_events is not null and jsonb_typeof(p_events) = 'array' then
     for e in select * from jsonb_array_elements(p_events) loop
       insert into public.hist_log(student_id, event, detail) values (sid, left(e->>'e',40), left(e->>'d',400));
+      if e->>'c' = '1' and e->>'e' in ('left the lesson','came back') then -- his screen counted this one
+        begin perform public._hist_leave_ev(sid, case when e->>'e' = 'came back' then 'back' else 'left' end); exception when others then null; end;
+      end if;
       if e->>'e' = 'rush lock' then -- third time rushing: locked until the teacher opens it, or for 3 minutes
         insert into public.hist_extra(student_id, rush_until) values (sid, now() + interval '3 minutes')
           on conflict (student_id) do update set rush_until = excluded.rush_until;
@@ -419,9 +478,10 @@ begin
   end if;
   update public.hist_students set live = coalesce(p_live,'{}'::jsonb), last_seen = now() where student_id = sid
     returning * into h;
-  if not h.demo then begin perform public._hist_arrive(sid, h.grade); exception when others then null; end; end if;
+  if not h.demo then begin perform public._hist_arrive(sid, h.grade); exception when others then null; end;
+    if p_live->>'closing' = '1' then begin perform public._hist_leave_ev(sid, 'closing'); exception when others then null; end; end if; end if;
   update public.hist_students set inbox = inbox - 'fb' - 'unstick' - 'pass' where student_id = sid and (inbox ? 'fb' or inbox ? 'unstick' or inbox ? 'pass');
-  return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_cls(h.student_id));
+  return json_build_object('ok',true,'locked',h.locked,'inbox',h.inbox,'track',h.track,'overrides',h.overrides,'class',public.hist_cls(h.student_id),'leave',public._hist_leave_state(h.student_id));
 end $$;
 
 create or replace function public.hist_signout(p_token uuid) returns json
@@ -512,7 +572,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare r text := public.hist_role(p_pass);
 begin
   if r is null then return json_build_object('ok',false,'error','pass'); end if;
-  return json_build_object('ok',true,'role',r,'class',public.hist_class(p_grade),
+  return json_build_object('ok',true,'role',r,'class',public.hist_class(p_grade),'leave_on',public._hist_leave_on(p_grade),
     'teacherSet', exists(select 1 from public.hist_settings where key = 'teacher_pw'),
     'teacherUser', case when r = 'principal' then (select val->>'user' from public.hist_settings where key = 'teacher_user') else null end,
     'texts', public._hist_text_state(r),
@@ -520,6 +580,7 @@ begin
        select hs.student_id as id, ps.name, hs.track, hs.live, hs.last_seen, hs.locked, hs.inbox,
               coalesce(hs.state->'done','[]'::jsonb) as done, hs.state->'profile' as profile, hx.grp,
               public._hist_tot(hs.state) as tot,
+              (select json_build_object('n', lv.n, 'sec', lv.away_sec) from public.hist_leave lv where lv.student_id = hs.student_id and lv.day = (now() at time zone 'America/Detroit')::date and lv.n > 0) as away,
               -- what he did on each of the last three weeks' class days (daily and weekly progress)
               (select coalesce(json_agg(json_build_object('day',w.day,
                   'ft',greatest(0,_hist_n(w.cur->'ft')-_hist_n(w.base->'ft')),'tot',greatest(0,_hist_n(w.cur->'tot')-_hist_n(w.base->'tot')),
@@ -792,6 +853,13 @@ begin
       if not (public._hist_text_state(r)->>'on')::boolean then return json_build_object('ok',false,'error','text','message','The server has to be set up first.'); end if;
       insert into public.hist_texts(grade, who, body) values (p_grade, r, 'Test from the American History dashboard. It works.'); d := 'Principal sent himself a test message';
     end if;
+  elsif p_action = 'leave_rules' then -- the 2-minute lock for leaving the lesson, on or off for one grade. Principal only.
+    if r <> 'principal' then return json_build_object('ok',false,'error','principal'); end if;
+    if p_grade is null or p_grade not in ('7','8') then return json_build_object('ok',false,'error','grade'); end if;
+    insert into public.hist_settings(key, val) values ('leave_rules', jsonb_build_object(p_grade, coalesce((p_val->>'on')::boolean, false)))
+      on conflict (key) do update set val = public.hist_settings.val || excluded.val;
+    if not coalesce((p_val->>'on')::boolean, false) then update public.hist_leave l set until = null from public.hist_students x where x.student_id = l.student_id and x.grade = p_grade and l.day = loc::date; end if;
+    d := case when coalesce((p_val->>'on')::boolean, false) then 'Turned on' else 'Turned off' end||' the 2-minute lock for leaving the lesson ('||p_grade||'th grade)';
   elsif p_action = 'up' then
     update public.hist_students set inbox = inbox || '{"fb":"up"}'::jsonb where student_id = p_student; d := 'Good work: '||nm;
   elsif p_action = 'nudge' then

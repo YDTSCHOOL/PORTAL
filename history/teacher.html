@@ -90,7 +90,7 @@ h1{font-family:"Fraunces",serif;font-weight:800;font-size:34px;line-height:1.1;m
 <div id="root"></div>
 <div class="toast" id="toast"></div>
 <div id="cmodal"></div>
-<script src="help.js?v=4"></script>
+<script src="help.js?v=5"></script>
 <script>
 {
 const URL0="https://belathxxgwayxdmiqvpd.supabase.co",KEY="sb_publishable_Kxuxi919RbsmEk-p8iNt-w_zm6BsRI9";
@@ -168,6 +168,7 @@ function drawCodes(){
   const i=$("cq");i.oninput=()=>{CD.q=i.value;const p=i.selectionStart;drawCodes();const j=$("cq");j.focus();j.setSelectionRange(p,p)};
 }
 function signOut(m){closeReport();closeCodes();clearInterval(ST.timer);ST.pass="";try{sessionStorage.removeItem("hist_tp")}catch(e){}loginScreen(m)}
+const awayT=a=>!a||!a.n?"":`left ${a.n}\u00d7, away ${a.sec<60?a.sec+" sec":Math.round(a.sec/60)+" min"}`; // leaving the lesson today: if the lock is on, the program locks him for 2 minutes each time by itself
 function status(s){
   const L=s.live||{},fresh=s.last_seen&&(Date.now()-new Date(s.last_seen).getTime()<20000);
   if(!fresh||L.status==="off")return "off";
@@ -234,7 +235,6 @@ function flagsOf(list,c){
   const out=[],soon=c.open&&c.until&&(new Date(c.until)-Date.now()<10*60000);
   list.forEach(s=>{const L=s.live||{},st=status(s);
     if(st==="help")out.push(`<b>${esc(s.name)}</b> is stuck: three answers with no evidence. Go to his desk, then press Unstick.`);
-    if((L.leaves||0)>=2)out.push(`<b>${esc(s.name)}</b> left the program ${L.leaves} times this lesson.`);
     if((L.fast||0)>=3)out.push(`<b>${esc(s.name)}</b> gave ${L.fast} wrong answers in under 2 seconds each. Ask him to show you the sentence that has the answer.`);
     if(L.rush)out.push(`<b>${esc(s.name)}</b> got ${L.rush} slow-down warning${L.rush>1?"s":""} this lesson (most of his last 5 answers were quick, and at least 3 of those were wrong).${s.locked?" His screen may be locked. Go to his desk, then press Unlock his screen.":""}`);
     if(L.quiet)out.push(`<b>${esc(s.name)}</b> (Support) needed step-by-step help on ${L.quiet} answer${L.quiet>1?"s":""}. Check in quietly.`);
@@ -338,13 +338,13 @@ function draw(soft){
     return `<button class="tile ${x.id===ST.sel?"sel":""} ${st}" data-s="${x.id}"><div class="th"><span class="dot d-${st}"></span>${esc(x.name)}<em>${SL[st]||st}</em></div>
     ${st==="off"?"":`<div class="mini"><b>${esc(Lx.lesson?(lnm(Lx.lesson)+" \u00b7 "+(Lx.label||"")):(Lx.label||""))}</b>${esc(Lx.snip||"")}</div>`}
     <div class="tf"><span class="chip">${TRN[x.track]||x.track}</span>${last?`<span class="chip">Last grade ${esc(last.g)}</span>`:""}<span class="chip">${Lx.lp||0} pts today</span><span class="chip">${Lx.hints||0} hints</span>
-    ${Lx.leaves?`<span class="chip f">left ${Lx.leaves}\u00d7</span>`:""}${(Lx.fast||0)>=3||Lx.rush?`<span class="chip f">quick wrong answers</span>`:""}${x.locked?`<span class="chip f">locked</span>`:""}${t?`<span class="chip gold">\u2605 ${t[1]}</span>`:""}</div></button>`}).join(""):`<p class="note">No boys on this class list yet.</p>`}</div>
+    ${awayT(x.away)?`<span class="chip f">${awayT(x.away)}</span>`:""}${(Lx.fast||0)>=3||Lx.rush?`<span class="chip f">quick wrong answers</span>`:""}${x.locked?`<span class="chip f">locked</span>`:""}${t?`<span class="chip gold">\u2605 ${t[1]}</span>`:""}</div></button>`}).join(""):`<p class="note">No boys on this class list yet.</p>`}</div>
   <aside class="side">${s?studentPanel(s,L):""}
   <div class="panel"><h3>Class time \u00b7 ${ST.grade}th grade</h3><p style="margin:0"><b>${(c.days||[]).map(x=>DN[x]).join(" and ")}, ${t12(c.start)} to ${t12(c.end)}</b></p>
    <p class="note" style="margin-top:4px">${c.open?`Open now${c.until?". Locks automatically at "+new Date(c.until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):""}.`:"Locked. The boys see \u201cHistory is closed right now.\u201d"}</p>
    <div class="pbtn"><button id="ctO">${c.open?"Lock the class now":"Open the class now"}</button><button id="ctX" ${c.open?"":"disabled"}>Add 10 minutes</button></div>
    ${ST.role==="principal"?`<div class="pbtn"><input id="ctD" value="${esc(ST.cf?ST.cf.d:(c.days||[]).join(","))}" aria-label="Days" title="Days: 1 = Monday ... 5 = Friday" style="flex:0 1 80px"><input id="ctS" type="time" value="${esc(ST.cf?ST.cf.s:c.start)}" aria-label="Start" style="flex:0 1 130px"><input id="ctE" type="time" value="${esc(ST.cf?ST.cf.e:c.end)}" aria-label="End" style="flex:0 1 130px"><button id="ctSave">Save schedule</button></div><p class="note">Principal only. Days as numbers (1 = Monday, 3 = Wednesday). Check AM and PM. The teacher can open, lock or extend today's class but can't change the schedule.</p>`:`<p class="note">You can open, lock or extend today's class. The principal sets the schedule.</p>`}
-   ${extraPart(c)}</div>
+   ${extraPart(c)}<p style="margin:14px 0 4px"><b>2-minute lock for leaving history: ${d.leave_on?"ON":"OFF"}</b></p><p class="note" style="margin:0">${d.leave_on?"A boy who leaves his lesson is locked for 2 minutes when he comes back. It is recorded.":"Leaving is still recorded, but nothing locks."}</p>${ST.role==="principal"?`<div class="pbtn"><button id="lvR">Turn it ${d.leave_on?"off":"on"} for ${ST.grade}th grade</button></div>`:""}</div>
   ${ST.role==="principal"?textPanel(d):""}
   ${ST.role==="principal"?activityPanel(d):""}
   ${ST.role==="principal"?rosterPanel(d):""}
@@ -499,6 +499,7 @@ function bind(s){
   if($("mAll"))$("mAll").onclick=()=>{ST.memoAll=!ST.memoAll;draw()};
   $("codes").onclick=()=>openCodes(ST.grade);
   $("tmOpen").onclick=()=>window.open("index.html?tm&g="+ST.grade,"_blank");
+  if($("lvR"))$("lvR").onclick=()=>{const on=!(ST.data||{}).leave_on;act("leave_rules",null,{on},"The 2-minute lock is "+(on?"on":"off")+" for "+ST.grade+"th grade").then(()=>draw())};
   if($("plOpen"))$("plOpen").onclick=()=>window.open("index.html?pl="+encodeURIComponent(s.id)+"&g="+ST.grade,"_blank");
   $("teOpen").onclick=()=>window.open("index.html?te&g="+ST.grade+"&l=today","_blank");
   document.querySelectorAll("[data-pu]").forEach(b=>b.onclick=async()=>{const k=s.id+":"+b.dataset.pu;if(ST.puArm!==k){ST.puArm=k;draw();setTimeout(()=>{if(ST.puArm===k){ST.puArm=null;draw(true)}},6000);return}
